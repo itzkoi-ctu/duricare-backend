@@ -1,0 +1,61 @@
+server:
+  port: 6767
+
+spring:
+  application:
+    name: durian-farm-backend
+
+  # Cấu hình kết nối MySQL
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  hikari:
+    max-lifetime: 540000     # Ngắt connection sau 9 phút (tránh bị timeout)
+    idle-timeout: 60000      # Ngắt connection nếu rảnh rỗi quá 1 phút
+    minimum-idle: 2
+    maximum-pool-size: 10
+
+  # Cấu hình Hibernate (Tự động cập nhật bảng từ Entity)
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true # Hiển thị câu lệnh SQL ở console để dễ debug lúc dev
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+# ==========================================
+# MODULE 1: DEVICE (Xử lý IoT)
+# ==========================================
+mqtt:
+  broker-url: ${MQTT_BROKER_URL}
+  # Sử dụng random UUID để tránh đụng độ client-id nếu chạy nhiều instance
+  client-id: spring-boot-backend-${random.uuid}
+  username: ${MQTT_USERNAME}
+  password: ${MQTT_PASSWORD}
+  topic-filter: ${MQTT_TOPIC_FILTER}
+
+# ==========================================
+# MODULE 2: AI AGENT (Suy luận & RAG)
+# ==========================================
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: ${LLM_API_KEY}
+      model-name: ${LLM_MODEL}
+      # Set temperature thấp (VD: 0.0 - 0.2) để Agent suy luận kỹ thuật logic, không "chém gió"
+      temperature: 0.2
+      # Bật log để xem luồng Agent tự quyết định gọi Tool (Tool Calling)
+      log-requests: true
+      log-responses: true
+
+# ==========================================
+# SHARED: NOTIFICATION (Cảnh báo & Khuyến nghị)
+# ==========================================
+notification:
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN}
+    chat-id: ${TELEGRAM_CHAT_ID}
