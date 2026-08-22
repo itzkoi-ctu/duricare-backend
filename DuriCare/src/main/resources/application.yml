@@ -11,12 +11,13 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
-  hikari:
-    max-lifetime: 540000     # Ngắt connection sau 9 phút (tránh bị timeout)
-    idle-timeout: 60000      # Ngắt connection nếu rảnh rỗi quá 1 phút
-    minimum-idle: 2
-    maximum-pool-size: 10
-
+    hikari:
+      max-lifetime: 540000     # Ngắt connection sau 9 phút (tránh bị timeout)
+      idle-timeout: 60000      # Ngắt connection nếu rảnh rỗi quá 1 phút
+      minimum-idle: 2
+      maximum-pool-size: 10
+      data-source-properties:
+        prepareThreshold: 0
   # Cấu hình Hibernate (Tự động cập nhật bảng từ Entity)
   jpa:
     hibernate:

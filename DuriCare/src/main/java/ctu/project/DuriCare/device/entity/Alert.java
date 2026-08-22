@@ -18,7 +18,7 @@ import java.time.Instant;
 public class Alert {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     @ManyToOne
     @JoinColumn(name = "zone_id", nullable = false)
     private Zone zone;
@@ -31,7 +31,7 @@ public class Alert {
     private AlertSource source;
     @Column(length = 1000)
     private String message;
-    private Instant timestamp;
+    private Instant createdAt;
     private boolean resolved;
 
 

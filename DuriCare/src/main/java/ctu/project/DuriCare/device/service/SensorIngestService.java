@@ -1,5 +1,6 @@
 package ctu.project.DuriCare.device.service;
 
+import ctu.project.DuriCare.device.alert.HardAlertRuleEngine;
 import ctu.project.DuriCare.device.dto.SensorRequest;
 import ctu.project.DuriCare.device.entity.Sensor;
 import ctu.project.DuriCare.device.entity.SensorReading;
@@ -28,6 +29,8 @@ public class SensorIngestService implements  ISensorIngestService {
     private final SensorRepository sensorRepository;
 
     private final SensorReadingRepository sensorReadingRepository;
+    private final HardAlertRuleEngine hardAlertRuleEngine;
+
     @Override
     public void process(SensorRequest payload) {
         Optional<Zone> zone = zoneRepository.findByCode(payload.getZone());
@@ -59,7 +62,6 @@ public class SensorIngestService implements  ISensorIngestService {
        reading.setValue(value);
        reading.setRecordAt(Instant.now());
        sensorReadingRepository.save(reading);
-
-       //HARD ALEART SE CHAY DONG BO LUC NAY
+       hardAlertRuleEngine.check(sensor, reading);
    }
 }
