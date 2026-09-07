@@ -1,0 +1,3 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:${DURICARE_QDRANT_UPGRADE_TAG}

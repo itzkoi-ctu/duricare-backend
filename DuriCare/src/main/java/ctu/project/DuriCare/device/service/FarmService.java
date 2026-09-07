@@ -26,6 +26,8 @@ public class FarmService implements IFarmService {
         farm.setName(request.name());
         farm.setLocation(request.location());
         farm.setArea(request.area());
+        farm.setLatitude(request.latitude());
+        farm.setLongitude(request.longitude());
         return toResponse(farmRepository.save(farm));
     }
 
@@ -48,6 +50,8 @@ public class FarmService implements IFarmService {
         farm.setName(request.name());
         farm.setLocation(request.location());
         farm.setArea(request.area());
+        farm.setLatitude(request.latitude());
+        farm.setLongitude(request.longitude());
         return toResponse(farmRepository.save(farm));
     }
 
@@ -66,6 +70,6 @@ public class FarmService implements IFarmService {
         List<Long> zoneIds = farm.getZones() == null
                 ? List.of()
                 : farm.getZones().stream().map(zone -> zone.getId()).toList();
-        return new FarmResponse(farm.getId(), farm.getName(), farm.getLocation(), farm.getArea(), zoneIds);
+        return new FarmResponse(farm.getId(), farm.getName(), farm.getLocation(), farm.getArea(), zoneIds, farm.getLatitude(),  farm.getLongitude());
     }
 }

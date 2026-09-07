@@ -115,6 +115,7 @@ public class ZoneService implements IZoneService {
     }
 
     private void ensureCodeAvailable(String code, Long currentId) {
+        log.info("Checking if code {} is available", code);
         zoneRepository.findByCode(code).ifPresent(existing -> {
             if (!existing.getId().equals(currentId)) {
                 throw new IllegalArgumentException("Zone code is already taken: " + code);

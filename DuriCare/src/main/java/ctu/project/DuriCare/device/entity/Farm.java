@@ -31,5 +31,8 @@ public class Farm {
     @OneToMany(mappedBy = "farm", cascade = CascadeType.ALL)
     private List<Zone> zones;
 
+    private Double latitude;
+    private Double longitude;
+
 
 }

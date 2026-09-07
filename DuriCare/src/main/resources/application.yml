@@ -5,6 +5,33 @@ spring:
   application:
     name: durian-farm-backend
 
+  # Cấu hình Spring AI Gemini
+  ai:
+    model:
+      chat: google-genai
+      embedding:
+        text: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: gemini-3.6-flash
+          temperature: 0.2
+        embedding:
+          api-key: ${GEMINI_API_KEY}
+          text:
+            model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+            dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:3072}
+            task-type: RETRIEVAL_DOCUMENT
+    vectorstore:
+      qdrant:
+        host: ${QDRANT_HOST:localhost}
+        port: ${QDRANT_GRPC_PORT:6334}
+        api-key: ${QDRANT_API_KEY}
+        collection-name: ${QDRANT_COLLECTION_NAME:duricare_knowledge}
+        use-tls: ${QDRANT_USE_TLS:false}
+        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA:true}
+
   # Cấu hình kết nối MySQL
   datasource:
     url: ${DB_URL}
@@ -40,22 +67,11 @@ mqtt:
   topic-filter: ${MQTT_TOPIC_FILTER}
 
 # ==========================================
-# MODULE 2: AI AGENT (Suy luận & RAG)
-# ==========================================
-langchain4j:
-  open-ai:
-    chat-model:
-      api-key: ${LLM_API_KEY}
-      model-name: ${LLM_MODEL}
-      # Set temperature thấp (VD: 0.0 - 0.2) để Agent suy luận kỹ thuật logic, không "chém gió"
-      temperature: 0.2
-      # Bật log để xem luồng Agent tự quyết định gọi Tool (Tool Calling)
-      log-requests: true
-      log-responses: true
-
-# ==========================================
 # SHARED: NOTIFICATION (Cảnh báo & Khuyến nghị)
 # ==========================================
+knowledge:
+  ingest-on-startup: ${KNOWLEDGE_INGEST_ON_STARTUP:false}
+
 notification:
   telegram:
     bot-token: ${TELEGRAM_BOT_TOKEN}
