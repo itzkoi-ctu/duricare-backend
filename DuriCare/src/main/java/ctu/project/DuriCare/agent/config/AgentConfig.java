@@ -41,6 +41,7 @@ public class AgentConfig {
                         For stage-specific irrigation advice, combine current sensor data, matching knowledge
                         guidance, and weather as needed; weather does not replace the required knowledge lookup.
                         Do not call these tools for unrelated questions or historical sensor data.
+                        Before recommending watering or another physical care action, check getCareHistory first to see if that action was already recently performed for the zone, to avoid recommending something redundant.
                         """)
                 .build();
     }
