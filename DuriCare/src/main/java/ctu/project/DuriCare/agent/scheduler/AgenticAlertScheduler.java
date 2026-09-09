@@ -1,0 +1,120 @@
+package ctu.project.DuriCare.agent.scheduler;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import ctu.project.DuriCare.agent.dto.AgenticAssessment;
+import ctu.project.DuriCare.device.entity.Alert;
+import ctu.project.DuriCare.device.entity.Tree;
+import ctu.project.DuriCare.device.entity.Zone;
+import ctu.project.DuriCare.device.enums.AlertSource;
+import ctu.project.DuriCare.device.repository.AlertRepository;
+import ctu.project.DuriCare.device.repository.TreeRepository;
+import ctu.project.DuriCare.device.repository.ZoneRepository;
+import ctu.project.DuriCare.notification.NotificationSender;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class AgenticAlertScheduler {
+    private final ZoneRepository zoneRepository;
+    private final AlertRepository alertRepository;
+    private final TreeRepository treeRepository;
+    private final ChatClient chatClient;
+    private final NotificationSender notificationSender;
+
+    @Scheduled(fixedRateString = "${agentic-alert.interval-ms:14400000}")
+    public void evaluateZones() {
+        List<Zone> zones;
+        try {
+            zones = zoneRepository.findAll();
+        } catch (RuntimeException exception) {
+            log.error("Cannot load zones for agentic assessment", exception);
+            return;
+        }
+        for (Zone zone : zones) {
+            try {
+                evaluateZone(zone);
+            } catch (Exception exception) {
+                log.error("Agentic assessment failed for zone {}", zone.getCode(), exception);
+            }
+        }
+    }
+
+    private void evaluateZone(Zone zone) {
+        if (hasUnresolvedAgenticAlert(zone)) {
+            log.debug("Skipping zone {}: unresolved AGENTIC alert already exists", zone.getCode());
+            return;
+        }
+
+        List<Tree> trees = treeRepository.findByZoneId(zone.getId());
+        var stages = trees.stream().map(Tree::getGrowthStage).distinct().toList();
+        String stage = stages.size() == 1 && stages.get(0) != null
+                ? stages.get(0).name() : "UNKNOWN (missing or inconsistent tree stages)";
+        String prompt = """
+                Assess the current condition of zone %s using available tools (sensor data,
+                weather forecast, care history, knowledge base thresholds, and existing alerts)
+                and determine if a new alert is warranted right now.
+                Current time: %s. Growth stage from the database: %s.
+                Check getAlerts first, then getSensorData; use weather, care history and
+                searchKnowledge as needed for the assessment. Follow all system rules on
+                knowledge grounding and checking care history before recommending care actions.
+                Consider trends only when tools provide time-series evidence: getSensorData
+                currently returns only latest values, so do not invent trends or reading times.
+                If the stage is unknown, do not guess soil moisture thresholds.
+                Reference relevant HARD alerts, but only raise an AGENTIC alert if combined
+                evidence warrants an additional actionable assessment, not merely a duplicate.
+                Rain forecasts are uncertain; do not assume forecast rain has already replenished
+                soil moisture. Use care timestamps to assess recent actions, not just their presence.
+                Missing tool data or failed retrieval is not proof of a healthy zone or a problem;
+                explain limitations and do not fabricate evidence to justify an alert.
+                Return AgenticAssessment with needsAlert, severity, and explanation.
+                If needsAlert is true, severity must be WARNING or CRITICAL and explanation must
+                be a nonblank Vietnamese message of at most 1000 characters, grounded in tool evidence.
+                If needsAlert is false, explain briefly why no new alert is warranted or why
+                evidence is insufficient; severity may be null. This is an unattended assessment.
+                """.formatted(zone.getCode(), Instant.now(), stage);
+
+        AgenticAssessment assessment = chatClient.prompt().user(prompt).call().entity(AgenticAssessment.class);
+        if (assessment == null) {
+            throw new IllegalStateException("LLM returned no structured assessment");
+        }
+        if (!assessment.needsAlert()) {
+            log.debug("No agentic alert needed for zone {}: {}", zone.getCode(), assessment.explanation());
+            return;
+        }
+        if (!("WARNING".equals(assessment.severity()) || "CRITICAL".equals(assessment.severity()))
+                || assessment.explanation() == null || assessment.explanation().isBlank()
+                || assessment.explanation().length() > 1000) {
+            throw new IllegalStateException("Invalid severity or explanation in agentic assessment");
+        }
+        // Recheck after the network call in case an alert was created while the LLM was running.
+        if (hasUnresolvedAgenticAlert(zone)) {
+            log.debug("Skipping zone {}: AGENTIC alert appeared during assessment", zone.getCode());
+            return;
+        }
+        Alert alert = new Alert();
+        alert.setZone(zone);
+        alert.setType("AGENTIC_ASSESSMENT");
+        alert.setSeverity(assessment.severity());
+        alert.setSource(AlertSource.AGENTIC);
+        alert.setMessage(assessment.explanation());
+        alert.setCreatedAt(Instant.now());
+        alert.setResolved(false);
+        alertRepository.save(alert);
+        log.info("Created agentic alert for zone {} severity={}: {}", zone.getCode(), assessment.severity(),
+                assessment.explanation().substring(0, Math.min(160, assessment.explanation().length())));
+        notificationSender.send("[" + zone.getCode() + "] " + assessment.explanation());
+    }
+
+    private boolean hasUnresolvedAgenticAlert(Zone zone) {
+        return alertRepository.findByZoneIdAndResolvedFalse(zone.getId()).stream()
+                .anyMatch(alert -> alert.getSource() == AlertSource.AGENTIC);
+    }
+}

@@ -1,0 +1,130 @@
+package ctu.project.DuriCare.agent.scheduler;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.ai.chat.client.ChatClient;
+
+import ctu.project.DuriCare.agent.dto.AgenticAssessment;
+import ctu.project.DuriCare.device.entity.Alert;
+import ctu.project.DuriCare.device.entity.Tree;
+import ctu.project.DuriCare.device.entity.Zone;
+import ctu.project.DuriCare.device.enums.AlertSource;
+import ctu.project.DuriCare.device.enums.GrowthStage;
+import ctu.project.DuriCare.device.repository.AlertRepository;
+import ctu.project.DuriCare.device.repository.TreeRepository;
+import ctu.project.DuriCare.device.repository.ZoneRepository;
+import ctu.project.DuriCare.notification.NotificationSender;
+
+class AgenticAlertSchedulerTest {
+    private final ZoneRepository zones = mock(ZoneRepository.class);
+    private final AlertRepository alerts = mock(AlertRepository.class);
+    private final TreeRepository trees = mock(TreeRepository.class);
+    private final ChatClient client = mock(ChatClient.class);
+    private final ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class);
+    private final ChatClient.CallResponseSpec response = mock(ChatClient.CallResponseSpec.class);
+    private final NotificationSender sender = mock(NotificationSender.class);
+    private final AgenticAlertScheduler scheduler = new AgenticAlertScheduler(zones, alerts, trees, client, sender);
+    private final Zone zone = Zone.builder().id(2L).code("ZONE-02").build();
+
+    @BeforeEach
+    void setup() {
+        when(zones.findAll()).thenReturn(List.of(zone));
+        when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of());
+        Tree tree = new Tree();
+        tree.setGrowthStage(GrowthStage.RA_HOA);
+        when(trees.findByZoneId(2L)).thenReturn(List.of(tree));
+        when(client.prompt()).thenReturn(request);
+        when(request.user(anyString())).thenReturn(request);
+        when(request.call()).thenReturn(response);
+    }
+
+    @Test
+    void savesNotifiesAndDeduplicatesNextRunWhileHardAlertsDoNotSkipAssessment() {
+        List<Alert> stored = new ArrayList<>();
+        Alert hard = new Alert();
+        hard.setSource(AlertSource.HARD);
+        stored.add(hard);
+        when(alerts.findByZoneIdAndResolvedFalse(2L)).thenAnswer(invocation -> List.copyOf(stored));
+        when(alerts.save(any(Alert.class))).thenAnswer(invocation -> {
+            Alert alert = invocation.getArgument(0);
+            stored.add(alert);
+            return alert;
+        });
+        when(response.entity(AgenticAssessment.class))
+                .thenReturn(new AgenticAssessment(true, "WARNING", "Combined evidence requires attention"));
+
+        scheduler.evaluateZones();
+        scheduler.evaluateZones();
+
+        verify(client, times(1)).prompt();
+        var saved = ArgumentCaptor.forClass(Alert.class);
+        verify(alerts).save(saved.capture());
+        Alert alert = saved.getValue();
+        assertThat(alert.getZone()).isSameAs(zone);
+        assertThat(alert.getSource()).isEqualTo(AlertSource.AGENTIC);
+        assertThat(alert.getType()).isEqualTo("AGENTIC_ASSESSMENT");
+        assertThat(alert.getSeverity()).isEqualTo("WARNING");
+        assertThat(alert.getCreatedAt()).isNotNull();
+        assertThat(alert.isResolved()).isFalse();
+        verify(sender).send("[ZONE-02] Combined evidence requires attention");
+        verify(request).user(contains("RA_HOA"));
+    }
+
+    @Test
+    void falseOutcomeDoesNotSaveOrNotify() {
+        when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(false, null, "No new issue"));
+        scheduler.evaluateZones();
+        verify(alerts, never()).save(any());
+        verifyNoInteractions(sender);
+    }
+
+    @Test
+    void invalidStructuredAssessmentsDoNotCreateAlerts() {
+        when(response.entity(AgenticAssessment.class)).thenReturn(null,
+                new AgenticAssessment(true, "INFO", "Invalid severity"),
+                new AgenticAssessment(true, "WARNING", " "),
+                new AgenticAssessment(true, "CRITICAL", "x".repeat(1001)));
+        for (int i = 0; i < 4; i++) scheduler.evaluateZones();
+        verify(alerts, never()).save(any());
+        verifyNoInteractions(sender);
+    }
+
+    @Test
+    void oneZoneLlmFailureDoesNotStopNextZone() {
+        Zone second = Zone.builder().id(3L).code("ZONE-03").build();
+        when(zones.findAll()).thenReturn(List.of(zone, second));
+        when(response.entity(AgenticAssessment.class)).thenThrow(new IllegalStateException("Malformed JSON"))
+                .thenReturn(new AgenticAssessment(true, "CRITICAL", "Second zone needs attention"));
+        scheduler.evaluateZones();
+        verify(sender).send("[ZONE-03] Second zone needs attention");
+        verify(client, times(2)).prompt();
+    }
+
+    @Test
+    void alertCreatedDuringLlmCallPreventsAnotherSave() {
+        Alert existing = new Alert();
+        existing.setSource(AlertSource.AGENTIC);
+        when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of(), List.of(existing));
+        when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(true, "WARNING", "Issue"));
+        scheduler.evaluateZones();
+        verify(alerts, never()).save(any());
+        verifyNoInteractions(sender);
+    }
+
+    @Test
+    void databaseSaveFailureDoesNotSendNotification() {
+        when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(true, "WARNING", "Issue"));
+        when(alerts.save(any())).thenThrow(new IllegalStateException("Save failed"));
+        scheduler.evaluateZones();
+        verifyNoInteractions(sender);
+    }
+}

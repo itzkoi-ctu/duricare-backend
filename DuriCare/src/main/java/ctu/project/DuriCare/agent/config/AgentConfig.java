@@ -3,12 +3,20 @@ package ctu.project.DuriCare.agent.config;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import ctu.project.DuriCare.agent.tool.AlertTool;
+import ctu.project.DuriCare.agent.tool.CareHistoryTool;
+import ctu.project.DuriCare.agent.tool.KnowledgeSearchTool;
+import ctu.project.DuriCare.agent.tool.SensorDataTool;
+import ctu.project.DuriCare.agent.tool.WeatherTool;
 
 @Configuration
 public class AgentConfig {
     @Bean
-    public ChatClient chatClient(ChatClient.Builder chatClientBuilder) {
+    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, SensorDataTool sensorDataTool,
+            WeatherTool weatherTool, KnowledgeSearchTool knowledgeSearchTool,
+            CareHistoryTool careHistoryTool, AlertTool alertTool) {
         return chatClientBuilder
+                .defaultTools(sensorDataTool, weatherTool, knowledgeSearchTool, careHistoryTool, alertTool)
                 .defaultSystem("""
                         You are DuriCare's garden advisory agent. Respond in the user's language.
                         Use getSensorData to retrieve the latest temperature, air humidity, and soil
