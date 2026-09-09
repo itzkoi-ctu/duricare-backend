@@ -2,6 +2,7 @@ package ctu.project.DuriCare.agent.controller;
 
 import ctu.project.DuriCare.agent.dto.AgentAskRequest;
 import ctu.project.DuriCare.agent.dto.AgentAskResponse;
+import ctu.project.DuriCare.agent.tool.AlertTool;
 import ctu.project.DuriCare.agent.tool.CareHistoryTool;
 import ctu.project.DuriCare.agent.tool.KnowledgeSearchTool;
 import ctu.project.DuriCare.agent.tool.SensorDataTool;
@@ -24,12 +25,13 @@ public class AgentTestController {
     private final WeatherTool weatherTool;
     private final KnowledgeSearchTool knowledgeSearchTool;
     private final CareHistoryTool careHistoryTool;
+    private final AlertTool alertTool;
 
     @PostMapping("/ask")
     public AgentAskResponse ask(@RequestBody AgentAskRequest request) {
         String answer = chatClient.prompt()
                 .user(request.question())
-                .tools(sensorDataTool, weatherTool, knowledgeSearchTool, careHistoryTool)
+                .tools(sensorDataTool, weatherTool, knowledgeSearchTool, careHistoryTool, alertTool)
                 .call()
                 .content();
         return new AgentAskResponse(answer);

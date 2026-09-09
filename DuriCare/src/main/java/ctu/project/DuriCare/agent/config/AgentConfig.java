@@ -42,6 +42,7 @@ public class AgentConfig {
                         guidance, and weather as needed; weather does not replace the required knowledge lookup.
                         Do not call these tools for unrelated questions or historical sensor data.
                         Before recommending watering or another physical care action, check getCareHistory first to see if that action was already recently performed for the zone, to avoid recommending something redundant.
+                        Before performing your own analysis of whether a zone has a problem, check getAlerts first to see if the system has already detected and flagged an issue for that zone; reference existing alerts in your answer when relevant instead of only presenting new analysis.
                         """)
                 .build();
     }
