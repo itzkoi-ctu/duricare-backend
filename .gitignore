@@ -35,3 +35,8 @@ build/
 /.codex-tmp/
 .doc
 .docx
+
+### Agent Skills & Tooling ###
+.agents/
+skills/
+*.skill
