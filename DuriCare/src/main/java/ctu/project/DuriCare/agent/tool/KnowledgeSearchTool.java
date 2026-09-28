@@ -19,19 +19,42 @@ import lombok.extern.slf4j.Slf4j;
 public class KnowledgeSearchTool {
     private final VectorStore vectorStore;
 
-    @Tool(name = "searchKnowledge", description = "Search the agronomy knowledge base for soil moisture "
-            + "threshold guidance relevant to a specific growth stage or situation. ALWAYS call this "
-            + "tool BEFORE judging whether a soil moisture percentage is high, low, or normal. "
-            + "Do not rely on general knowledge for this judgment: correct thresholds vary significantly "
-            + "by growth stage and this project uses specific documented values that differ from generic "
-            + "assumptions. Include the known growth stage and its meaning in the query. "
-            + "Do not call this tool when the user only requests raw sensor values without interpretation. "
-            + "Returned passages may describe different stages; use only guidance matching the known stage. "
-            + "An empty result means no guidance is available, not permission to guess a threshold.")
+    @Tool(
+            name = "searchKnowledge",
+            description = """
+        Search DuriCare's authoritative agronomy knowledge base for information about durian
+        cultivation and care.
+
+        MUST call this tool BEFORE answering any domain-specific question about durian,
+        including growth stages, cultivation practices, irrigation, soil moisture,
+        fertilization, nutrients, pruning, pests, diseases, soil conditions, or other
+        agricultural care guidance.
+
+        Do NOT answer these domain-specific questions from general model knowledge when
+        this tool is available. Use the retrieved knowledge as the primary source for
+        the answer.
+
+        For questions involving a specific growth stage, include that stage in the query.
+        Only use retrieved passages that match the relevant growth stage. Do not invent
+        a growth stage or assume one when it was not provided.
+
+        If the search returns no relevant information, explicitly state that the
+        knowledge base does not contain sufficient documented guidance. Do not invent
+        missing values, thresholds, or recommendations.
+
+        Do NOT call this tool when the user only asks for raw sensor readings without
+        interpretation.
+        """
+    )
     public List<String> searchKnowledge(
-            @ToolParam(description = "Natural-language search query describing the soil moisture question "
-                    + "and known growth stage, for example: soil moisture threshold for DAU_TRAI "
-                    + "(dau trai, fruit set) stage. Do not invent a growth stage.") String query) {
+            @ToolParam(
+                    description = """
+                Natural-language query for the DuriCare agronomy knowledge base.
+                Include the user's actual agricultural question and any explicitly known
+                durian growth stage. Do not invent a growth stage.
+                """
+            )
+            String query) {
         log.info("AI tool invoked: searchKnowledge(query={})", query);
         if (query == null || query.isBlank()) {
             log.warn("searchKnowledge returned 0 results: query is blank");

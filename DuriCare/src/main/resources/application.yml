@@ -4,6 +4,20 @@ server:
 agentic-alert:
   interval-ms: ${AGENTIC_ALERT_INTERVAL_MS:14400000}
 
+overview:
+  stale-after-minutes: ${OVERVIEW_STALE_AFTER_MINUTES:60}
+  plausible:
+    temperature:
+      min: 5.0
+      max: 50.0
+    humidity:
+      min: 0.0
+      max: 100.0
+    soil:
+      min: 0.0
+      max: 100.0
+
+
 spring:
   application:
     name: durian-farm-backend
@@ -18,7 +32,7 @@ spring:
       genai:
         api-key: ${GEMINI_API_KEY}
         chat:
-          model: gemini-3.6-flash
+          model: gemini-3.8-flash
           temperature: 0.2
         embedding:
           api-key: ${GEMINI_API_KEY}
@@ -52,7 +66,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true # Hiển thị câu lệnh SQL ở console để dễ debug lúc dev
+    show-sql: false # Hiển thị câu lệnh SQL ở console để dễ debug lúc dev
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect

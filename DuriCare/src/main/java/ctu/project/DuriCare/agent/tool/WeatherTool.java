@@ -1,16 +1,14 @@
 package ctu.project.DuriCare.agent.tool;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 
+import ctu.project.DuriCare.device.dto.WeatherResponse;
 import ctu.project.DuriCare.device.entity.Farm;
 import ctu.project.DuriCare.device.entity.Zone;
 import ctu.project.DuriCare.device.repository.ZoneRepository;
+import ctu.project.DuriCare.device.service.WeatherService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,7 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class WeatherTool {
     private final ZoneRepository zoneRepository;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final WeatherService weatherService;
 
     @Tool(
             name = "getWeather",
@@ -40,65 +38,16 @@ public class WeatherTool {
         }
 
         Farm farm = zone.getFarm();
-        if (farm == null || farm.getLatitude() == null || farm.getLongitude() == null) {
-            log.warn("Cannot get weather: coordinates are not configured for zone {}", zoneCode);
+        WeatherResponse weather = weatherService.getForFarm(farm);
+        if (weather == null) {
+            log.warn("Cannot get weather: no weather data available for zone {}", zoneCode);
             return emptySnapshot(zoneCode);
         }
 
-        String url = "https://api.open-meteo.com/v1/forecast"
-                + "?latitude=" + farm.getLatitude()
-                + "&longitude=" + farm.getLongitude()
-                + "&current=temperature_2m,precipitation"
-                + "&daily=precipitation_sum"
-                + "&forecast_days=2"
-                + "&timezone=auto";
-
-        try {
-            Map<?, ?> response = restTemplate.getForObject(url, Map.class);
-            return toSnapshot(zoneCode, response);
-        } catch (Exception exception) {
-            log.warn("Cannot get weather from Open-Meteo for zone {}", zoneCode, exception);
-            return emptySnapshot(zoneCode);
-        }
-    }
-
-    private WeatherSnapshot toSnapshot(String zoneCode, Map<?, ?> response) {
-        if (response == null) {
-            return emptySnapshot(zoneCode);
-        }
-
-        Map<?, ?> current = asMap(response.get("current"));
-        Map<?, ?> daily = asMap(response.get("daily"));
-        Double currentTemperature = asDouble(current.get("temperature_2m"));
-        Double totalRainfallMm = sumNextTwoDays(daily.get("precipitation_sum"));
+        Double totalRainfallMm = weather.expectedRainMm48h();
         Boolean rainExpectedNext48h = totalRainfallMm == null ? null : totalRainfallMm > 0;
 
-        return new WeatherSnapshot(currentTemperature, rainExpectedNext48h, totalRainfallMm, zoneCode);
-    }
-
-    private Double sumNextTwoDays(Object precipitationValues) {
-        if (!(precipitationValues instanceof List<?> values)) {
-            return null;
-        }
-
-        double total = 0;
-        int days = Math.min(values.size(), 2);
-        for (int index = 0; index < days; index++) {
-            Double value = asDouble(values.get(index));
-            if (value == null) {
-                return null;
-            }
-            total += value;
-        }
-        return total;
-    }
-
-    private Map<?, ?> asMap(Object value) {
-        return value instanceof Map<?, ?> map ? map : Map.of();
-    }
-
-    private Double asDouble(Object value) {
-        return value instanceof Number number ? number.doubleValue() : null;
+        return new WeatherSnapshot(weather.temperature(), rainExpectedNext48h, totalRainfallMm, zoneCode);
     }
 
     private WeatherSnapshot emptySnapshot(String zoneCode) {
