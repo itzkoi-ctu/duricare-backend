@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ctu.project.DuriCare.device.entity.Alert;
 import ctu.project.DuriCare.device.entity.Sensor;
@@ -19,22 +20,34 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class HardAlertRuleEngine {
     private final TreeRepository treeRepository;
     private final AlertRepository alertRepository;
     private final NotificationSender notificationSender;
-
-    private static final double TEMP_MIN = 24, TEMP_MAX = 30;
-    private static final double AIR_HUM_MIN = 75, AIR_HUM_MAX = 85;
+    private final ThresholdPolicy thresholdPolicy;
 
     public void check(Sensor sensor, SensorReading reading) {
+        if (sensor == null || reading == null || sensor.getZone() == null) {
+            return;
+        }
+
         Zone zone = sensor.getZone();
-        double value = reading.getValue();
+        Double value = reading.getValue();
+
+        if (sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
+            raiseAlertIfNotPresent(zone, "SENSOR_FAULT", "WARNING",
+                    "Cảm biến " + (sensor.getType() != null ? sensor.getType() : "UNKNOWN")
+                            + " ghi nhận giá trị không hợp lệ: " + value);
+            return;
+        }
+
+        resolveOpenHardAlerts(zone, "SENSOR_FAULT");
 
         switch (sensor.getType()) {
             case SOIL_MOISTURE -> checkSoilMoisture(zone, value);
-            case TEMPERATURE -> checkRange(zone, "TEMPERATURE", value, TEMP_MIN, TEMP_MAX, "Nhiệt độ");
-            case HUMIDITY -> checkRange(zone, "AIR_HUMIDITY", value, AIR_HUM_MIN, AIR_HUM_MAX, "Độ ẩm không khí");
+            case TEMPERATURE -> checkTemperature(zone, value);
+            case HUMIDITY -> checkHumidity(zone, value);
         }
     }
 
@@ -44,30 +57,55 @@ public class HardAlertRuleEngine {
             return;
 
         GrowthStage stage = trees.get(0).getGrowthStage();
-        SoilThresholdRule rule = SoilThresholdTable.get(stage);
+        SoilThresholdRule rule = thresholdPolicy.getSoilMoistureThreshold(stage);
 
         if (rule == null)
             return;
 
         if (value < rule.minPercent()) {
-            raiseAlert(zone, "SOIL_TOO_DRY", "WARNING", "Độ ẩm đất " + value + " % dưới ngưỡng " + rule.minPercent()
-                    + "% (giai đoạn " + stage + ") - cần tưới");
+            resolveOpenHardAlerts(zone, "SOIL_TOO_WET");
+            raiseAlertIfNotPresent(zone, "SOIL_TOO_DRY", "WARNING",
+                    "Độ ẩm đất " + value + " % dưới ngưỡng " + rule.minPercent()
+                            + "% (giai đoạn " + stage + ") - cần tưới");
+        } else if (value > rule.maxPercent()) {
+            resolveOpenHardAlerts(zone, "SOIL_TOO_DRY");
+            raiseAlertIfNotPresent(zone, "SOIL_TOO_WET", "WARNING",
+                    "Độ ẩm đất " + value + " % vượt ngưỡng " + rule.maxPercent()
+                            + "% (giai đoạn " + stage + ") - kiểm tra hệ thống thoát nước");
+        } else {
+            resolveOpenHardAlerts(zone, "SOIL_TOO_DRY");
+            resolveOpenHardAlerts(zone, "SOIL_TOO_WET");
         }
-        if (value > rule.maxPercent()) {
-            raiseAlert(zone, "SOIL_TOO_WET", "WARNING", "Độ ẩm đất " + value + " % vượt ngưỡng " + rule.maxPercent()
-                    + "% (giai đoạn " + stage + ") - kiểm tra hệ thống thoát nước");
-        }
-
     }
 
-    private void checkRange(Zone zone, String type, double value, double min, double max, String label) {
+    private void checkTemperature(Zone zone, double value) {
+        double min = thresholdPolicy.getTemperatureMin();
+        double max = thresholdPolicy.getTemperatureMax();
+        String type = "TEMPERATURE";
         if (value < min || value > max) {
-            raiseAlert(zone, type, "INFO",
-                    label + " " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+            raiseAlertIfNotPresent(zone, type, "INFO",
+                    "Nhiệt độ " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+        } else {
+            resolveOpenHardAlerts(zone, type);
         }
     }
 
-    private void raiseAlert(Zone zone, String type, String severity, String message) {
+    private void checkHumidity(Zone zone, double value) {
+        double min = thresholdPolicy.getAirHumidityMin();
+        double max = thresholdPolicy.getAirHumidityMax();
+        String type = "AIR_HUMIDITY";
+        if (value < min || value > max) {
+            raiseAlertIfNotPresent(zone, type, "INFO",
+                    "Độ ẩm không khí " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+        } else {
+            resolveOpenHardAlerts(zone, type);
+        }
+    }
+
+    private void raiseAlertIfNotPresent(Zone zone, String type, String severity, String message) {
+        if (alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, type)) {
+            return;
+        }
         Alert alert = new Alert();
         alert.setZone(zone);
         alert.setType(type);
@@ -78,5 +116,16 @@ public class HardAlertRuleEngine {
         alert.setResolved(false);
         alertRepository.save(alert);
         notificationSender.send("[" + zone.getCode() + "] " + message);
+    }
+
+    private void resolveOpenHardAlerts(Zone zone, String type) {
+        List<Alert> openAlerts = alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(
+                zone.getId(), AlertSource.HARD, type);
+        if (!openAlerts.isEmpty()) {
+            for (Alert alert : openAlerts) {
+                alert.setResolved(true);
+            }
+            alertRepository.saveAll(openAlerts);
+        }
     }
 }

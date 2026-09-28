@@ -2,6 +2,7 @@ package ctu.project.DuriCare.device.alert;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.Instant;
@@ -74,6 +75,34 @@ class AlertControllerTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/api/alerts").param("resolved", "invalid")).andExpect(status().isBadRequest());
         verifyNoInteractions(alerts, zones);
+    }
+
+    @Test
+    void resolveAlertSetsResolvedTrueAndReturnsAlertResponse() throws Exception {
+        Zone zone = Zone.builder().id(2L).code("ZONE-02").build();
+        Alert existingAlert = alert(zone);
+        when(alerts.findById(1L)).thenReturn(Optional.of(existingAlert));
+        when(alerts.save(any(Alert.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        mvc.perform(patch("/api/alerts/1/resolve"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.resolved").value(true))
+                .andExpect(jsonPath("$.zoneCode").value("ZONE-02"));
+
+        verify(alerts).findById(1L);
+        verify(alerts).save(argThat(Alert::isResolved));
+    }
+
+    @Test
+    void resolveAlertUnknownIdReturns404() throws Exception {
+        when(alerts.findById(999L)).thenReturn(Optional.empty());
+
+        mvc.perform(patch("/api/alerts/999/resolve"))
+                .andExpect(status().isNotFound());
+
+        verify(alerts).findById(999L);
+        verify(alerts, never()).save(any());
     }
 
     private Alert alert(Zone zone) {

@@ -31,6 +31,15 @@ public class AlertQueryService {
                 .stream().map(this::toResponse).toList();
     }
 
+    @Transactional
+    public AlertResponse resolve(Long id) {
+        Alert alert = alertRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Alert not found: " + id));
+        alert.setResolved(true);
+        Alert saved = alertRepository.save(alert);
+        return toResponse(saved);
+    }
+
     private AlertResponse toResponse(Alert alert) {
         return new AlertResponse(alert.getId(), alert.getType(), alert.getSeverity(), alert.getSource(),
                 alert.getMessage(), alert.getCreatedAt(), alert.isResolved(),
