@@ -12,6 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ResponseEntity;
+import org.springframework.ai.chat.model.ChatResponse;
+import ctu.project.DuriCare.agent.service.AgentChatService;
 
 import ctu.project.DuriCare.agent.dto.AgenticAssessment;
 import ctu.project.DuriCare.device.entity.Alert;
@@ -32,7 +35,8 @@ class AgenticAlertSchedulerTest {
     private final ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class);
     private final ChatClient.CallResponseSpec response = mock(ChatClient.CallResponseSpec.class);
     private final NotificationSender sender = mock(NotificationSender.class);
-    private final AgenticAlertScheduler scheduler = new AgenticAlertScheduler(zones, alerts, trees, client, sender);
+    private final AgentChatService service = new AgentChatService(client, mock(ChatClient.class), "gemini-test", "deepseek-flash");
+    private final AgenticAlertScheduler scheduler = new AgenticAlertScheduler(zones, alerts, trees, service, sender);
     private final Zone zone = Zone.builder().id(2L).code("ZONE-02").build();
 
     @BeforeEach
@@ -45,6 +49,8 @@ class AgenticAlertSchedulerTest {
         when(client.prompt()).thenReturn(request);
         when(request.user(anyString())).thenReturn(request);
         when(request.call()).thenReturn(response);
+        when(response.responseEntity(AgenticAssessment.class)).thenAnswer(invocation ->
+                new ResponseEntity<>(new ChatResponse(List.of()), response.entity(AgenticAssessment.class)));
     }
 
     @Test
@@ -73,10 +79,23 @@ class AgenticAlertSchedulerTest {
         assertThat(alert.getSource()).isEqualTo(AlertSource.AGENTIC);
         assertThat(alert.getType()).isEqualTo("AGENTIC_ASSESSMENT");
         assertThat(alert.getSeverity()).isEqualTo("WARNING");
+        assertThat(alert.getMessage()).isEqualTo("[modelUsed=gemini/gemini-test] Combined evidence requires attention");
         assertThat(alert.getCreatedAt()).isNotNull();
         assertThat(alert.isResolved()).isFalse();
         verify(sender).send("[ZONE-02] Combined evidence requires attention");
         verify(request).user(contains("RA_HOA"));
+    }
+
+    @Test
+    void fallbackAlertKeepsModelMetadataWithinDatabaseLimit() {
+        var fallbackService = mock(AgentChatService.class);
+        when(fallbackService.assess(anyString())).thenReturn(new AgentChatService.Result<>(
+                new AgenticAssessment(true, "WARNING", "x".repeat(1000)), "deepseek/deepseek-flash"));
+        new AgenticAlertScheduler(zones, alerts, trees, fallbackService, sender).evaluateZones();
+        var saved = ArgumentCaptor.forClass(Alert.class);
+        verify(alerts).save(saved.capture());
+        assertThat(saved.getValue().getMessage()).startsWith("[modelUsed=deepseek/deepseek-flash] ")
+                .hasSize(1000);
     }
 
     @Test

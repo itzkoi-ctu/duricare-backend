@@ -1,0 +1,140 @@
+package ctu.project.DuriCare.agent.service;
+
+import com.google.genai.errors.ApiException;
+import ctu.project.DuriCare.agent.controller.AgentTestController;
+import ctu.project.DuriCare.agent.dto.AgentAskRequest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.ai.deepseek.DeepSeekChatOptions;
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.tool.annotation.Tool;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class AgentChatServiceTest {
+    private final ChatModel gemini = mock(ChatModel.class);
+    private final ChatModel deepseek = mock(ChatModel.class);
+
+    private AgentChatService service(boolean simulate, Object... tools) {
+        when(gemini.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
+        when(deepseek.getOptions()).thenReturn(DeepSeekChatOptions.builder().build());
+        return new AgentChatService(
+                ChatClient.builder(new GeminiQuotaGuard(gemini, simulate), ObservationRegistry.NOOP,
+                        null, null, ToolCallingAdvisor.builder()).defaultTools(tools).build(),
+                ChatClient.builder(deepseek, ObservationRegistry.NOOP, null, null,
+                        ToolCallingAdvisor.builder()).defaultTools(tools).build(), "gemini-test", "deepseek-flash");
+    }
+
+    private ChatResponse answer(String text, String model) {
+        return new ChatResponse(List.of(new Generation(new AssistantMessage(text))),
+                ChatResponseMetadata.builder().model(model).build());
+    }
+
+    @Test
+    void primarySuccessIsTaggedInControllerAndNeverCallsDeepseek() {
+        when(gemini.call(any(Prompt.class))).thenReturn(answer("hello", "gemini-version"));
+        var result = new AgentTestController(service(false)).ask(new AgentAskRequest("question"));
+        assertThat(result.answer()).isEqualTo("hello");
+        assertThat(result.modelUsed()).isEqualTo("gemini/gemini-version");
+        verify(deepseek, never()).call(any(Prompt.class));
+    }
+
+    @Test
+    void wrapped429ReplaysSamePromptExactlyOnceAndTagsActualModel() {
+        when(gemini.call(any(Prompt.class))).thenThrow(new IllegalStateException(
+                new ApiException(429, "RESOURCE_EXHAUSTED", "quota")));
+        when(deepseek.call(any(Prompt.class))).thenReturn(answer("fallback", "deepseek-flash"));
+        var result = service(false).ask("same question");
+        assertThat(result.modelUsed()).isEqualTo("deepseek/deepseek-flash");
+        var primary = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        var fallback = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(gemini).call(primary.capture());
+        verify(deepseek).call(fallback.capture());
+        assertThat(fallback.getValue().getInstructions()).isEqualTo(primary.getValue().getInstructions());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 401, 403, 408, 500, 503})
+    void otherHttpErrorsNeverFallback(int code) {
+        var error = new ApiException(code, "ERROR", "429 mentioned in body is not status");
+        when(gemini.call(any(Prompt.class))).thenThrow(error);
+        assertThatThrownBy(() -> service(false).ask("question")).isSameAs(error);
+        verify(deepseek, never()).call(any(Prompt.class));
+    }
+
+    @Test
+    void timeoutNeverFallsBack() {
+        var error = new IllegalStateException("timeout 429", new java.net.SocketTimeoutException());
+        when(gemini.call(any(Prompt.class))).thenThrow(error);
+        assertThatThrownBy(() -> service(false).ask("question")).isSameAs(error);
+        verify(deepseek, never()).call(any(Prompt.class));
+    }
+
+    @Test
+    void simulationSkipsGeminiAndFallbackFailureIsNotRetried() {
+        var error = new ApiException(429, "RESOURCE_EXHAUSTED", "DeepSeek quota");
+        when(deepseek.call(any(Prompt.class))).thenThrow(error);
+        assertThatThrownBy(() -> service(true).ask("question")).isSameAs(error);
+        verify(gemini, never()).call(any(Prompt.class));
+        verify(deepseek).call(any(Prompt.class));
+    }
+
+    @Test
+    void structuredFallbackUsesSameSchemaAndMalformedOutputDoesNotFallback() {
+        when(gemini.call(any(Prompt.class))).thenThrow(new ApiException(429, "RESOURCE_EXHAUSTED", "quota"));
+        when(deepseek.call(any(Prompt.class))).thenReturn(answer(
+                "{\"needsAlert\":true,\"severity\":\"WARNING\",\"explanation\":\"Issue\"}", "deepseek-flash"));
+        var result = service(false).assess("assess zone");
+        assertThat(result.value().needsAlert()).isTrue();
+        assertThat(result.modelUsed()).isEqualTo("deepseek/deepseek-flash");
+        var primary = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        var fallback = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(gemini).call(primary.capture());
+        verify(deepseek).call(fallback.capture());
+        assertThat(fallback.getValue().getInstructions()).isEqualTo(primary.getValue().getInstructions());
+
+        reset(gemini, deepseek);
+        when(gemini.call(any(Prompt.class))).thenReturn(answer("malformed JSON", "gemini-test"));
+        assertThatThrownBy(() -> service(false).assess("assess zone")).isInstanceOf(RuntimeException.class);
+        verify(deepseek, never()).call(any(Prompt.class));
+    }
+
+    public static class FailingTool {
+        int calls;
+        @Tool(description = "A tool whose upstream embedding service is rate limited")
+        public String searchKnowledge() {
+            calls++;
+            throw new ApiException(429, "RESOURCE_EXHAUSTED", "embedding quota");
+        }
+    }
+
+    @Test
+    void tool429DoesNotTriggerChatFallback() {
+        var message = AssistantMessage.builder().content("").toolCalls(List.of(
+                new AssistantMessage.ToolCall("id", "function", "searchKnowledge", "{}"))).build();
+        when(gemini.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(message))),
+                answer("Tool failed", "gemini-test"));
+        var tool = new FailingTool();
+        try {
+            service(false, tool).ask("question");
+        } catch (RuntimeException expected) {
+            assertThat(expected).isNotInstanceOf(GeminiQuotaGuard.ChatQuotaExceeded.class);
+        }
+        assertThat(tool.calls).isEqualTo(1);
+        verify(deepseek, never()).call(any(Prompt.class));
+    }
+}

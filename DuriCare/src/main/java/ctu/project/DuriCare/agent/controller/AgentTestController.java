@@ -4,7 +4,7 @@ import ctu.project.DuriCare.agent.dto.AgentAskRequest;
 import ctu.project.DuriCare.agent.dto.AgentAskResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
+import ctu.project.DuriCare.agent.service.AgentChatService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,14 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Slf4j
 public class AgentTestController {
-    private final ChatClient chatClient;
+    private final AgentChatService agentChatService;
 
     @PostMapping("/ask")
     public AgentAskResponse ask(@RequestBody AgentAskRequest request) {
-        String answer = chatClient.prompt()
-                .user(request.question())
-                .call()
-                .content();
-        return new AgentAskResponse(answer);
+        var result = agentChatService.ask(request.question());
+        return new AgentAskResponse(result.value(), result.modelUsed());
     }
 }

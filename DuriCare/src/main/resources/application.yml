@@ -4,6 +4,9 @@ server:
 agentic-alert:
   interval-ms: ${AGENTIC_ALERT_INTERVAL_MS:14400000}
 
+agent:
+  force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}
+
 overview:
   stale-after-minutes: ${OVERVIEW_STALE_AFTER_MINUTES:60}
   plausible:
@@ -32,7 +35,7 @@ spring:
       genai:
         api-key: ${GEMINI_API_KEY}
         chat:
-          model: gemini-3.8-flash
+          model: gemini-3.1-flash-lite
           temperature: 0.2
         embedding:
           api-key: ${GEMINI_API_KEY}
@@ -40,6 +43,15 @@ spring:
             model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
             dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:3072}
             task-type: RETRIEVAL_DOCUMENT
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        options:
+          model: deepseek-flash
+          temperature: 0.0
+          thinking:
+            type: disabled
+          # Omit reasoning-effort: thinking is explicitly disabled, never request high.
     vectorstore:
       qdrant:
         host: ${QDRANT_HOST:localhost}

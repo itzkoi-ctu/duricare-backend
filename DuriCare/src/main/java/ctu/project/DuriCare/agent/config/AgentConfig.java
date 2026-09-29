@@ -1,8 +1,21 @@
 package ctu.project.DuriCare.agent.config;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
+import org.springframework.ai.chat.model.ChatModel;
+import io.micrometer.observation.ObservationRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ai.google.genai.GoogleGenAiChatModel;
+import org.springframework.ai.deepseek.DeepSeekChatModel;
+import org.springframework.ai.deepseek.api.DeepSeekApi;
+import org.springframework.ai.deepseek.api.DeepSeekApi.ChatCompletionRequest.Thinking;
+import org.springframework.ai.model.deepseek.autoconfigure.DeepSeekChatProperties;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryTemplate;
+import ctu.project.DuriCare.agent.service.GeminiQuotaGuard;
 import ctu.project.DuriCare.agent.tool.AlertTool;
 import ctu.project.DuriCare.agent.tool.CareHistoryTool;
 import ctu.project.DuriCare.agent.tool.KnowledgeSearchTool;
@@ -10,9 +23,46 @@ import ctu.project.DuriCare.agent.tool.SensorDataTool;
 import ctu.project.DuriCare.agent.tool.WeatherTool;
 
 @Configuration
+@EnableConfigurationProperties(DeepSeekChatProperties.class)
 public class AgentConfig {
     @Bean
-    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, SensorDataTool sensorDataTool,
+    public ChatClient chatClient(GoogleGenAiChatModel model,
+            @Value("${agent.force-gemini-429:false}") boolean force429, SensorDataTool sensorDataTool,
+            WeatherTool weatherTool, KnowledgeSearchTool knowledgeSearchTool,
+            CareHistoryTool careHistoryTool, AlertTool alertTool) {
+        return configuredClient(clientBuilder(new GeminiQuotaGuard(model, force429)),
+                sensorDataTool, weatherTool, knowledgeSearchTool, careHistoryTool, alertTool);
+    }
+
+    @Bean
+    public ChatClient deepSeekChatClient(DeepSeekChatProperties properties,
+            @Value("${spring.ai.deepseek.api-key}") String apiKey,
+            SensorDataTool sensorDataTool, WeatherTool weatherTool, KnowledgeSearchTool knowledgeSearchTool,
+            CareHistoryTool careHistoryTool, AlertTool alertTool) {
+        var model = deepSeekModel(properties, DeepSeekApi.builder().apiKey(apiKey).build());
+        return configuredClient(clientBuilder(model), sensorDataTool, weatherTool,
+                knowledgeSearchTool, careHistoryTool, alertTool);
+    }
+
+    static DeepSeekChatModel deepSeekModel(DeepSeekChatProperties properties, DeepSeekApi api) {
+        var options = properties.toOptions();
+        // Fail closed if external configuration attempts to enable expensive reasoning.
+        if (!Thinking.DISABLED.equals(options.getThinking()) || options.getReasoningEffort() != null) {
+            throw new IllegalStateException("DeepSeek requires thinking.type=disabled and reasoning-effort unset");
+        }
+        // Keep spring.ai.model.chat=google-genai: construct only the fallback chat model here.
+        return DeepSeekChatModel.builder()
+                .deepSeekApi(api)
+                .options(options)
+                .retryTemplate(new RetryTemplate(RetryPolicy.withMaxRetries(0)))
+                .build();
+    }
+
+    private ChatClient.Builder clientBuilder(ChatModel model) {
+        return ChatClient.builder(model, ObservationRegistry.NOOP, null, null, ToolCallingAdvisor.builder());
+    }
+
+    private ChatClient configuredClient(ChatClient.Builder chatClientBuilder, SensorDataTool sensorDataTool,
             WeatherTool weatherTool, KnowledgeSearchTool knowledgeSearchTool,
             CareHistoryTool careHistoryTool, AlertTool alertTool) {
         return chatClientBuilder

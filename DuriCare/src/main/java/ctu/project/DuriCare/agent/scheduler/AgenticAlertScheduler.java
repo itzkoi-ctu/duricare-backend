@@ -3,7 +3,7 @@ package ctu.project.DuriCare.agent.scheduler;
 import java.time.Instant;
 import java.util.List;
 
-import org.springframework.ai.chat.client.ChatClient;
+import ctu.project.DuriCare.agent.service.AgentChatService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +26,7 @@ public class AgenticAlertScheduler {
     private final ZoneRepository zoneRepository;
     private final AlertRepository alertRepository;
     private final TreeRepository treeRepository;
-    private final ChatClient chatClient;
+    private final AgentChatService agentChatService;
     private final NotificationSender notificationSender;
 
     @Scheduled(fixedRateString = "${agentic-alert.interval-ms:14400000}")
@@ -81,7 +81,8 @@ public class AgenticAlertScheduler {
                 evidence is insufficient; severity may be null. This is an unattended assessment.
                 """.formatted(zone.getCode(), Instant.now(), stage);
 
-        AgenticAssessment assessment = chatClient.prompt().user(prompt).call().entity(AgenticAssessment.class);
+        var result = agentChatService.assess(prompt);
+        AgenticAssessment assessment = result.value();
         if (assessment == null) {
             throw new IllegalStateException("LLM returned no structured assessment");
         }
@@ -104,7 +105,10 @@ public class AgenticAlertScheduler {
         alert.setType("AGENTIC_ASSESSMENT");
         alert.setSeverity(assessment.severity());
         alert.setSource(AlertSource.AGENTIC);
-        alert.setMessage(assessment.explanation());
+        String metadata = "[modelUsed=" + result.modelUsed() + "] ";
+        // Alert.message is limited to 1000 characters; preserve provenance even at the limit.
+        alert.setMessage(metadata + assessment.explanation().substring(0,
+                Math.min(assessment.explanation().length(), 1000 - metadata.length())));
         alert.setCreatedAt(Instant.now());
         alert.setResolved(false);
         alertRepository.save(alert);
