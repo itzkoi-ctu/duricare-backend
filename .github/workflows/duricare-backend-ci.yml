@@ -32,5 +32,5 @@ jobs:
           ls -la DuriCare
 
       - name: Build and run test backend
-        working-directory: DuraCare
+        working-directory: DuriCare
         run: bash ./mvnw --batch-mode "-Dtest=!DuriCareApplicationTests" verify
