@@ -1,10 +1,21 @@
-name: Backend Deploy
+name: DuriCare Backend Deploy
 
 on:
   workflow_dispatch:
+   inputs:
+     ci_run_id:
+       description: 'Run ID of Backend CI successfull turn'
+       required: true
+       type: string
+     artifact_name:
+       description: "Artiface JAR name of this CI"
+       required: true
+       type: string
+       
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   check-ssh:
@@ -12,6 +23,20 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Download JAR from CI
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.ci_run_id }}
+          name: ${{ inputs.artifact_name }}
+          path: package
+
+      - name: Check JAR downloaded
+        run: |
+          test -s package/DuriCare-0.0.1-SNAPSHOT.jar
+          ls -lh package/DuriCare-0.0.1-SNAPSHOT.jar
+          sha256sum package/DuriCare-0.0.1-SNAPSHOT.jar
+        
       - name: Prepare SSH
         env:
           SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
