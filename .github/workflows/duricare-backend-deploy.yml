@@ -23,6 +23,52 @@ jobs:
     timeout-minutes: 15
 
     steps:
+
+      - name: Confirm the build has passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          run_id = os.environ["CI_RUN_ID"]
+          if not run_id.isdigit():
+              raise SystemExit("CI Run ID phải là số")
+
+          repository = os.environ["REPOSITORY"]
+          url = f"https://api.github.com/repos/{repository}/actions/runs/{run_id}"
+
+          request = urllib.request.Request(url, headers={
+              "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              "Accept": "application/vnd.github+json",
+          })
+
+          with urllib.request.urlopen(request, timeout=30) as response:
+              run = json.load(response)
+
+          checks = {
+              "CI completed": run["status"] == "completed",
+              "CI success": run["conclusion"] == "success",
+              "Branch main": run["head_branch"] == "main",
+              "Event push": run["event"] == "push",
+              "The right workflow CI": run["path"] == ".github/workflows/backend-ci.yml",
+              "Artifact matched commit": os.environ["ARTIFACT_NAME"]
+                  == "duricare-backend-" + run["head_sha"],
+          }
+
+          for label, passed in checks.items():
+              print(f"{label}: {'OK' if passed else 'FAIL'}")
+
+          if not all(checks.values()):
+              raise SystemExit("STOP: The build does not meet the deployment condition")
+
+          print("Commit is allowed to deploy:", run["head_sha"])
+          PY
       - name: Download JAR from CI
         uses: actions/download-artifact@v4
         with:
@@ -143,3 +189,7 @@ jobs:
       - name: Remove key from runner
         if: always()
         run: rm -f ~/.ssh/deploy_key
+concurrency:
+  group: oracle-backend-deploy
+  cancel-in-progress: false
+  
