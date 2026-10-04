@@ -30,3 +30,7 @@ jobs:
           java -version
           ls -la
           ls -la DuriCare
+
+      - name: Build and run test backend
+        working-directory: DuraCare
+        run: bash ./mvnw --batch-mode "-Dtest=!DuriCareApplicationTests" verify
