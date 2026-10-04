@@ -34,3 +34,11 @@ jobs:
       - name: Build and run test backend
         working-directory: DuriCare
         run: bash ./mvnw --batch-mode "-Dtest=!DuriCareApplicationTests" verify
+
+      - name: Save JAR backend
+        uses: actions/upload-artifact@v4
+        with:
+          name: duricare-backend-${{ github.sha }}
+          path: DuriCare/target/DuriCare-0.0.0-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 7
