@@ -60,6 +60,38 @@ jobs:
             -o ConnectTimeout=15 \
             "$ORACLE_USER@$ORACLE_HOST" \
             'whoami && sudo -n docker ps'
+      - name: Transfer JAR to Oracle
+        env:
+          ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+          ORACLE_USER: ${{ secrets.ORACLE_USER }}
+        run: |
+          SSH_OPTIONS=(
+            -i "$HOME/.ssh/deploy_key"
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+            -o ConnectTimeout=15
+          )
+
+          RELEASE_DIR="/opt/duricare/releases/$GITHUB_RUN_ID"
+
+          ssh "${SSH_OPTIONS[@]}" "$ORACLE_USER@$ORACLE_HOST" \
+            "mkdir -p '$RELEASE_DIR'"
+
+          scp "${SSH_OPTIONS[@]}" \
+            package/DuriCare-0.0.1-SNAPSHOT.jar \
+            "$ORACLE_USER@$ORACLE_HOST:$RELEASE_DIR/app.jar"
+
+          LOCAL_SHA=$(sha256sum package/DuriCare-0.0.1-SNAPSHOT.jar | awk '{print $1}')
+
+          REMOTE_SHA=$(ssh "${SSH_OPTIONS[@]}" "$ORACLE_USER@$ORACLE_HOST" \
+            "sha256sum '$RELEASE_DIR/app.jar'" | awk '{print $1}')
+
+          test "$LOCAL_SHA" = "$REMOTE_SHA"
+
+          echo "Upload successfully, checksum matched: $REMOTE_SHA"
+          echo "Release folder: $RELEASE_DIR"
+      
 
       - name: Remove key from runner
         if: always()
