@@ -20,7 +20,7 @@ permissions:
 jobs:
   check-ssh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
 
@@ -185,6 +185,91 @@ jobs:
           sudo -n docker ps \
             --filter name=duricare-backend-1
           REMOTE
+
+      - name: Deploy and auto rollback if the deployment failed
+        env:
+          ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+          ORACLE_USER: ${{ secrets.ORACLE_USER }}
+        run: |
+          ssh \
+            -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "$ORACLE_USER@$ORACLE_HOST" \
+            bash -s -- "$GITHUB_RUN_ID" <<'REMOTE'
+          set -euo pipefail
+
+          RELEASE_ID="$1"
+          APP_DIR="/opt/duricare/duricare-backend/DuriCare"
+          RELEASE_DIR="/opt/duricare/releases/$RELEASE_ID"
+          NEW_IMAGE="duricare-backend:release-$RELEASE_ID"
+          OLD_IMAGE="duricare-backend:rollback-$RELEASE_ID"
+
+          # Keep the running image right before replacing the container.
+          CURRENT_IMAGE=$(sudo -n docker inspect \
+            --format '{{.Image}}' duricare-backend-1)
+          sudo -n docker tag "$CURRENT_IMAGE" "$OLD_IMAGE"
+
+          cat > "$RELEASE_DIR/compose.image.yml" <<'YAML'
+          services:
+            backend:
+              image: ${DEPLOY_IMAGE:?DEPLOY_IMAGE is required}
+              pull_policy: never
+          YAML
+
+          apply_image() {
+            sudo -n env DEPLOY_IMAGE="$1" docker compose \
+              --project-name duricare \
+              --env-file "$APP_DIR/.env.production" \
+              -f "$APP_DIR/compose.backend.yml" \
+              -f "$RELEASE_DIR/compose.image.yml" \
+              up -d --no-build --pull never backend
+          }
+
+          wait_ready() {
+            local deadline=$((SECONDS + 240))
+
+            while (( SECONDS < deadline )); do
+              local csrf_code overview_code
+
+              csrf_code=$(curl --max-time 5 -s -o /dev/null \
+                -w '%{http_code}' \
+                http://127.0.0.1:8386/api/auth/csrf) || csrf_code=000
+
+              overview_code=$(curl --max-time 5 -s -o /dev/null \
+                -w '%{http_code}' \
+                http://127.0.0.1:8386/api/overview) || overview_code=000
+
+              if [[ "$csrf_code" == 200 && "$overview_code" == 401 ]]; then
+                return 0
+              fi
+
+              sleep 5
+            done
+
+            return 1
+          }
+
+          if apply_image "$NEW_IMAGE" && wait_ready; then
+            echo "DEPLOY SUCCESS: $NEW_IMAGE"
+            echo "Rollback image: $OLD_IMAGE"
+          else
+            echo "Deploy failed, Restoring the previous image..."
+
+            if apply_image "$OLD_IMAGE" && wait_ready; then
+              echo "ROLLBACK SUCCESS: $OLD_IMAGE"
+            else
+              echo "ROLLBACK FAILED: Check VPS directly"
+            fi
+
+            exit 1
+          fi
+
+          sudo -n docker ps --filter name=duricare-backend-1
+          REMOTE
+
 
       - name: Remove key from runner
         if: always()
