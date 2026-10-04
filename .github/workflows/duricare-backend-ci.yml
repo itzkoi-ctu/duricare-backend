@@ -24,6 +24,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: maven
+          cache-dependency-path: DuriCare/pom.xml
 
       - name: Environment checking
         run: |
@@ -42,3 +44,4 @@ jobs:
           path: DuriCare/target/DuriCare-0.0.1-SNAPSHOT.jar
           if-no-files-found: error
           retention-days: 7
+    
