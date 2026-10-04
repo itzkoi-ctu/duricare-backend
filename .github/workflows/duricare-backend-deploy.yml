@@ -20,7 +20,7 @@ permissions:
 jobs:
   check-ssh:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
 
     steps:
       - name: Download JAR from CI
@@ -60,6 +60,9 @@ jobs:
             -o ConnectTimeout=15 \
             "$ORACLE_USER@$ORACLE_HOST" \
             'whoami && sudo -n docker ps'
+
+
+            
       - name: Transfer JAR to Oracle
         env:
           ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
@@ -91,7 +94,51 @@ jobs:
 
           echo "Upload successfully, checksum matched: $REMOTE_SHA"
           echo "Release folder: $RELEASE_DIR"
-      
+
+
+      - name: Build the new image and backup the previous image
+        env:
+          ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+          ORACLE_USER: ${{ secrets.ORACLE_USER }}
+        run: |
+          ssh \
+            -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "$ORACLE_USER@$ORACLE_HOST" \
+            bash -s -- "$GITHUB_RUN_ID" <<'REMOTE'
+          set -euo pipefail
+
+          RELEASE_ID="$1"
+          RELEASE_DIR="/opt/duricare/releases/$RELEASE_ID"
+          APP_DIR="/opt/duricare/duricare-backend/DuriCare"
+
+          OLD_IMAGE=$(sudo -n docker inspect \
+            --format '{{.Image}}' duricare-backend-1)
+
+          sudo -n docker tag "$OLD_IMAGE" \
+            "duricare-backend:rollback-$RELEASE_ID"
+
+          mkdir -p "$RELEASE_DIR/target"
+
+          cp "$RELEASE_DIR/app.jar" \
+            "$RELEASE_DIR/target/DuriCare-0.0.1-SNAPSHOT.jar"
+
+          cp "$APP_DIR/Dockerfile" "$RELEASE_DIR/Dockerfile"
+          cp "$APP_DIR/.dockerignore" "$RELEASE_DIR/.dockerignore"
+
+          sudo -n docker build \
+            -t "duricare-backend:release-$RELEASE_ID" \
+            "$RELEASE_DIR"
+
+          echo "New image: duricare-backend:release-$RELEASE_ID"
+          echo "Image rollback: duricare-backend:rollback-$RELEASE_ID"
+
+          sudo -n docker ps \
+            --filter name=duricare-backend-1
+          REMOTE
 
       - name: Remove key from runner
         if: always()
