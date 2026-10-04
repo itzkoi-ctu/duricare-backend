@@ -1,0 +1,9 @@
+2026-10-02T11:03:50.824+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=zoneA farmId=1 systemInvocation=true
+2026-10-02T11:03:51.027+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=zoneA farmId=1
+2026-10-02T11:03:51.027+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=ZONE-02 farmId=3 systemInvocation=true
+2026-10-02T11:03:51.237+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=ZONE-02 farmId=3
+2026-10-02T11:03:51.237+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=ZONE-01 farmId=3 systemInvocation=true
+2026-10-02T11:03:51.343+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=ZONE-01 farmId=3
+2026-10-02T11:03:51.343+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=AUTH-B3-OTHER-20261002 farmId=3 systemInvocation=true
+2026-10-02T11:04:00.206+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Created agentic alert for zone AUTH-B3-OTHER-20261002 severity=WARNING: Dựa trên dữ liệu cảm biến mới nhất, độ ẩm đất tại khu vực AUTH-B3-OTHER-20261002 là 88.625%, nhiệt độ 19.125°C và độ ẩm không khí 42.375%. Theo tài liệu kỹ thuậ
+2026-10-02T11:04:01.193+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=AUTH-B3-OTHER-20261002 farmId=3

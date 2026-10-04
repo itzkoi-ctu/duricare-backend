@@ -1,0 +1,4 @@
+2026-10-02T11:02:27.776+07:00  WARN 25116 --- [durian-farm-backend] [io-6767-exec-10] c.p.DuriCare.auth.CurrentUserContext     : AI tool access denied tool=getSensorData zoneCode=AUTH-B3-OTHER-20261002
+2026-10-02T11:02:36.610+07:00  INFO 25116 --- [durian-farm-backend] [io-6767-exec-10] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite
+2026-10-02T11:02:42.040+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-1] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite
+2026-10-02T11:03:59.850+07:00  INFO 25116 --- [durian-farm-backend] [nio-6767-exec-5] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite

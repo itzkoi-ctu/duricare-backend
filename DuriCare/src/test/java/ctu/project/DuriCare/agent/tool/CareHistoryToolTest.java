@@ -20,7 +20,7 @@ import ctu.project.DuriCare.device.repository.ZoneRepository;
 class CareHistoryToolTest {
     private final ZoneRepository zoneRepository = mock(ZoneRepository.class);
     private final CareLogRepository careLogRepository = mock(CareLogRepository.class);
-    private final CareHistoryTool tool = new CareHistoryTool(zoneRepository, careLogRepository);
+    private final CareHistoryTool tool = new CareHistoryTool(zoneRepository, careLogRepository, ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
 
     @Test
     void preservesNewestFirstOrderAndMapsPerformerWithRequestedLimit() {

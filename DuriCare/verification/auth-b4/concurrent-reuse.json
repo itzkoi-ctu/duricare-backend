@@ -1,0 +1,26 @@
+{
+  "database": {
+    "stage": "concurrent-reuse",
+    "token1": {
+      "id": 14,
+      "userId": 1,
+      "familyId": "188464f2-0091-43bd-8464-eaec27033978",
+      "revoked": true,
+      "expiresAt": "2026-11-01T04:45:42.642963Z",
+      "hashOnly": true
+    },
+    "token2": {
+      "id": 15,
+      "userId": 1,
+      "familyId": "188464f2-0091-43bd-8464-eaec27033978",
+      "revoked": true,
+      "expiresAt": "2026-11-01T04:45:42.642963Z",
+      "hashOnly": true
+    },
+    "sameFamily": true
+  },
+  "statuses": [
+    200,
+    401
+  ]
+}

@@ -1,0 +1,46 @@
+package ctu.project.DuriCare.agent.service;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import ctu.project.DuriCare.agent.config.DuriCareToolRegistry;
+import ctu.project.DuriCare.agent.tool.SensorSnapshot;
+import ctu.project.DuriCare.device.alert.SoilThresholdTable;
+import ctu.project.DuriCare.device.enums.GrowthStage;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AssessmentEvidenceService {
+    private final DuriCareToolRegistry tools;
+    private final ObjectMapper mapper;
+
+    public record Evidence(SensorSnapshot sensors, String promptContext) {}
+
+
+    public Evidence collect(String zoneCode, GrowthStage stage) {
+        var alerts = tools.getAlerts().getAlerts(zoneCode);
+        var sensors = tools.getSensors().getSensorData(zoneCode);
+        String query = "Ngưỡng độ ẩm đất sầu riêng giai đoạn "
+                + (stage == null ? "chưa xác định" : stage.name() + " (" + stage.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + ")");
+        List<String> knowledge = tools.getKnowledge().searchKnowledge(query);
+        var weather = tools.getWeather().getWeather(zoneCode);
+        var history = tools.getHistory().getCareHistory(zoneCode, null);
+        var range = stage == null ? null : SoilThresholdTable.get(stage);
+        var evidence = new LinkedHashMap<String, Object>();
+        evidence.put("zoneCode", zoneCode);
+        evidence.put("growthStageFromDatabase", stage);
+        evidence.put("getAlerts", alerts);
+        evidence.put("getSensorDataLatestStoredValues", sensors);
+        evidence.put("searchKnowledgeQuery", query);
+        evidence.put("searchKnowledge", knowledge);
+        evidence.put("SoilThresholdTableCrossCheck", range);
+        evidence.put("getWeather", weather);
+        evidence.put("getCareHistory", history);
+        log.info("Agent evidence zone={} sensors={} soilThreshold={} knowledgePassages={}", zoneCode, sensors, range, knowledge);
+        return new Evidence(sensors, mapper.writeValueAsString(evidence));
+    }
+}

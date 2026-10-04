@@ -1,0 +1,4 @@
+2026-09-30T15:35:41.526+07:00  INFO 21232 --- [durian-farm-backend] [nio-6767-exec-3] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite
+2026-09-30T15:35:42.006+07:00  INFO 21232 --- [durian-farm-backend] [nio-6767-exec-3] c.p.D.a.scheduler.AgenticAlertScheduler  : Created agentic alert for zone zoneA severity=WARNING: Dữ liệu cảm biến hiện tại cho zoneA: độ ẩm đất là 35%, nhiệt độ 28°C, độ ẩm không khí 75%. Dựa trên cơ sở dữ liệu nông học cho giai đoạn RA_HOA, ngưỡng độ ẩm đấ
+2026-09-30T15:35:54.094+07:00  INFO 21232 --- [durian-farm-backend] [nio-6767-exec-3] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite
+2026-09-30T15:36:01.885+07:00  INFO 21232 --- [durian-farm-backend] [nio-6767-exec-3] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite

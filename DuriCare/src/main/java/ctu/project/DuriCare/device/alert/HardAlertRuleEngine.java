@@ -15,6 +15,7 @@ import ctu.project.DuriCare.device.enums.AlertSource;
 import ctu.project.DuriCare.device.enums.GrowthStage;
 import ctu.project.DuriCare.device.repository.AlertRepository;
 import ctu.project.DuriCare.device.repository.TreeRepository;
+import ctu.project.DuriCare.device.repository.ZoneRepository;
 import ctu.project.DuriCare.notification.NotificationSender;
 import lombok.RequiredArgsConstructor;
 
@@ -26,13 +27,17 @@ public class HardAlertRuleEngine {
     private final AlertRepository alertRepository;
     private final NotificationSender notificationSender;
     private final ThresholdPolicy thresholdPolicy;
+    private final ZoneRepository zoneRepository;
 
     public void check(Sensor sensor, SensorReading reading) {
         if (sensor == null || reading == null || sensor.getZone() == null) {
             return;
         }
 
-        Zone zone = sensor.getZone();
+        // Serialize the existence check, insert and recovery for this zone across workers.
+        // Lock the parent row: locking alert rows alone cannot protect an empty result.
+        Zone zone = zoneRepository.findByIdForUpdate(sensor.getZone().getId())
+                .orElseThrow(() -> new IllegalStateException("Sensor zone no longer exists"));
         Double value = reading.getValue();
 
         if (sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
@@ -103,7 +108,10 @@ public class HardAlertRuleEngine {
     }
 
     private void raiseAlertIfNotPresent(Zone zone, String type, String severity, String message) {
-        if (alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, type)) {
+        // check() holds the zone lock until this transaction commits.
+        List<Alert> existing = alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(
+                zone.getId(), AlertSource.HARD, type);
+        if (!existing.isEmpty()) {
             return;
         }
         Alert alert = new Alert();

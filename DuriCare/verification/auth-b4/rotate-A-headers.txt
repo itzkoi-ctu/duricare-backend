@@ -1,0 +1,2 @@
+HTTP/1.1 200 
+Set-Cookie: refreshToken=<redacted>; Path=/api/auth; Max-Age=2591994; Expires=Sun, 01 Nov 2026 04:40:59 GMT; HttpOnly; SameSite=Lax

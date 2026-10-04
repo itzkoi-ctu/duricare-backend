@@ -10,7 +10,7 @@ public interface ICareLogService {
 
     CareLogResponse getById(Long id);
 
-    List<CareLogResponse> getAll();
+    List<CareLogResponse> getAll(String zoneCode);
 
     CareLogResponse update(Long id, CareLogRequest request);
 

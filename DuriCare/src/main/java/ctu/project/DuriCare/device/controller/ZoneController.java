@@ -19,12 +19,15 @@ import ctu.project.DuriCare.device.service.IZoneService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
 @RequestMapping("/api/zones")
 @RequiredArgsConstructor
 public class ZoneController {
     private final IZoneService zoneService;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public ZoneResponse create(@RequestBody ZoneRequest request) {
         return zoneService.create(request);
@@ -32,20 +35,31 @@ public class ZoneController {
 
     @GetMapping("/{id}")
     public ZoneResponse getById(@PathVariable Long id) {
+        currentUser.assertZoneIdAccess(id);
         return zoneService.getById(id);
     }
 
     @GetMapping
     public List<ZoneResponse> getAll() {
+        Long farmId = currentUser.listFarmId();
+        if (farmId != null) currentUser.assertFarmAccess(farmId);
         return zoneService.getAll();
     }
 
+    @GetMapping("/by-code/{zoneCode}")
+    public ZoneResponse getByCode(@PathVariable String zoneCode) {
+        currentUser.assertZoneAccess(zoneCode);
+        return zoneService.getByCode(zoneCode);
+    }
+
     @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     public ZoneResponse update(@PathVariable Long id, @RequestBody ZoneRequest request) {
         return zoneService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         zoneService.delete(id);

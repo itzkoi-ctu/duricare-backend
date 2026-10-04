@@ -9,6 +9,7 @@ public interface IZoneService {
     ZoneResponse create(ZoneRequest request);
 
     ZoneResponse getById(Long id);
+    ZoneResponse getByCode(String code);
 
     List<ZoneResponse> getAll();
 

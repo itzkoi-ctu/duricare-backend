@@ -1,0 +1,23 @@
+{
+  "overviewWithoutBearer": 401,
+  "csrfBootstrap": 200,
+  "login": 200,
+  "refreshWithCsrf": 200,
+  "newAccessTokenReturned": true,
+  "refreshWithoutCsrf": 403,
+  "meWithoutBearer": 401,
+  "meWithBearer": 200,
+  "logoutWithoutBearer": 401,
+  "logout": 204,
+  "refreshOldCookieAfterLogout": 401,
+  "loginUser": {
+    "email": "auth-b1-admin-20261001@example.invalid",
+    "role": "ADMIN",
+    "farmId": null
+  },
+  "refreshCookieSet": true,
+  "csrfCookieSetAtBootstrap": true,
+  "csrfCookieSetAtLogin": false,
+  "httpSessionCookieSet": false,
+  "cookieCleared": true
+}

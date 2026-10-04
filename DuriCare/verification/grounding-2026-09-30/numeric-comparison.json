@@ -1,0 +1,13 @@
+{
+  "zone": "zoneA",
+  "createdAt": "2026-09-30T11:05:01.207089Z",
+  "soilMatches": true,
+  "temperatureMatches": true,
+  "humidityMatches": true,
+  "thresholdMatches": true,
+  "actualSoil": 100.0,
+  "actualTemperature": 30.7,
+  "actualHumidity": 64.5,
+  "thresholdMin": 70.0,
+  "thresholdMax": 80.0
+}

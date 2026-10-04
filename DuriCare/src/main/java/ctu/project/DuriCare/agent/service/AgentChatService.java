@@ -18,28 +18,41 @@ public class AgentChatService {
     private final ChatClient deepseek;
     private final String geminiModel;
     private final String deepseekModel;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     public AgentChatService(@Qualifier("chatClient") ChatClient gemini,
             @Qualifier("deepSeekChatClient") ChatClient deepseek,
             @Value("${spring.ai.google.genai.chat.model}") String geminiModel,
-            @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel) {
+            @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
+            ctu.project.DuriCare.auth.CurrentUserContext currentUser) {
         this.gemini = gemini;
         this.deepseek = deepseek;
         this.geminiModel = geminiModel;
         this.deepseekModel = deepseekModel;
+        this.currentUser = currentUser;
     }
 
     public record Result<T>(T value, String modelUsed) {}
 
     public Result<String> ask(String question) {
+        var identity = currentUser.getCurrentUser();
         return execute(client -> {
-            ChatResponse response = client.prompt().user(question).call().chatResponse();
+            log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
+            ChatResponse response = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
+                    .toolContext(java.util.Map.of(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity))
+                    .user(question).call().chatResponse();
             return new ResponseEntity<>(response, response.getResult().getOutput().getText());
         });
     }
 
     public Result<AgenticAssessment> assess(String prompt) {
-        return execute(client -> client.prompt().user(prompt).call().responseEntity(AgenticAssessment.class));
+        var identity = currentUser.getCurrentUser();
+        return execute(client -> {
+            log.info("Agent call path=scheduler chatClientIdentity={}", System.identityHashCode(client));
+            return client.prompt().advisors(a -> a.param("duricare.path", "scheduler"))
+                    .toolContext(java.util.Map.of(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity))
+                    .user(prompt).call().responseEntity(AgenticAssessment.class);
+        });
     }
 
     private <T> Result<T> execute(Function<ChatClient, ResponseEntity<ChatResponse, T>> request) {

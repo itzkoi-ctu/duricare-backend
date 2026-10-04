@@ -1,0 +1,11 @@
+{
+  "run": {
+    "startedAt": "2026-10-02T04:03:50.205484800Z",
+    "finishedAt": "2026-10-02T04:04:01.208180400Z"
+  },
+  "deduplicatedExistingZones": 3,
+  "failedZones": 0,
+  "httpStatus": 200,
+  "completedZones": 4,
+  "newAssessmentZone": "AUTH-B3-OTHER-20261002"
+}

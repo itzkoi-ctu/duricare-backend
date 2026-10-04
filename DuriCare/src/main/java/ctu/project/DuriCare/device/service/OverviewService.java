@@ -51,48 +51,36 @@ public class OverviewService {
     private final AlertRepository alertRepository;
     private final ThresholdPolicy thresholdPolicy;
     private final WeatherService weatherService;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Value("${overview.stale-after-minutes:60}")
     private long staleAfterMinutes = 60;
 
-    public OverviewResponse getOverview() {
-        return getOverview(null);
-    }
+    @Value("${agentic-alert.max-age-hours:12}")
+    private long insightMaxAgeHours = 12;
 
     @Transactional(readOnly = true)
-    public OverviewResponse getOverview(Integer trendHours) {
+    public OverviewResponse getOverview(Long farmId, Integer trendHours) {
+        currentUser.assertFarmAccess(farmId);
         Instant now = Instant.now();
 
         // 1. Fetch all zones
-        List<Zone> zones = zoneRepository.findAllByOrderByCodeAsc();
-
-        // Determine farm from zone or farm repository
-        Farm farm = null;
-        for (Zone zone : zones) {
-            if (zone.getFarm() != null) {
-                farm = zone.getFarm();
-                break;
-            }
-        }
-        if (farm == null) {
-            List<Farm> farms = farmRepository.findAll();
-            if (!farms.isEmpty()) {
-                farm = farms.get(0);
-            }
-        }
+        List<Zone> zones = zoneRepository.findByFarm_IdOrderByCodeAsc(farmId);
+        Farm farm = farmRepository.findById(farmId)
+                .orElseThrow(() -> new ctu.project.DuriCare.device.exception.ResourceNotFoundException("Farm not found"));
         String farmName = farm != null ? farm.getName() : null;
 
         // Fetch weather for the farm (returns null if farm or coordinates are null)
         WeatherResponse weather = farm != null ? weatherService.getForFarm(farm) : null;
 
         // 2. Fetch all trees ordered by ID, grouped by zone ID
-        List<Tree> allTrees = treeRepository.findAllByOrderByIdAsc();
+        List<Tree> allTrees = treeRepository.findByZone_Farm_IdOrderByIdAsc(farmId);
         Map<Long, List<Tree>> treesByZoneId = allTrees.stream()
                 .filter(t -> t.getZone() != null && t.getZone().getId() != null)
                 .collect(Collectors.groupingBy(t -> t.getZone().getId()));
 
         // 3. Fetch all sensors, grouped by zone ID and sensor type
-        List<Sensor> allSensors = sensorRepository.findAll();
+        List<Sensor> allSensors = sensorRepository.findByZone_Farm_Id(farmId);
         Map<Long, Map<SensorType, Sensor>> sensorsByZoneIdAndType = allSensors.stream()
                 .filter(s -> s.getZone() != null && s.getZone().getId() != null && s.getType() != null)
                 .collect(Collectors.groupingBy(
@@ -100,22 +88,24 @@ public class OverviewService {
                         Collectors.toMap(Sensor::getType, s -> s, (s1, s2) -> s1)));
 
         // 4. Fetch latest readings for all sensors
-        List<SensorReading> latestReadings = sensorReadingRepository.findLatestReadingsPerSensor();
+        List<SensorReading> latestReadings = sensorReadingRepository.findLatestReadingsForFarm(farmId);
         Map<Long, SensorReading> latestReadingBySensorId = latestReadings.stream()
                 .filter(r -> r.getSensor() != null && r.getSensor().getId() != null)
                 .collect(Collectors.toMap(r -> r.getSensor().getId(), r -> r, (r1, r2) -> r1));
 
         // 5. Fetch all unresolved alerts
-        List<Alert> unresolvedAlerts = alertRepository.findByResolvedFalseOrderByCreatedAtDesc();
+        List<Alert> unresolvedAlerts = alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(farmId);
         int totalUnresolvedAlerts = unresolvedAlerts.size();
 
         Map<Long, List<Alert>> unresolvedAlertsByZoneId = unresolvedAlerts.stream()
                 .filter(a -> a.getZone() != null && a.getZone().getId() != null)
                 .collect(Collectors.groupingBy(a -> a.getZone().getId()));
 
-        // 6. Fetch latestInsight: newest Alert with source AGENTIC (resolved or not)
+        // 6. Never present an expired assessment as current, even after cleanup resolves it.
         LatestInsightResponse latestInsight = alertRepository
-                .findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)
+                .findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(farmId, AlertSource.AGENTIC)
+                .filter(a -> a.getCreatedAt() != null
+                        && !a.getCreatedAt().isBefore(now.minus(Duration.ofHours(insightMaxAgeHours))))
                 .map(a -> new LatestInsightResponse(
                         a.getZone() != null ? a.getZone().getCode() : null,
                         a.getMessage(),
@@ -127,7 +117,7 @@ public class OverviewService {
         if (trendHours != null && trendHours > 0) {
             Instant since = now.minus(Duration.ofHours(trendHours));
             List<ZoneSoilMoistureTrendProjection> trendProjections =
-                    sensorReadingRepository.findSoilMoistureHourlyAveragesSince(since);
+                    sensorReadingRepository.findSoilMoistureHourlyAveragesForFarm(farmId, since);
 
             trendsByZoneId = trendProjections.stream()
                     .collect(Collectors.groupingBy(

@@ -1,0 +1,6 @@
+2026-10-02T11:13:15.149+07:00  INFO 7348 --- [durian-farm-backend] [   scheduling-1] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=zoneA farmId=1 systemInvocation=true
+2026-10-02T11:13:15.667+07:00  INFO 7348 --- [durian-farm-backend] [   scheduling-1] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=zoneA farmId=1
+2026-10-02T11:13:15.670+07:00  INFO 7348 --- [durian-farm-backend] [   scheduling-1] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=ZONE-02 farmId=3 systemInvocation=true
+2026-10-02T11:13:16.068+07:00  INFO 7348 --- [durian-farm-backend] [   scheduling-1] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=ZONE-02 farmId=3
+2026-10-02T11:13:16.069+07:00  INFO 7348 --- [durian-farm-backend] [   scheduling-1] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment scope zone=ZONE-01 farmId=3 systemInvocation=true
+2026-10-02T11:13:16.475+07:00  INFO 7348 --- [durian-farm-backend] [   scheduling-1] c.p.D.a.scheduler.AgenticAlertScheduler  : Agentic assessment completed zone=ZONE-01 farmId=3

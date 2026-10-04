@@ -22,7 +22,7 @@ class WeatherToolTest {
 
     @BeforeEach
     void setUp() {
-        weatherTool = new WeatherTool(zoneRepository, weatherService);
+        weatherTool = new WeatherTool(zoneRepository, weatherService, ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
     }
 
     @Test

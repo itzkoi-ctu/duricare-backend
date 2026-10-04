@@ -1,0 +1,1 @@
+{"stage":"after-fresh-rotation","token1":{"id":12,"userId":1,"familyId":"b7dfc0c6-762a-4466-97c3-3a1234e513b1","revoked":true,"expiresAt":"2026-11-01T04:41:13.692482Z","hashOnly":true},"token2":{"id":13,"userId":1,"familyId":"b7dfc0c6-762a-4466-97c3-3a1234e513b1","revoked":false,"expiresAt":"2026-11-01T04:41:13.692482Z","hashOnly":true},"sameFamily":true}

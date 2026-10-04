@@ -1,0 +1,1 @@
+{"dataType":"uuid","nullable":"NO","default":"gen_random_uuid()","rowsWithoutFamily":0,"existingRows":6}

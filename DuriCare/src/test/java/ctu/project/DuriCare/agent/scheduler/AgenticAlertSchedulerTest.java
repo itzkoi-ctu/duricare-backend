@@ -7,6 +7,8 @@ import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Instant;
+import java.time.Duration;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,9 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ResponseEntity;
 import org.springframework.ai.chat.model.ChatResponse;
 import ctu.project.DuriCare.agent.service.AgentChatService;
+import ctu.project.DuriCare.agent.service.AssessmentEvidenceService;
+import ctu.project.DuriCare.agent.service.AssessmentGroundingCheck;
+import ctu.project.DuriCare.agent.tool.SensorSnapshot;
 
 import ctu.project.DuriCare.agent.dto.AgenticAssessment;
 import ctu.project.DuriCare.device.entity.Alert;
@@ -34,13 +39,21 @@ class AgenticAlertSchedulerTest {
     private final ChatClient client = mock(ChatClient.class);
     private final ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class);
     private final ChatClient.CallResponseSpec response = mock(ChatClient.CallResponseSpec.class);
+    private final AssessmentEvidenceService evidenceService = mock(AssessmentEvidenceService.class);
+    private final AssessmentGroundingCheck groundingCheck = mock(AssessmentGroundingCheck.class);
     private final NotificationSender sender = mock(NotificationSender.class);
-    private final AgentChatService service = new AgentChatService(client, mock(ChatClient.class), "gemini-test", "deepseek-flash");
-    private final AgenticAlertScheduler scheduler = new AgenticAlertScheduler(zones, alerts, trees, service, sender);
+    private final ctu.project.DuriCare.auth.CurrentUserContext users = new ctu.project.DuriCare.auth.CurrentUserContext(zones);
+    private final AgentChatService service = new AgentChatService(client, mock(ChatClient.class), "gemini-test", "deepseek-flash", users);
+    private final AgenticAlertScheduler scheduler = new AgenticAlertScheduler(zones, alerts, trees, service, sender, evidenceService, groundingCheck, users);
     private final Zone zone = Zone.builder().id(2L).code("ZONE-02").build();
 
     @BeforeEach
     void setup() {
+        zone.setFarm(ctu.project.DuriCare.device.entity.Farm.builder().id(1L).build());
+        when(request.toolContext(anyMap())).thenReturn(request);
+        when(evidenceService.collect(anyString(), any())).thenReturn(new AssessmentEvidenceService.Evidence(
+                new SensorSnapshot(30.7, 64.5, 100.0, zone.getCode()), "verified context"));
+        when(request.advisors(any(java.util.function.Consumer.class))).thenReturn(request);
         when(zones.findAll()).thenReturn(List.of(zone));
         when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of());
         Tree tree = new Tree();
@@ -84,6 +97,12 @@ class AgenticAlertSchedulerTest {
         assertThat(alert.isResolved()).isFalse();
         verify(sender).send("[ZONE-02] Combined evidence requires attention");
         verify(request).user(contains("RA_HOA"));
+        verify(request).user(contains("VERIFIED TOOL OUTPUTS:"));
+        var order = inOrder(evidenceService, client, groundingCheck, alerts);
+        order.verify(evidenceService).collect("ZONE-02", GrowthStage.RA_HOA);
+        order.verify(client).prompt();
+        order.verify(groundingCheck).check(any(), eq("Combined evidence requires attention"), eq("gemini/gemini-test"));
+        order.verify(alerts).save(any(Alert.class));
     }
 
     @Test
@@ -91,7 +110,7 @@ class AgenticAlertSchedulerTest {
         var fallbackService = mock(AgentChatService.class);
         when(fallbackService.assess(anyString())).thenReturn(new AgentChatService.Result<>(
                 new AgenticAssessment(true, "WARNING", "x".repeat(1000)), "deepseek/deepseek-flash"));
-        new AgenticAlertScheduler(zones, alerts, trees, fallbackService, sender).evaluateZones();
+        new AgenticAlertScheduler(zones, alerts, trees, fallbackService, sender, evidenceService, groundingCheck, users).evaluateZones();
         var saved = ArgumentCaptor.forClass(Alert.class);
         verify(alerts).save(saved.capture());
         assertThat(saved.getValue().getMessage()).startsWith("[modelUsed=deepseek/deepseek-flash] ")
@@ -119,7 +138,7 @@ class AgenticAlertSchedulerTest {
 
     @Test
     void oneZoneLlmFailureDoesNotStopNextZone() {
-        Zone second = Zone.builder().id(3L).code("ZONE-03").build();
+        Zone second = Zone.builder().id(3L).code("ZONE-03").farm(ctu.project.DuriCare.device.entity.Farm.builder().id(2L).build()).build();
         when(zones.findAll()).thenReturn(List.of(zone, second));
         when(response.entity(AgenticAssessment.class)).thenThrow(new IllegalStateException("Malformed JSON"))
                 .thenReturn(new AgenticAssessment(true, "CRITICAL", "Second zone needs attention"));
@@ -132,11 +151,43 @@ class AgenticAlertSchedulerTest {
     void alertCreatedDuringLlmCallPreventsAnotherSave() {
         Alert existing = new Alert();
         existing.setSource(AlertSource.AGENTIC);
+        existing.setCreatedAt(Instant.now());
         when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of(), List.of(existing));
         when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(true, "WARNING", "Issue"));
         scheduler.evaluateZones();
         verify(alerts, never()).save(any());
         verifyNoInteractions(sender);
+    }
+
+    @Test
+    void staleAgenticIsResolvedAndFreshAssessmentRuns() {
+        Alert stale = new Alert();
+        stale.setSource(AlertSource.AGENTIC);
+        stale.setCreatedAt(Instant.now().minus(Duration.ofDays(21)));
+        when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of(stale));
+        when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(true, "WARNING", "Fresh issue"));
+        scheduler.evaluateZones();
+        assertThat(stale.isResolved()).isTrue();
+        verify(alerts).saveAll(List.of(stale));
+        verify(client).prompt();
+        verify(alerts).save(argThat(alert -> alert.getCreatedAt().isAfter(Instant.now().minusSeconds(10))));
+    }
+
+    @Test
+    void configuredMaxAgeResolvesOldRowsButFreshAgenticStillSuppressesCall() {
+        org.springframework.test.util.ReflectionTestUtils.setField(scheduler, "maxAgeHours", 2L);
+        Alert stale = new Alert();
+        stale.setSource(AlertSource.AGENTIC);
+        stale.setCreatedAt(Instant.now().minus(Duration.ofHours(3)));
+        Alert fresh = new Alert();
+        fresh.setSource(AlertSource.AGENTIC);
+        fresh.setCreatedAt(Instant.now().minus(Duration.ofMinutes(5)));
+        when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of(stale, fresh));
+        scheduler.evaluateZones();
+        assertThat(stale.isResolved()).isTrue();
+        assertThat(fresh.isResolved()).isFalse();
+        verify(alerts).saveAll(List.of(stale));
+        verifyNoInteractions(client);
     }
 
     @Test

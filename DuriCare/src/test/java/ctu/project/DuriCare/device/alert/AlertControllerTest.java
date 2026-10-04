@@ -27,7 +27,7 @@ class AlertControllerTest {
 
     @BeforeEach
     void setup() {
-        mvc = MockMvcBuilders.standaloneSetup(new AlertController(new AlertQueryService(alerts, zones))).build();
+        mvc = MockMvcBuilders.standaloneSetup(new AlertController(new AlertQueryService(alerts, zones, ctu.project.DuriCare.auth.AuthTestSupport.adminContext()))).build();
     }
 
     @Test

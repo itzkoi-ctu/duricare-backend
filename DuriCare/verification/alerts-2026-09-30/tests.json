@@ -1,0 +1,114 @@
+[
+  {
+    "Name": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+    "Tests": 9,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+    "Tests": 12,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.alert.AlertCleanupServiceTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineLiveTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+    "Tests": 11,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.controller.OverviewControllerTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  }
+]

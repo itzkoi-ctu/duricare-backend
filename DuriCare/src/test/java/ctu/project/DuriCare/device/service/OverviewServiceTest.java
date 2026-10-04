@@ -56,7 +56,20 @@ class OverviewServiceTest {
                 sensorReadingRepository,
                 alertRepository,
                 thresholdPolicy,
-                weatherService);
+                weatherService,
+                ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
+        when(farmRepository.findById(1L)).thenReturn(Optional.of(Farm.builder().id(1L).build()));
+    }
+
+    @Test
+    void expiredInsightIsNotPresentedAsCurrentEvenIfResolved() {
+        Alert stale = new Alert();
+        stale.setCreatedAt(Instant.now().minus(21, ChronoUnit.DAYS));
+        stale.setSource(AlertSource.AGENTIC);
+        stale.setResolved(true);
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC))
+                .thenReturn(Optional.of(stale));
+        assertNull(overviewService.getOverview(1L, null).latestInsight());
     }
 
     @Test
@@ -120,15 +133,16 @@ class OverviewServiceTest {
 
         WeatherResponse mockWeather = new WeatherResponse(29.5, 78.0, 1, 40, 12.0, now, "Open-Meteo");
 
-        when(zoneRepository.findAllByOrderByCodeAsc()).thenReturn(List.of(zone1));
-        when(treeRepository.findAllByOrderByIdAsc()).thenReturn(List.of(tree1, tree2));
-        when(sensorRepository.findAll()).thenReturn(List.of(tempSensor, humSensor, soilSensor));
-        when(sensorReadingRepository.findLatestReadingsPerSensor()).thenReturn(List.of(tempReading, humReading, soilReading));
-        when(alertRepository.findByResolvedFalseOrderByCreatedAtDesc()).thenReturn(List.of(agenticAlert, hardAlert));
-        when(alertRepository.findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)).thenReturn(Optional.of(agenticAlert));
+        when(zoneRepository.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of(zone1));
+        when(treeRepository.findByZone_Farm_IdOrderByIdAsc(1L)).thenReturn(List.of(tree1, tree2));
+        when(sensorRepository.findByZone_Farm_Id(1L)).thenReturn(List.of(tempSensor, humSensor, soilSensor));
+        when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of(tempReading, humReading, soilReading));
+        when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of(agenticAlert, hardAlert));
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.of(agenticAlert));
         when(weatherService.getForFarm(farm)).thenReturn(mockWeather);
+        when(farmRepository.findById(1L)).thenReturn(Optional.of(farm));
 
-        OverviewResponse response = overviewService.getOverview();
+        OverviewResponse response = overviewService.getOverview(1L, null);
 
         assertEquals("Vuon Sau Rieng Cai Mon", response.farmName());
         assertEquals(2, response.totalUnresolvedAlerts());
@@ -200,17 +214,17 @@ class OverviewServiceTest {
         when(p2.getT()).thenReturn(t2);
         when(p2.getV()).thenReturn(64.81);
 
-        when(zoneRepository.findAllByOrderByCodeAsc()).thenReturn(List.of(zone1, zone2));
-        when(treeRepository.findAllByOrderByIdAsc()).thenReturn(List.of());
-        when(sensorRepository.findAll()).thenReturn(List.of());
-        when(sensorReadingRepository.findLatestReadingsPerSensor()).thenReturn(List.of());
-        when(alertRepository.findByResolvedFalseOrderByCreatedAtDesc()).thenReturn(List.of());
-        when(alertRepository.findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)).thenReturn(Optional.empty());
-        when(sensorReadingRepository.findSoilMoistureHourlyAveragesSince(any())).thenReturn(List.of(p1, p2));
+        when(zoneRepository.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of(zone1, zone2));
+        when(treeRepository.findByZone_Farm_IdOrderByIdAsc(1L)).thenReturn(List.of());
+        when(sensorRepository.findByZone_Farm_Id(1L)).thenReturn(List.of());
+        when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of());
+        when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.empty());
+        when(sensorReadingRepository.findSoilMoistureHourlyAveragesForFarm(eq(1L), any())).thenReturn(List.of(p1, p2));
 
-        OverviewResponse response = overviewService.getOverview(24);
+        OverviewResponse response = overviewService.getOverview(1L, 24);
 
-        verify(sensorReadingRepository, times(1)).findSoilMoistureHourlyAveragesSince(any());
+        verify(sensorReadingRepository, times(1)).findSoilMoistureHourlyAveragesForFarm(eq(1L), any());
 
         assertEquals(2, response.zones().size());
 
@@ -245,14 +259,14 @@ class OverviewServiceTest {
         staleReading.setValue(26.0);
         staleReading.setRecordAt(staleTime);
 
-        when(zoneRepository.findAllByOrderByCodeAsc()).thenReturn(List.of(zone));
-        when(treeRepository.findAllByOrderByIdAsc()).thenReturn(List.of());
-        when(sensorRepository.findAll()).thenReturn(List.of(sensor));
-        when(sensorReadingRepository.findLatestReadingsPerSensor()).thenReturn(List.of(staleReading));
-        when(alertRepository.findByResolvedFalseOrderByCreatedAtDesc()).thenReturn(List.of());
-        when(alertRepository.findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)).thenReturn(Optional.empty());
+        when(zoneRepository.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of(zone));
+        when(treeRepository.findByZone_Farm_IdOrderByIdAsc(1L)).thenReturn(List.of());
+        when(sensorRepository.findByZone_Farm_Id(1L)).thenReturn(List.of(sensor));
+        when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of(staleReading));
+        when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.empty());
 
-        OverviewResponse response = overviewService.getOverview();
+        OverviewResponse response = overviewService.getOverview(1L, null);
         var tempMetric = response.zones().get(0).metrics().temperature();
 
         assertEquals(MetricStatus.NO_SIGNAL, tempMetric.status());
@@ -275,14 +289,14 @@ class OverviewServiceTest {
         errorReading.setValue(75.0); // plausible is [5..50]
         errorReading.setRecordAt(Instant.now().minus(5, ChronoUnit.MINUTES));
 
-        when(zoneRepository.findAllByOrderByCodeAsc()).thenReturn(List.of(zone));
-        when(treeRepository.findAllByOrderByIdAsc()).thenReturn(List.of());
-        when(sensorRepository.findAll()).thenReturn(List.of(sensor));
-        when(sensorReadingRepository.findLatestReadingsPerSensor()).thenReturn(List.of(errorReading));
-        when(alertRepository.findByResolvedFalseOrderByCreatedAtDesc()).thenReturn(List.of());
-        when(alertRepository.findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)).thenReturn(Optional.empty());
+        when(zoneRepository.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of(zone));
+        when(treeRepository.findByZone_Farm_IdOrderByIdAsc(1L)).thenReturn(List.of());
+        when(sensorRepository.findByZone_Farm_Id(1L)).thenReturn(List.of(sensor));
+        when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of(errorReading));
+        when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.empty());
 
-        OverviewResponse response = overviewService.getOverview();
+        OverviewResponse response = overviewService.getOverview(1L, null);
         var tempMetric = response.zones().get(0).metrics().temperature();
 
         assertEquals(MetricStatus.SENSOR_ERROR, tempMetric.status());
@@ -298,14 +312,14 @@ class OverviewServiceTest {
         sensor.setType(SensorType.TEMPERATURE);
         sensor.setUnit("C");
 
-        when(zoneRepository.findAllByOrderByCodeAsc()).thenReturn(List.of(zone));
-        when(treeRepository.findAllByOrderByIdAsc()).thenReturn(List.of());
-        when(sensorRepository.findAll()).thenReturn(List.of(sensor));
-        when(sensorReadingRepository.findLatestReadingsPerSensor()).thenReturn(List.of());
-        when(alertRepository.findByResolvedFalseOrderByCreatedAtDesc()).thenReturn(List.of());
-        when(alertRepository.findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)).thenReturn(Optional.empty());
+        when(zoneRepository.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of(zone));
+        when(treeRepository.findByZone_Farm_IdOrderByIdAsc(1L)).thenReturn(List.of());
+        when(sensorRepository.findByZone_Farm_Id(1L)).thenReturn(List.of(sensor));
+        when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of());
+        when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.empty());
 
-        OverviewResponse response = overviewService.getOverview();
+        OverviewResponse response = overviewService.getOverview(1L, null);
         var tempMetric = response.zones().get(0).metrics().temperature();
 
         assertEquals(MetricStatus.NO_SIGNAL, tempMetric.status());
@@ -317,15 +331,15 @@ class OverviewServiceTest {
 
     @Test
     void emptyDatabase_returnsEmptyOverview() {
-        when(zoneRepository.findAllByOrderByCodeAsc()).thenReturn(List.of());
+        when(zoneRepository.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of());
         when(farmRepository.findAll()).thenReturn(List.of());
-        when(treeRepository.findAllByOrderByIdAsc()).thenReturn(List.of());
-        when(sensorRepository.findAll()).thenReturn(List.of());
-        when(sensorReadingRepository.findLatestReadingsPerSensor()).thenReturn(List.of());
-        when(alertRepository.findByResolvedFalseOrderByCreatedAtDesc()).thenReturn(List.of());
-        when(alertRepository.findFirstBySourceOrderByCreatedAtDesc(AlertSource.AGENTIC)).thenReturn(Optional.empty());
+        when(treeRepository.findByZone_Farm_IdOrderByIdAsc(1L)).thenReturn(List.of());
+        when(sensorRepository.findByZone_Farm_Id(1L)).thenReturn(List.of());
+        when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of());
+        when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.empty());
 
-        OverviewResponse response = overviewService.getOverview();
+        OverviewResponse response = overviewService.getOverview(1L, null);
 
         assertNull(response.farmName());
         assertNull(response.weather());

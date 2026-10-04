@@ -17,6 +17,9 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
 
     List<Sensor> findByZoneCode(String zoneCode);
 
+    @EntityGraph(attributePaths = "zone")
+    List<Sensor> findByZone_Farm_Id(Long farmId);
+
     @Override
     @EntityGraph(attributePaths = "zone")
     List<Sensor> findAll();

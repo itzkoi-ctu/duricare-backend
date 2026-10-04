@@ -21,10 +21,13 @@ import ctu.project.DuriCare.device.service.ITreeService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/trees")
 @RequiredArgsConstructor
 public class TreeController {
     private final ITreeService treeService;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
+    private final ctu.project.DuriCare.device.repository.TreeRepository trees;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -49,9 +52,12 @@ public class TreeController {
 
     /** Update the growth stage OF THE ZONE (represented by this tree). */
     @PatchMapping("/{id}/growth-stage")
+    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
     public TreeResponse updateGrowthStage(
             @PathVariable Long id,
             @RequestBody UpdateGrowthStageRequest request) {
+        currentUser.assertZoneAccess(trees.findZoneCodeById(id)
+                .orElseThrow(() -> new ctu.project.DuriCare.device.exception.ResourceNotFoundException("Tree not found")));
         return treeService.updateGrowthStage(id, request);
     }
 

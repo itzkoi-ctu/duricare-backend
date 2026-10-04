@@ -1,0 +1,31 @@
+{
+  "login": 200,
+  "loginResponse": {
+    "user": {
+      "email": "auth-b1-admin-20261001@example.invalid",
+      "role": "ADMIN",
+      "farmId": null
+    },
+    "accessToken": "<redacted>"
+  },
+  "familyId": "ec377382-bf31-444c-96a4-a47655c9bd84",
+  "rotateA": 200,
+  "rotationResponse": {
+    "accessToken": "<redacted>"
+  },
+  "replayA": 401,
+  "replayAResponse": {
+    "message": "Phiên đăng nhập không hợp lệ"
+  },
+  "useB": 401,
+  "useBResponse": {
+    "message": "Phiên đăng nhập không hợp lệ"
+  },
+  "freshLogin": 200,
+  "newFamilyId": "b7dfc0c6-762a-4466-97c3-3a1234e513b1",
+  "freshRefresh": 200,
+  "freshRefreshResponse": {
+    "accessToken": "<redacted>"
+  },
+  "missingCsrf": 403
+}

@@ -23,12 +23,15 @@ import ctu.project.DuriCare.device.enums.GrowthStage;
 import ctu.project.DuriCare.device.enums.SensorType;
 import ctu.project.DuriCare.device.repository.AlertRepository;
 import ctu.project.DuriCare.device.repository.TreeRepository;
+import ctu.project.DuriCare.device.repository.ZoneRepository;
+import java.util.Optional;
 import ctu.project.DuriCare.notification.NotificationSender;
 
 class HardAlertRuleEngineTest {
     private final TreeRepository treeRepository = mock(TreeRepository.class);
     private final AlertRepository alertRepository = mock(AlertRepository.class);
     private final NotificationSender notificationSender = mock(NotificationSender.class);
+    private final ZoneRepository zoneRepository = mock(ZoneRepository.class);
     private final ThresholdPolicy thresholdPolicy = new ThresholdPolicy();
 
     private HardAlertRuleEngine engine;
@@ -40,9 +43,10 @@ class HardAlertRuleEngineTest {
 
     @BeforeEach
     void setUp() {
-        engine = new HardAlertRuleEngine(treeRepository, alertRepository, notificationSender, thresholdPolicy);
+        engine = new HardAlertRuleEngine(treeRepository, alertRepository, notificationSender, thresholdPolicy, zoneRepository);
 
         zone = Zone.builder().id(10L).code("ZONE-01").build();
+        when(zoneRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(zone));
 
         tempSensor = new Sensor();
         tempSensor.setId(1L);
@@ -65,8 +69,8 @@ class HardAlertRuleEngineTest {
         SensorReading reading = new SensorReading();
         reading.setValue(35.0);
 
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE"))
-                .thenReturn(false);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE"))
+                .thenReturn(List.of());
 
         engine.check(tempSensor, reading);
 
@@ -82,8 +86,8 @@ class HardAlertRuleEngineTest {
         SensorReading reading = new SensorReading();
         reading.setValue(35.0);
 
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE"))
-                .thenReturn(true);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE"))
+                .thenReturn(List.of(new Alert()));
 
         engine.check(tempSensor, reading);
 
@@ -116,8 +120,8 @@ class HardAlertRuleEngineTest {
         Alert openWetAlert = new Alert(101L, zone, "SOIL_TOO_WET", "WARNING", AlertSource.HARD, "Too wet", Instant.now(), false);
         when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_WET"))
                 .thenReturn(List.of(openWetAlert));
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_DRY"))
-                .thenReturn(false);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_DRY"))
+                .thenReturn(List.of());
 
         SensorReading reading = new SensorReading();
         reading.setValue(60.0); // below 70
@@ -143,8 +147,8 @@ class HardAlertRuleEngineTest {
 
         when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_WET"))
                 .thenReturn(List.of());
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_DRY"))
-                .thenReturn(true);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_DRY"))
+                .thenReturn(List.of(new Alert()));
 
         SensorReading reading = new SensorReading();
         reading.setValue(60.0);
@@ -164,8 +168,8 @@ class HardAlertRuleEngineTest {
         Alert openDryAlert = new Alert(102L, zone, "SOIL_TOO_DRY", "WARNING", AlertSource.HARD, "Too dry", Instant.now(), false);
         when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_DRY"))
                 .thenReturn(List.of(openDryAlert));
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_WET"))
-                .thenReturn(false);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SOIL_TOO_WET"))
+                .thenReturn(List.of());
 
         SensorReading reading = new SensorReading();
         reading.setValue(85.0); // above 80
@@ -209,8 +213,8 @@ class HardAlertRuleEngineTest {
     @Test
     void humidity_outOfRangeAndInRange() {
         // Out of range (95.0 > 85.0)
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "AIR_HUMIDITY"))
-                .thenReturn(false);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "AIR_HUMIDITY"))
+                .thenReturn(List.of());
 
         SensorReading highReading = new SensorReading();
         highReading.setValue(95.0);
@@ -237,8 +241,8 @@ class HardAlertRuleEngineTest {
         SensorReading reading = new SensorReading();
         reading.setValue(75.0); // Outside plausible range [5.0, 50.0]
 
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SENSOR_FAULT"))
-                .thenReturn(false);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SENSOR_FAULT"))
+                .thenReturn(List.of());
 
         engine.check(tempSensor, reading);
 
@@ -259,8 +263,8 @@ class HardAlertRuleEngineTest {
         SensorReading reading = new SensorReading();
         reading.setValue(-10.0); // Outside plausible soil range [0.0, 100.0]
 
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SENSOR_FAULT"))
-                .thenReturn(true);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SENSOR_FAULT"))
+                .thenReturn(List.of(new Alert()));
 
         engine.check(soilSensor, reading);
 
@@ -276,8 +280,8 @@ class HardAlertRuleEngineTest {
         Alert openFault = new Alert(200L, zone, "SENSOR_FAULT", "WARNING", AlertSource.HARD, "Faulty sensor", Instant.now(), false);
         when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "SENSOR_FAULT"))
                 .thenReturn(List.of(openFault));
-        when(alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE"))
-                .thenReturn(false);
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE"))
+                .thenReturn(List.of());
 
         engine.check(tempSensor, reading);
 

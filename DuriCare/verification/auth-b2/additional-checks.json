@@ -1,0 +1,12 @@
+{
+  "missingRefreshCookieWithValidCsrf": 401,
+  "csrfCookieIssuedByLogin": true,
+  "loginWithoutBootstrap": 200,
+  "wrongPasswordBody": {
+    "message": "Sai email hoặc mật khẩu"
+  },
+  "secondSessionLogout": 204,
+  "wrongPassword": 401,
+  "refreshCookieIssuedByLogin": true,
+  "refreshWithNoBearer": 200
+}

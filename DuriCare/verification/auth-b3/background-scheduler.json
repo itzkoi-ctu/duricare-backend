@@ -1,0 +1,11 @@
+{
+  "temporaryFixtureAlreadyRemoved": true,
+  "farmIds": [
+    1,
+    3
+  ],
+  "incomingHttpRequest": false,
+  "completedZones": 3,
+  "backgroundThread": "scheduling-1",
+  "failedZones": 0
+}

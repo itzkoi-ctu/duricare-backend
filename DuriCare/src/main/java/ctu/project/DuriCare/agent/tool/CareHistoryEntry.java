@@ -6,5 +6,8 @@ public record CareHistoryEntry(
         String actionType,
         String note,
         String performedBy,
-        Instant performedAt) {
+        Instant performedAt, String error) {
+    public CareHistoryEntry(String actionType, String note, String performedBy, Instant performedAt) {
+        this(actionType, note, performedBy, performedAt, null);
+    }
 }

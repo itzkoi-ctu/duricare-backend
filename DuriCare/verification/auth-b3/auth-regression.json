@@ -1,0 +1,7 @@
+{
+  "ownerOwnStagePatch": 200,
+  "ownerRefresh": 200,
+  "adminLogout": 204,
+  "adminRefresh": 200,
+  "ownerLogout": 204
+}

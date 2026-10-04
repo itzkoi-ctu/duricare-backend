@@ -21,7 +21,7 @@ import ctu.project.DuriCare.device.repository.ZoneRepository;
 class AlertToolTest {
     private final ZoneRepository zoneRepository = mock(ZoneRepository.class);
     private final AlertRepository alertRepository = mock(AlertRepository.class);
-    private final AlertTool tool = new AlertTool(zoneRepository, alertRepository);
+    private final AlertTool tool = new AlertTool(zoneRepository, alertRepository, ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
 
     @Test
     void mapsBothSourcesFromUnresolvedQueryForResolvedZoneId() {

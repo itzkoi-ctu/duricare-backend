@@ -19,6 +19,7 @@ import ctu.project.DuriCare.device.service.IFarmService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/farms")
 @RequiredArgsConstructor
 public class FarmController {

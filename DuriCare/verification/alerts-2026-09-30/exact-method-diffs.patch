@@ -1,0 +1,110 @@
+diff --git a/DuriCare/src/main/java/ctu/project/DuriCare/agent/scheduler/AgenticAlertScheduler.java b/DuriCare/src/main/java/ctu/project/DuriCare/agent/scheduler/AgenticAlertScheduler.java
+index 9ddadeb..2efe468 100644
+--- a/DuriCare/src/main/java/ctu/project/DuriCare/agent/scheduler/AgenticAlertScheduler.java
++++ b/DuriCare/src/main/java/ctu/project/DuriCare/agent/scheduler/AgenticAlertScheduler.java
+@@ -1,11 +1,13 @@
+ package ctu.project.DuriCare.agent.scheduler;
+ 
+ import java.time.Instant;
++import java.time.Duration;
+ import java.util.List;
+ 
+ import ctu.project.DuriCare.agent.service.AgentChatService;
+ import org.springframework.scheduling.annotation.Scheduled;
+ import org.springframework.stereotype.Component;
++import org.springframework.beans.factory.annotation.Value;
+ 
+ import ctu.project.DuriCare.agent.dto.AgenticAssessment;
+ import ctu.project.DuriCare.device.entity.Alert;
+@@ -29,8 +31,12 @@ public class AgenticAlertScheduler {
+     private final AgentChatService agentChatService;
+     private final NotificationSender notificationSender;
+ 
+-    @Scheduled(fixedRateString = "${agentic-alert.interval-ms:14400000}")
+-    public void evaluateZones() {
++    @Value("${agentic-alert.max-age-hours:12}")
++    private long maxAgeHours = 12;
++
++    @Scheduled(fixedRateString = "${agentic-alert.interval-ms:14400000}",
++            initialDelayString = "${agentic-alert.initial-delay-ms:0}")
++    public synchronized void evaluateZones() {
+         List<Zone> zones;
+         try {
+             zones = zoneRepository.findAll();
+@@ -118,7 +124,18 @@ public class AgenticAlertScheduler {
+     }
+ 
+     private boolean hasUnresolvedAgenticAlert(Zone zone) {
+-        return alertRepository.findByZoneIdAndResolvedFalse(zone.getId()).stream()
+-                .anyMatch(alert -> alert.getSource() == AlertSource.AGENTIC);
++        Instant cutoff = Instant.now().minus(Duration.ofHours(maxAgeHours));
++        List<Alert> agentic = alertRepository.findByZoneIdAndResolvedFalse(zone.getId()).stream()
++                .filter(alert -> alert.getSource() == AlertSource.AGENTIC && !alert.isResolved())
++                .toList();
++        List<Alert> stale = agentic.stream()
++                .filter(alert -> alert.getCreatedAt() == null || alert.getCreatedAt().isBefore(cutoff))
++                .toList();
++        if (!stale.isEmpty()) {
++            stale.forEach(alert -> alert.setResolved(true));
++            alertRepository.saveAll(stale);
++            log.info("Resolved {} stale AGENTIC alerts for zone {}", stale.size(), zone.getCode());
++        }
++        return agentic.stream().anyMatch(alert -> !alert.isResolved());
+     }
+ }
+diff --git a/DuriCare/src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java b/DuriCare/src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java
+index f941e6b..7ab58d5 100644
+--- a/DuriCare/src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java
++++ b/DuriCare/src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java
+@@ -15,6 +15,7 @@ import ctu.project.DuriCare.device.enums.AlertSource;
+ import ctu.project.DuriCare.device.enums.GrowthStage;
+ import ctu.project.DuriCare.device.repository.AlertRepository;
+ import ctu.project.DuriCare.device.repository.TreeRepository;
++import ctu.project.DuriCare.device.repository.ZoneRepository;
+ import ctu.project.DuriCare.notification.NotificationSender;
+ import lombok.RequiredArgsConstructor;
+ 
+@@ -26,13 +27,17 @@ public class HardAlertRuleEngine {
+     private final AlertRepository alertRepository;
+     private final NotificationSender notificationSender;
+     private final ThresholdPolicy thresholdPolicy;
++    private final ZoneRepository zoneRepository;
+ 
+     public void check(Sensor sensor, SensorReading reading) {
+         if (sensor == null || reading == null || sensor.getZone() == null) {
+             return;
+         }
+ 
+-        Zone zone = sensor.getZone();
++        // Serialize the existence check, insert and recovery for this zone across workers.
++        // Lock the parent row: locking alert rows alone cannot protect an empty result.
++        Zone zone = zoneRepository.findByIdForUpdate(sensor.getZone().getId())
++                .orElseThrow(() -> new IllegalStateException("Sensor zone no longer exists"));
+         Double value = reading.getValue();
+ 
+         if (sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
+@@ -103,7 +108,10 @@ public class HardAlertRuleEngine {
+     }
+ 
+     private void raiseAlertIfNotPresent(Zone zone, String type, String severity, String message) {
+-        if (alertRepository.existsByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, type)) {
++        // check() holds the zone lock until this transaction commits.
++        List<Alert> existing = alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(
++                zone.getId(), AlertSource.HARD, type);
++        if (!existing.isEmpty()) {
+             return;
+         }
+         Alert alert = new Alert();
+diff --git a/DuriCare/src/main/resources/application.yml b/DuriCare/src/main/resources/application.yml
+index 576106f..e2e10a7 100644
+--- a/DuriCare/src/main/resources/application.yml
++++ b/DuriCare/src/main/resources/application.yml
+@@ -3,6 +3,8 @@ server:
+ 
+ agentic-alert:
+   interval-ms: ${AGENTIC_ALERT_INTERVAL_MS:14400000}
++  max-age-hours: ${AGENTIC_ALERT_MAX_AGE_HOURS:12}
++  initial-delay-ms: ${AGENTIC_ALERT_INITIAL_DELAY_MS:0}
+ 
+ agent:
+   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}

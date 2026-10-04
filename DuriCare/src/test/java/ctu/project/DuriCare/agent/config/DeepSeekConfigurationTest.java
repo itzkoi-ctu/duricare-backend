@@ -76,7 +76,8 @@ class DeepSeekConfigurationTest {
 
     @Test
     void bothClientsAreAvailableWithGeminiSelected() {
-        new ApplicationContextRunner().withUserConfiguration(AgentConfig.class)
+        new ApplicationContextRunner().withUserConfiguration(AgentConfig.class, DuriCareToolRegistry.class)
+                .withBean(ctu.project.DuriCare.auth.CurrentUserContext.class, ctu.project.DuriCare.auth.AuthTestSupport::adminContext)
                 .withBean(GoogleGenAiChatModel.class, () -> mock(GoogleGenAiChatModel.class))
                 .withBean(SensorDataTool.class, () -> mock(SensorDataTool.class))
                 .withBean(WeatherTool.class, () -> mock(WeatherTool.class))

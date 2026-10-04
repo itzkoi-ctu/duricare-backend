@@ -1,0 +1,11 @@
+{
+  "ValidBearerOverview": 200,
+  "InvalidBearerOverview": 401,
+  "RefreshWithoutCsrf": 403,
+  "ReservedAuthPathWithoutEndpoint": 404,
+  "CorsPreflight": 200,
+  "AllowOrigin": "http://localhost:5173",
+  "AllowCredentials": "true",
+  "UntrustedOrigin": 403,
+  "SessionCookieCreated": false
+}

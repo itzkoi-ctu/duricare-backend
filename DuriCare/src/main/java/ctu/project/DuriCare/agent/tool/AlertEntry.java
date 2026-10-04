@@ -7,5 +7,8 @@ public record AlertEntry(
         String severity,
         String source,
         String message,
-        Instant createdAt) {
+        Instant createdAt, String error) {
+    public AlertEntry(String type, String severity, String source, String message, Instant createdAt) {
+        this(type, severity, source, message, createdAt, null);
+    }
 }

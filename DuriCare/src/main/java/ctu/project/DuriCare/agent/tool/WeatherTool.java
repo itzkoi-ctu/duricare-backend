@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 public class WeatherTool {
     private final ZoneRepository zoneRepository;
     private final WeatherService weatherService;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Tool(
             name = "getWeather",
@@ -29,6 +30,9 @@ public class WeatherTool {
                     + "sensor data, care logs, or general gardening advice without a specific zone.")
     public WeatherSnapshot getWeather(
             @ToolParam(description = "The exact DuriCare zone code, for example ZONE-01") String zoneCode) {
+        if (!currentUser.allowToolZone("getWeather", zoneCode)) {
+            return new WeatherSnapshot(null, null, null, zoneCode, ctu.project.DuriCare.auth.CurrentUserContext.TOOL_REFUSAL);
+        }
         log.info("AI tool invoked: getWeather(zoneCode={})", zoneCode);
 
         Zone zone = zoneRepository.findByCode(zoneCode).orElse(null);

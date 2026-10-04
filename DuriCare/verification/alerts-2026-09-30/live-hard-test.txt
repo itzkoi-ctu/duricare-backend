@@ -1,0 +1,1 @@
+LIVE HARD VERIFIED: 20 violations -> 1 row, 1 notification; recovery -> 0 open; transaction rolls back

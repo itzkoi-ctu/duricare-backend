@@ -18,6 +18,12 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
     @EntityGraph(attributePaths = "zone")
     List<Alert> findByResolvedFalseOrderByCreatedAtDesc();
 
+    @EntityGraph(attributePaths = "zone")
+    List<Alert> findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(Long farmId);
+
+    @EntityGraph(attributePaths = "zone")
+    Optional<Alert> findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(Long farmId, AlertSource source);
+
     boolean existsByZoneIdAndSourceAndTypeAndResolvedFalse(Long zoneId, AlertSource source, String type);
 
     List<Alert> findByZoneIdAndSourceAndTypeAndResolvedFalse(Long zoneId, AlertSource source, String type);

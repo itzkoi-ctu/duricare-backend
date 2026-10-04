@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TreeService implements ITreeService {
     private final TreeRepository treeRepository;
     private final ZoneRepository zoneRepository;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Override
     @Transactional
@@ -64,6 +65,7 @@ public class TreeService implements ITreeService {
     @Transactional
     public TreeResponse updateGrowthStage(Long treeId, UpdateGrowthStageRequest request) {
         Tree tree = findTree(treeId);
+        currentUser.assertZoneAccess(tree.getZone().getCode());
         tree.setGrowthStage(request.growthStage());
         return toResponse(treeRepository.save(tree));
     }

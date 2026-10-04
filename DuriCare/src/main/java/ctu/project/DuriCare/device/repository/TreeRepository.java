@@ -13,5 +13,11 @@ public interface TreeRepository extends JpaRepository<Tree, Long> {
     List<Tree> findByZoneId(Long zoneId);
 
     @EntityGraph(attributePaths = "zone")
+    List<Tree> findByZone_Farm_IdOrderByIdAsc(Long farmId);
+
+    @org.springframework.data.jpa.repository.Query("select t.zone.code from Tree t where t.id = :id")
+    java.util.Optional<String> findZoneCodeById(@org.springframework.data.repository.query.Param("id") Long id);
+
+    @EntityGraph(attributePaths = "zone")
     List<Tree> findAllByOrderByIdAsc();
 }

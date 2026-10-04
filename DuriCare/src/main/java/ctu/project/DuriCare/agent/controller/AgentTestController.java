@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
 @RequestMapping("/api/agent")
 @RequiredArgsConstructor
 @Slf4j

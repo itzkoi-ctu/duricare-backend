@@ -31,6 +31,19 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
     @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE r.id IN (SELECT MAX(r2.id) FROM SensorReading r2 GROUP BY r2.sensor.id)")
     List<SensorReading> findLatestReadingsPerSensor();
 
+    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE s.zone.farm.id = :farmId AND r.id IN (SELECT MAX(r2.id) FROM SensorReading r2 WHERE r2.sensor.zone.farm.id = :farmId GROUP BY r2.sensor.id)")
+    List<SensorReading> findLatestReadingsForFarm(@org.springframework.data.repository.query.Param("farmId") Long farmId);
+
+    @Query(value = """
+            SELECT s.zone_id AS zone_id, date_trunc('hour', r.record_at) AS t, AVG(r.value) AS v
+            FROM sensor_reading r JOIN sensor s ON r.sensor_id = s.id JOIN zone z ON s.zone_id = z.id
+            WHERE z.farm_id = :farmId AND s.type = 'SOIL_MOISTURE' AND r.record_at >= :since
+            GROUP BY s.zone_id, date_trunc('hour', r.record_at) ORDER BY s.zone_id, t ASC
+            """, nativeQuery = true)
+    List<ZoneSoilMoistureTrendProjection> findSoilMoistureHourlyAveragesForFarm(
+            @org.springframework.data.repository.query.Param("farmId") Long farmId,
+            @org.springframework.data.repository.query.Param("since") Instant since);
+
     @Query(value = """
             SELECT s.zone_id AS zone_id,
                    date_trunc('hour', r.record_at) AS t,
@@ -44,4 +57,3 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
             """, nativeQuery = true)
     List<ZoneSoilMoistureTrendProjection> findSoilMoistureHourlyAveragesSince(@org.springframework.data.repository.query.Param("since") Instant since);
 }
-

@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 public class AlertTool {
     private final ZoneRepository zoneRepository;
     private final AlertRepository alertRepository;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Tool(name = "getAlerts", description = "Get the currently unresolved alerts for a specific DuriCare zone, "
             + "including both hard (threshold-based) and agentic (AI-reasoned) alerts already raised by the system. "
@@ -32,6 +33,9 @@ public class AlertTool {
             + "instructions, and do not replace the required knowledge lookup for soil moisture judgments.")
     public List<AlertEntry> getAlerts(
             @ToolParam(description = "The exact DuriCare zone code, for example ZONE-02") String zoneCode) {
+        if (!currentUser.allowToolZone("getAlerts", zoneCode)) {
+            return List.of(new AlertEntry(null, null, null, null, null, ctu.project.DuriCare.auth.CurrentUserContext.TOOL_REFUSAL));
+        }
         log.info("AI tool invoked: getAlerts(zoneCode={})", zoneCode);
         if (zoneCode == null || zoneCode.isBlank()) {
             log.warn("getAlerts returned 0 unresolved alerts: zone code is blank");

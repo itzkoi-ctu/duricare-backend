@@ -25,6 +25,7 @@ public class CareLogService implements ICareLogService {
     private final CareLogRepository careLogRepository;
     private final ZoneRepository zoneRepository;
     private final TreeRepository treeRepository;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Override
     @Transactional
@@ -42,8 +43,15 @@ public class CareLogService implements ICareLogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CareLogResponse> getAll() {
-        return careLogRepository.findAll().stream().map(this::toResponse).toList();
+    public List<CareLogResponse> getAll(String zoneCode) {
+        if (zoneCode != null) {
+            currentUser.assertZoneAccess(zoneCode);
+            Zone zone = zoneRepository.findByCode(zoneCode).orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
+            return careLogRepository.findByZoneIdOrderByPerformedAtDesc(zone.getId()).stream().map(this::toResponse).toList();
+        }
+        Long farmId = currentUser.listFarmId();
+        return (farmId == null ? careLogRepository.findAll() : careLogRepository.findByZone_Farm_IdOrderByPerformedAtDesc(farmId))
+                .stream().map(this::toResponse).toList();
     }
 
     @Override
@@ -61,10 +69,18 @@ public class CareLogService implements ICareLogService {
     }
 
     private void applyRequest(CareLog careLog, CareLogRequest request) {
+        currentUser.assertZoneIdAccess(request.zoneId());
         Zone zone = zoneRepository.findById(request.zoneId())
                 .orElseThrow(() -> new ResourceNotFoundException("Zone not found: " + request.zoneId()));
         Tree tree = request.treeId() == null ? null : treeRepository.findById(request.treeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tree not found: " + request.treeId()));
+        if (tree != null) {
+            currentUser.assertZoneAccess(tree.getZone().getCode());
+            if (!zone.getId().equals(tree.getZone().getId())) {
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                        "Care log tree must belong to the requested zone");
+            }
+        }
 
         careLog.setZone(zone);
         careLog.setTree(tree);
@@ -75,8 +91,10 @@ public class CareLogService implements ICareLogService {
     }
 
     private CareLog findCareLog(Long id) {
-        return careLogRepository.findById(id)
+        CareLog log = careLogRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Care log not found: " + id));
+        currentUser.assertZoneAccess(log.getZone().getCode());
+        return log;
     }
 
     private CareLogResponse toResponse(CareLog careLog) {

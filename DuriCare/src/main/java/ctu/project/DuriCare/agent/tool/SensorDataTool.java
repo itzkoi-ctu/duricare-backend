@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class SensorDataTool {
     private final SensorReadingQueryService sensorReadingQueryService;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Tool(
             name = "getSensorData",
@@ -26,6 +27,9 @@ public class SensorDataTool {
                     + "general gardening advice, or questions without a specific zone, use Vietnam Timezone not UTC.")
     public SensorSnapshot getSensorData(
             @ToolParam(description = "The exact DuriCare zone code, for example ZONE-01") String zoneCode) {
+        if (!currentUser.allowToolZone("getSensorData", zoneCode)) {
+            return new SensorSnapshot(null, null, null, zoneCode, ctu.project.DuriCare.auth.CurrentUserContext.TOOL_REFUSAL);
+        }
         log.info("AI tool invoked: getSensorData(zoneCode={})", zoneCode);
 
         Double temperature = latestValue(zoneCode, SensorType.TEMPERATURE);

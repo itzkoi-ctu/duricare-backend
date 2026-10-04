@@ -30,6 +30,7 @@ public class ZoneService implements IZoneService {
     private final FarmRepository farmRepository;
     private final TreeRepository treeRepository;
     private final SensorRepository sensorRepository;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Override
     @Transactional
@@ -56,13 +57,24 @@ public class ZoneService implements IZoneService {
     @Override
     @Transactional(readOnly = true)
     public ZoneResponse getById(Long id) {
-        return toResponse(findZone(id));
+        Zone zone = findZone(id);
+        currentUser.assertFarmAccess(zone.getFarm() == null ? null : zone.getFarm().getId());
+        return toResponse(zone);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ZoneResponse getByCode(String code) {
+        currentUser.assertZoneAccess(code);
+        return toResponse(zoneRepository.findByCode(code).orElseThrow(() -> new ResourceNotFoundException("Zone not found")));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ZoneResponse> getAll() {
-        return zoneRepository.findAll().stream().map(this::toResponse).toList();
+        Long farmId = currentUser.listFarmId();
+        return (farmId == null ? zoneRepository.findAll() : zoneRepository.findByFarm_IdOrderByCodeAsc(farmId))
+                .stream().map(this::toResponse).toList();
     }
 
     @Override

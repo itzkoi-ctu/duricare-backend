@@ -1,0 +1,4 @@
+2026-10-02T11:40:04.753+07:00  INFO 19112 --- [durian-farm-backend] [   scheduling-1] c.p.DuriCare.auth.RefreshTokenCleanup    : Refresh token cleanup deleted=1 retentionDays=7
+2026-10-02T11:41:09.776+07:00  WARN 19112 --- [durian-farm-backend] [nio-6767-exec-8] ctu.project.DuriCare.auth.AuthService    : Refresh token reuse detected userId=1 familyId=ec377382-bf31-444c-96a4-a47655c9bd84; revoked entire family
+2026-10-02T11:41:13.325+07:00  WARN 19112 --- [durian-farm-backend] [nio-6767-exec-9] ctu.project.DuriCare.auth.AuthService    : Refresh token reuse detected userId=1 familyId=ec377382-bf31-444c-96a4-a47655c9bd84; revoked entire family
+2026-10-02T11:45:44.033+07:00  WARN 19112 --- [durian-farm-backend] [nio-6767-exec-5] ctu.project.DuriCare.auth.AuthService    : Refresh token reuse detected userId=1 familyId=188464f2-0091-43bd-8464-eaec27033978; revoked entire family

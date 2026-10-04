@@ -31,7 +31,7 @@ class OverviewControllerTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new OverviewController(overviewService)).build();
+        mvc = MockMvcBuilders.standaloneSetup(new OverviewController(overviewService, ctu.project.DuriCare.auth.AuthTestSupport.adminContext())).build();
     }
 
     @Test
@@ -65,7 +65,7 @@ class OverviewControllerTest {
                 List.of(zone),
                 insight);
 
-        when(overviewService.getOverview(null)).thenReturn(response);
+        when(overviewService.getOverview(1L, null)).thenReturn(response);
 
         mvc.perform(get("/api/overview"))
                 .andExpect(status().isOk())
@@ -85,7 +85,7 @@ class OverviewControllerTest {
                 .andExpect(jsonPath("$.zones[0].name").value("Khu A"))
                 .andExpect(jsonPath("$.zones[0].soilMoistureTrend").doesNotExist());
 
-        verify(overviewService).getOverview(null);
+        verify(overviewService).getOverview(1L, null);
     }
 
     @Test
@@ -120,7 +120,7 @@ class OverviewControllerTest {
                 List.of(zone),
                 null);
 
-        when(overviewService.getOverview(24)).thenReturn(response);
+        when(overviewService.getOverview(1L, 24)).thenReturn(response);
 
         mvc.perform(get("/api/overview?trendHours=24"))
                 .andExpect(status().isOk())
@@ -129,6 +129,6 @@ class OverviewControllerTest {
                 .andExpect(jsonPath("$.zones[0].soilMoistureTrend[1].t").value("2026-09-28T11:00:00Z"))
                 .andExpect(jsonPath("$.zones[0].soilMoistureTrend[1].v").value(64.8));
 
-        verify(overviewService).getOverview(24);
+        verify(overviewService).getOverview(1L, 24);
     }
 }

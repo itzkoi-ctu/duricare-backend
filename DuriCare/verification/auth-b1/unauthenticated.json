@@ -1,0 +1,74 @@
+[
+  {
+    "Method": "GET",
+    "Path": "/api/overview",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/zones",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/farms",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/trees",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/alerts?resolved=false",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/care-logs",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/zones/zoneA/sensors",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "GET",
+    "Path": "/api/zones/zoneA/alerts",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "POST",
+    "Path": "/api/agent/ask",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "POST",
+    "Path": "/api/agent/knowledge/ingest",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "POST",
+    "Path": "/api/admin/cleanup-alerts",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  },
+  {
+    "Method": "POST",
+    "Path": "/api/admin/agentic-alerts/evaluate",
+    "Status": 401,
+    "Body": "{\"error\":\"unauthorized\"}"
+  }
+]

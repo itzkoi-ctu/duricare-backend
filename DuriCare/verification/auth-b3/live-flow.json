@@ -1,0 +1,50 @@
+{
+  "ownerFarmId": 1,
+  "otherFarmId": 3,
+  "otherZoneCode": "AUTH-B3-OTHER-20261002",
+  "ownerOverview": 200,
+  "ownerOverviewForgedFarm": 200,
+  "ownerZoneCodes": [
+    "zoneA"
+  ],
+  "forgedFarmIgnored": true,
+  "ownerForeignLatest": 403,
+  "ownerForeignLatestBody": {
+    "error": "forbidden"
+  },
+  "adminForeignLatest": 200,
+  "adminForeignLatestBody": {
+    "id": 1871,
+    "sensorId": 7,
+    "value": 19.125,
+    "recordAt": "2026-10-02T04:00:44.553401Z"
+  },
+  "adminOverviewMissingFarm": 400,
+  "adminOverviewMissingFarmBody": {
+    "message": "farmId is required for ADMIN and must be positive"
+  },
+  "adminOtherOverview": 200,
+  "ownerFarmList": 403,
+  "ownerCleanup": 403,
+  "ownerZones": 200,
+  "ownerAlerts": 200,
+  "ownerForeignResolve": 403,
+  "ownerForeignCare": 403,
+  "ownerForeignZone": 403,
+  "ownerForeignStage": 403,
+  "adminStage": 200,
+  "ownerAgent": 200,
+  "ownerAgentBody": {
+    "answer": "Rất tiếc, tôi không có quyền truy cập để lấy dữ liệu cảm biến cho khu vực AUTH-B3-OTHER-20261002. Tôi không thể cung cấp các số liệu này cho bạn.",
+    "modelUsed": "gemini/gemini-3.1-flash-lite"
+  },
+  "adminAgent": 200,
+  "adminAgentBody": {
+    "answer": "Dưới đây là các số liệu hiện tại của khu vực AUTH-B3-OTHER-20261002:\n\n*   **Nhiệt độ:** 19.125°C\n*   **Độ ẩm không khí:** 42.375%\n*   **Độ ẩm đất:** 88.625%",
+    "modelUsed": "gemini/gemini-3.1-flash-lite"
+  },
+  "ownerAnswerContainsProtectedValues": false,
+  "ownerOverviewLeaksOtherZone": false,
+  "ownerZoneListLeaksOtherFarm": false,
+  "ownerAlertListLeaksOtherZone": false
+}

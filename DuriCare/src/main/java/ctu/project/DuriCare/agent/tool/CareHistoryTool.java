@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CareHistoryTool {
     private final ZoneRepository zoneRepository;
     private final CareLogRepository careLogRepository;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @Tool(name = "getCareHistory", description = "Get the recent care action history (watering, fertilizing, "
             + "inspection, etc.) for a specific DuriCare zone, newest first. Use this tool BEFORE "
@@ -33,6 +34,9 @@ public class CareHistoryTool {
             @ToolParam(description = "The exact DuriCare zone code, for example ZONE-02") String zoneCode,
             @ToolParam(required = false, description = "Maximum number of recent entries to return, "
                     + "defaults to 5 if not specified. Non-positive values also default to 5.") Integer limit) {
+        if (!currentUser.allowToolZone("getCareHistory", zoneCode)) {
+            return List.of(new CareHistoryEntry(null, null, null, null, ctu.project.DuriCare.auth.CurrentUserContext.TOOL_REFUSAL));
+        }
         log.info("AI tool invoked: getCareHistory(zoneCode={}, limit={})", zoneCode, limit);
         if (zoneCode == null || zoneCode.isBlank()) {
             log.warn("getCareHistory returned 0 entries: zone code is blank");

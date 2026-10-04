@@ -1,8 +1,36 @@
 server:
-  port: 6767
+  port: ${SERVER_PORT}
+
+jwt:
+  # Base64 of >=32 cryptographically random bytes. Production MUST supply JWT_SECRET.
+  secret: ${JWT_SECRET:}
+  access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:15}
+  refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:30}
+  allow-ephemeral-key: false
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+auth:
+  csrf-cookie-secure: true
+  refresh-cookie-secure: true
+  # Auth-B4 defaults to Lax. Unrelated Vercel/VPS domains need AUTH_COOKIE_SAME_SITE=None + HTTPS.
+  cookie-same-site: ${AUTH_COOKIE_SAME_SITE:Lax}
+
+refresh-token-cleanup:
+  retention-days: ${REFRESH_TOKEN_CLEANUP_RETENTION_DAYS:7}
+  interval-ms: ${REFRESH_TOKEN_CLEANUP_INTERVAL_MS:86400000}
+  initial-delay-ms: ${REFRESH_TOKEN_CLEANUP_INITIAL_DELAY_MS:60000}
+
+admin:
+  seed-enabled: ${ADMIN_SEED_ENABLED:false}
+  seed-email: ${ADMIN_SEED_EMAIL:}
+  seed-password: ${ADMIN_SEED_PASSWORD:}
 
 agentic-alert:
   interval-ms: ${AGENTIC_ALERT_INTERVAL_MS:14400000}
+  max-age-hours: ${AGENTIC_ALERT_MAX_AGE_HOURS:12}
+  initial-delay-ms: ${AGENTIC_ALERT_INITIAL_DELAY_MS:0}
 
 agent:
   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}
@@ -105,3 +133,18 @@ notification:
   telegram:
     bot-token: ${TELEGRAM_BOT_TOKEN}
     chat-id: ${TELEGRAM_CHAT_ID}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+jwt:
+  # Local dev ONLY: JwtService generates a fresh SecureRandom 256-bit key if JWT_SECRET is absent.
+  # No committed secret; local tokens stop working on restart. Never use this profile in production.
+  allow-ephemeral-key: true
+auth:
+  csrf-cookie-secure: false
+  refresh-cookie-secure: false
+  # Keep the env setting effective in every profile; None fails fast on local HTTP.
+  cookie-same-site: ${AUTH_COOKIE_SAME_SITE:Lax}

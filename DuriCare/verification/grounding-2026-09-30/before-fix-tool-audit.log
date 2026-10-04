@@ -1,0 +1,17 @@
+2026-09-30T17:55:22.555+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.service.AgentChatService     : Agent call path=ask chatClientIdentity=865814826
+2026-09-30T17:55:22.706+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=ask registeredTools=[getAlerts, getCareHistory, getSensorData, getWeather, searchKnowledge]
+2026-09-30T17:55:28.072+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=ask requestedTools=[getSensorData]
+2026-09-30T17:55:28.105+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.DuriCare.agent.tool.SensorDataTool   : AI tool invoked: getSensorData(zoneCode=zoneA)
+2026-09-30T17:55:31.971+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=ask registeredTools=[getAlerts, getCareHistory, getSensorData, getWeather, searchKnowledge]
+2026-09-30T17:55:36.230+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=ask requestedTools=[]
+2026-09-30T17:55:36.238+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.service.AgentChatService     : Agent call path=scheduler chatClientIdentity=865814826
+2026-09-30T17:55:36.387+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=scheduler registeredTools=[getAlerts, getCareHistory, getSensorData, getWeather, searchKnowledge]
+2026-09-30T17:55:42.470+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=scheduler requestedTools=[getAlerts, getSensorData, searchKnowledge, getWeather, getCareHistory]
+2026-09-30T17:55:42.470+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.project.DuriCare.agent.tool.AlertTool  : AI tool invoked: getAlerts(zoneCode=zoneA)
+2026-09-30T17:55:43.352+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.DuriCare.agent.tool.SensorDataTool   : AI tool invoked: getSensorData(zoneCode=zoneA)
+2026-09-30T17:55:45.705+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.tool.KnowledgeSearchTool     : AI tool invoked: searchKnowledge(query=soil moisture threshold for durian in RA_HOA growth stage)
+2026-09-30T17:55:47.418+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.tool.KnowledgeSearchTool     : searchKnowledge returned 2 results for query=soil moisture threshold for durian in RA_HOA growth stage
+2026-09-30T17:55:47.418+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.DuriCare.agent.tool.WeatherTool      : AI tool invoked: getWeather(zoneCode=zoneA)
+2026-09-30T17:55:49.483+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.DuriCare.agent.tool.CareHistoryTool  : AI tool invoked: getCareHistory(zoneCode=zoneA, limit=null)
+2026-09-30T17:55:50.421+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=scheduler registeredTools=[getAlerts, getCareHistory, getSensorData, getWeather, searchKnowledge]
+2026-09-30T17:55:55.316+07:00  INFO 23512 --- [durian-farm-backend] [           main] c.p.D.agent.config.ToolAuditAdvisor      : Agent tool audit path=scheduler requestedTools=[]

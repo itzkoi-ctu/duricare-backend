@@ -20,15 +20,18 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
 @RequestMapping("/api/zones/{zoneCode}/sensors")
 @RequiredArgsConstructor
 @Tag(name = "Sensor readings", description = "Read-only sensor metadata and historical readings")
 public class SensorReadingController {
     private final SensorReadingQueryService sensorReadingQueryService;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     @GetMapping
     @Operation(summary = "List sensors for a zone")
     public List<SensorResponse> getSensors(@PathVariable String zoneCode) {
+        currentUser.assertZoneAccess(zoneCode);
         return sensorReadingQueryService.getSensors(zoneCode);
     }
 
@@ -41,6 +44,7 @@ public class SensorReadingController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
             @Parameter(description = "Inclusive ISO-8601 end timestamp")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
+        currentUser.assertZoneAccess(zoneCode);
         return sensorReadingQueryService.getReadings(zoneCode, type, from, to);
     }
 
@@ -49,6 +53,7 @@ public class SensorReadingController {
     public SensorReadingResponse getLatest(
             @PathVariable String zoneCode,
             @PathVariable SensorType type) {
+        currentUser.assertZoneAccess(zoneCode);
         return sensorReadingQueryService.getLatest(zoneCode, type);
     }
 }

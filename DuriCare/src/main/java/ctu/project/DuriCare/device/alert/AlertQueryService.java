@@ -18,8 +18,10 @@ import lombok.RequiredArgsConstructor;
 public class AlertQueryService {
     private final AlertRepository alertRepository;
     private final ZoneRepository zoneRepository;
+    private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     public List<AlertResponse> getUnresolvedForZone(String zoneCode) {
+        currentUser.assertZoneAccess(zoneCode);
         Zone zone = zoneRepository.findByCode(zoneCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Zone not found: " + zoneCode));
         return alertRepository.findByZoneIdAndResolvedFalseOrderByCreatedAtDesc(zone.getId())
@@ -27,7 +29,9 @@ public class AlertQueryService {
     }
 
     public List<AlertResponse> getUnresolved() {
-        return alertRepository.findByResolvedFalseOrderByCreatedAtDesc()
+        Long farmId = currentUser.listFarmId();
+        return (farmId == null ? alertRepository.findByResolvedFalseOrderByCreatedAtDesc()
+                : alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(farmId))
                 .stream().map(this::toResponse).toList();
     }
 
@@ -35,6 +39,8 @@ public class AlertQueryService {
     public AlertResponse resolve(Long id) {
         Alert alert = alertRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Alert not found: " + id));
+        if (alert.getZone() == null) throw new ctu.project.DuriCare.auth.ForbiddenException();
+        currentUser.assertZoneAccess(alert.getZone().getCode());
         alert.setResolved(true);
         Alert saved = alertRepository.save(alert);
         return toResponse(saved);

@@ -36,7 +36,7 @@ class AgentChatServiceTest {
                 ChatClient.builder(new GeminiQuotaGuard(gemini, simulate), ObservationRegistry.NOOP,
                         null, null, ToolCallingAdvisor.builder()).defaultTools(tools).build(),
                 ChatClient.builder(deepseek, ObservationRegistry.NOOP, null, null,
-                        ToolCallingAdvisor.builder()).defaultTools(tools).build(), "gemini-test", "deepseek-flash");
+                        ToolCallingAdvisor.builder()).defaultTools(tools).build(), "gemini-test", "deepseek-flash", ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
     }
 
     private ChatResponse answer(String text, String model) {
