@@ -11,6 +11,11 @@ on:
        description: "Artiface JAR name of this CI"
        required: true
        type: string
+     simulate_failure:
+       description: 'Mô phỏng kiểm tra thất bại để thử auto-rollback'
+       required: false
+       type: boolean
+       default: false      
        
 
 permissions:
@@ -190,6 +195,7 @@ jobs:
         env:
           ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
           ORACLE_USER: ${{ secrets.ORACLE_USER }}
+          SIMULATE_FAILURE: ${{ inputs.simulate_failure }}
         run: |
           ssh \
             -i ~/.ssh/deploy_key \
@@ -198,10 +204,11 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=15 \
             "$ORACLE_USER@$ORACLE_HOST" \
-            bash -s -- "$GITHUB_RUN_ID" <<'REMOTE'
+            bash -s -- "$GITHUB_RUN_ID" "$SIMULATE_FAILURE" <<'REMOTE'
           set -euo pipefail
 
           RELEASE_ID="$1"
+          SIMULATE_FAILURE="${2:-false}"
           APP_DIR="/opt/duricare/duricare-backend/DuriCare"
           RELEASE_DIR="/opt/duricare/releases/$RELEASE_ID"
           NEW_IMAGE="duricare-backend:release-$RELEASE_ID"
@@ -252,9 +259,12 @@ jobs:
             return 1
           }
 
-          if apply_image "$NEW_IMAGE" && wait_ready; then
+          if apply_image "$NEW_IMAGE" && wait_ready \
+            && [[ "$SIMULATE_FAILURE" != true ]]; then
             echo "DEPLOY SUCCESS: $NEW_IMAGE"
-            echo "Rollback image: $OLD_IMAGE"
+            echo "ROLLBACK IMAGE: $OLD_IMAGE"
+            sudo -n docker inspect duricare-backend-1 \
+            --format 'Image is running: {{.Config.Image}}'
           else
             echo "Deploy failed, Restoring the previous image..."
 
