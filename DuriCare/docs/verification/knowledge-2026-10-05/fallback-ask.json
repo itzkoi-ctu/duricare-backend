@@ -1,0 +1,10 @@
+[
+  {
+    "path": "/agent/ask",
+    "status": 200,
+    "response": {
+      "answer": "**Không, zoneA không cần tưới — ngược lại, đất đang quá ẩm.**\n\n**Tình trạng hiện tại (zoneA, giai đoạn PHAT_TRIEN_TRAI, giống Ri6):**\n- Nhiệt độ: 24.0 °C\n- Độ ẩm không khí: 40.0 %\n- Độ ẩm đất: **100.0 %**\n\n**Cảnh báo hệ thống đã ghi nhận (chưa xử lý):**\n- ⚠️ **SOIL_TOO_WET (HARD, WARNING)** – 04/10/2026: độ ẩm đất 100.0 % vượt ngưỡng 80.0 % của giai đoạn PHAT_TRIEN_TRAI, khuyến nghị kiểm tra hệ thống thoát nước.\n- 🔴 **AGENTIC_ASSESSMENT (CRITICAL)** – 05/10/2026: cảnh báo nguy cơ úng nước, có thể gây rụng trái hoặc sượng cơm; lưu ý dự báo mưa và chưa ghi nhận hành động khắc phục.\n- ℹ️ **AIR_HUMIDITY (HARD, INFO)** – 04/10/2026: độ ẩm không khí 40.0 % nằm ngoài khoảng bình thường [75.0, 85.0].\n\n**Dự báo thời tiết:** Có khả năng mưa trong 48 giờ tới, tổng lượng mưa dự kiến ~20.4 mm → làm tăng thêm nguy cơ ngập úng.\n\n**Lịch sử chăm sóc:** Lần tưới gần nhất là 03/10/2026 (tưới 15 phút). Không có hành động khắc phục nào sau cảnh báo úng.\n\n**Kết luận:** Với độ ẩm đất đã ở mức 100 % (cực đại) và mưa đang tới, việc tưới thêm sẽ chỉ làm tình trạng úng nặng hơn. Khuyến nghị **không tưới**, thay vào đó nên kiểm tra hệ thống thoát nước của zoneA.\n\nVề ngưỡng độ ẩm đất lý thuyết cho giai đoạn này: tài liệu tra cứu được chỉ nêu nguyên tắc chung là duy trì độ ẩm ổn định, tránh cả quá khô lẫn quá ẩm vì đều có thể gây rụng trái hoặc sượng cơm, **nhưng không đưa ra con số ngưỡng độ ẩm đất cụ thể**. Do đó tôi không thể dùng con số nào để kết luận định lượng \"quá ẩm theo tài liệu\"; con số 80 % nêu trên là ngưỡng cấu hình của hệ thống (cảnh báo HARD hiện có), không phải ngưỡng được trích dẫn từ tài liệu chuyên môn.\n\nCăn cứ: chưa xác định nguồn (tầng UNKNOWN)",
+      "modelUsed": "deepseek/deepseek-flash"
+    }
+  }
+]

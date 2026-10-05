@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: prod
+      AUTH_COOKIE_SAME_SITE: None
+      QDRANT_HOST: qdrant
+      QDRANT_GRPC_PORT: 6334
+      QDRANT_USE_TLS: "false"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+    ports:
+      - "127.0.0.1:8386:8080"
+    mem_limit: 1200m
+    depends_on:
+      - qdrant
+  qdrant:
+    image: qdrant/qdrant:v1.17.1
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in .env.production}
+    volumes:
+      - qdrant_data:/qdrant/storage
+    mem_limit: 512m
+volumes:
+  qdrant_data:

@@ -52,7 +52,9 @@ class AgenticAlertSchedulerTest {
         zone.setFarm(ctu.project.DuriCare.device.entity.Farm.builder().id(1L).build());
         when(request.toolContext(anyMap())).thenReturn(request);
         when(evidenceService.collect(anyString(), any())).thenReturn(new AssessmentEvidenceService.Evidence(
-                new SensorSnapshot(30.7, 64.5, 100.0, zone.getCode()), "verified context"));
+                new SensorSnapshot(30.7, 64.5, 100.0, zone.getCode()), "verified context",
+                List.of(new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("test", "verified context", null,
+                        ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.UNKNOWN, null, .8, .5, .71))));
         when(request.advisors(any(java.util.function.Consumer.class))).thenReturn(request);
         when(zones.findAll()).thenReturn(List.of(zone));
         when(alerts.findByZoneIdAndResolvedFalse(2L)).thenReturn(List.of());
@@ -108,7 +110,7 @@ class AgenticAlertSchedulerTest {
     @Test
     void fallbackAlertKeepsModelMetadataWithinDatabaseLimit() {
         var fallbackService = mock(AgentChatService.class);
-        when(fallbackService.assess(anyString())).thenReturn(new AgentChatService.Result<>(
+        when(fallbackService.assess(anyString(), anyList())).thenReturn(new AgentChatService.Result<>(
                 new AgenticAssessment(true, "WARNING", "x".repeat(1000)), "deepseek/deepseek-flash"));
         new AgenticAlertScheduler(zones, alerts, trees, fallbackService, sender, evidenceService, groundingCheck, users).evaluateZones();
         var saved = ArgumentCaptor.forClass(Alert.class);

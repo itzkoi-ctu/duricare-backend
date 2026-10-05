@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/admin/knowledge/search?q=Ng%C6%B0%E1%BB%A1ng%20%C4%91%E1%BB%99%20%E1%BA%A9m%20%C4%91%E1%BA%A5t%20s%E1%BA%A7u%20ri%C3%AAng%20giai%20%C4%91o%E1%BA%A1n%20ra%20hoa&stage=RA_HOA&topic=IRRIGATION",
+    "status": 200,
+    "response": {
+      "similarityOnly": [
+        {
+          "id": "irrigation-ra-hoa",
+          "content": "Trong giai đoạn ra hoa, từ khi mầm hoa dài khoảng 2–4 cm đến khi hoa nở, áp dụng chung khi chưa xác định giống cụ thể, độ ẩm đất mục tiêu nên duy trì ở mức 70–80%. Khi mầm hoa dài khoảng 3–4 cm, cần tưới nước trở lại và tỉa hoa ở đầu cành. Khoảng một tuần trước khi hoa nở, cần giảm hai phần ba lượng nước tưới để giúp hạt phấn khỏe.",
+          "sourceName": null,
+          "tier": "UNKNOWN",
+          "sourceUrl": null,
+          "similarity": 0.7725234031677246,
+          "tierWeight": 0.5,
+          "finalScore": 0.7725234031677246
+        }
+      ],
+      "weighted": [
+        {
+          "id": "irrigation-ra-hoa",
+          "content": "Trong giai đoạn ra hoa, từ khi mầm hoa dài khoảng 2–4 cm đến khi hoa nở, áp dụng chung khi chưa xác định giống cụ thể, độ ẩm đất mục tiêu nên duy trì ở mức 70–80%. Khi mầm hoa dài khoảng 3–4 cm, cần tưới nước trở lại và tỉa hoa ở đầu cành. Khoảng một tuần trước khi hoa nở, cần giảm hai phần ba lượng nước tưới để giúp hạt phấn khỏe.",
+          "sourceName": null,
+          "tier": "UNKNOWN",
+          "sourceUrl": null,
+          "similarity": 0.7725234031677246,
+          "tierWeight": 0.5,
+          "finalScore": 0.6907663822174072
+        }
+      ]
+    }
+  }
+]

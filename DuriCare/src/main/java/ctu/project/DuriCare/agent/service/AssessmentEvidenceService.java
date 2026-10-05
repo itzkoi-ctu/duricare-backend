@@ -6,6 +6,7 @@ import ctu.project.DuriCare.agent.config.DuriCareToolRegistry;
 import ctu.project.DuriCare.agent.tool.SensorSnapshot;
 import ctu.project.DuriCare.device.alert.SoilThresholdTable;
 import ctu.project.DuriCare.device.enums.GrowthStage;
+import ctu.project.DuriCare.agent.knowledge.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,8 +18,11 @@ import tools.jackson.databind.ObjectMapper;
 public class AssessmentEvidenceService {
     private final DuriCareToolRegistry tools;
     private final ObjectMapper mapper;
+    private final KnowledgeSearchService search;
 
-    public record Evidence(SensorSnapshot sensors, String promptContext) {}
+    public record Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge) {
+        public Evidence(SensorSnapshot sensors, String promptContext) { this(sensors, promptContext, List.of()); }
+    }
 
 
     public Evidence collect(String zoneCode, GrowthStage stage) {
@@ -26,13 +30,14 @@ public class AssessmentEvidenceService {
         var sensors = tools.getSensors().getSensorData(zoneCode);
         String query = "Ngưỡng độ ẩm đất sầu riêng giai đoạn "
                 + (stage == null ? "chưa xác định" : stage.name() + " (" + stage.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + ")");
-        List<String> knowledge = tools.getKnowledge().searchKnowledge(query);
+        List<KnowledgeHit> knowledge = search.search(query, stage, KnowledgeEntry.Topic.IRRIGATION);
         var weather = tools.getWeather().getWeather(zoneCode);
         var history = tools.getHistory().getCareHistory(zoneCode, null);
         var range = stage == null ? null : SoilThresholdTable.get(stage);
         var evidence = new LinkedHashMap<String, Object>();
         evidence.put("zoneCode", zoneCode);
         evidence.put("growthStageFromDatabase", stage);
+        evidence.put("getZoneProfile", tools.getProfile().getZoneProfile(zoneCode));
         evidence.put("getAlerts", alerts);
         evidence.put("getSensorDataLatestStoredValues", sensors);
         evidence.put("searchKnowledgeQuery", query);
@@ -41,6 +46,6 @@ public class AssessmentEvidenceService {
         evidence.put("getWeather", weather);
         evidence.put("getCareHistory", history);
         log.info("Agent evidence zone={} sensors={} soilThreshold={} knowledgePassages={}", zoneCode, sensors, range, knowledge);
-        return new Evidence(sensors, mapper.writeValueAsString(evidence));
+        return new Evidence(sensors, mapper.writeValueAsString(evidence), knowledge);
     }
 }

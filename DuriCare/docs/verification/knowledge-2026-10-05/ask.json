@@ -1,0 +1,10 @@
+[
+  {
+    "path": "/agent/ask",
+    "status": 200,
+    "response": {
+      "answer": "Hiện tại, khu vực **zoneA** (đang trong giai đoạn **PHAT_TRIEN_TRAI**) **không cần tưới thêm nước**.\n\nDưới đây là các thông tin chi tiết:\n*   **Tình trạng hiện tại:** Độ ẩm đất đang ở mức **100%**, vượt quá ngưỡng tối đa cho phép (80%) và hệ thống đã ghi nhận cảnh báo **SOIL_TOO_WET** (đất quá ẩm).\n*   **Dự báo thời tiết:** Có dự báo mưa (lượng mưa 20.4mm) trong 48 giờ tới, điều này sẽ làm tăng nguy cơ ngập úng cho cây.\n*   **Khuyến nghị:** Bạn cần kiểm tra hệ thống thoát nước ngay lập tức để tránh tình trạng úng nước gây rụng trái hoặc sượng cơm.\n\nTheo tài liệu chuyên môn, trong giai đoạn phát triển trái, cần duy trì độ ẩm đất ổn định và tránh tình trạng quá ẩm (úng nước) vì có thể gây ảnh hưởng xấu đến chất lượng trái.\n\nCăn cứ: chưa xác định nguồn (tầng UNKNOWN)",
+      "modelUsed": "gemini/gemini-3.1-flash-lite"
+    }
+  }
+]

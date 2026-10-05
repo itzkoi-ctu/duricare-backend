@@ -1,0 +1,50 @@
+package ctu.project.DuriCare.agent.knowledge;
+
+import java.util.*;
+import org.springframework.ai.document.Document;
+import org.springframework.stereotype.Service;
+import ctu.project.DuriCare.device.enums.GrowthStage;
+import ctu.project.DuriCare.agent.knowledge.KnowledgeProperties.Mode;
+import ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.*;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class KnowledgeSearchService {
+    private final QdrantKnowledgeCandidates candidates;
+    private final KnowledgeProperties properties;
+    public List<KnowledgeHit> search(String query, GrowthStage stage, Topic topic) {
+        return rank(fetch(query, stage, topic), properties.getRank().getMode());
+    }
+    public record Comparison(List<KnowledgeHit> similarityOnly, List<KnowledgeHit> weighted) {}
+    public Comparison compare(String query, GrowthStage stage, Topic topic) {
+        var documents = fetch(query, stage, topic); // One embedding/search, identical candidate pool for both modes.
+        return new Comparison(rank(documents, Mode.SIMILARITY_ONLY), rank(documents, Mode.WEIGHTED));
+    }
+    private List<Document> fetch(String query, GrowthStage stage, Topic topic) {
+        properties.validate();
+        if (query == null || query.isBlank()) return List.of();
+        return candidates.fetch(query, stage, topic, properties.getRank().getCandidates());
+    }
+    public List<KnowledgeHit> rank(List<Document> documents, Mode mode) {
+        properties.validate();
+        if (documents == null) return List.of();
+        return documents.stream().filter(Objects::nonNull).filter(d -> d.getText() != null && !d.getText().isBlank())
+                .map(d -> {
+                    var metadata = d.getMetadata(); Tier tier;
+                    try { tier = Tier.valueOf(Objects.toString(metadata.get("tier"), "UNKNOWN")); }
+                    catch (IllegalArgumentException exception) { tier = Tier.UNKNOWN; }
+                    String source = (String) metadata.get("sourceName");
+                    if (source == null || source.isBlank()) { tier = Tier.UNKNOWN; source = null; }
+                    double raw = d.getScore() == null ? 0 : d.getScore();
+                    double similarity = Double.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
+                    double weight = properties.getRank().getTierWeights().get(tier);
+                    double score = mode == Mode.SIMILARITY_ONLY ? similarity
+                            : properties.getRank().getSimilarityWeight() * similarity + properties.getRank().getTierWeight() * weight;
+                    return new KnowledgeHit(Objects.toString(metadata.get("id"), d.getId()), d.getText(), source,
+                            tier, (String) metadata.get("sourceUrl"), similarity, weight, score);
+                }).filter(h -> properties.getMinFinalScore() == 0 || h.finalScore() >= properties.getMinFinalScore())
+                .sorted(Comparator.comparingDouble(KnowledgeHit::finalScore).reversed().thenComparing(KnowledgeHit::id))
+                .limit(properties.getRank().getReturn()).toList();
+    }
+}

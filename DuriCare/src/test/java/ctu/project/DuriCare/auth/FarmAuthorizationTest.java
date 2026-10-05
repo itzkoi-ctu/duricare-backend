@@ -36,7 +36,8 @@ class FarmAuthorizationTest {
     @Import({SecurityConfig.class, JwtService.class, CurrentUserContext.class, AuthorizationExceptionHandler.class,
             FarmController.class, ZoneController.class, TreeController.class, CareLogController.class,
             SensorReadingController.class, OverviewController.class, AlertController.class, AlertQueryService.class,
-            AlertAdminController.class, KnowledgeIngestController.class})
+            AlertAdminController.class, KnowledgeIngestController.class,
+            ctu.project.DuriCare.agent.controller.KnowledgeAdminController.class})
     static class Config {
         @Bean ZoneRepository zones() {return mock(ZoneRepository.class);}
         @Bean TreeRepository trees() {return mock(TreeRepository.class);}
@@ -51,6 +52,9 @@ class FarmAuthorizationTest {
         @Bean AlertCleanupService cleanup() {return mock(AlertCleanupService.class);}
         @Bean AgenticAlertScheduler scheduler() {return mock(AgenticAlertScheduler.class);}
         @Bean KnowledgeIngestService knowledge() {return mock(KnowledgeIngestService.class);}
+        @Bean ctu.project.DuriCare.agent.knowledge.KnowledgeSearchService knowledgeSearch() {
+            return mock(ctu.project.DuriCare.agent.knowledge.KnowledgeSearchService.class);
+        }
     }
     @Autowired WebApplicationContext context;
     @Autowired JwtService jwt;
@@ -62,6 +66,19 @@ class FarmAuthorizationTest {
     @Autowired OverviewService overview;
     MockMvc mvc;
     String owner, admin;
+
+    @Test void knowledgeExperimentIsAdminOnlyAndUsesTypedFilters() throws Exception {
+        var search = context.getBean(ctu.project.DuriCare.agent.knowledge.KnowledgeSearchService.class);
+        reset(search);
+        mvc.perform(get("/api/admin/knowledge/search?q=q")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/knowledge/search?q=q").header("Authorization", owner)).andExpect(status().isForbidden());
+        verifyNoInteractions(search);
+        when(search.compare("q", GrowthStage.RA_HOA, ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.IRRIGATION))
+                .thenReturn(new ctu.project.DuriCare.agent.knowledge.KnowledgeSearchService.Comparison(List.of(), List.of()));
+        mvc.perform(get("/api/admin/knowledge/search?q=q&stage=RA_HOA&topic=IRRIGATION").header("Authorization", admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.weighted").isEmpty()).andExpect(jsonPath("$.similarityOnly").isEmpty());
+        verify(search).compare("q", GrowthStage.RA_HOA, ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.IRRIGATION);
+    }
 
     @BeforeEach void setup() {
         reset(zones, trees, careLogs, alerts, readings, overview);
