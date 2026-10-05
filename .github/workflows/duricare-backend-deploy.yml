@@ -1,29 +1,40 @@
 name: DuriCare Backend Deploy
 
 on:
-  workflow_dispatch:
-   inputs:
-     ci_run_id:
-       description: 'Run ID of Backend CI successfull turn'
-       required: true
-       type: string
-     artifact_name:
-       description: "Artiface JAR name of this CI"
-       required: true
-       type: string
-     simulate_failure:
-       description: 'Mô phỏng kiểm tra thất bại để thử auto-rollback'
-       required: false
-       type: boolean
-       default: false      
+  # workflow_dispatch:
+  #  inputs:
+  #    ci_run_id:
+  #      description: 'Run ID of Backend CI successfull turn'
+  #      required: true
+  #      type: string
+  #    artifact_name:
+  #      description: "Artiface JAR name of this CI"
+  #      required: true
+  #      type: string
+  #    simulate_failure:
+  #      description: 'Mô phỏng kiểm tra thất bại để thử auto-rollback'
+  #      required: false
+  #      type: boolean
+  #      default: false      
        
-
+  workflow_run:
+    workflows: ["DuriCare Backend CI"]
+    types: [completed]
+    branches: [main]
+  
 permissions:
   contents: read
   actions: read
 
 jobs:
   check-ssh:
+    if: >-
+        ${{
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -33,8 +44,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          CI_RUN_ID: ${{ inputs.ci_run_id }}
-          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+          ARTIFACT_NAME: duricare-backend-${{ github.event.workflow_run.head_sha }}
         run: |
           python3 <<'PY'
           import json
@@ -78,8 +89,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.ci_run_id }}
-          name: ${{ inputs.artifact_name }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: duricare-backend-${{ github.event.workflow_run.head_sha }}
           path: package
 
       - name: Check JAR downloaded
@@ -195,7 +206,7 @@ jobs:
         env:
           ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
           ORACLE_USER: ${{ secrets.ORACLE_USER }}
-          SIMULATE_FAILURE: ${{ inputs.simulate_failure }}
+          SIMULATE_FAILURE: 'false'
         run: |
           ssh \
             -i ~/.ssh/deploy_key \
