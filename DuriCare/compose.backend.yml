@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: prod
+      AUTH_COOKIE_SAME_SITE: None
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+    entrypoint: ["java", "-Xms128m", "-Xmx384m", "-jar", "/app/app.jar"]
+    ports:
+      - "127.0.0.1:8386:8080"
+    mem_limit: 768m

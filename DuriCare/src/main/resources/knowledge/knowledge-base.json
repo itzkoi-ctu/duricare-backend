@@ -1,0 +1,51 @@
+[
+  {
+    "id": "irrigation-kien-thiet-co-ban",
+    "topic": "IRRIGATION",
+    "stage": "KIEN_THIET_CO_BAN",
+    "content": "Trong giai đoạn kiến thiết cơ bản từ 0 đến 4 năm tuổi, áp dụng chung khi chưa xác định giống cụ thể, độ ẩm đất mục tiêu nên duy trì trong khoảng 65–80%. Nếu độ ẩm đất giảm dưới 65%, cần tưới ngay để đưa độ ẩm trở lại mức 65–80% và tránh để cây bị khô hạn kéo dài.",
+    "source": null
+  },
+  {
+    "id": "irrigation-xiet-nuoc",
+    "topic": "IRRIGATION",
+    "stage": "XIET_NUOC",
+    "content": "Trong giai đoạn xử lý ra hoa bằng biện pháp xiết nước, áp dụng chung khi chưa xác định giống cụ thể, cần chủ động hạ thấp độ ẩm đất và xiết nước trong khoảng 10–15 ngày. Trong thời gian này không tưới nước. Nếu đất đã khô và cây có biểu hiện héo bất thường nhưng chưa ra mầm hoa, có thể tưới nhẹ bằng khoảng một phần ba lượng nước bình thường rồi tiếp tục xiết nước.",
+    "source": null
+  },
+  {
+    "id": "irrigation-ra-hoa",
+    "topic": "IRRIGATION",
+    "stage": "RA_HOA",
+    "content": "Trong giai đoạn ra hoa, từ khi mầm hoa dài khoảng 2–4 cm đến khi hoa nở, áp dụng chung khi chưa xác định giống cụ thể, độ ẩm đất mục tiêu nên duy trì ở mức 70–80%. Khi mầm hoa dài khoảng 3–4 cm, cần tưới nước trở lại và tỉa hoa ở đầu cành. Khoảng một tuần trước khi hoa nở, cần giảm hai phần ba lượng nước tưới để giúp hạt phấn khỏe.",
+    "source": null
+  },
+  {
+    "id": "irrigation-dau-trai",
+    "topic": "IRRIGATION",
+    "stage": "DAU_TRAI",
+    "content": "Trong giai đoạn đậu trái từ 0 đến 30 ngày sau khi đậu, áp dụng chung khi chưa xác định giống cụ thể, cần giữ ẩm bề mặt với lượng nước khoảng 20–30% so với mức tưới bình thường và tăng dần theo thời gian. Trong 7–10 ngày đầu sau khi sổ nhụy, chỉ nên tưới sương nhẹ trên mặt đất, sau đó tăng dần lượng nước. Không được tăng lượng tưới đột ngột vì có thể gây sốc nước và làm rụng trái non.",
+    "source": null
+  },
+  {
+    "id": "irrigation-phat-trien-trai",
+    "topic": "IRRIGATION",
+    "stage": "PHAT_TRIEN_TRAI",
+    "content": "Trong giai đoạn phát triển trái và tạo cơm, áp dụng chung khi chưa xác định giống cụ thể, độ ẩm đất cần được duy trì ổn định và tránh hai trạng thái cực đoan là quá khô hoặc quá ẩm. Cần duy trì tưới nước ổn định trong suốt giai đoạn nuôi trái vì cả khô hạn và úng nước đều có thể gây rụng trái hoặc làm cơm bị sượng.",
+    "source": null
+  },
+  {
+    "id": "irrigation-truoc-thu-hoach",
+    "topic": "IRRIGATION",
+    "stage": "TRUOC_THU_HOACH",
+    "content": "Trong khoảng một tháng cuối trước khi thu hoạch, áp dụng chung khi chưa xác định giống cụ thể, lượng nước tưới nên được giảm dần khoảng 15–20% so với giai đoạn nuôi trái. Cần ngưng tưới hoàn toàn trong khoảng 5–7 ngày trước thu hoạch để trái đạt độ ráo, hương vị đậm hơn và hạn chế tình trạng cơm bị nhão.",
+    "source": null
+  },
+  {
+    "id": "irrigation-chin-thu-hoach",
+    "topic": "IRRIGATION",
+    "stage": "CHIN_THU_HOACH",
+    "content": "Trong giai đoạn chín và thu hoạch, áp dụng chung khi chưa xác định giống cụ thể, độ ẩm đất mục tiêu ở mức thấp khoảng 50–60%. Nhu cầu độ ẩm của cây trong giai đoạn này thấp hơn nên không nên tưới quá nhiều, vì lượng nước dư thừa có thể làm giảm chất lượng trái và khiến cơm dễ bị nhão.",
+    "source": null
+  }
+]

@@ -16,16 +16,18 @@ public class DuriCareToolRegistry {
     private final KnowledgeSearchTool knowledge;
     private final CareHistoryTool history;
     private final AlertTool alerts;
+    private final ZoneProfileTool profile;
     private final List<ToolCallback> callbacks;
 
     public DuriCareToolRegistry(SensorDataTool sensors, WeatherTool weather, KnowledgeSearchTool knowledge,
-            CareHistoryTool history, AlertTool alerts, ctu.project.DuriCare.auth.CurrentUserContext users) {
+            CareHistoryTool history, AlertTool alerts, ZoneProfileTool profile, ctu.project.DuriCare.auth.CurrentUserContext users) {
         this.sensors = sensors;
         this.weather = weather;
         this.knowledge = knowledge;
         this.history = history;
         this.alerts = alerts;
-        this.callbacks = java.util.Arrays.stream(ToolCallbacks.from(sensors, weather, knowledge, history, alerts))
+        this.profile = profile;
+        this.callbacks = java.util.Arrays.stream(ToolCallbacks.from(sensors, weather, knowledge, history, alerts, profile))
                 .map(callback -> (ToolCallback) new AuthorizedToolCallback(callback, users)).toList();
     }
 }

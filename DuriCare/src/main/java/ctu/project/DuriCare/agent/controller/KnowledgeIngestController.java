@@ -17,8 +17,11 @@ public class KnowledgeIngestController {
     private final KnowledgeIngestService knowledgeIngestService;
 
     @PostMapping("/ingest")
-    @Operation(summary = "Manually embed and upsert the seven soil moisture knowledge chunks")
-    public KnowledgeIngestResponse ingest() {
-        return new KnowledgeIngestResponse(knowledgeIngestService.ingest());
+    @Operation(summary = "Embed knowledge; mode=replace clears the collection before ingestion")
+    public KnowledgeIngestResponse ingest(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "upsert") String mode) {
+        if (!mode.equals("upsert") && !mode.equals("replace"))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "mode must be upsert or replace");
+        int count = knowledgeIngestService.ingest(mode.equals("replace"));
+        return new KnowledgeIngestResponse(count, knowledgeIngestService.countPoints());
     }
 }

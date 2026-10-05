@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/admin/knowledge/search?q=T%C6%B0%E1%BB%9Bi%20n%C6%B0%E1%BB%9Bc%20giai%20%C4%91o%E1%BA%A1n%20ph%C3%A1t%20tri%E1%BB%83n%20tr%C3%A1i&stage=PHAT_TRIEN_TRAI&topic=IRRIGATION",
+    "status": 200,
+    "response": {
+      "similarityOnly": [],
+      "weighted": []
+    }
+  },
+  {
+    "path": "/agent/ask",
+    "status": 200,
+    "response": {
+      "answer": "Hiện chưa có căn cứ trong cơ sở tri thức phù hợp để đánh giá câu hỏi này. Tôi chưa thể đưa ra ngưỡng hoặc khuyến nghị canh tác. Cần bổ sung tài liệu phù hợp với giai đoạn và chủ đề trước khi đánh giá.",
+      "modelUsed": "gemini/gemini-3.1-flash-lite"
+    }
+  }
+]

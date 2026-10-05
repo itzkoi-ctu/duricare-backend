@@ -31,7 +31,7 @@ class KnowledgeIngestServiceTest {
     private final QdrantClient client = mock(QdrantClient.class);
 
     private KnowledgeIngestService service() {
-        var service = new KnowledgeIngestService(vectorStore, client, new ObjectMapper());
+        var service = new KnowledgeIngestService(vectorStore, client, new KnowledgeLoader(new ObjectMapper()));
         ReflectionTestUtils.setField(service, "collectionName", "duricare_knowledge");
         return service;
     }
@@ -46,6 +46,15 @@ class KnowledgeIngestServiceTest {
         }).when(vectorStore).add(anyList());
         when(client.countAsync("duricare_knowledge"))
                 .thenReturn(Futures.immediateFuture(0L), Futures.immediateFuture(7L));
+        when(client.setPayloadAsync(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyMap(),
+                org.mockito.ArgumentMatchers.any(io.qdrant.client.grpc.Common.PointId.class), org.mockito.ArgumentMatchers.eq(true),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.any(java.time.Duration.class)))
+                .thenReturn(Futures.immediateFuture(io.qdrant.client.grpc.Points.UpdateResult.getDefaultInstance()));
+        when(client.createPayloadIndexAsync(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.eq(io.qdrant.client.grpc.Collections.PayloadSchemaType.Keyword),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.eq(true),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.any(java.time.Duration.class)))
+                .thenReturn(Futures.immediateFuture(io.qdrant.client.grpc.Points.UpdateResult.getDefaultInstance()));
 
         assertThat(service().ingest()).isEqualTo(7);
         var firstIds = List.copyOf(stored.keySet());
@@ -55,7 +64,8 @@ class KnowledgeIngestServiceTest {
         assertThat(stored.values()).allSatisfy(document -> {
             assertThat(UUID.fromString(document.getId()).toString()).isEqualTo(document.getId());
             assertThat(document.getText()).isNotBlank();
-            assertThat(document.getMetadata()).containsEntry("category", "soil_moisture_threshold");
+            assertThat(document.getMetadata()).containsEntry("topic", "IRRIGATION").containsEntry("tier", "UNKNOWN");
+            assertThat(document.getMetadata().get("sourceName")).isNull();
         });
         assertThat(stored.values().stream()
                 .map(document -> GrowthStage.valueOf((String) document.getMetadata().get("stage"))))

@@ -122,6 +122,48 @@ class AgentChatServiceTest {
         }
     }
 
+    public static class CitationTool {
+        boolean empty;
+        @Tool(name = "searchKnowledge", description = "Unit-test knowledge fixture, not a real source")
+        public java.util.List<ctu.project.DuriCare.agent.knowledge.KnowledgeHit> searchKnowledge(org.springframework.ai.chat.model.ToolContext context) {
+            var hits = empty ? java.util.List.<ctu.project.DuriCare.agent.knowledge.KnowledgeHit>of()
+                    : java.util.List.of(new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("synthetic", "test guidance",
+                            "Synthetic unit-test source", ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.A, null, .8, 1, .86));
+            ((ctu.project.DuriCare.agent.knowledge.CitationEvidence) context.getContext().get(
+                    ctu.project.DuriCare.agent.knowledge.CitationEvidence.CONTEXT_KEY)).record(hits);
+            return hits;
+        }
+    }
+
+    @Test
+    void forcedFallbackCarriesReturnedSourceThroughToolContextAndRetainsCitation() {
+        var call = AssistantMessage.builder().content("").toolCalls(List.of(
+                new AssistantMessage.ToolCall("id", "function", "searchKnowledge", "{}"))).build();
+        String advice = "Test-only advice.\nCăn cứ: Synthetic unit-test source (tầng A)";
+        when(deepseek.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(call))), answer(advice, "deepseek-flash"));
+        var result = service(true, new CitationTool()).ask("question");
+        assertThat(result.value()).endsWith("Căn cứ: Synthetic unit-test source (tầng A)");
+        assertThat(result.modelUsed()).isEqualTo("deepseek/deepseek-flash");
+        verify(gemini, never()).call(any(Prompt.class));
+        verify(deepseek, times(2)).call(any(Prompt.class));
+    }
+
+    @Test
+    void emptyRetrievalCannotLeakUnfoundedNumbersIntoAskOrSchedulerAdvice() {
+        var call = AssistantMessage.builder().content("").toolCalls(List.of(
+                new AssistantMessage.ToolCall("id", "function", "searchKnowledge", "{}"))).build();
+        var tool = new CitationTool(); tool.empty = true;
+        when(gemini.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(call))), answer("Unsupported 80% advice", "gemini-test"));
+        var result = service(false, tool).ask("question");
+        assertThat(result.value()).contains("chưa có căn cứ trong cơ sở tri thức").doesNotContain("80%");
+        reset(gemini);
+        when(gemini.call(any(Prompt.class))).thenReturn(answer(
+                "{\"needsAlert\":true,\"severity\":\"WARNING\",\"explanation\":\"Unsupported 80% advice\"}", "gemini-test"));
+        var assessment = service(false).assess("question", java.util.List.of());
+        assertThat(assessment.value().needsAlert()).isFalse();
+        assertThat(assessment.value().explanation()).contains("chưa có căn cứ").doesNotContain("80%");
+    }
+
     @Test
     void tool429DoesNotTriggerChatFallback() {
         var message = AssistantMessage.builder().content("").toolCalls(List.of(

@@ -17,17 +17,21 @@ class AssessmentEvidenceServiceTest {
         var knowledge = mock(KnowledgeSearchTool.class);
         var history = mock(CareHistoryTool.class);
         var alerts = mock(AlertTool.class);
-        var registry = new DuriCareToolRegistry(sensors, weather, knowledge, history, alerts, ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
+        var profile = mock(ZoneProfileTool.class);
+        var search = mock(ctu.project.DuriCare.agent.knowledge.KnowledgeSearchService.class);
+        var registry = new DuriCareToolRegistry(sensors, weather, knowledge, history, alerts, profile, ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
         when(sensors.getSensorData("zoneA")).thenReturn(new SensorSnapshot(30.7, 64.5, 100.0, "zoneA"));
-        when(knowledge.searchKnowledge(anyString())).thenReturn(List.of("Ra hoa: độ ẩm đất 70–80%."));
-        var evidence = new AssessmentEvidenceService(registry, new ObjectMapper()).collect("zoneA", GrowthStage.RA_HOA);
+        when(search.search(anyString(), eq(GrowthStage.RA_HOA), eq(ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.IRRIGATION)))
+                .thenReturn(List.of(new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("irrigation-ra-hoa", "Ra hoa: độ ẩm đất 70–80%.", null,
+                        ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.UNKNOWN, null, .8, .5, .71)));
+        var evidence = new AssessmentEvidenceService(registry, new ObjectMapper(), search).collect("zoneA", GrowthStage.RA_HOA);
         assertThat(registry.getCallbacks().stream().map(t -> t.getToolDefinition().name()).toList())
-                .containsExactlyInAnyOrder("getSensorData", "getWeather", "searchKnowledge", "getCareHistory", "getAlerts");
+                .containsExactlyInAnyOrder("getSensorData", "getWeather", "searchKnowledge", "getCareHistory", "getAlerts", "getZoneProfile");
         assertThat(evidence.promptContext()).contains("30.7", "64.5", "100.0", "70–80%", "\"minPercent\":70.0", "\"maxPercent\":80.0");
-        var order = inOrder(alerts, sensors, knowledge, weather, history);
+        var order = inOrder(alerts, sensors, search, weather, history);
         order.verify(alerts).getAlerts("zoneA");
         order.verify(sensors).getSensorData("zoneA");
-        order.verify(knowledge).searchKnowledge(contains("RA_HOA"));
+        order.verify(search).search(contains("RA_HOA"), eq(GrowthStage.RA_HOA), eq(ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.IRRIGATION));
         order.verify(weather).getWeather("zoneA");
         order.verify(history).getCareHistory("zoneA", null);
     }

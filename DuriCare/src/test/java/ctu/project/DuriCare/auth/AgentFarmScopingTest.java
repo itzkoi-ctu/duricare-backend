@@ -32,13 +32,16 @@ class AgentFarmScopingTest {
     }
     @AfterEach void clear() {SecurityContextHolder.clearContext();}
 
-    @Test void fourToolsRefuseWithoutReadingProtectedData() {
+    @Test void fiveZoneToolsRefuseWithoutReadingProtectedData() {
+        var profileTrees = mock(TreeRepository.class);
         try(var scope=users.withIdentity(new CurrentUserContext.Identity("owner@test.invalid",Role.OWNER,1L,false))) {
             assertThat(sensorTool.getSensorData("OTHER").error()).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
             assertThat(new WeatherTool(zones,weather,users).getWeather("OTHER").error()).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
             assertThat(new CareHistoryTool(zones,care,users).getCareHistory("OTHER",5).get(0).error()).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
             assertThat(new AlertTool(zones,alerts,users).getAlerts("OTHER").get(0).error()).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
-            verifyNoInteractions(readings,weather,care,alerts);
+            assertThat(new ZoneProfileTool(zones, profileTrees, new ctu.project.DuriCare.device.alert.ThresholdPolicy(), users)
+                    .getZoneProfile("OTHER").error()).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
+            verifyNoInteractions(readings,weather,care,alerts,profileTrees);
             verify(zones,never()).findByCode(any());
         }
     }
@@ -79,13 +82,13 @@ class AgentFarmScopingTest {
             assertThat(sensorTool.getSensorData(foreign).error()).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
             return new AssessmentEvidenceService.Evidence(new SensorSnapshot(null,null,null,code),"context");
         });
-        when(agent.assess(anyString())).thenReturn(new AgentChatService.Result<>(new AgenticAssessment(false,null,"No new alert"),"gemini/test"));
+        when(agent.assess(anyString(), anyList())).thenReturn(new AgentChatService.Result<>(new AgenticAssessment(false,null,"No new alert"),"gemini/test"));
         try(var caller=users.withIdentity(new CurrentUserContext.Identity("admin@test.invalid",Role.ADMIN,null,false))) {
             new AgenticAlertScheduler(zones,alerts,trees,agent,sender,evidence,mock(AssessmentGroundingCheck.class),users).evaluateZones();
             assertThat(users.getCurrentUser().role()).isEqualTo(Role.ADMIN);
         }
         verify(evidence).collect("OWN",null); verify(evidence).collect("OTHER",null);
-        verify(agent,times(2)).assess(anyString());
+        verify(agent,times(2)).assess(anyString(), anyList());
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 

@@ -1,89 +1,95 @@
 package ctu.project.DuriCare.agent.knowledge;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ExecutionException;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
-
-import ctu.project.DuriCare.device.enums.GrowthStage;
 import io.qdrant.client.QdrantClient;
+import io.qdrant.client.grpc.Common;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class KnowledgeIngestService {
-    private static final String CATEGORY = "soil_moisture_threshold";
     private final VectorStore vectorStore;
     private final QdrantClient qdrantClient;
-    private final ObjectMapper objectMapper;
-
-    @Value("${spring.ai.vectorstore.qdrant.collection-name}")
-    private String collectionName;
-
-    public synchronized int ingest() {
-        List<Document> documents = loadDocuments();
-        long existingCount = countPoints();
-        if (existingCount > 0) {
-            log.warn("Collection {} already contains {} points. Re-ingestion will re-embed and "
-                    + "upsert the seven stage documents using stable IDs.", collectionName, existingCount);
+    private final KnowledgeLoader loader;
+    @Value("${spring.ai.vectorstore.qdrant.collection-name}") private String collectionName;
+    public int ingest() { return ingest(false); }
+    public synchronized int ingest(boolean replace) {
+        // Validate everything before clearing any data or starting embedding calls.
+        var entries = loader.load();
+        List<Document> documents = entries.stream().map(KnowledgeIngestService::document).toList();
+        long existing = countPoints();
+        // Qdrant Cloud strict mode requires indexes before metadata filtering is allowed.
+        for (String field : List.of("stage", "topic")) {
+            try {
+                qdrantClient.createPayloadIndexAsync(collectionName, field,
+                        io.qdrant.client.grpc.Collections.PayloadSchemaType.Keyword, null, true, null,
+                        java.time.Duration.ofSeconds(30)).get(30, TimeUnit.SECONDS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while indexing knowledge metadata", exception);
+            } catch (Exception exception) { throw new IllegalStateException("Cannot index knowledge field: " + field, exception); }
         }
+        if (replace) {
+            try { qdrantClient.deleteAsync(collectionName, Common.Filter.getDefaultInstance()).get(30, TimeUnit.SECONDS); }
+            catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while clearing knowledge collection", exception);
+            } catch (Exception exception) { throw new IllegalStateException("Cannot clear knowledge collection", exception); }
+        } else if (existing > 0) log.warn("Collection {} already contains {} points; upserting stable IDs", collectionName, existing);
         vectorStore.add(documents);
-        log.info("Ingested {} knowledge documents into collection {}", documents.size(), collectionName);
+        // Document metadata forbids null in Spring AI 2.0.1. Write explicit JSON nulls natively
+        // after embedding/upsert, including clearing a previously attributed source on an edited entry.
+        for (KnowledgeEntry entry : entries) {
+            Map<String, io.qdrant.client.grpc.JsonWithInt.Value> payload = new LinkedHashMap<>();
+            metadata(entry).forEach((key, value) -> payload.put(key, value == null
+                    ? io.qdrant.client.ValueFactory.nullValue()
+                    : value instanceof Integer number ? io.qdrant.client.ValueFactory.value(number.longValue())
+                    : io.qdrant.client.ValueFactory.value(value.toString())));
+            try {
+                qdrantClient.setPayloadAsync(collectionName, payload,
+                        io.qdrant.client.PointIdFactory.id(UUID.fromString(pointId(entry.id()))), true, null, java.time.Duration.ofSeconds(30))
+                        .get(30, TimeUnit.SECONDS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while writing knowledge metadata", exception);
+            } catch (Exception exception) { throw new IllegalStateException("Cannot write knowledge metadata: " + entry.id(), exception); }
+        }
+        log.info("Knowledge ingestion collection={} mode={} entries={} pointCount={}", collectionName,
+                replace ? "replace" : "upsert", documents.size(), countPoints());
         return documents.size();
     }
-
-    private List<Document> loadDocuments() {
-        KnowledgeChunk[] chunks;
-        try (var input = new ClassPathResource("knowledge/soil-moisture-thresholds.json").getInputStream()) {
-            chunks = objectMapper.readValue(input, KnowledgeChunk[].class);
-        } catch (IOException exception) {
-            throw new IllegalStateException("Cannot read soil moisture knowledge resource", exception);
-        }
-        if (chunks == null || chunks.length != GrowthStage.values().length) {
-            throw new IllegalStateException("Knowledge must contain exactly seven growth stages");
-        }
-        var stages = EnumSet.noneOf(GrowthStage.class);
-        for (KnowledgeChunk chunk : chunks) {
-            if (chunk == null || chunk.stage() == null || chunk.content() == null
-                    || chunk.content().isBlank() || !stages.add(chunk.stage())) {
-                throw new IllegalStateException("Each knowledge chunk needs a unique stage and nonblank content");
-            }
-        }
-        return Arrays.stream(chunks).map(chunk -> {
-            // Qdrant accepts UUID IDs; deterministic IDs prevent duplicates on retry.
-            String id = UUID.nameUUIDFromBytes((CATEGORY + ":" + chunk.stage().name())
-                    .getBytes(StandardCharsets.UTF_8)).toString();
-            return new Document(id, chunk.content(),
-                    Map.of("stage", chunk.stage().name(), "category", CATEGORY));
-        }).toList();
+    public static Document document(KnowledgeEntry entry) {
+        var metadata = metadata(entry);
+        metadata.values().removeIf(Objects::isNull);
+        return new Document(pointId(entry.id()), entry.content(), metadata);
     }
-
-    private long countPoints() {
-        try {
-            return qdrantClient.countAsync(collectionName).get(15, TimeUnit.SECONDS);
-        } catch (InterruptedException exception) {
+    private static String pointId(String slug) {
+        return UUID.nameUUIDFromBytes(slug.getBytes(StandardCharsets.UTF_8)).toString();
+    }
+    private static Map<String, Object> metadata(KnowledgeEntry entry) {
+        var source = entry.source();
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("id", entry.id()); metadata.put("topic", entry.topic().name());
+        metadata.put("stage", entry.stage() == null ? null : entry.stage().name());
+        metadata.put("tier", entry.tier().name());
+        metadata.put("sourceName", source == null ? null : source.name());
+        metadata.put("sourceUrl", source == null ? null : source.url());
+        metadata.put("year", source == null ? null : source.year());
+        return metadata;
+    }
+    public long countPoints() {
+        try { return qdrantClient.countAsync(collectionName).get(15, TimeUnit.SECONDS); }
+        catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while checking Qdrant collection", exception);
-        } catch (ExecutionException | TimeoutException exception) {
-            throw new IllegalStateException("Cannot check Qdrant collection before ingestion", exception);
-        }
-    }
-
-    public record KnowledgeChunk(GrowthStage stage, String content) {
+        } catch (Exception exception) { throw new IllegalStateException("Cannot check Qdrant collection before ingestion", exception); }
     }
 }
