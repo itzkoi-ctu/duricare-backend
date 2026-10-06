@@ -37,14 +37,30 @@ public class AgentChatService {
     public record Result<T>(T value, String modelUsed) {}
 
     public Result<String> ask(String question) {
+        return ask(question, java.util.List.of(), null, null);
+    }
+
+    public Result<String> ask(String question, java.util.List<org.springframework.ai.chat.messages.Message> history,
+                              String context, ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder recorder) {
         var identity = currentUser.getCurrentUser();
         var evidence = new CitationEvidence();
+        var toolContext = new java.util.HashMap<String, Object>();
+        toolContext.put(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity);
+        toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
+        if (recorder != null) toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, recorder);
+        // Build one immutable history snapshot outside execute, replayed identically on Gemini 429.
+        var instructions = new java.util.ArrayList<org.springframework.ai.chat.messages.Message>();
+        instructions.addAll(history);
+        instructions.add(new org.springframework.ai.chat.messages.UserMessage(question));
+        var snapshot = java.util.List.copyOf(instructions);
         var result = execute(client -> {
             log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
-            ChatResponse response = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
-                    .toolContext(java.util.Map.of(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity,
-                            CitationEvidence.CONTEXT_KEY, evidence))
-                    .user(question).call().chatResponse();
+            var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
+                    .toolContext(toolContext).messages(snapshot);
+            if (context != null) request.system(system -> system.text(
+                    ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n{conversationContext}")
+                    .param("conversationContext", context));
+            ChatResponse response = request.call().chatResponse();
             return new ResponseEntity<>(response, response.getResult().getOutput().getText());
         });
         evidence.check(result.value(), result.modelUsed());

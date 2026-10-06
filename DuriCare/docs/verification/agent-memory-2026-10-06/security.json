@@ -1,0 +1,89 @@
+[
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/conversations",
+    "method": "GET",
+    "request": null,
+    "status": 200,
+    "response": []
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/conversations/8871d94a-b672-4030-a698-faa541086375/messages",
+    "method": "GET",
+    "request": null,
+    "status": 404,
+    "response": {
+      "error": "not_found"
+    }
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/conversations/8871d94a-b672-4030-a698-faa541086375",
+    "method": "DELETE",
+    "request": null,
+    "status": 404,
+    "response": {
+      "error": "not_found"
+    }
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/ask",
+    "method": "POST",
+    "request": {
+      "question": "Tiếp tục",
+      "conversationId": "8871d94a-b672-4030-a698-faa541086375"
+    },
+    "status": 404,
+    "response": {
+      "error": "not_found"
+    }
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/ask",
+    "method": "POST",
+    "request": {
+      "question": "Đọc độ ẩm",
+      "zoneCode": "ZONE-02"
+    },
+    "status": 403,
+    "response": {
+      "error": "forbidden"
+    }
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/ask",
+    "method": "POST",
+    "request": {
+      "question": "Chào bạn. Chỉ trả lời một từ."
+    },
+    "status": 200,
+    "response": {
+      "answer": "Chào.",
+      "modelUsed": "gemini/gemini-3.1-flash-lite",
+      "conversationId": "63f5bc2e-a4e9-4eb0-9bb0-fba54134e99f",
+      "toolsUsed": []
+    }
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/conversations/63f5bc2e-a4e9-4eb0-9bb0-fba54134e99f",
+    "method": "DELETE",
+    "request": null,
+    "status": 204,
+    "response": null
+  },
+  {
+    "base": "http://localhost:8387/api",
+    "path": "/agent/conversations/63f5bc2e-a4e9-4eb0-9bb0-fba54134e99f/messages",
+    "method": "GET",
+    "request": null,
+    "status": 404,
+    "response": {
+      "error": "not_found"
+    }
+  }
+]

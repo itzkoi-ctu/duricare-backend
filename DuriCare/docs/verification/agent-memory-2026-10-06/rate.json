@@ -1,0 +1,24 @@
+[
+  {
+    "phase": "11th request",
+    "status": 429,
+    "response": {
+      "message": "Bạn đã gửi quá nhiều câu hỏi. Vui lòng thử lại sau một phút."
+    }
+  },
+  {
+    "firstTenStatuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "elapsedSeconds": 10.23
+  }
+]

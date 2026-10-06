@@ -1,0 +1,2 @@
+2026-10-06T18:55:11.764+07:00  WARN 15196 --- [durian-farm-backend] [nio-8387-exec-4] c.p.D.agent.knowledge.CitationEvidence   : Agent grounding warning reason=citation_not_in_tool_output modelUsed=gemini/gemini-3.1-flash-lite sourceName=chưa xác định nguồn
+2026-10-06T18:54:51.016+07:00  WARN 13168 --- [durian-farm-backend] [nio-8388-exec-3] c.p.D.agent.service.AgentChatService     : Agent Gemini chat HTTP 429; retrying same request once via DeepSeek

@@ -34,6 +34,10 @@ agentic-alert:
 
 agent:
   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}
+  rate-limit-per-minute: ${AGENT_RATE_LIMIT_PER_MINUTE:10}
+  memory:
+    max-turns: ${AGENT_MEMORY_MAX_TURNS:6}
+    max-characters: ${AGENT_MEMORY_MAX_CHARACTERS:12000}
 
 overview:
   stale-after-minutes: ${OVERVIEW_STALE_AFTER_MINUTES:60}

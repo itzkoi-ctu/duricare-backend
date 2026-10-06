@@ -1,0 +1,863 @@
+{
+  "tests": 135,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 2,
+  "suites": [
+    {
+      "class": "ctu.project.DuriCare.agent.config.AgentToolDiagnosticsLiveTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "cases": [
+        {
+          "name": "compareAskAndStructuredAssessmentWithTheSameRegisteredClients",
+          "result": "SKIP"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "unsafeOptionsFailClosed",
+          "result": "PASS"
+        },
+        {
+          "name": "deepseekTransportFailureIsNotRetried",
+          "result": "PASS"
+        },
+        {
+          "name": "bothClientsAreAvailableWithGeminiSelected",
+          "result": "PASS"
+        },
+        {
+          "name": "yamlDisablesThinkingOnWireIncludingToolContinuation",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "unauthorizedHintIsRejectedBeforeCreationOrLlmAndListingIsRepositoryScoped",
+          "result": "PASS"
+        },
+        {
+          "name": "existingHistoryAndNewZoneHintArePassedWithoutReusingOldZoneAsAnAuthorizationBypass",
+          "result": "PASS"
+        },
+        {
+          "name": "foreignConversationCannotBeReadDeletedOrContinuedEvenByAdmin",
+          "result": "PASS"
+        },
+        {
+          "name": "newChatSavesCompletedPairWithTraceAndReturnsCompatibleFields",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentMemoryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "latestCompleteTurnsAreChronologicalAndBoundedByCount",
+          "result": "PASS"
+        },
+        {
+          "name": "budgetExcludesWholeOldPairInsteadOfOrphaningOrTruncatingAdvice",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "simultaneousRequestsCannotExceedTheLimit",
+          "result": "PASS"
+        },
+        {
+          "name": "eleventhRequestIs429AndUserWindowsAreIndependentAndExpireAt60Seconds",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "allConversationEndpointsAreAuthenticated",
+          "result": "PASS"
+        },
+        {
+          "name": "ownerOtherFarmHintReturns403AndQuestionValidationReturns400",
+          "result": "PASS"
+        },
+        {
+          "name": "otherUsersConversationReadDeleteAndContinueReturn404",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "sharedCallbackRecordsEachInvocationAndSchedulerWithoutRecorderIsUnaffected",
+          "result": "PASS"
+        },
+        {
+          "name": "capturesArgumentsAndOutcomesIncludingDenialWithoutPersistingPayloadOrExtraSecrets",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "yamlPlacesQdrantAndEmbeddingUnderSpringAi",
+          "result": "PASS"
+        },
+        {
+          "name": "runnerIsAbsentUnlessExplicitlyEnabled",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "unavailableCollectionDoesNotStartEmbedding",
+          "result": "PASS"
+        },
+        {
+          "name": "reingestionUsesSameSevenIdsAndWarns(CapturedOutput)",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "clampsSimilarityAndDoesNotInventTierForUnsourcedPayload",
+          "result": "PASS"
+        },
+        {
+          "name": "loaderRejectsDuplicateIdsBadTierAndBadStage",
+          "result": "PASS"
+        },
+        {
+          "name": "tierDWithHigherSimilarityLosesInWeightedButWinsInSimilarityOnly",
+          "result": "PASS"
+        },
+        {
+          "name": "coefficientsTierWeightsAndReturnCountAreBoundFromConfig",
+          "result": "PASS"
+        },
+        {
+          "name": "stageFilterMatchesSpecificPlusNullStageAndCombinesTopic",
+          "result": "PASS"
+        },
+        {
+          "name": "compareUsesExactlyOneCandidateFetch",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "configuredMaxAgeResolvesOldRowsButFreshAgenticStillSuppressesCall",
+          "result": "PASS"
+        },
+        {
+          "name": "invalidStructuredAssessmentsDoNotCreateAlerts",
+          "result": "PASS"
+        },
+        {
+          "name": "alertCreatedDuringLlmCallPreventsAnotherSave",
+          "result": "PASS"
+        },
+        {
+          "name": "oneZoneLlmFailureDoesNotStopNextZone",
+          "result": "PASS"
+        },
+        {
+          "name": "savesNotifiesAndDeduplicatesNextRunWhileHardAlertsDoNotSkipAssessment",
+          "result": "PASS"
+        },
+        {
+          "name": "fallbackAlertKeepsModelMetadataWithinDatabaseLimit",
+          "result": "PASS"
+        },
+        {
+          "name": "databaseSaveFailureDoesNotSendNotification",
+          "result": "PASS"
+        },
+        {
+          "name": "falseOutcomeDoesNotSaveOrNotify",
+          "result": "PASS"
+        },
+        {
+          "name": "staleAgenticIsResolvedAndFreshAssessmentRuns",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "timeoutNeverFallsBack",
+          "result": "PASS"
+        },
+        {
+          "name": "forcedFallbackCarriesReturnedSourceThroughToolContextAndRetainsCitation",
+          "result": "PASS"
+        },
+        {
+          "name": "emptyRetrievalCannotLeakUnfoundedNumbersIntoAskOrSchedulerAdvice",
+          "result": "PASS"
+        },
+        {
+          "name": "wrapped429ReplaysSamePromptExactlyOnceAndTagsActualModel",
+          "result": "PASS"
+        },
+        {
+          "name": "primarySuccessIsTaggedInControllerAndNeverCallsDeepseek",
+          "result": "PASS"
+        },
+        {
+          "name": "structuredFallbackUsesSameSchemaAndMalformedOutputDoesNotFallback",
+          "result": "PASS"
+        },
+        {
+          "name": "midConversation429ReplaysExactRoleHistoryAndViewingContext",
+          "result": "PASS"
+        },
+        {
+          "name": "simulationSkipsGeminiAndFallbackFailureIsNotRetried",
+          "result": "PASS"
+        },
+        {
+          "name": "tool429DoesNotTriggerChatFallback",
+          "result": "PASS"
+        },
+        {
+          "name": "otherHttpErrorsNeverFallback(int)[1]",
+          "result": "PASS"
+        },
+        {
+          "name": "otherHttpErrorsNeverFallback(int)[2]",
+          "result": "PASS"
+        },
+        {
+          "name": "otherHttpErrorsNeverFallback(int)[3]",
+          "result": "PASS"
+        },
+        {
+          "name": "otherHttpErrorsNeverFallback(int)[4]",
+          "result": "PASS"
+        },
+        {
+          "name": "otherHttpErrorsNeverFallback(int)[5]",
+          "result": "PASS"
+        },
+        {
+          "name": "otherHttpErrorsNeverFallback(int)[6]",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AssessmentEvidenceServiceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "usesRealToolComponentsAndIncludesRetrievedGuidanceAndCanonicalThreshold",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "inventedNumbersProduceWarningWithoutThrowing(CapturedOutput)",
+          "result": "PASS"
+        },
+        {
+          "name": "integerAndVietnameseDecimalFormattingAreRecognized(CapturedOutput)",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "missingSourceDoesNotDiscardAlert",
+          "result": "PASS"
+        },
+        {
+          "name": "missingZoneAndBlankCodeDoNotQueryAlerts",
+          "result": "PASS"
+        },
+        {
+          "name": "missingDataAndLookupFailuresReturnEmpty",
+          "result": "PASS"
+        },
+        {
+          "name": "mapsBothSourcesFromUnresolvedQueryForResolvedZoneId",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "missingHistoryAndRepositoryFailureReturnEmpty",
+          "result": "PASS"
+        },
+        {
+          "name": "preservesNewestFirstOrderAndMapsPerformerWithRequestedLimit",
+          "result": "PASS"
+        },
+        {
+          "name": "omittedAndNonPositiveLimitsDefaultToFive",
+          "result": "PASS"
+        },
+        {
+          "name": "missingZoneAndBlankCodeReturnEmptyWithoutCareQuery",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "failureReturnsEmptyGuidance",
+          "result": "PASS"
+        },
+        {
+          "name": "passesStageAndTopicAndRecordsSourcesForCitationCheck(CapturedOutput)",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "getWeather_zeroRainfall_setsRainExpectedToFalse",
+          "result": "PASS"
+        },
+        {
+          "name": "getWeather_zoneNotFound_returnsEmptySnapshot",
+          "result": "PASS"
+        },
+        {
+          "name": "getWeather_weatherServiceReturnsNull_returnsEmptySnapshot",
+          "result": "PASS"
+        },
+        {
+          "name": "getWeather_validZone_delegatesToWeatherService",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.ZoneProfileToolTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "usesTheLowestIdRepresentativeTreeAndSameThresholdPolicyAsOverview",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AdminSeedRunnerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "seedBeanIsAbsentByDefaultAndPresentOnlyWhenExplicitlyEnabled",
+          "result": "PASS"
+        },
+        {
+          "name": "missingSeedCredentialsFailClosed",
+          "result": "PASS"
+        },
+        {
+          "name": "createsEncodedAdminAndDoesNotOverwriteExistingUser",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "fiveZoneToolsRefuseWithoutReadingProtectedData",
+          "result": "PASS"
+        },
+        {
+          "name": "exceptionalScopeAlsoRestoresCaller",
+          "result": "PASS"
+        },
+        {
+          "name": "schedulerEvaluatesBothFarmsWithDifferentScopesAndRestoresCaller",
+          "result": "PASS"
+        },
+        {
+          "name": "callbackPropagatesTrustedIdentityToWorkerAndRestoresIt",
+          "result": "PASS"
+        },
+        {
+          "name": "missingContextFailsClosedAndAdminHasGlobalAccess",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "logoutCannotRevokeAnotherUsersTokenAndCookiesAreSecureByDefault",
+          "result": "PASS"
+        },
+        {
+          "name": "loginRefreshLogoutUsesRealCsrfCookieAndHashOnlyPersistence",
+          "result": "PASS"
+        },
+        {
+          "name": "genericLoginFailuresAndDisabledUser",
+          "result": "PASS"
+        },
+        {
+          "name": "refreshRejectsMissingUnknownExpiredRevokedAndDisabledUsers",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "ownerOverviewIgnoresProvidedFarmWhileAdminMustChoose",
+          "result": "PASS"
+        },
+        {
+          "name": "zoneReadsGrowthStageAndEveryCareOperationCheckOwnership",
+          "result": "PASS"
+        },
+        {
+          "name": "roleGatesAreActiveForEveryAdminOperation",
+          "result": "PASS"
+        },
+        {
+          "name": "alertListsFilterInRepositoryAndForeignResolveNeverWrites",
+          "result": "PASS"
+        },
+        {
+          "name": "sensorRoutesDenyForeignFarmBeforeReadingQueryAndAdminPasses",
+          "result": "PASS"
+        },
+        {
+          "name": "knowledgeExperimentIsAdminOnlyAndUsesTypedFilters",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.JwtServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "rejectsExpiredTamperedWrongKeyAndMissingExpiry",
+          "result": "PASS"
+        },
+        {
+          "name": "missingSecretFailsExceptExplicitLocalAndWeakKeysFail",
+          "result": "PASS"
+        },
+        {
+          "name": "accessClaimsAndOwnerScope",
+          "result": "PASS"
+        },
+        {
+          "name": "refreshIsOpaqueRandomAndOnlyHashIsPersisted",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.RefreshTokenRotationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "rotatesSingleUseTokenAndReplayRevokesOnlyItsFamily",
+          "result": "PASS"
+        },
+        {
+          "name": "cleanupUsesRetentionCutoffAndRejectsNegativeRetention",
+          "result": "PASS"
+        },
+        {
+          "name": "expiredRevokedTokenStillTriggersFamilyRevocation",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.ScopedRepositoryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "overviewScopesEveryQueryIncludingTrendsAndInsight",
+          "result": "PASS"
+        },
+        {
+          "name": "zoneAndCareListsFilterInRepositoriesAndCareTreeCannotCrossFarm",
+          "result": "PASS"
+        },
+        {
+          "name": "directForeignOverviewFailsBeforeAnyRepositoryReads",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.SecurityConfigTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "credentialedCorsOnlyAllowsExplicitOriginsAndRejectsWildcardConfig",
+          "result": "PASS"
+        },
+        {
+          "name": "refreshAndLogoutNeedCsrfEvenWithValidBearer",
+          "result": "PASS"
+        },
+        {
+          "name": "realCsrfCookieAndHeaderWorkWithoutHttpSession",
+          "result": "PASS"
+        },
+        {
+          "name": "protectedApiReturns401AndValidBearerPassesWithoutSession",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertCleanupServiceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "keepsNewestPerZoneAndTypeExpiresOnlyOldAgenticAndIsIdempotent",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "dashboardDefaultsToUnresolvedAcrossZones",
+          "result": "PASS"
+        },
+        {
+          "name": "resolveAlertUnknownIdReturns404",
+          "result": "PASS"
+        },
+        {
+          "name": "resolveAlertSetsResolvedTrueAndReturnsAlertResponse",
+          "result": "PASS"
+        },
+        {
+          "name": "unsupportedAndMalformedFiltersReturn400WithoutQueries",
+          "result": "PASS"
+        },
+        {
+          "name": "zoneEndpointUsesOrderedQueryAndSerializesFlatResponse",
+          "result": "PASS"
+        },
+        {
+          "name": "emptyHistoryReturnsArrayAndMissingZoneReturns404",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineLiveTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "cases": [
+        {
+          "name": "repeatedViolationCreatesOneRowAndOneNotificationThenRecoveryResolvesIt",
+          "result": "SKIP"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "temperature_backInRange_resolvesExistingAlert",
+          "result": "PASS"
+        },
+        {
+          "name": "sensorFault_readingOutsidePlausibleRange_raisesSensorFaultAndDoesNotRaiseThresholdAlert",
+          "result": "PASS"
+        },
+        {
+          "name": "soilMoisture_dryViolation_alreadyHasSoilTooDry_doesNotRaiseDuplicate",
+          "result": "PASS"
+        },
+        {
+          "name": "temperature_outOfRange_noExistingAlert_createsAlertAndSendsNotification",
+          "result": "PASS"
+        },
+        {
+          "name": "humidity_outOfRangeAndInRange",
+          "result": "PASS"
+        },
+        {
+          "name": "sensorFault_readingBackInPlausibleRange_autoResolvesSensorFaultAndEvaluatesThreshold",
+          "result": "PASS"
+        },
+        {
+          "name": "temperature_outOfRange_existingAlertExists_doesNothing",
+          "result": "PASS"
+        },
+        {
+          "name": "soilMoisture_backInRange_resolvesBothDryAndWetAlerts",
+          "result": "PASS"
+        },
+        {
+          "name": "sensorFault_duplicateImplausibleReading_doesNotRaiseDuplicateAlert",
+          "result": "PASS"
+        },
+        {
+          "name": "soilMoisture_dryViolation_resolvesSoilTooWetAndRaisesSoilTooDry",
+          "result": "PASS"
+        },
+        {
+          "name": "soilMoisture_wetViolation_resolvesSoilTooDryAndRaisesSoilTooWet",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.controller.OverviewControllerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "getOverview_withoutTrendHours_returnsFullDtoAndOmitsSoilMoistureTrend",
+          "result": "PASS"
+        },
+        {
+          "name": "getOverview_withTrendHours_returnsSoilMoistureTrend",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "metricStatus_missingReading_returnsNoSignalWithNullValue",
+          "result": "PASS"
+        },
+        {
+          "name": "getOverview_withTrendHours_returnsGroupedSoilMoistureTrend",
+          "result": "PASS"
+        },
+        {
+          "name": "getOverview_aggregatesDataCorrectly",
+          "result": "PASS"
+        },
+        {
+          "name": "metricStatus_outsidePlausibleRange_returnsSensorError",
+          "result": "PASS"
+        },
+        {
+          "name": "metricStatus_staleReading_returnsNoSignal",
+          "result": "PASS"
+        },
+        {
+          "name": "expiredInsightIsNotPresentedAsCurrentEvenIfResolved",
+          "result": "PASS"
+        },
+        {
+          "name": "emptyDatabase_returnsEmptyOverview",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "getForFarm_apiFailsAfterCacheExpired_returnsLastCachedValueAndNeverThrows",
+          "result": "PASS"
+        },
+        {
+          "name": "getForFarm_apiFailsWithNoPriorCache_returnsNullAndNeverThrows",
+          "result": "PASS"
+        },
+        {
+          "name": "getForFarm_successfulApiCall_parsesAllFieldsAndCachesFor10Minutes",
+          "result": "PASS"
+        },
+        {
+          "name": "getForFarm_nullFarmOrMissingCoordinates_returnsNullWithoutCallingApi",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "class": "ctu.project.DuriCare.DuriCareApplicationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "contextLoads",
+          "result": "PASS"
+        }
+      ]
+    }
+  ]
+}

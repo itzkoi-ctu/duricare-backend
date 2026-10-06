@@ -1,0 +1,16 @@
+{
+  "privacy": [
+    {
+      "rls": true,
+      "authenticatedSelect": false,
+      "table": "agent_conversation",
+      "anonSelect": false
+    },
+    {
+      "rls": true,
+      "authenticatedSelect": false,
+      "table": "agent_message",
+      "anonSelect": false
+    }
+  ]
+}

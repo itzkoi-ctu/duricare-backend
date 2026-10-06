@@ -47,10 +47,31 @@ class AgentChatServiceTest {
     @Test
     void primarySuccessIsTaggedInControllerAndNeverCallsDeepseek() {
         when(gemini.call(any(Prompt.class))).thenReturn(answer("hello", "gemini-version"));
-        var result = new AgentTestController(service(false)).ask(new AgentAskRequest("question"));
-        assertThat(result.answer()).isEqualTo("hello");
+        var result = service(false).ask("question");
+        assertThat(result.value()).isEqualTo("hello");
         assertThat(result.modelUsed()).isEqualTo("gemini/gemini-version");
         verify(deepseek, never()).call(any(Prompt.class));
+    }
+
+    @Test
+    void midConversation429ReplaysExactRoleHistoryAndViewingContext() {
+        when(gemini.call(any(Prompt.class))).thenThrow(new ApiException(429,"RESOURCE_EXHAUSTED","quota"));
+        when(deepseek.call(any(Prompt.class))).thenReturn(answer("zoneB reply","deepseek-flash"));
+        var history = List.<org.springframework.ai.chat.messages.Message>of(
+                new org.springframework.ai.chat.messages.UserMessage("Khu zoneA có cần tưới không?"),
+                new AssistantMessage("First answer for zoneA"));
+        var result = service(false).ask("còn khu B thì sao?",history,"Viewing zoneB",
+                new ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder("TEST-fallback"));
+        var primary = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        var fallback = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(gemini).call(primary.capture()); verify(deepseek).call(fallback.capture());
+        assertThat(fallback.getValue().getInstructions()).isEqualTo(primary.getValue().getInstructions());
+        assertThat(fallback.getValue().getInstructions()).filteredOn(m -> m.getMessageType() == org.springframework.ai.chat.messages.MessageType.SYSTEM)
+                .hasSize(1).allSatisfy(m -> assertThat(m.getText()).contains("CITATION RULES", "Viewing zoneB"));
+        assertThat(fallback.getValue().getInstructions()).filteredOn(m -> m.getMessageType() != org.springframework.ai.chat.messages.MessageType.SYSTEM)
+                .extracting(org.springframework.ai.chat.messages.Message::getText)
+                .containsExactly("Khu zoneA có cần tưới không?","First answer for zoneA","còn khu B thì sao?");
+        assertThat(result.modelUsed()).isEqualTo("deepseek/deepseek-flash");
     }
 
     @Test
