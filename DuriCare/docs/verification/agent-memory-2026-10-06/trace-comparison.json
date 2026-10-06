@@ -1,0 +1,26 @@
+[
+  {
+    "requestId": "bb3b675d-5c7c-421a-9047-a3ac45633cc0",
+    "messageId": 2,
+    "toolsCount": 6,
+    "dbEqualsResponseEqualsCompletionLog": true,
+    "invocationLinesMatch": true,
+    "modelUsed": "gemini/gemini-3.1-flash-lite"
+  },
+  {
+    "requestId": "60f949b3-218b-4daa-99f9-662d73cacba7",
+    "messageId": 4,
+    "toolsCount": 6,
+    "dbEqualsResponseEqualsCompletionLog": true,
+    "invocationLinesMatch": true,
+    "modelUsed": "deepseek/deepseek-flash"
+  },
+  {
+    "requestId": "b8c9ebd2-af2b-4637-947c-d4aebbf82818",
+    "messageId": 6,
+    "toolsCount": 0,
+    "dbEqualsResponseEqualsCompletionLog": true,
+    "invocationLinesMatch": true,
+    "modelUsed": "gemini/gemini-3.1-flash-lite"
+  }
+]
