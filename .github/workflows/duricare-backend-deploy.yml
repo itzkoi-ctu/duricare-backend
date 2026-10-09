@@ -235,6 +235,8 @@ jobs:
             backend:
               image: ${DEPLOY_IMAGE:?DEPLOY_IMAGE is required}
               pull_policy: never
+              entrypoint: ["java", "-Xms256m", "-Xmx1g", "-jar", "/app/app.jar"]
+              mem_limit: 2g
           YAML
 
           apply_image() {
