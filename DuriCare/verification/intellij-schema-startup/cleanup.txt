@@ -1,0 +1,8 @@
+currentSchema=null
+searchPath=test_iotlab_8e71310b26f342369cabbb1d9a0717ff
+publicSensorReadingExists=true
+publicConversationExists=true
+publicUsage=true
+publicCreate=true
+temporarySchemasRemaining=0
+publicIotLabTestZones=0

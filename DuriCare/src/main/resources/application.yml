@@ -151,6 +151,8 @@ spring:
     show-sql: false # Hiển thị câu lệnh SQL ở console để dễ debug lúc dev
     properties:
       hibernate:
+        # Qualify DDL/queries: transaction-pool connections can retain another search_path.
+        default_schema: ${DB_SCHEMA:public}
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
 
