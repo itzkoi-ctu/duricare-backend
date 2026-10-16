@@ -13,16 +13,22 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
-/** One authorization policy for HTTP, AI callbacks and unattended per-farm assessment. */
-@Component @RequiredArgsConstructor @Slf4j
+/**
+ * One authorization policy for HTTP, AI callbacks and unattended per-farm assessment.
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
 public class CurrentUserContext {
     public static final String TOOL_CONTEXT_KEY = "duricare.authorization";
     public static final String TOOL_REFUSAL = "Không có quyền truy cập khu vực này";
     private final ZoneRepository zones;
 
-    public record Identity(String email, Role role, Long farmId, boolean systemInvocation) {}
+    public record Identity(String email, Role role, Long farmId, boolean systemInvocation) {
+    }
 
     public Identity getCurrentUser() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -60,7 +66,9 @@ public class CurrentUserContext {
         assertZoneAccess(code);
     }
 
-    /** Null means global for ADMIN; OWNER always receives their own farm, never caller input. */
+    /**
+     * Null means global for ADMIN; OWNER always receives their own farm, never caller input.
+     */
     public Long listFarmId() {
         Identity user = getCurrentUser();
         return user.role() == Role.ADMIN ? null : user.farmId();
@@ -77,14 +85,18 @@ public class CurrentUserContext {
     }
 
     public boolean allowToolZone(String tool, String zoneCode) {
-        try { assertZoneAccess(zoneCode); return true; }
-        catch (ForbiddenException | AuthenticationException | ResourceNotFoundException denied) {
+        try {
+            assertZoneAccess(zoneCode);
+            return true;
+        } catch (ForbiddenException | AuthenticationException | ResourceNotFoundException denied) {
             log.warn("AI tool access denied tool={} zoneCode={}", tool, zoneCode);
             return false;
         }
     }
 
-    /** Only Java callers can create this scope: never expose a bypass flag in tool JSON. */
+    /**
+     * Only Java callers can create this scope: never expose a bypass flag in tool JSON.
+     */
     public Scope systemFarm(Long farmId) {
         if (farmId == null || farmId <= 0) throw new ForbiddenException();
         return withIdentity(new Identity("duricare-scheduler", Role.OWNER, farmId, true));
@@ -95,10 +107,14 @@ public class CurrentUserContext {
         var auth = new UsernamePasswordAuthenticationToken(identity.email(), null,
                 List.of(new SimpleGrantedAuthority("ROLE_" + identity.role())));
         auth.setDetails(identity);
-        var context = SecurityContextHolder.createEmptyContext(); context.setAuthentication(auth);
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
         return () -> SecurityContextHolder.setContext(previous);
     }
 
-    public interface Scope extends AutoCloseable { @Override void close(); }
+    public interface Scope extends AutoCloseable {
+        @Override
+        void close();
+    }
 }

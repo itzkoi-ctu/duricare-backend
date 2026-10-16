@@ -35,5 +35,4 @@ public class Alert {
     private boolean resolved;
 
 
-
 }

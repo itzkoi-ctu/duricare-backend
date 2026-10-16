@@ -38,7 +38,8 @@ public class JwtService {
                       @Value("${jwt.refresh-token-days:30}") long refreshDays,
                       @Value("${jwt.allow-ephemeral-key:false}") boolean allowEphemeralKey,
                       Environment environment) {
-        if (accessMinutes <= 0 || refreshDays <= 0) throw new IllegalArgumentException("Token lifetimes must be positive");
+        if (accessMinutes <= 0 || refreshDays <= 0)
+            throw new IllegalArgumentException("Token lifetimes must be positive");
         byte[] bytes;
         if (secret == null || secret.isBlank()) {
             if (!allowEphemeralKey || !environment.acceptsProfiles(Profiles.of("local"))) {
@@ -49,7 +50,8 @@ public class JwtService {
             log.warn("Using ephemeral local JWT signing key; tokens expire on restart. Production must set JWT_SECRET.");
         } else {
             bytes = Decoders.BASE64.decode(secret);
-            if (bytes.length < 32) throw new IllegalArgumentException("JWT_SECRET must be Base64 encoding at least 32 random bytes");
+            if (bytes.length < 32)
+                throw new IllegalArgumentException("JWT_SECRET must be Base64 encoding at least 32 random bytes");
         }
         this.key = Keys.hmacShaKeyFor(bytes);
         this.accessMinutes = accessMinutes;
@@ -91,14 +93,18 @@ public class JwtService {
         }
     }
 
-    /** Opaque 256-bit random token; never persist or log this raw value. */
+    /**
+     * Opaque 256-bit random token; never persist or log this raw value.
+     */
     public String generateRefreshToken() {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    public Instant refreshTokenExpiresAt() { return Instant.now().plus(refreshDays, ChronoUnit.DAYS); }
+    public Instant refreshTokenExpiresAt() {
+        return Instant.now().plus(refreshDays, ChronoUnit.DAYS);
+    }
 
     public String hashRefreshToken(String rawToken) {
         if (rawToken == null || rawToken.isBlank()) throw new IllegalArgumentException("Refresh token is required");
@@ -109,7 +115,9 @@ public class JwtService {
         }
     }
 
-    /** Builds the persistence record without ever assigning raw token data to an entity. */
+    /**
+     * Builds the persistence record without ever assigning raw token data to an entity.
+     */
     public RefreshToken createRefreshTokenRecord(User user, String rawToken) {
         RefreshToken token = new RefreshToken();
         token.setUser(user);

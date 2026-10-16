@@ -3,6 +3,7 @@ package ctu.project.DuriCare.agent.knowledge;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,8 +20,13 @@ public class KnowledgeIngestService {
     private final VectorStore vectorStore;
     private final QdrantClient qdrantClient;
     private final KnowledgeLoader loader;
-    @Value("${spring.ai.vectorstore.qdrant.collection-name}") private String collectionName;
-    public int ingest() { return ingest(false); }
+    @Value("${spring.ai.vectorstore.qdrant.collection-name}")
+    private String collectionName;
+
+    public int ingest() {
+        return ingest(false);
+    }
+
     public synchronized int ingest(boolean replace) {
         // Validate everything before clearing any data or starting embedding calls.
         var entries = loader.load();
@@ -35,15 +41,21 @@ public class KnowledgeIngestService {
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException("Interrupted while indexing knowledge metadata", exception);
-            } catch (Exception exception) { throw new IllegalStateException("Cannot index knowledge field: " + field, exception); }
+            } catch (Exception exception) {
+                throw new IllegalStateException("Cannot index knowledge field: " + field, exception);
+            }
         }
         if (replace) {
-            try { qdrantClient.deleteAsync(collectionName, Common.Filter.getDefaultInstance()).get(30, TimeUnit.SECONDS); }
-            catch (InterruptedException exception) {
+            try {
+                qdrantClient.deleteAsync(collectionName, Common.Filter.getDefaultInstance()).get(30, TimeUnit.SECONDS);
+            } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException("Interrupted while clearing knowledge collection", exception);
-            } catch (Exception exception) { throw new IllegalStateException("Cannot clear knowledge collection", exception); }
-        } else if (existing > 0) log.warn("Collection {} already contains {} points; upserting stable IDs", collectionName, existing);
+            } catch (Exception exception) {
+                throw new IllegalStateException("Cannot clear knowledge collection", exception);
+            }
+        } else if (existing > 0)
+            log.warn("Collection {} already contains {} points; upserting stable IDs", collectionName, existing);
         vectorStore.add(documents);
         // Document metadata forbids null in Spring AI 2.0.1. Write explicit JSON nulls natively
         // after embedding/upsert, including clearing a previously attributed source on an edited entry.
@@ -55,29 +67,35 @@ public class KnowledgeIngestService {
                     : io.qdrant.client.ValueFactory.value(value.toString())));
             try {
                 qdrantClient.setPayloadAsync(collectionName, payload,
-                        io.qdrant.client.PointIdFactory.id(UUID.fromString(pointId(entry.id()))), true, null, java.time.Duration.ofSeconds(30))
+                                io.qdrant.client.PointIdFactory.id(UUID.fromString(pointId(entry.id()))), true, null, java.time.Duration.ofSeconds(30))
                         .get(30, TimeUnit.SECONDS);
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException("Interrupted while writing knowledge metadata", exception);
-            } catch (Exception exception) { throw new IllegalStateException("Cannot write knowledge metadata: " + entry.id(), exception); }
+            } catch (Exception exception) {
+                throw new IllegalStateException("Cannot write knowledge metadata: " + entry.id(), exception);
+            }
         }
         log.info("Knowledge ingestion collection={} mode={} entries={} pointCount={}", collectionName,
                 replace ? "replace" : "upsert", documents.size(), countPoints());
         return documents.size();
     }
+
     public static Document document(KnowledgeEntry entry) {
         var metadata = metadata(entry);
         metadata.values().removeIf(Objects::isNull);
         return new Document(pointId(entry.id()), entry.content(), metadata);
     }
+
     private static String pointId(String slug) {
         return UUID.nameUUIDFromBytes(slug.getBytes(StandardCharsets.UTF_8)).toString();
     }
+
     private static Map<String, Object> metadata(KnowledgeEntry entry) {
         var source = entry.source();
         Map<String, Object> metadata = new LinkedHashMap<>();
-        metadata.put("id", entry.id()); metadata.put("topic", entry.topic().name());
+        metadata.put("id", entry.id());
+        metadata.put("topic", entry.topic().name());
         metadata.put("stage", entry.stage() == null ? null : entry.stage().name());
         metadata.put("tier", entry.tier().name());
         metadata.put("sourceName", source == null ? null : source.name());
@@ -85,11 +103,15 @@ public class KnowledgeIngestService {
         metadata.put("year", source == null ? null : source.year());
         return metadata;
     }
+
     public long countPoints() {
-        try { return qdrantClient.countAsync(collectionName).get(15, TimeUnit.SECONDS); }
-        catch (InterruptedException exception) {
+        try {
+            return qdrantClient.countAsync(collectionName).get(15, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while checking Qdrant collection", exception);
-        } catch (Exception exception) { throw new IllegalStateException("Cannot check Qdrant collection before ingestion", exception); }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Cannot check Qdrant collection before ingestion", exception);
+        }
     }
 }

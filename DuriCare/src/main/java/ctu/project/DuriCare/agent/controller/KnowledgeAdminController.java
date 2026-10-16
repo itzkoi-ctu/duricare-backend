@@ -12,10 +12,11 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class KnowledgeAdminController {
     private final KnowledgeSearchService search;
+
     @GetMapping("/search")
     public KnowledgeSearchService.Comparison search(@RequestParam String q,
-            @RequestParam(required = false) GrowthStage stage,
-            @RequestParam(required = false) KnowledgeEntry.Topic topic) {
+                                                    @RequestParam(required = false) GrowthStage stage,
+                                                    @RequestParam(required = false) KnowledgeEntry.Topic topic) {
         return search.compare(q, stage, topic);
     }
 }

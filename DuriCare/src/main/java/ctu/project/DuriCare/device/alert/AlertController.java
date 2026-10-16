@@ -28,8 +28,8 @@ public class AlertController {
     @GetMapping("/api/zones/{zoneCode}/alerts")
     @Operation(summary = "List unresolved alerts for one zone, newest first")
     public List<AlertResponse> getForZone(@PathVariable String zoneCode,
-            @Parameter(description = "Only false is supported; defaults to false")
-            @RequestParam(defaultValue = "false") boolean resolved) {
+                                          @Parameter(description = "Only false is supported; defaults to false")
+                                          @RequestParam(defaultValue = "false") boolean resolved) {
         requireUnresolved(resolved);
         return alertQueryService.getUnresolvedForZone(zoneCode);
     }

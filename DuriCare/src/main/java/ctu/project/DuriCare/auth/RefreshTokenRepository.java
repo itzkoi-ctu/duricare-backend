@@ -1,17 +1,21 @@
 package ctu.project.DuriCare.auth;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.time.Instant;
+
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long> {
     Optional<RefreshToken> findByTokenHash(String tokenHash);
+
     Optional<RefreshToken> findByTokenHashAndUser_Id(String tokenHash, Long userId);
+
     List<RefreshToken> findByUser_IdAndRevokedFalse(Long userId);
 
     // Scalar lookup before acquiring the user lock avoids caching stale token state while waiting.

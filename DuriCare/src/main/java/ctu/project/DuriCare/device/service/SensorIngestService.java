@@ -21,7 +21,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class SensorIngestService implements  ISensorIngestService {
+public class SensorIngestService implements ISensorIngestService {
 
     private static final Logger log = LoggerFactory.getLogger(SensorIngestService.class);
     private final ZoneRepository zoneRepository;
@@ -34,7 +34,7 @@ public class SensorIngestService implements  ISensorIngestService {
     @Override
     public void process(SensorRequest payload) {
         Optional<Zone> zone = zoneRepository.findByCode(payload.getZone());
-        if(zone.isEmpty()){
+        if (zone.isEmpty()) {
             log.warn("Zone is not registered: {}", payload.getZone());
             return;
         }
@@ -47,21 +47,21 @@ public class SensorIngestService implements  ISensorIngestService {
 
     }
 
-   private void ingestOne(String zoneCode, SensorType type, Double value){
-        if(value == null) return;
+    private void ingestOne(String zoneCode, SensorType type, Double value) {
+        if (value == null) return;
         Optional<Sensor> sensorOpt = sensorRepository.findByZoneCodeAndType(zoneCode, type);
-        if(sensorOpt.isEmpty()){
+        if (sensorOpt.isEmpty()) {
             log.warn("The zone {} do not have this sensor: {}", zoneCode, type);
             return;
         }
 
         Sensor sensor = sensorOpt.get();
 
-       SensorReading reading = new SensorReading();
-       reading.setSensor(sensor);
-       reading.setValue(value);
-       reading.setRecordAt(Instant.now());
-       sensorReadingRepository.save(reading);
-       hardAlertRuleEngine.check(sensor, reading);
-   }
+        SensorReading reading = new SensorReading();
+        reading.setSensor(sensor);
+        reading.setValue(value);
+        reading.setRecordAt(Instant.now());
+        sensorReadingRepository.save(reading);
+        hardAlertRuleEngine.check(sensor, reading);
+    }
 }

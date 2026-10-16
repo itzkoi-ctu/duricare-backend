@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.Instant;
 import java.util.UUID;
 
@@ -12,9 +13,12 @@ import java.util.UUID;
         @Index(name = "idx_refresh_token_user", columnList = "user_id"),
         @Index(name = "idx_refresh_token_family", columnList = "family_id"),
         @Index(name = "idx_refresh_token_cleanup", columnList = "revoked,expires_at")})
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class RefreshToken {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_refresh_token_user"))
@@ -32,9 +36,12 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
-    public Long getUserId() { return user == null ? null : user.getId(); }
+    public Long getUserId() {
+        return user == null ? null : user.getId();
+    }
 
-    @PrePersist @PreUpdate
+    @PrePersist
+    @PreUpdate
     void validateHash() {
         if (familyId == null) throw new IllegalStateException("Refresh token family is required");
         if (tokenHash == null || !tokenHash.matches("[0-9a-f]{64}")) {

@@ -1,6 +1,7 @@
 package ctu.project.DuriCare.agent.config;
 
 import java.util.List;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
@@ -8,11 +9,20 @@ import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 
-/** Inspects the actual prompt options immediately before each model invocation. */
+/**
+ * Inspects the actual prompt options immediately before each model invocation.
+ */
 @Slf4j
 public class ToolAuditAdvisor implements CallAdvisor {
-    @Override public String getName() { return "DuriCareToolAudit"; }
-    @Override public int getOrder() { return Integer.MAX_VALUE - 100; }
+    @Override
+    public String getName() {
+        return "DuriCareToolAudit";
+    }
+
+    @Override
+    public int getOrder() {
+        return Integer.MAX_VALUE - 100;
+    }
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {

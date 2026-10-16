@@ -7,5 +7,8 @@ import jakarta.validation.constraints.Size;
 public record LoginRequest(@NotBlank @Email @Size(max = 254) String email,
                            @NotBlank @Size(max = 1024) String password) {
     // Do not let record-generated toString expose credentials in logs.
-    @Override public String toString() { return "LoginRequest[credentials redacted]"; }
+    @Override
+    public String toString() {
+        return "LoginRequest[credentials redacted]";
+    }
 }

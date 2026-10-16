@@ -5,16 +5,18 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
+
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-@Component @Slf4j
+@Component
+@Slf4j
 public class RefreshTokenCleanup {
     private final RefreshTokenRepository tokens;
     private final long retentionDays;
 
     public RefreshTokenCleanup(RefreshTokenRepository tokens,
-            @Value("${refresh-token-cleanup.retention-days:7}") long retentionDays) {
+                               @Value("${refresh-token-cleanup.retention-days:7}") long retentionDays) {
         if (retentionDays < 0) throw new IllegalArgumentException("Refresh token retention cannot be negative");
         this.tokens = tokens;
         this.retentionDays = retentionDays;

@@ -29,7 +29,8 @@ public class AdminSeedRunner implements CommandLineRunner {
         this.password = password;
     }
 
-    @Override @Transactional
+    @Override
+    @Transactional
     public void run(String... args) {
         if (email.isBlank() || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || password == null || password.isBlank()) {
             throw new IllegalStateException("Enabled admin seed requires ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD");

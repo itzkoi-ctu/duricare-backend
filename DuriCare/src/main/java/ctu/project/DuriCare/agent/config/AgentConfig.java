@@ -22,14 +22,14 @@ import ctu.project.DuriCare.agent.service.GeminiQuotaGuard;
 public class AgentConfig {
     @Bean
     public ChatClient chatClient(GoogleGenAiChatModel model,
-            @Value("${agent.force-gemini-429:false}") boolean force429, DuriCareToolRegistry tools) {
+                                 @Value("${agent.force-gemini-429:false}") boolean force429, DuriCareToolRegistry tools) {
         return configuredClient(clientBuilder(new GeminiQuotaGuard(model, force429)), tools);
     }
 
     @Bean
     public ChatClient deepSeekChatClient(DeepSeekChatProperties properties,
-            @Value("${spring.ai.deepseek.api-key}") String apiKey,
-            DuriCareToolRegistry tools) {
+                                         @Value("${spring.ai.deepseek.api-key}") String apiKey,
+                                         DuriCareToolRegistry tools) {
         var model = deepSeekModel(properties, DeepSeekApi.builder().apiKey(apiKey).build());
         return configuredClient(clientBuilder(model), tools);
     }

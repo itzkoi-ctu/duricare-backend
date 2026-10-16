@@ -3,6 +3,7 @@ package ctu.project.DuriCare.auth;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
@@ -36,7 +37,9 @@ public class AuthCookies {
         return cookie(token, Duration.ofSeconds(Math.max(0, Duration.between(Instant.now(), expiresAt).getSeconds())));
     }
 
-    public ResponseCookie clear() { return cookie("", Duration.ZERO); }
+    public ResponseCookie clear() {
+        return cookie("", Duration.ZERO);
+    }
 
     private ResponseCookie cookie(String value, Duration maxAge) {
         return ResponseCookie.from(REFRESH_COOKIE, value).httpOnly(true).secure(secure)

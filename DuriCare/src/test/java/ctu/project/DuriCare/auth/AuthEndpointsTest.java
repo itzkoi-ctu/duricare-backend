@@ -17,8 +17,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import tools.jackson.databind.json.JsonMapper;
+
 import java.time.Instant;
 import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -31,39 +33,60 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "cors.allowed-origins=http://localhost:5173", "auth.csrf-cookie-secure=false",
         "auth.refresh-cookie-secure=false", "auth.cookie-same-site=Lax"})
 class AuthEndpointsTest {
-    @Configuration @EnableWebSecurity @EnableWebMvc
+    @Configuration
+    @EnableWebSecurity
+    @EnableWebMvc
     @Import({SecurityConfig.class, JwtService.class, AuthService.class, AuthController.class, AuthCookies.class})
     static class Config {
-        @Bean UserRepository users() { return mock(UserRepository.class); }
-        @Bean RefreshTokenRepository tokens() { return mock(RefreshTokenRepository.class); }
+        @Bean
+        UserRepository users() {
+            return mock(UserRepository.class);
+        }
+
+        @Bean
+        RefreshTokenRepository tokens() {
+            return mock(RefreshTokenRepository.class);
+        }
     }
-    @Autowired WebApplicationContext context;
-    @Autowired UserRepository users;
-    @Autowired RefreshTokenRepository tokens;
-    @Autowired PasswordEncoder passwords;
-    @Autowired JwtService jwt;
-    @Autowired AuthService auth;
+
+    @Autowired
+    WebApplicationContext context;
+    @Autowired
+    UserRepository users;
+    @Autowired
+    RefreshTokenRepository tokens;
+    @Autowired
+    PasswordEncoder passwords;
+    @Autowired
+    JwtService jwt;
+    @Autowired
+    AuthService auth;
     MockMvc mvc;
     User admin;
     final JsonMapper json = JsonMapper.builder().build();
 
-    @BeforeEach void setup() {
+    @BeforeEach
+    void setup() {
         reset(users, tokens);
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        admin = JwtServiceTest.admin(); admin.setId(1L); admin.setPasswordHash(passwords.encode("test-password"));
+        admin = JwtServiceTest.admin();
+        admin.setId(1L);
+        admin.setPasswordHash(passwords.encode("test-password"));
         when(users.findByEmail(admin.getEmail())).thenReturn(Optional.of(admin));
         when(users.findByIdForUpdate(1L)).thenReturn(Optional.of(admin));
     }
 
-    @Test void loginRefreshLogoutUsesRealCsrfCookieAndHashOnlyPersistence() throws Exception {
+    @Test
+    void loginRefreshLogoutUsesRealCsrfCookieAndHashOnlyPersistence() throws Exception {
         var bootstrap = mvc.perform(get("/api/auth/csrf")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.headerName").value("X-XSRF-TOKEN")).andReturn();
         Cookie csrf = bootstrap.getResponse().getCookie("XSRF-TOKEN");
-        assertThat(csrf).isNotNull(); assertThat(csrf.isHttpOnly()).isFalse();
+        assertThat(csrf).isNotNull();
+        assertThat(csrf.isHttpOnly()).isFalse();
         assertThat(csrf.getPath()).isEqualTo("/");
         assertThat(bootstrap.getRequest().getSession(false)).isNull();
         var login = mvc.perform(post("/api/auth/login").contentType("application/json")
-                .content("{\"email\":\"ADMIN@test.invalid\",\"password\":\"test-password\"}"))
+                        .content("{\"email\":\"ADMIN@test.invalid\",\"password\":\"test-password\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("ADMIN"))
                 .andExpect(content().json("{\"user\":{\"email\":\"admin@test.invalid\",\"role\":\"ADMIN\",\"farmId\":null}}"))
                 .andReturn();
@@ -72,7 +95,8 @@ class AuthEndpointsTest {
                 .anyMatch(value -> value.startsWith("XSRF-TOKEN="))
                 .anyMatch(value -> value.startsWith("refreshToken="));
         Cookie refresh = login.getResponse().getCookie("refreshToken");
-        assertThat(refresh.isHttpOnly()).isTrue(); assertThat(refresh.getPath()).isEqualTo("/api/auth");
+        assertThat(refresh.isHttpOnly()).isTrue();
+        assertThat(refresh.getPath()).isEqualTo("/api/auth");
         assertThat(refresh.getMaxAge()).isBetween(2591998, 2592000);
         assertThat(login.getResponse().getContentAsString()).doesNotContain("passwordHash", refresh.getValue());
         String access = json.readTree(login.getResponse().getContentAsString()).get("accessToken").asText();
@@ -83,19 +107,24 @@ class AuthEndpointsTest {
         when(tokens.findByTokenHash(record.getTokenHash())).thenReturn(Optional.of(record));
         when(tokens.findUserIdByTokenHash(record.getTokenHash())).thenReturn(Optional.of(1L));
         var refreshed = mvc.perform(post("/api/auth/refresh").cookie(csrf, refresh)
-                .header("X-XSRF-TOKEN", csrf.getValue()).header("Authorization", "Bearer expired-or-invalid"))
+                        .header("X-XSRF-TOKEN", csrf.getValue()).header("Authorization", "Bearer expired-or-invalid"))
                 .andExpect(status().isOk()).andReturn();
         String newAccess = json.readTree(refreshed.getResponse().getContentAsString()).get("accessToken").asText();
         assertThat(newAccess).isNotEqualTo(access);
         Cookie rotated = refreshed.getResponse().getCookie("refreshToken");
-        assertThat(rotated).isNotNull(); assertThat(rotated.getValue()).isNotEqualTo(refresh.getValue());
+        assertThat(rotated).isNotNull();
+        assertThat(rotated.getValue()).isNotEqualTo(refresh.getValue());
         assertThat(record.isRevoked()).isTrue();
         verify(tokens, times(3)).save(saved.capture()); // Initial token, old revocation, new token.
-        RefreshToken next = saved.getAllValues().get(saved.getAllValues().size()-1);
+        RefreshToken next = saved.getAllValues().get(saved.getAllValues().size() - 1);
         assertThat(next.getFamilyId()).isEqualTo(record.getFamilyId());
         assertThat(next.getExpiresAt()).isEqualTo(record.getExpiresAt());
         when(tokens.findByTokenHashAndUser_Id(next.getTokenHash(), 1L)).thenReturn(Optional.of(next));
-        when(tokens.revokeFamily(record.getFamilyId())).thenAnswer(invocation -> {record.setRevoked(true);next.setRevoked(true);return 2;});
+        when(tokens.revokeFamily(record.getFamilyId())).thenAnswer(invocation -> {
+            record.setRevoked(true);
+            next.setRevoked(true);
+            return 2;
+        });
         mvc.perform(post("/api/auth/refresh").cookie(csrf, refresh)).andExpect(status().isForbidden());
         mvc.perform(post("/api/auth/logout").cookie(csrf, refresh).header("X-XSRF-TOKEN", csrf.getValue()))
                 .andExpect(status().isUnauthorized());
@@ -103,7 +132,7 @@ class AuthEndpointsTest {
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + newAccess))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(admin.getEmail()));
         var logout = mvc.perform(post("/api/auth/logout").cookie(csrf, rotated)
-                .header("X-XSRF-TOKEN", csrf.getValue()).header("Authorization", "Bearer " + newAccess))
+                        .header("X-XSRF-TOKEN", csrf.getValue()).header("Authorization", "Bearer " + newAccess))
                 .andExpect(status().isNoContent()).andReturn();
         assertThat(logout.getResponse().getCookie("refreshToken").getMaxAge()).isZero();
         assertThat(record.isRevoked()).isTrue();
@@ -111,10 +140,11 @@ class AuthEndpointsTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    @Test void genericLoginFailuresAndDisabledUser() throws Exception {
+    @Test
+    void genericLoginFailuresAndDisabledUser() throws Exception {
         for (String email : new String[]{admin.getEmail(), "unknown@test.invalid"}) {
             mvc.perform(post("/api/auth/login").contentType("application/json")
-                    .content("{\"email\":\"" + email + "\",\"password\":\"wrong\"}"))
+                            .content("{\"email\":\"" + email + "\",\"password\":\"wrong\"}"))
                     .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.message").value("Sai email hoặc mật khẩu"));
         }
         admin.setEnabled(false);
@@ -123,7 +153,8 @@ class AuthEndpointsTest {
         verify(tokens, never()).save(any());
     }
 
-    @Test void refreshRejectsMissingUnknownExpiredRevokedAndDisabledUsers() {
+    @Test
+    void refreshRejectsMissingUnknownExpiredRevokedAndDisabledUsers() {
         assertThatThrownBy(() -> auth.refresh(null)).isInstanceOf(AuthFailure.class);
         assertThatThrownBy(() -> auth.refresh("unknown")).isInstanceOf(AuthFailure.class);
         var token = jwt.createRefreshTokenRecord(admin, "test-opaque-token");
@@ -131,19 +162,23 @@ class AuthEndpointsTest {
         when(tokens.findByTokenHash(token.getTokenHash())).thenReturn(Optional.of(token));
         token.setExpiresAt(Instant.now().minusSeconds(1));
         assertThatThrownBy(() -> auth.refresh("test-opaque-token")).isInstanceOf(AuthFailure.class);
-        token.setExpiresAt(Instant.now().plusSeconds(60)); token.setRevoked(true);
+        token.setExpiresAt(Instant.now().plusSeconds(60));
+        token.setRevoked(true);
         assertThatThrownBy(() -> auth.refresh("test-opaque-token")).isInstanceOf(AuthFailure.class);
-        token.setRevoked(false); admin.setEnabled(false);
+        token.setRevoked(false);
+        admin.setEnabled(false);
         assertThatThrownBy(() -> auth.refresh("test-opaque-token")).isInstanceOf(AuthFailure.class);
     }
 
-    @Test void logoutCannotRevokeAnotherUsersTokenAndCookiesAreSecureByDefault() {
+    @Test
+    void logoutCannotRevokeAnotherUsersTokenAndCookiesAreSecureByDefault() {
         when(tokens.findByTokenHashAndUser_Id(jwt.hashRefreshToken("foreign-token"), 1L)).thenReturn(Optional.empty());
         auth.logout(admin.getEmail(), "foreign-token");
         verify(tokens, never()).save(any());
         verify(tokens, never()).findByTokenHash(any());
         var cookie = new AuthCookies(true, "None").issue("test", Instant.now().plusSeconds(60));
-        assertThat(cookie.isSecure()).isTrue(); assertThat(cookie.isHttpOnly()).isTrue();
+        assertThat(cookie.isSecure()).isTrue();
+        assertThat(cookie.isHttpOnly()).isTrue();
         assertThat(cookie.getSameSite()).isEqualTo("None");
         assertThatThrownBy(() -> new AuthCookies(false, "None")).isInstanceOf(IllegalArgumentException.class);
     }

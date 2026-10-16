@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -23,21 +24,49 @@ import static org.assertj.core.api.Assertions.*;
 @WebAppConfiguration
 @TestPropertySource(properties = {"jwt.secret=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "cors.allowed-origins=http://localhost:5173", "auth.csrf-cookie-secure=false"})
 class SecurityConfigTest {
-    @Configuration @EnableWebSecurity @EnableWebMvc
+    @Configuration
+    @EnableWebSecurity
+    @EnableWebMvc
     @Import({SecurityConfig.class, JwtService.class, StubController.class})
-    static class TestConfig {}
-    @RestController static class StubController {
-        @RequestMapping("/api/overview") String overview(java.security.Principal principal) { return principal.getName(); }
-        @PostMapping("/api/agent/ask") String ask() { return "ok"; }
-        @GetMapping("/api/auth/csrf") String probe() { return "public"; }
-        @PostMapping({"/api/auth/refresh", "/api/auth/logout"}) String refresh() { return "ok"; }
+    static class TestConfig {
     }
-    @Autowired WebApplicationContext context;
-    @Autowired JwtService jwt;
-    MockMvc mvc;
-    @BeforeEach void setup() { mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build(); }
 
-    @Test void protectedApiReturns401AndValidBearerPassesWithoutSession() throws Exception {
+    @RestController
+    static class StubController {
+        @RequestMapping("/api/overview")
+        String overview(java.security.Principal principal) {
+            return principal.getName();
+        }
+
+        @PostMapping("/api/agent/ask")
+        String ask() {
+            return "ok";
+        }
+
+        @GetMapping("/api/auth/csrf")
+        String probe() {
+            return "public";
+        }
+
+        @PostMapping({"/api/auth/refresh", "/api/auth/logout"})
+        String refresh() {
+            return "ok";
+        }
+    }
+
+    @Autowired
+    WebApplicationContext context;
+    @Autowired
+    JwtService jwt;
+    MockMvc mvc;
+
+    @BeforeEach
+    void setup() {
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+    }
+
+    @Test
+    void protectedApiReturns401AndValidBearerPassesWithoutSession() throws Exception {
         mvc.perform(get("/api/overview")).andExpect(status().isUnauthorized()).andExpect(content().json("{\"error\":\"unauthorized\"}"));
         mvc.perform(get("/api/overview").header("Authorization", "Bearer invalid")).andExpect(status().isUnauthorized());
         var result = mvc.perform(get("/api/overview").header("Authorization", "Bearer " + jwt.generateAccessToken(JwtServiceTest.admin())))
@@ -50,13 +79,15 @@ class SecurityConfigTest {
         mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
     }
 
-    @Test void refreshAndLogoutNeedCsrfEvenWithValidBearer() throws Exception {
+    @Test
+    void refreshAndLogoutNeedCsrfEvenWithValidBearer() throws Exception {
         mvc.perform(post("/api/auth/refresh")).andExpect(status().isForbidden());
         mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + jwt.generateAccessToken(JwtServiceTest.admin())))
                 .andExpect(status().isForbidden());
     }
 
-    @Test void realCsrfCookieAndHeaderWorkWithoutHttpSession() throws Exception {
+    @Test
+    void realCsrfCookieAndHeaderWorkWithoutHttpSession() throws Exception {
         var rejected = mvc.perform(post("/api/auth/refresh")).andExpect(status().isForbidden()).andReturn();
         var cookie = rejected.getResponse().getCookie("XSRF-TOKEN");
         assertThat(cookie).isNotNull();
@@ -68,7 +99,8 @@ class SecurityConfigTest {
         assertThat(rejected.getRequest().getSession(false)).isNull();
     }
 
-    @Test void credentialedCorsOnlyAllowsExplicitOriginsAndRejectsWildcardConfig() throws Exception {
+    @Test
+    void credentialedCorsOnlyAllowsExplicitOriginsAndRejectsWildcardConfig() throws Exception {
         mvc.perform(options("/api/alerts/16/resolve").header("Origin", "http://localhost:5173")
                         .header("Access-Control-Request-Method", "PATCH").header("Access-Control-Request-Headers", "authorization,content-type"))
                 .andExpect(status().isOk()).andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))

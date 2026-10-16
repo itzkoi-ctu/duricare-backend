@@ -22,9 +22,12 @@ public class AlertCleanupService {
     private final ZoneRepository zones;
 
     public record CleanupResult(int unresolvedBefore, int hardDuplicatesResolved,
-            int staleAgenticResolved, int hardAlertsKept, int unresolvedAfter, Instant cutoff) {}
+                                int staleAgenticResolved, int hardAlertsKept, int unresolvedAfter, Instant cutoff) {
+    }
 
-    /** Dev/admin utility, invoked explicitly only; never run automatically on startup. */
+    /**
+     * Dev/admin utility, invoked explicitly only; never run automatically on startup.
+     */
     @Transactional
     public CleanupResult cleanup() {
         Instant cutoff = Instant.now().minus(Duration.ofHours(12));
@@ -38,7 +41,7 @@ public class AlertCleanupService {
             var open = new ArrayList<>(alerts.findByZoneIdAndResolvedFalse(zone.getId()));
             before += open.size();
             open.sort(Comparator.comparing(Alert::getCreatedAt,
-                    Comparator.nullsLast(Comparator.reverseOrder()))
+                            Comparator.nullsLast(Comparator.reverseOrder()))
                     .thenComparing(Alert::getId, Comparator.nullsLast(Comparator.reverseOrder())));
             Set<String> hardTypes = new HashSet<>();
             var changed = new ArrayList<Alert>();

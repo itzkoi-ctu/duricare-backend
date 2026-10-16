@@ -3,6 +3,7 @@ package ctu.project.DuriCare.auth;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Locale;
@@ -27,11 +28,17 @@ public class AuthService {
     }
 
     public record LoginResult(LoginResponse response, String rawRefreshToken, Instant expiresAt) {
-        @Override public String toString() { return "LoginResult[tokens redacted]"; }
+        @Override
+        public String toString() {
+            return "LoginResult[tokens redacted]";
+        }
     }
 
     public record RefreshResult(AccessTokenResponse response, String rawRefreshToken, Instant expiresAt) {
-        @Override public String toString() { return "RefreshResult[tokens redacted]"; }
+        @Override
+        public String toString() {
+            return "RefreshResult[tokens redacted]";
+        }
     }
 
     @Transactional
@@ -39,8 +46,10 @@ public class AuthService {
         User user = users.findByEmail(normalize(request.email())).orElse(null);
         boolean matches = false;
         if (request.password().getBytes(StandardCharsets.UTF_8).length <= 72) {
-            try { matches = passwords.matches(request.password(), user == null ? dummyPasswordHash : user.getPasswordHash()); }
-            catch (IllegalArgumentException ignored) { /* Corrupt hash or unsupported credential: generic failure. */ }
+            try {
+                matches = passwords.matches(request.password(), user == null ? dummyPasswordHash : user.getPasswordHash());
+            } catch (
+                    IllegalArgumentException ignored) { /* Corrupt hash or unsupported credential: generic failure. */ }
         }
         if (user == null || !matches || !user.isEnabled()) throw new AuthFailure(LOGIN_FAILURE);
         String raw = jwt.generateRefreshToken();
@@ -96,12 +105,16 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UserSummary me(String email) { return UserSummary.from(enabledUser(email)); }
+    public UserSummary me(String email) {
+        return UserSummary.from(enabledUser(email));
+    }
 
     private User enabledUser(String email) {
         return users.findByEmail(normalize(email)).filter(User::isEnabled)
                 .orElseThrow(() -> new AuthFailure("Phiên đăng nhập không hợp lệ"));
     }
 
-    private static String normalize(String email) { return email.strip().toLowerCase(Locale.ROOT); }
+    private static String normalize(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
 }

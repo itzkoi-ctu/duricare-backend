@@ -4,12 +4,14 @@ import java.time.Instant;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+
 import ctu.project.DuriCare.device.entity.Alert;
 import ctu.project.DuriCare.device.entity.Zone;
 import ctu.project.DuriCare.device.enums.AlertSource;
 import ctu.project.DuriCare.device.repository.AlertRepository;
 import ctu.project.DuriCare.device.repository.ZoneRepository;
 import org.junit.jupiter.api.Test;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 

@@ -50,7 +50,9 @@ public class TreeController {
         return treeService.update(id, request);
     }
 
-    /** Update the growth stage OF THE ZONE (represented by this tree). */
+    /**
+     * Update the growth stage OF THE ZONE (represented by this tree).
+     */
     @PatchMapping("/{id}/growth-stage")
     @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
     public TreeResponse updateGrowthStage(

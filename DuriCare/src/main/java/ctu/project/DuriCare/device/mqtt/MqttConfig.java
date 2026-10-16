@@ -30,7 +30,7 @@ public class MqttConfig {
 
     @Bean
     public MqttClient mqttClient() throws MqttException {
-        String clientId = "duricare-backend-"+ System.currentTimeMillis();
+        String clientId = "duricare-backend-" + System.currentTimeMillis();
         MqttClient client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
 
         MqttConnectOptions options = new MqttConnectOptions();
