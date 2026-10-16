@@ -1,0 +1,225 @@
+{
+  "description": "Khí tượng Vĩnh Long",
+  "historicalStations": [
+    {
+      "id": {
+        "stationId": 22,
+        "thingId": 34
+      },
+      "installationDate": "2025-10-21",
+      "isActive": true,
+      "station": {
+        "description": "Khí tượng Vĩnh Long",
+        "id": 22,
+        "mqttPublishTopic": "publish/station/22",
+        "mqttSubscribeTopic": "subscribe/station/22",
+        "name": "Khí tượng Vĩnh Long",
+        "node": "Test node"
+      },
+      "thing": {
+        "agriAreaId": 18,
+        "geoParameters": {
+          "areage": "8145.12",
+          "depth": 1,
+          "shape": "Đa giác",
+          "coordinates": [
+            [
+              106.01989635014074,
+              10.162101752332491
+            ],
+            [
+              106.02003046059149,
+              10.162323523337568
+            ],
+            [
+              106.0204113342716,
+              10.162371045675783
+            ],
+            [
+              106.02036841892736,
+              10.162941313183206
+            ],
+            [
+              106.01977296852606,
+              10.16295715393277
+            ],
+            [
+              106.01914533161657,
+              10.16241328774826
+            ],
+            [
+              106.01989635014074,
+              10.162101752332491
+            ]
+          ],
+          "soilType": "Đất phù sa",
+          "description": "Ruộng trồng lúa thử nghiệm của Nhật",
+          "radius": 0
+        },
+        "id": 34,
+        "imageUrl": "http://aws-s3-bucket.103.221.220.184.nip.io:3902/2e51073b-af35-4bf8-b30b-64dc12c9d7ba-vna_potal_vinh_long_thu_hoach_lua_vu_dong_xuan_nam_2021_-_2022_stand.jpg",
+        "locationId": "geothings.6",
+        "thingName": "Ruộng lúa thí nghiệm tại Vĩnh Long"
+      }
+    }
+  ],
+  "mqttPublishTopic": "publish/station/22",
+  "mqttSubscribeTopic": "subscribe/station/22",
+  "multiDataStreamDTOs": [
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 104,
+      "multiDataStreamName": "Nhiệt độ không khí",
+      "sensor": {
+        "sensorDescription": "Đo nhiệt độ không khí",
+        "sensorId": 1,
+        "sensorName": "Nhiệt độ không khí"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 105,
+      "multiDataStreamName": "Độ ẩm không khí",
+      "sensor": {
+        "sensorDescription": "Đo độ ẩm không khí",
+        "sensorId": 4,
+        "sensorName": "Độ ẩm không khí"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 106,
+      "multiDataStreamName": "Nhiệt độ nước",
+      "sensor": {
+        "sensorDescription": "Đo nhiệt độ nước",
+        "sensorId": 3,
+        "sensorName": "Nhiệt độ nước"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 107,
+      "multiDataStreamName": "Chênh lệch áp suất hơi bão hòa",
+      "sensor": {
+        "sensorDescription": "Đo độ chênh lệch của áp suất hơi bão hòa trong không khí",
+        "sensorId": 25,
+        "sensorName": "Chênh lệch áp suất hơi bão hòa"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 108,
+      "multiDataStreamName": "Lượng mưa",
+      "sensor": {
+        "sensorDescription": "Đo lượng mưa tại vị trí trạm lắp cảm biến",
+        "sensorId": 24,
+        "sensorName": "Lượng mưa"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 109,
+      "multiDataStreamName": "Áp suất",
+      "sensor": {
+        "sensorDescription": "Đo áp suất khí quyển",
+        "sensorId": 20,
+        "sensorName": "Áp suất"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 110,
+      "multiDataStreamName": "Tốc độ gió",
+      "sensor": {
+        "sensorDescription": "Đo tốc độ gió tại vị trí trạm lắp cảm biến",
+        "sensorId": 23,
+        "sensorName": "Tốc độ gió"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 111,
+      "multiDataStreamName": "Hướng gió",
+      "sensor": {
+        "sensorDescription": "Đo hướng gió tại vị trí trạm lắp cảm biến",
+        "sensorId": 22,
+        "sensorName": "Hướng gió"
+      }
+    },
+    {
+      "multiDataStreamDescription": "",
+      "multiDataStreamId": 112,
+      "multiDataStreamName": "Điện áp pin",
+      "sensor": {
+        "sensorDescription": "Đo điện áp pin của thiết bị",
+        "sensorId": 14,
+        "sensorName": "Điện áp pin"
+      }
+    }
+  ],
+  "name": "Khí tượng Vĩnh Long",
+  "node": "Test node",
+  "stationId": 22,
+  "taskingCapabilities": [
+    {
+      "actuator": {
+        "actuatorType": "GENERIC",
+        "description": "Thiết bị theo dõi Khí phát thải nhà kính trong Canh tác lúa sử dụng công nghệ IoT",
+        "documentation": {
+          "metadata": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+          "encodingType": "application/pdf"
+        },
+        "id": 3,
+        "name": "Buồng khí"
+      },
+      "autoConfig": {},
+      "automation": 0,
+      "configuration": {},
+      "description": "",
+      "id": 67,
+      "name": "test 1234"
+    },
+    {
+      "actuator": {
+        "actuatorType": "VALVE",
+        "description": "Đây là van cấp liệu cho bể nuôi lươn",
+        "documentation": {
+          "metadata": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+          "encodingType": "application/pdf"
+        },
+        "id": 1,
+        "name": "Van cấp nước"
+      },
+      "autoConfig": {},
+      "automation": 0,
+      "configuration": {},
+      "description": "",
+      "id": 65,
+      "name": "test 1234",
+      "setting": {
+        "thingId": 34
+      }
+    },
+    {
+      "actuator": {
+        "actuatorType": "VALVE",
+        "description": "Đây là van xả cho bể nuôi lươn",
+        "documentation": {
+          "metadata": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+          "encodingType": "application/pdf"
+        },
+        "id": 2,
+        "name": "Van xả nước"
+      },
+      "autoConfig": {},
+      "automation": 0,
+      "configuration": {},
+      "description": "",
+      "id": 66,
+      "name": "test 1234",
+      "setting": {
+        "thingId": 34
+      }
+    }
+  ]
+}

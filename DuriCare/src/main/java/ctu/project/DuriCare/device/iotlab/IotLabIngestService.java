@@ -1,0 +1,99 @@
+package ctu.project.DuriCare.device.iotlab;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+import ctu.project.DuriCare.device.entity.Sensor;
+import ctu.project.DuriCare.device.repository.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class IotLabIngestService implements IIotLabIngestService {
+    private final SensorReadingRepository readings;
+    private final SensorRepository sensors;
+    private final IotLabReadingWriter writer;
+    private final Set<Long> warnedUnits = ConcurrentHashMap.newKeySet();
+
+    public record Result(IotLabStats stats, Instant maxResultTime) {
+    }
+
+    private record Candidate(IotLabClient.Observation row, double value, Instant time) {
+    }
+
+    @Override
+    public Result ingest(IotLabStreamMapping mapping, List<IotLabClient.Observation> rows) {
+        IotLabStats stats = new IotLabStats();
+        Instant latest = null;
+        if (mapping.getExpectedUnit() == null && warnedUnits.add(mapping.getStreamId()))
+            log.warn("IoT Lab stream={} has an unverified unit; numeric data remains technical SAVE-ONLY", mapping.getStreamId());
+        Sensor sensor = sensors.findByZoneCodeAndType(mapping.getZone().getCode(), mapping.getSensorType())
+                .orElseThrow(() -> new IotLabException("MAPPING_SENSOR_MISSING"));
+        List<Candidate> accepted = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (var row : rows) {
+            if (row == null || !mapping.getStreamId().toString().equals(row.dataStreamId())) {
+                stats.skippedUnmapped++;
+                continue;
+            }
+            if (row.id() == null || row.id().isBlank() || row.id().length() > 255 || row.id().chars().anyMatch(Character::isISOControl)) {
+                stats.skippedMalformed++;
+                continue;
+            }
+            var parsed = ObservationResultParser.parse(row.result());
+            if (parsed.classification() == ObservationResultParser.Classification.NON_NUMERIC) {
+                stats.skippedNonNumeric++;
+                continue;
+            }
+            if (parsed.classification() == ObservationResultParser.Classification.MALFORMED) {
+                stats.skippedMalformed++;
+                continue;
+            }
+            mapping.setLastObservedUnit(parsed.unit().substring(0, Math.min(64, parsed.unit().length())));
+            if (mapping.getExpectedUnit() != null && !ObservationResultParser.matchesUnit(parsed.unit(), mapping.getExpectedUnit())) {
+                stats.skippedUnit++;
+                continue;
+            }
+            Instant time;
+            try {
+                time = ObservationResultParser.timestamp(row.resultTime());
+            } catch (IotLabException invalid) {
+                stats.skippedMalformed++;
+                continue;
+            }
+            if (!seen.add(row.id())) {
+                stats.duplicates++;
+                continue;
+            }
+            accepted.add(new Candidate(row, parsed.value(), time));
+        }
+        accepted.sort(Comparator.comparing(Candidate::time).thenComparing(c -> c.row().id()));
+        for (var candidate : accepted) {
+            try {
+                if (readings.existsBySourceAndExternalId("IOTLAB", candidate.row().id())) stats.duplicates++;
+                else {
+                    try {
+                        writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time());
+                        stats.inserted++;
+                    } catch (DataIntegrityViolationException race) {
+                        // Recheck in a fresh transaction; only an actual existing ID is an expected duplicate.
+                        if (readings.existsBySourceAndExternalId("IOTLAB", candidate.row().id())) stats.duplicates++;
+                        else {
+                            stats.errors++;
+                            continue;
+                        }
+                    }
+                }
+                if (latest == null || candidate.time().isAfter(latest)) latest = candidate.time();
+            } catch (RuntimeException failure) {
+                stats.errors++;
+            }
+        }
+        return new Result(stats, latest);
+    }
+}

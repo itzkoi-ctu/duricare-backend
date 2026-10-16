@@ -30,6 +30,7 @@ public class HardAlertRuleEngine {
     private final ZoneRepository zoneRepository;
 
     public void check(Sensor sensor, SensorReading reading) {
+        if (reading != null && "IOTLAB".equals(reading.getSource())) return;
         if (sensor == null || reading == null || sensor.getZone() == null) {
             return;
         }

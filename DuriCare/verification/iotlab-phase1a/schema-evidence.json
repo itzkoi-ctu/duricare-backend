@@ -1,0 +1,8 @@
+{
+  "scope" : "READ-ONLY public schema check after isolated PostgreSQL tests",
+  "temporarySchemasRemaining" : 0,
+  "publicProvenanceColumns" : 0,
+  "publicSensorReadingRows" : 2907,
+  "publicIotLabTestZones" : 0,
+  "publicBusinessTriggers" : 0
+}

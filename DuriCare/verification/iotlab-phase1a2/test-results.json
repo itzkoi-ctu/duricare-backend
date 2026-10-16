@@ -1,0 +1,654 @@
+{
+  "finalRun": {
+    "failed": 0,
+    "errors": 0,
+    "passed": 103,
+    "skipped": 3,
+    "tests": 106
+  },
+  "separateLiveDiagnostics": {
+    "passed": 2,
+    "evidence": [
+      "time-window-diagnostic.json",
+      "batch-shape-diagnostic.json"
+    ]
+  },
+  "tests": [
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "secondUnauthorizedFailsWithoutThirdAttempt",
+      "outcome": "PASS",
+      "seconds": "0.775"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "unauthorizedInvalidatesTokenAuthenticatesAndRetriesOnce",
+      "outcome": "PASS",
+      "seconds": "0.021"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "postBodyQueryHeadersResponseAndCountMatchVerifiedContract",
+      "outcome": "PASS",
+      "seconds": "0.021"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "cachesTokenAndRenewsSixtySecondsBeforeExpiry",
+      "outcome": "PASS",
+      "seconds": "0.018"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "stationResponseUsesSuppliedSampleAndGetMethod",
+      "outcome": "PASS",
+      "seconds": "0.04"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "unexpectedHttpStatusDoesNotRetryOrExposeResponse",
+      "outcome": "PASS",
+      "seconds": "0.013"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "configurationRejectsCredentialBearingUrlsAndMissingCredentialsSafely",
+      "outcome": "PASS",
+      "seconds": "0.006"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "requestTimeoutIsControlled",
+      "outcome": "PASS",
+      "seconds": "0.168"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "stationUnknownStructureIsReportedAsUnverified",
+      "outcome": "PASS",
+      "seconds": "0.014"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "rejectsMalformedJsonAndMissingCountWithoutExposingBody",
+      "outcome": "PASS",
+      "seconds": "0.033"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "test": "simultaneousRequestsAuthenticateOnlyOnce",
+      "outcome": "PASS",
+      "seconds": "0.024"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "runningBackendAdminSyncTwiceStatusValidationAndAuthorizationGiveSanitizedEvidence",
+      "outcome": "PASS",
+      "seconds": "10.25"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "allBusinessQueriesAndAiSensorToolExcludeIoTDataButRetainMqttRows",
+      "outcome": "PASS",
+      "seconds": "9.674"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "conversationPrivacyWorksWithoutAnyUsableSearchPath",
+      "outcome": "PASS",
+      "seconds": "2.263"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "actualDdlUpdateCreatesNullableColumnsUniqueConstraintAndAcceptsLegacyNullRows",
+      "outcome": "PASS",
+      "seconds": "1.555"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "concurrentDuplicateInsertsUseDatabaseProtectionWithoutPoisoningTransactions",
+      "outcome": "PASS",
+      "seconds": "1.423"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "realPersistenceIsIdempotentPreservesSourceTimeAndOrdering",
+      "outcome": "PASS",
+      "seconds": "1.517"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "durableBackfillCursorSurvivesReloadAndCompletesOlderObservationsAtPageLimit",
+      "outcome": "PASS",
+      "seconds": "10.208"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "test": "persistedBlockedWindowSurvivesReloadAndHttpResetPreservesReadingsAndEnforces401403",
+      "outcome": "PASS",
+      "seconds": "14.951"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "test": "otherPersistenceFailureIsCountedAndSubsequentRowsContinue",
+      "outcome": "PASS",
+      "seconds": "0.034"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "test": "duplicateConstraintRaceDoesNotPoisonNextInsert",
+      "outcome": "PASS",
+      "seconds": "0.018"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "test": "firstRunInsertsSecondIdenticalRunInsertsZeroAndSortsTiesDeterministically",
+      "outcome": "PASS",
+      "seconds": "0.015"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "test": "nullExpectedUnitAcceptsNumericAndWarnsOnlyOncePerMapping",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "test": "countsUnitNonNumericMalformedTimestampMissingIdUnmappedAndDuplicates",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabLiveTest",
+      "test": "authenticatesAndFetchesOneReadOnlySmallPage",
+      "outcome": "SKIP",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "validationReportsStationMissingAndSanitizesNetworkFailures",
+      "outcome": "PASS",
+      "seconds": "0.165"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "updateRevalidatesReferencesAndResetsPendingWindowWhenUnitChanges",
+      "outcome": "PASS",
+      "seconds": "0.018"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "resetProgressClearsPendingAndBlockPreservesReadingsCheckpointAndAuditsAdminId",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "ownerDeniedAtServiceBoundaryBeforeRepositoryAccess",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "validationGroupsByStationAndReportsMatchMismatchAndMissingWithoutWrites",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "resetWithoutFromUsesDefaultBackfillAndStatusShowsStaleOnlyWhenEnabled",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "resetProgressValidatesFutureTooOldAndBusyAndOwner",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "rejectsDuplicateStreamAndInvalidZoneSensor",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "test": "deleteChecksZoneAccessBeforeRemovingMapping",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "paginationHasFixedRunStartAccurateCountsAndDeduplicatesAcrossPages",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "pageNetworkFailureRetainsWindowAndMeasurementCheckpoint",
+      "outcome": "PASS",
+      "seconds": "0.035"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "outsideWindowCheckUsesInclusiveNormalizedBounds",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "differentMappingCheckpointsUseTheirOwnSafeWindows",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "persistenceFailureDoesNotAdvanceCheckpointOrStopOtherMapping",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "emptyWindowWithUnknownCadenceIsVisibleWithoutInventingCadenceOrBlockingBackfill",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "blockedAfterThreeIdenticalFailuresOnSameWindowSurvivesPollerRestart",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "invalidManualBoundsAreRejectedAndSecretsDoNotEscapeBoundary",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "perStreamSumsEqualTotalsIncludingUnknownStreamsAndRejectedResponses",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "repeatedPagesCannotAdvanceCheckpointAndAreDeduplicated",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "overlapUsesIndependentCheckpointAndManualBackfillUsesExplicitDays",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "sameWindowStreamsAreFetchedIndividuallyToAvoidPlatformNullPadding",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "outOfWindowResponseCannotAdvanceCheckpoint",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "manualAndScheduledSyncShareSingleFlight",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "disabledDoesNotScheduleOrAuthenticate",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "unexpectedEmptyPageAndChangingCountAreIncomplete",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "resetStartOverridesManualDaysOnceWithoutDiscardingExistingMeasurementCheckpoint",
+      "outcome": "PASS",
+      "seconds": "0.018"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "emptyWindowLogsOneWarnIncrementsEmptyRunsAndIsNotHealthy",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "oneWindowNetworkFailureDoesNotStopIndependentWindow",
+      "outcome": "PASS",
+      "seconds": "0.016"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "pageBudgetRotatesGroupsAndNeverShrinksAnUnattemptedWindow",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "changedFailureOrWindowRestartsConsecutiveCounterAndBudgetWaitDoesNotCount",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "firstRunUsesThreeDaysAndEmptySuccessDoesNotInventMeasurementCheckpoint",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "test": "maximumPagesPreservesOldestPendingRangeAndResumesAfterRestart",
+      "outcome": "PASS",
+      "seconds": "0.017"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabRecoveryLiveTest",
+      "test": "recoversRealStreamsAndReconcilesPlatformCountsThroughAuthenticatedHttp",
+      "outcome": "PASS",
+      "seconds": "86.474"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "test": "iotLabWriterOnlyPersistsAndPublishesNoDomainEvents",
+      "outcome": "PASS",
+      "seconds": "0.007"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "test": "schemaGuardFailsClosedWhenActualUniqueConstraintIsAbsent",
+      "outcome": "PASS",
+      "seconds": "0.157"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "test": "directIotLabReadingCannotReachThresholdsAlertsNotificationsOrZoneLocks",
+      "outcome": "PASS",
+      "seconds": "0.17"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "test": "schemaGuardQualifiesDefaultPublicSchemaWithoutRelyingOnSessionSearchPath",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "test": "mqttRetainsThreeReadingsNullSourceAndHardAlertCalls",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "test": "enabledAlertFlagWarnsButCannotEnableAnAlertDependency",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "test": "statusDoesNotExposeConfigurationCredentialsOrTokens",
+      "outcome": "PASS",
+      "seconds": "0.051"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "test": "anonymousUnauthorizedForEveryEndpoint",
+      "outcome": "PASS",
+      "seconds": "0.01"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "test": "invalidMappingAndManualDaysRejected",
+      "outcome": "PASS",
+      "seconds": "0.059"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "test": "resetProgressRejectsAnonymous401AndOwner403AndMalformedInput400",
+      "outcome": "PASS",
+      "seconds": "0.014"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "test": "ownerForbiddenForEveryEndpointBeforeServiceCalls",
+      "outcome": "PASS",
+      "seconds": "0.013"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "test": "adminAuthorizedForEveryEndpoint",
+      "outcome": "PASS",
+      "seconds": "0.033"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowDiagnosticLiveTest",
+      "test": "comparesFractionPrecisionAndMillisecondShiftControls",
+      "outcome": "SKIP",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowDiagnosticLiveTest",
+      "test": "comparesBatchAndSingleStreamResponseShapeWithoutChangingParser",
+      "outcome": "SKIP",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "formatterEmitsExactlyThreeDigitsForZeroThreeSixAndNineFractionalDigits(String)[1]",
+      "outcome": "PASS",
+      "seconds": "0.007"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "formatterEmitsExactlyThreeDigitsForZeroThreeSixAndNineFractionalDigits(String)[2]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "formatterEmitsExactlyThreeDigitsForZeroThreeSixAndNineFractionalDigits(String)[3]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "formatterEmitsExactlyThreeDigitsForZeroThreeSixAndNineFractionalDigits(String)[4]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "boundsFloorStartAndCeilEndIncludingSecondRolloverAndAlignedInstants",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "mockServerReadingFractionsAsMillisecondsRejectsOldWindowAndAcceptsNewFormat(String)[1]",
+      "outcome": "PASS",
+      "seconds": "0.015"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "test": "mockServerReadingFractionsAsMillisecondsRejectsOldWindowAndAcceptsNewFormat(String)[2]",
+      "outcome": "PASS",
+      "seconds": "0.018"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "preservesAllObservedTimestampFractions(String)[1]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "preservesAllObservedTimestampFractions(String)[2]",
+      "outcome": "PASS",
+      "seconds": "0.007"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "preservesAllObservedTimestampFractions(String)[3]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "normalizesCaseAndWhitespaceWithoutConvertingPhysicalUnits",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedTimestamps(String)[1]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedTimestamps(String)[2]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedTimestamps(String)[3]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedTimestamps(String)[4]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[1]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[2]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[3]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[4]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[5]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[6]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[7]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[8]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[9]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[10]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "rejectsMalformedValues(String)[11]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[1]",
+      "outcome": "PASS",
+      "seconds": "0.022"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[2]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[3]",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[4]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[5]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[6]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "parsesEveryObservedNumericFormat(String, double, String)[7]",
+      "outcome": "PASS",
+      "seconds": "0.0"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "test": "classifiesNonNumericDirection",
+      "outcome": "PASS",
+      "seconds": "0.001"
+    }
+  ]
+}

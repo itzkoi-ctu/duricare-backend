@@ -7,7 +7,8 @@ import lombok.Data;
 import java.time.Instant;
 
 @Entity
-@Table(name = "sensor_reading")
+@Table(name = "sensor_reading", uniqueConstraints = @UniqueConstraint(
+        name = "uk_sensor_reading_source_external", columnNames = {"source", "external_id"}))
 @Data
 public class SensorReading {
     @Id
@@ -23,4 +24,10 @@ public class SensorReading {
 
     @Column(nullable = false)
     private Instant recordAt;
+
+    // NULL preserves legacy/MQTT semantics. IOTLAB is technical SAVE-ONLY data.
+    private String source;
+
+    @Column(name = "external_id")
+    private String externalId;
 }

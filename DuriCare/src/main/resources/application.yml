@@ -1,3 +1,25 @@
+logging:
+  level:
+    # Hibernate's INFO connection banner may print credential-bearing JDBC URLs.
+    org.hibernate.orm.connections.pooling: WARN
+
+iotlab:
+  enabled: ${IOTLAB_ENABLED:false}
+  poll-interval-ms: ${IOTLAB_POLL_INTERVAL_MS:300000}
+  backfill-days: ${IOTLAB_BACKFILL_DAYS:3}
+  overlap-minutes: ${IOTLAB_OVERLAP_MINUTES:40}
+  freshness-warn-minutes: ${IOTLAB_FRESHNESS_WARN_MINUTES:120}
+  page-size: ${IOTLAB_PAGE_SIZE:90}
+  max-pages-per-run: ${IOTLAB_MAX_PAGES_PER_RUN:50}
+  evaluate-alerts: ${IOTLAB_EVALUATE_ALERTS:false}
+  auth-url: ${IOTLAB_AUTH_URL:}
+  api-url: ${IOTLAB_API_URL:}
+  username: ${IOTLAB_USERNAME:}
+  password: ${IOTLAB_PASSWORD:}
+  client-id: ${IOTLAB_CLIENT_ID:iotlab}
+  connect-timeout: ${IOTLAB_CONNECT_TIMEOUT:10s}
+  request-timeout: ${IOTLAB_REQUEST_TIMEOUT:30s}
+
 server:
   port: ${SERVER_PORT}
 
