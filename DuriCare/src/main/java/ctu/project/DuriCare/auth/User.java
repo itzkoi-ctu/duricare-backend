@@ -13,15 +13,19 @@ import java.util.Locale;
 @Entity
 @Table(name = "app_user", uniqueConstraints = @UniqueConstraint(name = "uk_app_user_email", columnNames = "email"))
 @Check(constraints = "(role = 'ADMIN' and farm_id is null) or (role = 'OWNER' and farm_id is not null)")
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class User {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false, length = 254)
     private String email;
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
-    @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
     private Role role;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "farm_id", foreignKey = @ForeignKey(name = "fk_app_user_farm"))
@@ -31,9 +35,12 @@ public class User {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean enabled = true;
 
-    public Long getFarmId() { return farm == null ? null : farm.getId(); }
+    public Long getFarmId() {
+        return farm == null ? null : farm.getId();
+    }
 
-    @PrePersist @PreUpdate
+    @PrePersist
+    @PreUpdate
     void validateScope() {
         if (email == null || email.isBlank()) throw new IllegalStateException("User email is required");
         email = email.strip().toLowerCase(Locale.ROOT);

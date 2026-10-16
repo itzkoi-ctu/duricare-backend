@@ -1,0 +1,561 @@
+{
+  "executedAt" : "2026-10-13T15:42:00.163123Z",
+  "environment" : "Real public database + real IoT Lab; local Boot HTTP server; unrelated MQTT/alert/LLM integrations mocked",
+  "authentication" : "JWT signed by configured backend JwtService for existing enabled ADMIN; login flow is not tested",
+  "before" : {
+    "enabled" : true,
+    "running" : false,
+    "lastRun" : {
+      "startedAt" : null,
+      "completedAt" : null,
+      "outcome" : "NEVER_RUN",
+      "statistics" : {
+        "fetched" : 0,
+        "inserted" : 0,
+        "duplicates" : 0,
+        "skippedUnit" : 0,
+        "skippedNonNumeric" : 0,
+        "skippedMalformed" : 0,
+        "skippedUnmapped" : 0,
+        "pages" : 0,
+        "errors" : 0,
+        "skippedResponse" : 0,
+        "skipped" : 0,
+        "perStream" : { }
+      },
+      "insertedPerStream" : { }
+    },
+    "mappings" : [ {
+      "id" : 3,
+      "streamId" : 95,
+      "stationId" : 23,
+      "zoneId" : 9,
+      "sensorType" : "SOIL_MOISTURE",
+      "expectedSensorId" : 5,
+      "expectedUnit" : "%rH",
+      "lastObservedUnit" : "%rH",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:33:54.435Z",
+      "lastSuccessAt" : "2026-10-13T15:39:54.097606Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : null
+    }, {
+      "id" : 1,
+      "streamId" : 104,
+      "stationId" : 22,
+      "zoneId" : 9,
+      "sensorType" : "TEMPERATURE",
+      "expectedSensorId" : 1,
+      "expectedUnit" : "°C",
+      "lastObservedUnit" : "°C",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-12T08:59:54.937Z",
+      "lastSuccessAt" : "2026-10-12T09:12:05.817409Z",
+      "lastError" : "RESPONSE_OUTSIDE_WINDOW",
+      "pendingFrom" : "2026-10-02T09:24:27.595291Z",
+      "pendingTo" : "2026-10-12T09:24:27.595291Z",
+      "pendingEnd" : "2026-10-12T09:24:27.595291Z",
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : true,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : null
+    }, {
+      "id" : 2,
+      "streamId" : 105,
+      "stationId" : 22,
+      "zoneId" : 9,
+      "sensorType" : "HUMIDITY",
+      "expectedSensorId" : 4,
+      "expectedUnit" : "%RH",
+      "lastObservedUnit" : null,
+      "enabled" : true,
+      "lastResultTime" : null,
+      "lastSuccessAt" : null,
+      "lastError" : "RESPONSE_OUTSIDE_WINDOW",
+      "pendingFrom" : "2026-10-02T09:24:27.595291Z",
+      "pendingTo" : "2026-10-12T09:24:27.595291Z",
+      "pendingEnd" : "2026-10-12T09:24:27.595291Z",
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : true,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : null
+    } ]
+  },
+  "resetAuthorization" : {
+    "anonymous" : 401,
+    "OWNER" : 403
+  },
+  "resets" : {
+    "95" : {
+      "from" : "2026-10-12T15:42:00.678Z",
+      "method" : "POST",
+      "path" : "/api/admin/iotlab/mappings/3/reset-progress",
+      "response" : {
+        "id" : 3,
+        "streamId" : 95,
+        "stationId" : 23,
+        "zoneId" : 9,
+        "sensorType" : "SOIL_MOISTURE",
+        "expectedSensorId" : 5,
+        "expectedUnit" : "%rH",
+        "lastObservedUnit" : "%rH",
+        "enabled" : true,
+        "lastResultTime" : "2026-10-13T15:33:54.435Z",
+        "lastSuccessAt" : "2026-10-13T15:39:54.097606Z",
+        "lastError" : null,
+        "pendingFrom" : null,
+        "pendingTo" : null,
+        "pendingEnd" : null,
+        "lastErrorDetail" : null,
+        "consecutiveFailures" : 0,
+        "emptyRuns" : 0,
+        "stale" : false,
+        "state" : "READY",
+        "blockedSince" : null,
+        "restartFrom" : "2026-10-12T15:42:00.678Z",
+        "observedCadenceMillis" : null
+      }
+    },
+    "104" : {
+      "from" : "2026-10-12T15:42:00.678Z",
+      "method" : "POST",
+      "path" : "/api/admin/iotlab/mappings/1/reset-progress",
+      "response" : {
+        "id" : 1,
+        "streamId" : 104,
+        "stationId" : 22,
+        "zoneId" : 9,
+        "sensorType" : "TEMPERATURE",
+        "expectedSensorId" : 1,
+        "expectedUnit" : "°C",
+        "lastObservedUnit" : "°C",
+        "enabled" : true,
+        "lastResultTime" : "2026-10-12T08:59:54.937Z",
+        "lastSuccessAt" : "2026-10-12T09:12:05.817409Z",
+        "lastError" : null,
+        "pendingFrom" : null,
+        "pendingTo" : null,
+        "pendingEnd" : null,
+        "lastErrorDetail" : null,
+        "consecutiveFailures" : 0,
+        "emptyRuns" : 0,
+        "stale" : true,
+        "state" : "READY",
+        "blockedSince" : null,
+        "restartFrom" : "2026-10-12T15:42:00.678Z",
+        "observedCadenceMillis" : null
+      }
+    },
+    "105" : {
+      "from" : "2026-10-12T15:42:00.678Z",
+      "method" : "POST",
+      "path" : "/api/admin/iotlab/mappings/2/reset-progress",
+      "response" : {
+        "id" : 2,
+        "streamId" : 105,
+        "stationId" : 22,
+        "zoneId" : 9,
+        "sensorType" : "HUMIDITY",
+        "expectedSensorId" : 4,
+        "expectedUnit" : "%RH",
+        "lastObservedUnit" : null,
+        "enabled" : true,
+        "lastResultTime" : null,
+        "lastSuccessAt" : null,
+        "lastError" : null,
+        "pendingFrom" : null,
+        "pendingTo" : null,
+        "pendingEnd" : null,
+        "lastErrorDetail" : null,
+        "consecutiveFailures" : 0,
+        "emptyRuns" : 0,
+        "stale" : true,
+        "state" : "READY",
+        "blockedSince" : null,
+        "restartFrom" : "2026-10-12T15:42:00.678Z",
+        "observedCadenceMillis" : null
+      }
+    }
+  },
+  "firstSync" : {
+    "startedAt" : "2026-10-13T15:42:02.798869900Z",
+    "completedAt" : "2026-10-13T15:43:27.279921300Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 501,
+      "inserted" : 170,
+      "duplicates" : 82,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 249,
+      "skippedUnmapped" : 0,
+      "pages" : 6,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 249,
+      "perStream" : {
+        "105" : {
+          "fetched" : 167,
+          "inserted" : 85,
+          "duplicates" : 0,
+          "skipped" : 82
+        },
+        "104" : {
+          "fetched" : 167,
+          "inserted" : 85,
+          "duplicates" : 0,
+          "skipped" : 82
+        },
+        "95" : {
+          "fetched" : 167,
+          "inserted" : 0,
+          "duplicates" : 82,
+          "skipped" : 85
+        }
+      }
+    },
+    "insertedPerStream" : {
+      "95" : 0,
+      "105" : 85,
+      "104" : 85
+    }
+  },
+  "firstStatus" : {
+    "enabled" : true,
+    "running" : false,
+    "lastRun" : {
+      "startedAt" : "2026-10-13T15:42:02.798869900Z",
+      "completedAt" : "2026-10-13T15:43:27.279921300Z",
+      "outcome" : "COMPLETED",
+      "statistics" : {
+        "fetched" : 501,
+        "inserted" : 170,
+        "duplicates" : 82,
+        "skippedUnit" : 0,
+        "skippedNonNumeric" : 0,
+        "skippedMalformed" : 249,
+        "skippedUnmapped" : 0,
+        "pages" : 6,
+        "errors" : 0,
+        "skippedResponse" : 0,
+        "skipped" : 249,
+        "perStream" : {
+          "105" : {
+            "fetched" : 167,
+            "inserted" : 85,
+            "duplicates" : 0,
+            "skipped" : 82
+          },
+          "104" : {
+            "fetched" : 167,
+            "inserted" : 85,
+            "duplicates" : 0,
+            "skipped" : 82
+          },
+          "95" : {
+            "fetched" : 167,
+            "inserted" : 0,
+            "duplicates" : 82,
+            "skipped" : 85
+          }
+        }
+      },
+      "insertedPerStream" : {
+        "95" : 0,
+        "105" : 85,
+        "104" : 85
+      }
+    },
+    "mappings" : [ {
+      "id" : 3,
+      "streamId" : 95,
+      "stationId" : 23,
+      "zoneId" : 9,
+      "sensorType" : "SOIL_MOISTURE",
+      "expectedSensorId" : 5,
+      "expectedUnit" : "%rH",
+      "lastObservedUnit" : "%rH",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:33:54.435Z",
+      "lastSuccessAt" : "2026-10-13T15:42:17.208183Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 521060
+    }, {
+      "id" : 1,
+      "streamId" : 104,
+      "stationId" : 22,
+      "zoneId" : 9,
+      "sensorType" : "TEMPERATURE",
+      "expectedSensorId" : 1,
+      "expectedUnit" : "°C",
+      "lastObservedUnit" : "°C",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:28:45.280Z",
+      "lastSuccessAt" : "2026-10-13T15:42:55.993473Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 521060
+    }, {
+      "id" : 2,
+      "streamId" : 105,
+      "stationId" : 22,
+      "zoneId" : 9,
+      "sensorType" : "HUMIDITY",
+      "expectedSensorId" : 4,
+      "expectedUnit" : "%RH",
+      "lastObservedUnit" : "%RH",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:28:45.280Z",
+      "lastSuccessAt" : "2026-10-13T15:43:26.949075Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 521060
+    } ]
+  },
+  "comparisons" : {
+    "95" : {
+      "endTime" : "2026-10-13T15:42:02.799Z",
+      "startTime" : "2026-10-12T15:42:00.678Z",
+      "databaseRowsInWindow" : 82,
+      "perStreamFetched" : 167,
+      "platformCount" : 82,
+      "top" : 1
+    },
+    "104" : {
+      "endTime" : "2026-10-13T15:42:02.799Z",
+      "startTime" : "2026-10-12T15:42:00.678Z",
+      "databaseRowsInWindow" : 85,
+      "perStreamFetched" : 167,
+      "platformCount" : 85,
+      "top" : 1
+    },
+    "105" : {
+      "endTime" : "2026-10-13T15:42:02.799Z",
+      "startTime" : "2026-10-12T15:42:00.678Z",
+      "databaseRowsInWindow" : 85,
+      "perStreamFetched" : 167,
+      "platformCount" : 85,
+      "top" : 1
+    }
+  },
+  "secondSync" : {
+    "startedAt" : "2026-10-13T15:43:29.489981300Z",
+    "completedAt" : "2026-10-13T15:44:07.312130700Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 501,
+      "inserted" : 0,
+      "duplicates" : 252,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 249,
+      "skippedUnmapped" : 0,
+      "pages" : 6,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 249,
+      "perStream" : {
+        "105" : {
+          "fetched" : 167,
+          "inserted" : 0,
+          "duplicates" : 85,
+          "skipped" : 82
+        },
+        "104" : {
+          "fetched" : 167,
+          "inserted" : 0,
+          "duplicates" : 85,
+          "skipped" : 82
+        },
+        "95" : {
+          "fetched" : 167,
+          "inserted" : 0,
+          "duplicates" : 82,
+          "skipped" : 85
+        }
+      }
+    },
+    "insertedPerStream" : {
+      "95" : 0,
+      "105" : 0,
+      "104" : 0
+    }
+  },
+  "after" : {
+    "enabled" : true,
+    "running" : false,
+    "lastRun" : {
+      "startedAt" : "2026-10-13T15:43:29.489981300Z",
+      "completedAt" : "2026-10-13T15:44:07.312130700Z",
+      "outcome" : "COMPLETED",
+      "statistics" : {
+        "fetched" : 501,
+        "inserted" : 0,
+        "duplicates" : 252,
+        "skippedUnit" : 0,
+        "skippedNonNumeric" : 0,
+        "skippedMalformed" : 249,
+        "skippedUnmapped" : 0,
+        "pages" : 6,
+        "errors" : 0,
+        "skippedResponse" : 0,
+        "skipped" : 249,
+        "perStream" : {
+          "105" : {
+            "fetched" : 167,
+            "inserted" : 0,
+            "duplicates" : 85,
+            "skipped" : 82
+          },
+          "104" : {
+            "fetched" : 167,
+            "inserted" : 0,
+            "duplicates" : 85,
+            "skipped" : 82
+          },
+          "95" : {
+            "fetched" : 167,
+            "inserted" : 0,
+            "duplicates" : 82,
+            "skipped" : 85
+          }
+        }
+      },
+      "insertedPerStream" : {
+        "95" : 0,
+        "105" : 0,
+        "104" : 0
+      }
+    },
+    "mappings" : [ {
+      "id" : 3,
+      "streamId" : 95,
+      "stationId" : 23,
+      "zoneId" : 9,
+      "sensorType" : "SOIL_MOISTURE",
+      "expectedSensorId" : 5,
+      "expectedUnit" : "%rH",
+      "lastObservedUnit" : "%rH",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:33:54.435Z",
+      "lastSuccessAt" : "2026-10-13T15:43:42.312661Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 521060
+    }, {
+      "id" : 1,
+      "streamId" : 104,
+      "stationId" : 22,
+      "zoneId" : 9,
+      "sensorType" : "TEMPERATURE",
+      "expectedSensorId" : 1,
+      "expectedUnit" : "°C",
+      "lastObservedUnit" : "°C",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:28:45.280Z",
+      "lastSuccessAt" : "2026-10-13T15:43:54.025611Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 521060
+    }, {
+      "id" : 2,
+      "streamId" : 105,
+      "stationId" : 22,
+      "zoneId" : 9,
+      "sensorType" : "HUMIDITY",
+      "expectedSensorId" : 4,
+      "expectedUnit" : "%RH",
+      "lastObservedUnit" : "%RH",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-13T15:28:45.280Z",
+      "lastSuccessAt" : "2026-10-13T15:44:07.124172Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 521060
+    } ]
+  },
+  "readingsPreserved" : {
+    "before" : 6919,
+    "oldMaxId" : 6941,
+    "after" : 6919
+  },
+  "progressTableSecurity" : [ {
+    "relrowsecurity" : true,
+    "anon_select" : false,
+    "authenticated_select" : false
+  } ],
+  "assertionFailures" : [ "[stream 95 fetched equals direct byRange top=1 count] \r\nexpected: 82L\r\n but was: 167L\r\nat IotLabRecoveryLiveTest.recoversRealStreamsAndReconcilesPlatformCountsThroughAuthenticatedHttp(IotLabRecoveryLiveTest.java:97)", "[stream 104 fetched equals direct byRange top=1 count] \r\nexpected: 85L\r\n but was: 167L\r\nat IotLabRecoveryLiveTest.recoversRealStreamsAndReconcilesPlatformCountsThroughAuthenticatedHttp(IotLabRecoveryLiveTest.java:97)", "[stream 105 fetched equals direct byRange top=1 count] \r\nexpected: 85L\r\n but was: 167L\r\nat IotLabRecoveryLiveTest.recoversRealStreamsAndReconcilesPlatformCountsThroughAuthenticatedHttp(IotLabRecoveryLiveTest.java:97)" ]
+}

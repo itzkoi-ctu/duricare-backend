@@ -11,10 +11,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.PageRequest;
 import tools.jackson.databind.ObjectMapper;
+
 import java.time.Instant;
 import java.util.*;
 
-@Service @RequiredArgsConstructor @Slf4j
+@Service
+@RequiredArgsConstructor
+@Slf4j
 public class AgentConversationService implements IAgentConversationService {
     private final AgentConversationRepository conversations;
     private final AgentMessageRepository messages;
@@ -26,7 +29,8 @@ public class AgentConversationService implements IAgentConversationService {
     private final AgentRateLimiter rateLimit;
     private final ObjectMapper json;
 
-    @Override @Transactional
+    @Override
+    @Transactional
     public AgentAskResponse ask(AgentAskRequest request) {
         var user = user();
         // Count at entry, before waiting for a conversation lock or invoking any provider.
@@ -42,7 +46,8 @@ public class AgentConversationService implements IAgentConversationService {
             String question = request.question().strip();
             conversation.setTitle(question.substring(0, question.offsetByCodePoints(0,
                     Math.min(60, question.codePointCount(0, question.length())))));
-            conversation.setCreatedAt(now); conversation.setUpdatedAt(now);
+            conversation.setCreatedAt(now);
+            conversation.setUpdatedAt(now);
             conversation = conversations.saveAndFlush(conversation);
         }
         conversation.setZoneCode(zone);
@@ -62,6 +67,7 @@ public class AgentConversationService implements IAgentConversationService {
                 requestId, conversation.getId(), result.modelUsed(), json.writeValueAsString(recorder.snapshot()), elapsed);
         return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot());
     }
+
     private String zoneHint(String viewing) {
         Long farm = currentUser.listFarmId();
         var available = farm == null ? zones.findAllByOrderByCodeAsc() : zones.findByFarm_IdOrderByCodeAsc(farm);
@@ -76,38 +82,57 @@ public class AgentConversationService implements IAgentConversationService {
                 + "Historical answers are context, not current sensor evidence or permission. "
                 + "If asked to recall an earlier answer, distinguish historical statements from current readings.";
     }
+
     private User user() {
         var identity = currentUser.getCurrentUser();
         return users.findByEmail(identity.email()).filter(User::isEnabled)
                 .orElseThrow(() -> new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException("Authentication required"));
     }
+
     private AgentConversation owned(UUID id, Long userId, boolean lock) {
         return (lock ? conversations.findOwnedForUpdate(id, userId) : conversations.findByIdAndUser_Id(id, userId))
                 .orElseThrow(() -> new ResourceNotFoundException("Conversation not found"));
     }
+
     private void saveMessage(AgentConversation conversation, AgentMessage.Role role, String content,
-            String model, String tools, Long latency, Instant timestamp) {
-        var message = new AgentMessage(); message.setConversation(conversation); message.setRole(role);
-        message.setContent(content); message.setModelUsed(model); message.setToolsUsed(tools);
-        message.setLatencyMs(latency); message.setCreatedAt(timestamp); messages.save(message);
+                             String model, String tools, Long latency, Instant timestamp) {
+        var message = new AgentMessage();
+        message.setConversation(conversation);
+        message.setRole(role);
+        message.setContent(content);
+        message.setModelUsed(model);
+        message.setToolsUsed(tools);
+        message.setLatencyMs(latency);
+        message.setCreatedAt(timestamp);
+        messages.save(message);
     }
-    @Override @Transactional(readOnly = true)
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ConversationSummary> list() {
         return conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(user().getId()).stream().map(this::summary).toList();
     }
-    @Override @Transactional(readOnly = true)
+
+    @Override
+    @Transactional(readOnly = true)
     public List<MessageResponse> messages(UUID id) {
         owned(id, user().getId(), false);
         return messages.findByConversation_IdOrderByIdAsc(id).stream().map(this::message).toList();
     }
-    @Override @Transactional
+
+    @Override
+    @Transactional
     public void delete(UUID id) {
         var conversation = owned(id, user().getId(), true);
-        messages.deleteByConversation_Id(id); messages.flush(); conversations.delete(conversation);
+        messages.deleteByConversation_Id(id);
+        messages.flush();
+        conversations.delete(conversation);
     }
+
     private ConversationSummary summary(AgentConversation value) {
         return new ConversationSummary(value.getId(), value.getZoneCode(), value.getTitle(), value.getCreatedAt(), value.getUpdatedAt());
     }
+
     private MessageResponse message(AgentMessage value) {
         List<ToolInvocationRecorder.Invocation> tools = json.readValue(value.getToolsUsed(),
                 json.getTypeFactory().constructCollectionType(List.class, ToolInvocationRecorder.Invocation.class));

@@ -30,12 +30,12 @@ public class MqttMessageListener implements MqttCallback {
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception {
         String json = new String(message.getPayload());
-        log.info("MQTT Arrived message [{}]: {}",topic, json);
+        log.info("MQTT Arrived message [{}]: {}", topic, json);
 
         try {
             SensorRequest payload = objectMapper.readValue(json, SensorRequest.class);
             sensorIngestService.process(payload);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Error from parse JSON {}: {}", topic, e.getMessage());
 
         }

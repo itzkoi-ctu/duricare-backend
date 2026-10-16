@@ -70,6 +70,6 @@ public class FarmService implements IFarmService {
         List<Long> zoneIds = farm.getZones() == null
                 ? List.of()
                 : farm.getZones().stream().map(zone -> zone.getId()).toList();
-        return new FarmResponse(farm.getId(), farm.getName(), farm.getLocation(), farm.getArea(), zoneIds, farm.getLatitude(),  farm.getLongitude());
+        return new FarmResponse(farm.getId(), farm.getName(), farm.getLocation(), farm.getArea(), zoneIds, farm.getLatitude(), farm.getLongitude());
     }
 }

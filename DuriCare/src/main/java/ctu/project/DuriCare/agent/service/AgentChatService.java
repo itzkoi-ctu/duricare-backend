@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
+
 import ctu.project.DuriCare.agent.knowledge.CitationEvidence;
 import ctu.project.DuriCare.agent.knowledge.KnowledgeHit;
 
@@ -23,10 +24,10 @@ public class AgentChatService {
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
 
     public AgentChatService(@Qualifier("chatClient") ChatClient gemini,
-            @Qualifier("deepSeekChatClient") ChatClient deepseek,
-            @Value("${spring.ai.google.genai.chat.model}") String geminiModel,
-            @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
-            ctu.project.DuriCare.auth.CurrentUserContext currentUser) {
+                            @Qualifier("deepSeekChatClient") ChatClient deepseek,
+                            @Value("${spring.ai.google.genai.chat.model}") String geminiModel,
+                            @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
+                            ctu.project.DuriCare.auth.CurrentUserContext currentUser) {
         this.gemini = gemini;
         this.deepseek = deepseek;
         this.geminiModel = geminiModel;
@@ -34,7 +35,8 @@ public class AgentChatService {
         this.currentUser = currentUser;
     }
 
-    public record Result<T>(T value, String modelUsed) {}
+    public record Result<T>(T value, String modelUsed) {
+    }
 
     public Result<String> ask(String question) {
         return ask(question, java.util.List.of(), null, null);
@@ -47,7 +49,8 @@ public class AgentChatService {
         var toolContext = new java.util.HashMap<String, Object>();
         toolContext.put(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity);
         toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
-        if (recorder != null) toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, recorder);
+        if (recorder != null)
+            toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, recorder);
         // Build one immutable history snapshot outside execute, replayed identically on Gemini 429.
         var instructions = new java.util.ArrayList<org.springframework.ai.chat.messages.Message>();
         instructions.addAll(history);
@@ -58,7 +61,7 @@ public class AgentChatService {
             var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
                     .toolContext(toolContext).messages(snapshot);
             if (context != null) request.system(system -> system.text(
-                    ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n{conversationContext}")
+                            ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n{conversationContext}")
                     .param("conversationContext", context));
             ChatResponse response = request.call().chatResponse();
             return new ResponseEntity<>(response, response.getResult().getOutput().getText());

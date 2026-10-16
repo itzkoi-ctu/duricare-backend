@@ -2,6 +2,7 @@ package ctu.project.DuriCare.agent.tool;
 
 import java.time.LocalDate;
 import java.util.*;
+
 import ctu.project.DuriCare.auth.CurrentUserContext;
 import ctu.project.DuriCare.device.alert.ThresholdPolicy;
 import ctu.project.DuriCare.device.entity.Tree;
@@ -22,9 +23,14 @@ public class ZoneProfileTool {
     private final TreeRepository trees;
     private final ThresholdPolicy thresholds;
     private final CurrentUserContext currentUser;
-    public record TargetRange(Double targetMin, Double targetMax) {}
+
+    public record TargetRange(Double targetMin, Double targetMax) {
+    }
+
     public record Profile(String zoneCode, GrowthStage growthStage, String variety, LocalDate plantingDate,
-            Map<String, TargetRange> metrics, String error) {}
+                          Map<String, TargetRange> metrics, String error) {
+    }
+
     @Tool(name = "getZoneProfile", description = "Get the zone's actual growthStage, variety, plantingDate and configured metric target ranges. Call FIRST when growth stage is unknown; never guess it. Target ranges are application settings, not source citations: consult searchKnowledge before agronomic judgments.")
     @Transactional(readOnly = true)
     public Profile getZoneProfile(@ToolParam(description = "Exact zone code") String zoneCode) {
@@ -42,6 +48,7 @@ public class ZoneProfileTool {
         return new Profile(zoneCode, stage, tree == null ? null : tree.getVariety(),
                 tree == null ? null : tree.getPlantingDate(), ranges, null);
     }
+
     private TargetRange range(ThresholdPolicy.ThresholdRange value) {
         return value == null ? new TargetRange(null, null) : new TargetRange(value.min(), value.max());
     }

@@ -1,0 +1,69 @@
+{
+  "latestReadings" : [ {
+    "id" : 7715,
+    "sensor_id" : 15,
+    "zone_id" : 9,
+    "type" : "TEMPERATURE",
+    "value" : 26.2,
+    "record_at" : "2026-10-16T09:48:52.767Z",
+    "source" : "IOTLAB"
+  }, {
+    "id" : 7983,
+    "sensor_id" : 16,
+    "zone_id" : 9,
+    "type" : "HUMIDITY",
+    "value" : 90.4,
+    "record_at" : "2026-10-16T09:48:52.767Z",
+    "source" : "IOTLAB"
+  }, {
+    "id" : 7447,
+    "sensor_id" : 17,
+    "zone_id" : 9,
+    "type" : "SOIL_MOISTURE",
+    "value" : 44.1,
+    "record_at" : "2026-10-16T09:53:51.547Z",
+    "source" : "IOTLAB"
+  } ],
+  "cadence" : [ {
+    "stream_id" : 95,
+    "station_id" : 23,
+    "gaps" : 254,
+    "median_seconds" : 1056.4625,
+    "min_seconds" : 12.253000,
+    "max_seconds" : 7397.267000
+  }, {
+    "stream_id" : 104,
+    "station_id" : 22,
+    "gaps" : 336,
+    "median_seconds" : 1015.5985,
+    "min_seconds" : 12.271000,
+    "max_seconds" : 1018.292000
+  }, {
+    "stream_id" : 105,
+    "station_id" : 22,
+    "gaps" : 336,
+    "median_seconds" : 1015.5985,
+    "min_seconds" : 12.271000,
+    "max_seconds" : 1018.292000
+  } ],
+  "runtimeConfig" : {
+    "overviewStaleMinutes" : "60",
+    "trendMinPoints" : 6,
+    "trendExpectedIntervalMinutes" : 17.6,
+    "alertMaxAgeMinutes" : 60,
+    "minConsecutiveReadings" : 1,
+    "freshnessWarnMinutes" : 120,
+    "trendMinCoverage" : 0.25
+  },
+  "alertsAfter" : {
+    "9" : [ {
+      "id" : 472,
+      "type" : "AIR_HUMIDITY",
+      "severity" : "INFO",
+      "source" : "HARD",
+      "created_at" : "2026-10-16T10:08:19.230Z",
+      "resolved" : false,
+      "message" : "Độ ẩm không khí 90.4 nằm ngoài khoảng bình thường [75.0, 85.0]"
+    } ]
+  }
+}

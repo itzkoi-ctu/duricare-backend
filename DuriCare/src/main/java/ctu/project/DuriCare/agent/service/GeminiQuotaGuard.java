@@ -10,7 +10,9 @@ import org.springframework.web.client.RestClientResponseException;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 
-/** Marks only chat transport 429s, outside the advisor's tool execution loop. */
+/**
+ * Marks only chat transport 429s, outside the advisor's tool execution loop.
+ */
 public final class GeminiQuotaGuard implements ChatModel {
     private final ChatModel delegate;
     private final boolean force429;

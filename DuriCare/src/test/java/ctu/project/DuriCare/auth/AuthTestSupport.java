@@ -2,7 +2,9 @@ package ctu.project.DuriCare.auth;
 
 import static org.mockito.Mockito.*;
 
-/** Mock context only for existing provider/data-mapping unit tests. Authorization has real-policy tests. */
+/**
+ * Mock context only for existing provider/data-mapping unit tests. Authorization has real-policy tests.
+ */
 public final class AuthTestSupport {
     public static CurrentUserContext adminContext() {
         CurrentUserContext context = mock(CurrentUserContext.class);

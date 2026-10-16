@@ -8,8 +8,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class DuriCareApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(DuriCareApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(DuriCareApplication.class, args);
+    }
 
 }

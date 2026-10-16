@@ -6,6 +6,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
+
 import java.security.Principal;
 
 @RestController
@@ -14,13 +15,21 @@ public class AuthController {
     private final AuthService auth;
     private final AuthCookies cookies;
 
-    public AuthController(AuthService auth, AuthCookies cookies) { this.auth = auth; this.cookies = cookies; }
+    public AuthController(AuthService auth, AuthCookies cookies) {
+        this.auth = auth;
+        this.cookies = cookies;
+    }
 
-    public record CsrfResponse(String token, String headerName) {}
-    public record ErrorResponse(String message) {}
+    public record CsrfResponse(String token, String headerName) {
+    }
 
-    /** Materialize Spring's deferred CSRF token, without creating an HttpSession.
-     * The body also supports a frontend on another host that cannot read backend cookies. */
+    public record ErrorResponse(String message) {
+    }
+
+    /**
+     * Materialize Spring's deferred CSRF token, without creating an HttpSession.
+     * The body also supports a frontend on another host that cannot read backend cookies.
+     */
     @GetMapping("/csrf")
     public ResponseEntity<CsrfResponse> csrf(CsrfToken csrf) {
         return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store")
@@ -47,7 +56,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(Principal principal,
-            @CookieValue(name = AuthCookies.REFRESH_COOKIE, required = false) String token) {
+                                       @CookieValue(name = AuthCookies.REFRESH_COOKIE, required = false) String token) {
         auth.logout(principal.getName(), token);
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookies.clear().toString()).build();
     }

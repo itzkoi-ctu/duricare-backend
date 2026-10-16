@@ -1,0 +1,18 @@
+{
+  "response": {
+    "answer": "# Dự báo thời điểm cần tưới — zone TEST-DRY-20261007\n\n**Kết quả tính toán của hệ thống (không phải khuyến cáo nông học):**\n\n| Chỉ số | Giá trị |\n|---|---|\n| Độ ẩm đất hiện tại | 66.0% |\n| Ngưỡng dưới đã cấu hình | 60.0% |\n| Tốc độ khô | −0.5 điểm phần trăm/giờ |\n| R² | 1.0 |\n| Thời gian tới ngưỡng dưới | 12.0 giờ |\n| Thời điểm dự kiến chạm ngưỡng | **2026-10-07T05:36:26Z** (giờ UTC) |\n| Trạng thái | DRYING |\n| Độ tin cậy | HIGH |\n\n**Chất lượng dữ liệu:** 191/191 điểm hợp lệ, độ phủ 100%, khoảng trống tối đa 15 phút, không phát hiện cảm biến kẹt, không có điểm bất thường. Cửa sổ dữ liệu 47.5 giờ, lần đọc gần nhất cách đây ~29 phút.\n\n**Lưu ý quan trọng:**\n- `hoursToLower` được tính **từ thời điểm đọc hiện tại** (`currentReadingAt` = 2026-10-06T17:36:26Z), không phải từ bây giờ. Thời điểm dự kiến 2026-10-07T05:36:26Z là giá trị hệ thống trả về, giữ nguyên múi giờ UTC.\n- Đây là **dự báo có điều kiện**: giả định tốc độ khô và giai đoạn sinh trưởng không đổi, **không có tưới hoặc mưa mới**. Đây không phải xác suất đã được hiệu chuẩn.\n- Ngưỡng 60% là **giới hạn cấu hình của ứng dụng**, không phải bằng chứng nguồn nông học độc lập.\n\n**Về khuyến cáo tưới thực tế:** tôi cần kiểm tra thêm dữ liệu cảm biến, lịch sử chăm sóc, cảnh báo hiện có và hướng dẫn theo giai đoạn sinh trưởng (PHAT_TRIEN_TRAI) trước khi đưa ra khuyến cáo. Bạn có muốn tôi thực hiện các bước đó không?",
+    "modelUsed": "deepseek/deepseek-flash",
+    "conversationId": "4caa9823-f670-4888-9761-caa88ed78ded",
+    "toolsUsed": [
+      {
+        "name": "getMoistureTrend",
+        "arguments": {
+          "zoneCode": "TEST-DRY-20261007"
+        },
+        "outcome": "OK"
+      }
+    ]
+  },
+  "elapsedSeconds": 7.6332883,
+  "question": "Khi nào zone TEST-DRY-20261007 cần tưới?"
+}

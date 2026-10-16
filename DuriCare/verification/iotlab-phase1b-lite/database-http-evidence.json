@@ -1,0 +1,221 @@
+{
+  "evidenceType" : "SYNTHETIC LOCAL HTTP + REAL POSTGRESQL, NOT LIVE IOTLAB",
+  "schema" : "test_iotlab_cd1b98c70e514c21b551782a1d746997",
+  "firstSync" : {
+    "startedAt" : "2026-10-16T10:23:48.407494500Z",
+    "completedAt" : "2026-10-16T10:23:48.607198700Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 2,
+      "inserted" : 2,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 1,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "104" : {
+          "fetched" : 2,
+          "inserted" : 2,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 24,
+      "dbCheckMs" : 14,
+      "dbInsertMs" : 30
+    },
+    "insertedPerStream" : {
+      "104" : 2
+    },
+    "trigger" : "MANUAL",
+    "durationMs" : 199
+  },
+  "secondSync" : {
+    "startedAt" : "2026-10-16T10:23:48.663884800Z",
+    "completedAt" : "2026-10-16T10:23:48.727794500Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 2,
+      "inserted" : 0,
+      "duplicates" : 2,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 1,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "104" : {
+          "fetched" : 2,
+          "inserted" : 0,
+          "duplicates" : 2,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 4,
+      "dbCheckMs" : 6,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "104" : 0
+    },
+    "trigger" : "MANUAL",
+    "durationMs" : 63
+  },
+  "status" : {
+    "enabled" : true,
+    "running" : false,
+    "lastRun" : {
+      "startedAt" : "2026-10-16T10:23:48.663885Z",
+      "completedAt" : "2026-10-16T10:23:48.727795Z",
+      "outcome" : "COMPLETED",
+      "statistics" : {
+        "fetched" : 2,
+        "inserted" : 0,
+        "duplicates" : 2,
+        "skippedUnit" : 0,
+        "skippedNonNumeric" : 0,
+        "skippedMalformed" : 0,
+        "skippedUnmapped" : 0,
+        "pages" : 1,
+        "errors" : 0,
+        "skippedResponse" : 0,
+        "skipped" : 0,
+        "perStream" : {
+          "104" : {
+            "fetched" : 2,
+            "inserted" : 0,
+            "duplicates" : 2,
+            "skipped" : 0
+          }
+        },
+        "fetchMs" : 4,
+        "dbCheckMs" : 6,
+        "dbInsertMs" : 0
+      },
+      "insertedPerStream" : {
+        "104" : 0
+      },
+      "trigger" : "MANUAL",
+      "durationMs" : 63
+    },
+    "mappings" : [ {
+      "id" : 2,
+      "streamId" : 104,
+      "stationId" : 22,
+      "zoneId" : 3,
+      "sensorType" : "TEMPERATURE",
+      "expectedSensorId" : 1,
+      "expectedUnit" : "°C",
+      "lastObservedUnit" : "°C",
+      "enabled" : true,
+      "lastResultTime" : "2026-10-16T10:22:48.329Z",
+      "lastSuccessAt" : "2026-10-16T10:23:48.715432Z",
+      "lastError" : null,
+      "pendingFrom" : null,
+      "pendingTo" : null,
+      "pendingEnd" : null,
+      "lastErrorDetail" : null,
+      "consecutiveFailures" : 0,
+      "emptyRuns" : 0,
+      "stale" : false,
+      "state" : "READY",
+      "blockedSince" : null,
+      "restartFrom" : null,
+      "observedCadenceMillis" : 1015000
+    } ],
+    "serverTime" : "2026-10-16T10:23:48.797749400Z",
+    "recentRuns" : [ {
+      "startedAt" : "2026-10-16T10:23:48.663885Z",
+      "completedAt" : "2026-10-16T10:23:48.727795Z",
+      "outcome" : "COMPLETED",
+      "statistics" : {
+        "fetched" : 2,
+        "inserted" : 0,
+        "duplicates" : 2,
+        "skippedUnit" : 0,
+        "skippedNonNumeric" : 0,
+        "skippedMalformed" : 0,
+        "skippedUnmapped" : 0,
+        "pages" : 1,
+        "errors" : 0,
+        "skippedResponse" : 0,
+        "skipped" : 0,
+        "perStream" : {
+          "104" : {
+            "fetched" : 2,
+            "inserted" : 0,
+            "duplicates" : 2,
+            "skipped" : 0
+          }
+        },
+        "fetchMs" : 4,
+        "dbCheckMs" : 6,
+        "dbInsertMs" : 0
+      },
+      "insertedPerStream" : {
+        "104" : 0
+      },
+      "trigger" : "MANUAL",
+      "durationMs" : 63
+    }, {
+      "startedAt" : "2026-10-16T10:23:48.407495Z",
+      "completedAt" : "2026-10-16T10:23:48.607199Z",
+      "outcome" : "COMPLETED",
+      "statistics" : {
+        "fetched" : 2,
+        "inserted" : 2,
+        "duplicates" : 0,
+        "skippedUnit" : 0,
+        "skippedNonNumeric" : 0,
+        "skippedMalformed" : 0,
+        "skippedUnmapped" : 0,
+        "pages" : 1,
+        "errors" : 0,
+        "skippedResponse" : 0,
+        "skipped" : 0,
+        "perStream" : {
+          "104" : {
+            "fetched" : 2,
+            "inserted" : 2,
+            "duplicates" : 0,
+            "skipped" : 0
+          }
+        },
+        "fetchMs" : 24,
+        "dbCheckMs" : 14,
+        "dbInsertMs" : 30
+      },
+      "insertedPerStream" : {
+        "104" : 2
+      },
+      "trigger" : "MANUAL",
+      "durationMs" : 199
+    } ]
+  },
+  "mappingValidation" : [ {
+    "streamId" : 104,
+    "stationId" : 22,
+    "outcome" : "MATCH",
+    "expectedSensorId" : 1,
+    "actualSensorId" : 1
+  } ],
+  "database" : {
+    "rows" : 2,
+    "earliest" : "2026-10-16T10:05:53.329Z",
+    "latest" : "2026-10-16T10:22:48.329Z"
+  },
+  "ownerStatus" : 403,
+  "anonymousStatus" : 401,
+  "hardAlertInvocations" : 0,
+  "notificationInvocations" : 0,
+  "llmInvocations" : 0,
+  "durianThresholdInvocations" : 0
+}

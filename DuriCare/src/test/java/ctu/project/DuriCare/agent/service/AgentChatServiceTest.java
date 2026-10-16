@@ -55,22 +55,23 @@ class AgentChatServiceTest {
 
     @Test
     void midConversation429ReplaysExactRoleHistoryAndViewingContext() {
-        when(gemini.call(any(Prompt.class))).thenThrow(new ApiException(429,"RESOURCE_EXHAUSTED","quota"));
-        when(deepseek.call(any(Prompt.class))).thenReturn(answer("zoneB reply","deepseek-flash"));
+        when(gemini.call(any(Prompt.class))).thenThrow(new ApiException(429, "RESOURCE_EXHAUSTED", "quota"));
+        when(deepseek.call(any(Prompt.class))).thenReturn(answer("zoneB reply", "deepseek-flash"));
         var history = List.<org.springframework.ai.chat.messages.Message>of(
                 new org.springframework.ai.chat.messages.UserMessage("Khu zoneA có cần tưới không?"),
                 new AssistantMessage("First answer for zoneA"));
-        var result = service(false).ask("còn khu B thì sao?",history,"Viewing zoneB",
+        var result = service(false).ask("còn khu B thì sao?", history, "Viewing zoneB",
                 new ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder("TEST-fallback"));
         var primary = org.mockito.ArgumentCaptor.forClass(Prompt.class);
         var fallback = org.mockito.ArgumentCaptor.forClass(Prompt.class);
-        verify(gemini).call(primary.capture()); verify(deepseek).call(fallback.capture());
+        verify(gemini).call(primary.capture());
+        verify(deepseek).call(fallback.capture());
         assertThat(fallback.getValue().getInstructions()).isEqualTo(primary.getValue().getInstructions());
         assertThat(fallback.getValue().getInstructions()).filteredOn(m -> m.getMessageType() == org.springframework.ai.chat.messages.MessageType.SYSTEM)
                 .hasSize(1).allSatisfy(m -> assertThat(m.getText()).contains("CITATION RULES", "Viewing zoneB"));
         assertThat(fallback.getValue().getInstructions()).filteredOn(m -> m.getMessageType() != org.springframework.ai.chat.messages.MessageType.SYSTEM)
                 .extracting(org.springframework.ai.chat.messages.Message::getText)
-                .containsExactly("Khu zoneA có cần tưới không?","First answer for zoneA","còn khu B thì sao?");
+                .containsExactly("Khu zoneA có cần tưới không?", "First answer for zoneA", "còn khu B thì sao?");
         assertThat(result.modelUsed()).isEqualTo("deepseek/deepseek-flash");
     }
 
@@ -136,6 +137,7 @@ class AgentChatServiceTest {
 
     public static class FailingTool {
         int calls;
+
         @Tool(description = "A tool whose upstream embedding service is rate limited")
         public String searchKnowledge() {
             calls++;
@@ -145,11 +147,12 @@ class AgentChatServiceTest {
 
     public static class CitationTool {
         boolean empty;
+
         @Tool(name = "searchKnowledge", description = "Unit-test knowledge fixture, not a real source")
         public java.util.List<ctu.project.DuriCare.agent.knowledge.KnowledgeHit> searchKnowledge(org.springframework.ai.chat.model.ToolContext context) {
             var hits = empty ? java.util.List.<ctu.project.DuriCare.agent.knowledge.KnowledgeHit>of()
                     : java.util.List.of(new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("synthetic", "test guidance",
-                            "Synthetic unit-test source", ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.A, null, .8, 1, .86));
+                    "Synthetic unit-test source", ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.A, null, .8, 1, .86));
             ((ctu.project.DuriCare.agent.knowledge.CitationEvidence) context.getContext().get(
                     ctu.project.DuriCare.agent.knowledge.CitationEvidence.CONTEXT_KEY)).record(hits);
             return hits;
@@ -173,7 +176,8 @@ class AgentChatServiceTest {
     void emptyRetrievalCannotLeakUnfoundedNumbersIntoAskOrSchedulerAdvice() {
         var call = AssistantMessage.builder().content("").toolCalls(List.of(
                 new AssistantMessage.ToolCall("id", "function", "searchKnowledge", "{}"))).build();
-        var tool = new CitationTool(); tool.empty = true;
+        var tool = new CitationTool();
+        tool.empty = true;
         when(gemini.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(call))), answer("Unsupported 80% advice", "gemini-test"));
         var result = service(false, tool).ask("question");
         assertThat(result.value()).contains("chưa có căn cứ trong cơ sở tri thức").doesNotContain("80%");

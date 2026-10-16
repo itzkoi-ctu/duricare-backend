@@ -1,0 +1,25 @@
+Modified: .env.example
+Modified: src/main/resources/application.yml
+Modified: src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java
+Modified: src/main/java/ctu/project/DuriCare/device/iotlab/IotLabIngestService.java
+Modified: src/main/java/ctu/project/DuriCare/device/iotlab/IotLabPoller.java
+Modified: src/main/java/ctu/project/DuriCare/device/iotlab/IotLabProperties.java
+Modified: src/main/java/ctu/project/DuriCare/device/analytics/MoistureTrendProperties.java
+Modified: src/main/java/ctu/project/DuriCare/agent/tool/SensorDataTool.java
+Modified: src/main/java/ctu/project/DuriCare/device/entity/SensorReading.java
+Modified: src/main/java/ctu/project/DuriCare/device/repository/SensorReadingRepository.java
+Modified: src/main/java/ctu/project/DuriCare/agent/tool/SensorSnapshot.java
+Created: src/main/java/ctu/project/DuriCare/device/alert/AlertProperties.java
+Created: src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabAlertService.java
+Created: src/main/java/ctu/project/DuriCare/device/iotlab/IotLabAlertService.java
+Modified: src/test/java/ctu/project/DuriCare/device/iotlab/IotLabDatabaseIntegrationTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/iotlab/IotLabPollerTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/iotlab/IotLabSaveOnlyTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngineTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/analytics/MoistureTrendAnalyzerTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/analytics/MoistureTrendServiceTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/analytics/MoistureBacktestTest.java
+Modified: src/test/java/ctu/project/DuriCare/agent/scheduler/AgenticAlertSchedulerTest.java
+Created: src/test/java/ctu/project/DuriCare/device/iotlab/IotLabAlertServiceTest.java
+Created: docs/IOTLAB_PHASE1B_LITE.md
+Created: verification/iotlab-phase1b-lite/* (evidence, named results, report and operational probes)

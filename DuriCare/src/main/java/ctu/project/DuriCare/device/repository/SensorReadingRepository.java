@@ -13,30 +13,52 @@ import ctu.project.DuriCare.device.enums.SensorType;
 
 @Repository
 public interface SensorReadingRepository extends JpaRepository<SensorReading, Long> {
+    boolean existsBySourceAndExternalId(String source, String externalId);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sensor", "sensor.zone"})
+    Optional<SensorReading> findBySourceAndExternalId(String source, String externalId);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sensor", "sensor.zone"})
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.source='IOTLAB' and r.recordAt=:at order by r.id desc limit 1")
+    Optional<SensorReading> findIoTCheckpointReading(String zoneCode, SensorType type, Instant at);
+
+    @Query("select r from SensorReading r where r.sensor.id=:sensorId order by r.recordAt desc, r.id desc")
+    List<SensorReading> findRecentForSensor(Long sensorId, org.springframework.data.domain.Pageable pageable);
+
+    // Source is provenance; all zone readings participate in normal queries.
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type order by r.recordAt asc")
     List<SensorReading> findBySensorZoneCodeAndSensorTypeOrderByRecordAtAsc(
             String zoneCode, SensorType type);
 
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt>=:from order by r.recordAt asc")
     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtGreaterThanEqualOrderByRecordAtAsc(
             String zoneCode, SensorType type, Instant from);
 
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt<=:to order by r.recordAt asc")
     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtLessThanEqualOrderByRecordAtAsc(
             String zoneCode, SensorType type, Instant to);
 
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt between :from and :to order by r.recordAt asc")
     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
             String zoneCode, SensorType type, Instant from, Instant to);
 
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt between :from and :to order by r.recordAt asc")
+    List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
+            String zoneCode, SensorType type, Instant from, Instant to, org.springframework.data.domain.Pageable pageable);
+
+    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type order by r.recordAt desc, r.id desc limit 1")
     Optional<SensorReading> findFirstBySensorZoneCodeAndSensorTypeOrderByRecordAtDesc(
             String zoneCode, SensorType type);
 
-    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE r.id IN (SELECT MAX(r2.id) FROM SensorReading r2 GROUP BY r2.sensor.id)")
+    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE NOT EXISTS (SELECT 1 FROM SensorReading r2 WHERE r2.sensor.id=r.sensor.id AND (r2.recordAt>r.recordAt OR (r2.recordAt=r.recordAt AND r2.id>r.id)))")
     List<SensorReading> findLatestReadingsPerSensor();
 
-    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE s.zone.farm.id = :farmId AND r.id IN (SELECT MAX(r2.id) FROM SensorReading r2 WHERE r2.sensor.zone.farm.id = :farmId GROUP BY r2.sensor.id)")
+    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE s.zone.farm.id = :farmId AND NOT EXISTS (SELECT 1 FROM SensorReading r2 WHERE r2.sensor.id=r.sensor.id AND (r2.recordAt>r.recordAt OR (r2.recordAt=r.recordAt AND r2.id>r.id)))")
     List<SensorReading> findLatestReadingsForFarm(@org.springframework.data.repository.query.Param("farmId") Long farmId);
 
     @Query(value = """
             SELECT s.zone_id AS zone_id, date_trunc('hour', r.record_at) AS t, AVG(r.value) AS v
-            FROM sensor_reading r JOIN sensor s ON r.sensor_id = s.id JOIN zone z ON s.zone_id = z.id
+            FROM {h-schema}sensor_reading r JOIN {h-schema}sensor s ON r.sensor_id = s.id JOIN {h-schema}zone z ON s.zone_id = z.id
             WHERE z.farm_id = :farmId AND s.type = 'SOIL_MOISTURE' AND r.record_at >= :since
             GROUP BY s.zone_id, date_trunc('hour', r.record_at) ORDER BY s.zone_id, t ASC
             """, nativeQuery = true)
@@ -48,8 +70,8 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
             SELECT s.zone_id AS zone_id,
                    date_trunc('hour', r.record_at) AS t,
                    AVG(r.value) AS v
-            FROM sensor_reading r
-            JOIN sensor s ON r.sensor_id = s.id
+            FROM {h-schema}sensor_reading r
+            JOIN {h-schema}sensor s ON r.sensor_id = s.id
             WHERE s.type = 'SOIL_MOISTURE'
               AND r.record_at >= :since
             GROUP BY s.zone_id, date_trunc('hour', r.record_at)

@@ -1,0 +1,11 @@
+curl --header 'Authorization: Bearer <redacted>' 'http://127.0.0.1:8087/api/overview?farmId=4'
+HTTP 200; output=iotlab-overview.json
+
+curl --header 'Authorization: Bearer <redacted>' 'http://127.0.0.1:8087/api/zones/TESTTH/sensors/SOIL_MOISTURE/readings?from=2026-10-16T08:53:51.547Z&to=2026-10-16T09:53:51.547Z'
+HTTP 200; output=iotlab-readings.json
+
+curl --header 'Authorization: Bearer <redacted>' 'http://127.0.0.1:8087/api/overview?farmId=1'
+HTTP 200; output=mqtt-overview.json
+
+curl --header 'Authorization: Bearer <redacted>' 'http://127.0.0.1:8087/api/zones/zoneA/sensors/SOIL_MOISTURE/readings?from=2026-10-10T03:29:31.685292Z&to=2026-10-10T04:29:31.685292Z'
+HTTP 200; output=mqtt-readings.json

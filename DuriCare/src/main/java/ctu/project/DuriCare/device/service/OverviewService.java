@@ -52,6 +52,7 @@ public class OverviewService {
     private final ThresholdPolicy thresholdPolicy;
     private final WeatherService weatherService;
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
+    private final ctu.project.DuriCare.device.iotlab.IotLabMappingProgressRepository mappingProgress;
 
     @Value("${overview.stale-after-minutes:60}")
     private long staleAfterMinutes = 60;
@@ -129,6 +130,11 @@ public class OverviewService {
                                     Collectors.toList())));
         }
 
+        // Display-only mapping metadata, batched and farm-scoped. Slowest known stream cadence per zone.
+        Map<Long, Double> cadenceByZone = mappingProgress.findObservedCadencesForFarm(farmId).stream()
+                .filter(c -> c.getObservedCadenceMillis() != null)
+                .collect(Collectors.toMap(c -> c.getZoneId(), c -> c.getObservedCadenceMillis() / 1000.0));
+
         // 8. Assemble ZoneOverviewResponses
         List<ZoneOverviewResponse> zoneResponses = new ArrayList<>();
         for (Zone zone : zones) {
@@ -182,7 +188,8 @@ public class OverviewService {
                     plantingDate,
                     metrics,
                     alertCounts,
-                    soilMoistureTrend));
+                    soilMoistureTrend,
+                    cadenceByZone.get(zoneId)));
         }
 
         return new OverviewResponse(farmName, now, totalUnresolvedAlerts, weather, zoneResponses, latestInsight);
@@ -201,22 +208,22 @@ public class OverviewService {
 
         SensorReading reading = (sensor != null) ? latestReadingBySensorId.get(sensor.getId()) : null;
         if (reading == null || reading.getRecordAt() == null) {
-            return new MetricResponse(null, unit, null, MetricStatus.NO_SIGNAL, targetMin, targetMax);
+            return new MetricResponse(null, unit, null, MetricStatus.NO_SIGNAL, targetMin, targetMax, reading == null ? null : reading.getSource());
         }
 
         Instant recordedAt = reading.getRecordAt();
         Double value = reading.getValue();
 
         if (recordedAt.isBefore(now.minus(Duration.ofMinutes(staleAfterMinutes)))) {
-            return new MetricResponse(value, unit, recordedAt, MetricStatus.NO_SIGNAL, targetMin, targetMax);
+            return new MetricResponse(value, unit, recordedAt, MetricStatus.NO_SIGNAL, targetMin, targetMax, reading.getSource());
         }
 
         if (sensor == null || sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
-            return new MetricResponse(value, unit, recordedAt, MetricStatus.SENSOR_ERROR, targetMin, targetMax);
+            return new MetricResponse(value, unit, recordedAt, MetricStatus.SENSOR_ERROR, targetMin, targetMax, reading.getSource());
         }
 
         MetricStatus status = thresholdPolicy.evaluateStatus(value, targetRange);
-        return new MetricResponse(value, unit, recordedAt, status, targetMin, targetMax);
+        return new MetricResponse(value, unit, recordedAt, status, targetMin, targetMax, reading.getSource());
     }
 
     public void setStaleAfterMinutes(long staleAfterMinutes) {

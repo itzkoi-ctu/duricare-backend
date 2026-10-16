@@ -1,6 +1,7 @@
 package ctu.project.DuriCare.device.alert;
 
 import java.time.Instant;
+
 import ctu.project.DuriCare.agent.scheduler.AgenticAlertScheduler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -8,7 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** Temporary dev/admin utilities for explicit maintenance and live verification. */
+/**
+ * Temporary dev/admin utilities for explicit maintenance and live verification.
+ */
 @RestController
 @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
 @RequestMapping("/api/admin")
@@ -22,7 +25,8 @@ public class AlertAdminController {
         return cleanupService.cleanup();
     }
 
-    public record AssessmentRun(Instant startedAt, Instant finishedAt) {}
+    public record AssessmentRun(Instant startedAt, Instant finishedAt) {
+    }
 
     @PostMapping("/agentic-alerts/evaluate")
     public AssessmentRun evaluateAlerts(@RequestParam(required = false) String zoneCode) {

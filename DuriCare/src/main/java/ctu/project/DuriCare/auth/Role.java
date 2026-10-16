@@ -1,3 +1,3 @@
 package ctu.project.DuriCare.auth;
 
-public enum Role { ADMIN, OWNER }
+public enum Role {ADMIN, OWNER}

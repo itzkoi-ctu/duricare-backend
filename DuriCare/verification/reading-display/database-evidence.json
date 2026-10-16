@@ -1,0 +1,85 @@
+{
+  "iotlab" : {
+    "zone" : {
+      "id" : 9,
+      "code" : "TESTTH",
+      "farm_id" : 4
+    },
+    "latestHistoryPoint" : {
+      "id" : 7447,
+      "value" : 44.1,
+      "record_at" : "2026-10-16T09:53:51.547Z",
+      "source" : "IOTLAB",
+      "type" : "SOIL_MOISTURE"
+    },
+    "mappingCadences" : [ {
+      "id" : 1,
+      "stream_id" : 104,
+      "enabled" : true,
+      "observed_cadence_millis" : 1015511
+    }, {
+      "id" : 2,
+      "stream_id" : 105,
+      "enabled" : true,
+      "observed_cadence_millis" : 1015511
+    }, {
+      "id" : 3,
+      "stream_id" : 95,
+      "enabled" : true,
+      "observed_cadence_millis" : 1056423
+    } ],
+    "latestMetrics" : [ {
+      "sensor_id" : 15,
+      "type" : "TEMPERATURE",
+      "value" : 26.2,
+      "record_at" : "2026-10-16T09:48:52.767Z",
+      "source" : "IOTLAB"
+    }, {
+      "sensor_id" : 16,
+      "type" : "HUMIDITY",
+      "value" : 90.4,
+      "record_at" : "2026-10-16T09:48:52.767Z",
+      "source" : "IOTLAB"
+    }, {
+      "sensor_id" : 17,
+      "type" : "SOIL_MOISTURE",
+      "value" : 44.1,
+      "record_at" : "2026-10-16T09:53:51.547Z",
+      "source" : "IOTLAB"
+    } ]
+  },
+  "mqtt" : {
+    "zone" : {
+      "id" : 1,
+      "code" : "zoneA",
+      "farm_id" : 1
+    },
+    "latestHistoryPoint" : {
+      "id" : 2929,
+      "value" : 71.0,
+      "record_at" : "2026-10-10T04:29:31.685Z",
+      "source" : null,
+      "type" : "SOIL_MOISTURE"
+    },
+    "mappingCadences" : [ ],
+    "latestMetrics" : [ {
+      "sensor_id" : 1,
+      "type" : "TEMPERATURE",
+      "value" : 34.1,
+      "record_at" : "2026-10-10T04:29:29.403Z",
+      "source" : null
+    }, {
+      "sensor_id" : 2,
+      "type" : "HUMIDITY",
+      "value" : 76.5,
+      "record_at" : "2026-10-10T04:29:30.544Z",
+      "source" : null
+    }, {
+      "sensor_id" : 3,
+      "type" : "SOIL_MOISTURE",
+      "value" : 71.0,
+      "record_at" : "2026-10-10T04:29:31.685Z",
+      "source" : null
+    } ]
+  }
+}

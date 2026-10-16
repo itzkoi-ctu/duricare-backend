@@ -27,7 +27,9 @@ import java.util.List;
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
     @Bean
-    PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
     @Bean
     UrlBasedCorsConfigurationSource corsConfigurationSource(@Value("${cors.allowed-origins}") String allowedOrigins) {
@@ -55,9 +57,9 @@ public class SecurityConfig {
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
-                                           UrlBasedCorsConfigurationSource corsConfigurationSource,
-                                           @Value("${auth.csrf-cookie-secure:true}") boolean secureCookie,
-                                           @Value("${auth.cookie-same-site:#{null}}") String sameSite) throws Exception {
+                                            UrlBasedCorsConfigurationSource corsConfigurationSource,
+                                            @Value("${auth.csrf-cookie-secure:true}") boolean secureCookie,
+                                            @Value("${auth.cookie-same-site:#{null}}") String sameSite) throws Exception {
         String cookieSameSite = AuthCookies.validateSameSite(sameSite == null ? "Lax" : sameSite, secureCookie);
         CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfTokens.setCookieCustomizer(cookie -> cookie.httpOnly(false).secure(secureCookie)
@@ -88,7 +90,8 @@ public class SecurityConfig {
                         }))
                 .authorizeHttpRequests(rules -> rules.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/csrf","/swagger-ui/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/swagger-ui/**").permitAll()
+                        .requestMatchers("/api/admin/iotlab/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 // Created here so Boot cannot also register it as a standalone servlet filter.

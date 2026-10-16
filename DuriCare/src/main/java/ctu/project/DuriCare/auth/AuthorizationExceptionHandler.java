@@ -3,6 +3,7 @@ package ctu.project.DuriCare.auth;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 import java.util.Map;
 
 @RestControllerAdvice
@@ -11,6 +12,7 @@ public class AuthorizationExceptionHandler {
     public ResponseEntity<Map<String, String>> notFound(RuntimeException exception) {
         return ResponseEntity.status(404).body(Map.of("error", "not_found"));
     }
+
     @ExceptionHandler({ForbiddenException.class, org.springframework.security.access.AccessDeniedException.class})
     public ResponseEntity<Map<String, String>> forbidden(RuntimeException exception) {
         return ResponseEntity.status(403).body(Map.of("error", "forbidden"));

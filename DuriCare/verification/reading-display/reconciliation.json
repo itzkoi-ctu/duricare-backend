@@ -1,0 +1,16 @@
+[
+  {
+    "zone": "TESTTH",
+    "metricsMatchRawDbSource": true,
+    "historyMatchesRawDbSource": true,
+    "observedCadenceSeconds": 1056.423,
+    "mappingCount": 3
+  },
+  {
+    "zone": "zoneA",
+    "metricsMatchRawDbSource": true,
+    "historyMatchesRawDbSource": true,
+    "observedCadenceSeconds": null,
+    "mappingCount": 0
+  }
+]

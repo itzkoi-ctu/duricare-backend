@@ -32,17 +32,19 @@ public class SensorDataTool {
         }
         log.info("AI tool invoked: getSensorData(zoneCode={})", zoneCode);
 
-        Double temperature = latestValue(zoneCode, SensorType.TEMPERATURE);
-        Double humidity = latestValue(zoneCode, SensorType.HUMIDITY);
-        Double soilMoisture = latestValue(zoneCode, SensorType.SOIL_MOISTURE);
+        var temperature = latestReading(zoneCode, SensorType.TEMPERATURE);
+        var humidity = latestReading(zoneCode, SensorType.HUMIDITY);
+        var soilMoisture = latestReading(zoneCode, SensorType.SOIL_MOISTURE);
 
-        return new SensorSnapshot(temperature, humidity, soilMoisture, zoneCode);
+        return new SensorSnapshot(temperature == null ? null : temperature.value(), humidity == null ? null : humidity.value(),
+                soilMoisture == null ? null : soilMoisture.value(), zoneCode, null,
+                temperature == null ? null : temperature.recordAt(), humidity == null ? null : humidity.recordAt(),
+                soilMoisture == null ? null : soilMoisture.recordAt());
     }
 
-    private Double latestValue(String zoneCode, SensorType type) {
+    private SensorReadingResponse latestReading(String zoneCode, SensorType type) {
         try {
-            SensorReadingResponse reading = sensorReadingQueryService.getLatest(zoneCode, type);
-            return reading.value();
+            return sensorReadingQueryService.getLatest(zoneCode, type);
         } catch (ResourceNotFoundException exception) {
             log.warn("No latest {} reading available for zone {}", type, zoneCode);
             return null;

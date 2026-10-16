@@ -1,0 +1,1217 @@
+{
+  "totals": {
+    "total": 241,
+    "passed": 238,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "command": "mvn -o '-Dtest=*Test,!DuriCareApplicationTests' test",
+  "tests": [
+    {
+      "class": "ctu.project.DuriCare.agent.config.AgentToolDiagnosticsLiveTest",
+      "name": "compareAskAndStructuredAssessmentWithTheSameRegisteredClients",
+      "status": "SKIPPED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "name": "bothClientsAreAvailableWithGeminiSelected",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "name": "deepseekTransportFailureIsNotRetried",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "name": "unsafeOptionsFailClosed",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "name": "yamlDisablesThinkingOnWireIncludingToolContinuation",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+      "name": "existingHistoryAndNewZoneHintArePassedWithoutReusingOldZoneAsAnAuthorizationBypass",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+      "name": "foreignConversationCannotBeReadDeletedOrContinuedEvenByAdmin",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+      "name": "newChatSavesCompletedPairWithTraceAndReturnsCompatibleFields",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+      "name": "unauthorizedHintIsRejectedBeforeCreationOrLlmAndListingIsRepositoryScoped",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentMemoryTest",
+      "name": "budgetExcludesWholeOldPairInsteadOfOrphaningOrTruncatingAdvice",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentMemoryTest",
+      "name": "latestCompleteTurnsAreChronologicalAndBoundedByCount",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest",
+      "name": "eleventhRequestIs429AndUserWindowsAreIndependentAndExpireAt60Seconds",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest",
+      "name": "simultaneousRequestsCannotExceedTheLimit",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+      "name": "allConversationEndpointsAreAuthenticated",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+      "name": "otherUsersConversationReadDeleteAndContinueReturn404",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+      "name": "ownerOtherFarmHintReturns403AndQuestionValidationReturns400",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest",
+      "name": "capturesArgumentsAndOutcomesIncludingDenialWithoutPersistingPayloadOrExtraSecrets",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest",
+      "name": "sharedCallbackRecordsEachInvocationAndSchedulerWithoutRecorderIsUnaffected",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest",
+      "name": "runnerIsAbsentUnlessExplicitlyEnabled",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest",
+      "name": "yamlPlacesQdrantAndEmbeddingUnderSpringAi",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest",
+      "name": "reingestionUsesSameSevenIdsAndWarns(CapturedOutput)",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest",
+      "name": "unavailableCollectionDoesNotStartEmbedding",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "name": "clampsSimilarityAndDoesNotInventTierForUnsourcedPayload",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "name": "coefficientsTierWeightsAndReturnCountAreBoundFromConfig",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "name": "compareUsesExactlyOneCandidateFetch",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "name": "loaderRejectsDuplicateIdsBadTierAndBadStage",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "name": "stageFilterMatchesSpecificPlusNullStageAndCombinesTopic",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "name": "tierDWithHigherSimilarityLosesInWeightedButWinsInSimilarityOnly",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "alertCreatedDuringLlmCallPreventsAnotherSave",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "configuredMaxAgeResolvesOldRowsButFreshAgenticStillSuppressesCall",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "databaseSaveFailureDoesNotSendNotification",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "fallbackAlertKeepsModelMetadataWithinDatabaseLimit",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "falseOutcomeDoesNotSaveOrNotify",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "invalidStructuredAssessmentsDoNotCreateAlerts",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "oneZoneLlmFailureDoesNotStopNextZone",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "preemptiveAlertPreservesJavaComputedNumbersAndConfiguredHorizon",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "savesNotifiesAndDeduplicatesNextRunWhileHardAlertsDoNotSkipAssessment",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "name": "staleAgenticIsResolvedAndFreshAssessmentRuns",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "emptyRetrievalCannotLeakUnfoundedNumbersIntoAskOrSchedulerAdvice",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "forcedFallbackCarriesReturnedSourceThroughToolContextAndRetainsCitation",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "midConversation429ReplaysExactRoleHistoryAndViewingContext",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "otherHttpErrorsNeverFallback(int)[1]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "otherHttpErrorsNeverFallback(int)[2]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "otherHttpErrorsNeverFallback(int)[3]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "otherHttpErrorsNeverFallback(int)[4]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "otherHttpErrorsNeverFallback(int)[5]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "otherHttpErrorsNeverFallback(int)[6]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "primarySuccessIsTaggedInControllerAndNeverCallsDeepseek",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "simulationSkipsGeminiAndFallbackFailureIsNotRetried",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "structuredFallbackUsesSameSchemaAndMalformedOutputDoesNotFallback",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "timeoutNeverFallsBack",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "tool429DoesNotTriggerChatFallback",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "name": "wrapped429ReplaysSamePromptExactlyOnceAndTagsActualModel",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AssessmentEvidenceServiceTest",
+      "name": "usesRealToolComponentsAndIncludesRetrievedGuidanceAndCanonicalThreshold",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest",
+      "name": "integerAndVietnameseDecimalFormattingAreRecognized(CapturedOutput)",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest",
+      "name": "inventedNumbersProduceWarningWithoutThrowing(CapturedOutput)",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+      "name": "mapsBothSourcesFromUnresolvedQueryForResolvedZoneId",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+      "name": "missingDataAndLookupFailuresReturnEmpty",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+      "name": "missingSourceDoesNotDiscardAlert",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+      "name": "missingZoneAndBlankCodeDoNotQueryAlerts",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+      "name": "missingHistoryAndRepositoryFailureReturnEmpty",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+      "name": "missingZoneAndBlankCodeReturnEmptyWithoutCareQuery",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+      "name": "omittedAndNonPositiveLimitsDefaultToFive",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+      "name": "preservesNewestFirstOrderAndMapsPerformerWithRequestedLimit",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+      "name": "failureReturnsEmptyGuidance",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+      "name": "passesStageAndTopicAndRecordsSourcesForCitationCheck(CapturedOutput)",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+      "name": "getWeather_validZone_delegatesToWeatherService",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+      "name": "getWeather_weatherServiceReturnsNull_returnsEmptySnapshot",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+      "name": "getWeather_zeroRainfall_setsRainExpectedToFalse",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+      "name": "getWeather_zoneNotFound_returnsEmptySnapshot",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.agent.tool.ZoneProfileToolTest",
+      "name": "usesTheLowestIdRepresentativeTreeAndSameThresholdPolicyAsOverview",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AdminSeedRunnerTest",
+      "name": "createsEncodedAdminAndDoesNotOverwriteExistingUser",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AdminSeedRunnerTest",
+      "name": "missingSeedCredentialsFailClosed",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AdminSeedRunnerTest",
+      "name": "seedBeanIsAbsentByDefaultAndPresentOnlyWhenExplicitlyEnabled",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "name": "callbackPropagatesTrustedIdentityToWorkerAndRestoresIt",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "name": "exceptionalScopeAlsoRestoresCaller",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "name": "fiveZoneToolsRefuseWithoutReadingProtectedData",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "name": "missingContextFailsClosedAndAdminHasGlobalAccess",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "name": "schedulerEvaluatesBothFarmsWithDifferentScopesAndRestoresCaller",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+      "name": "genericLoginFailuresAndDisabledUser",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+      "name": "loginRefreshLogoutUsesRealCsrfCookieAndHashOnlyPersistence",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+      "name": "logoutCannotRevokeAnotherUsersTokenAndCookiesAreSecureByDefault",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+      "name": "refreshRejectsMissingUnknownExpiredRevokedAndDisabledUsers",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "name": "alertListsFilterInRepositoryAndForeignResolveNeverWrites",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "name": "knowledgeExperimentIsAdminOnlyAndUsesTypedFilters",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "name": "ownerOverviewIgnoresProvidedFarmWhileAdminMustChoose",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "name": "roleGatesAreActiveForEveryAdminOperation",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "name": "sensorRoutesDenyForeignFarmBeforeReadingQueryAndAdminPasses",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "name": "zoneReadsGrowthStageAndEveryCareOperationCheckOwnership",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.JwtServiceTest",
+      "name": "accessClaimsAndOwnerScope",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.JwtServiceTest",
+      "name": "missingSecretFailsExceptExplicitLocalAndWeakKeysFail",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.JwtServiceTest",
+      "name": "refreshIsOpaqueRandomAndOnlyHashIsPersisted",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.JwtServiceTest",
+      "name": "rejectsExpiredTamperedWrongKeyAndMissingExpiry",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.RefreshTokenRotationTest",
+      "name": "cleanupUsesRetentionCutoffAndRejectsNegativeRetention",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.RefreshTokenRotationTest",
+      "name": "expiredRevokedTokenStillTriggersFamilyRevocation",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.RefreshTokenRotationTest",
+      "name": "rotatesSingleUseTokenAndReplayRevokesOnlyItsFamily",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.ScopedRepositoryTest",
+      "name": "directForeignOverviewFailsBeforeAnyRepositoryReads",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.ScopedRepositoryTest",
+      "name": "overviewScopesEveryQueryIncludingTrendsAndInsight",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.ScopedRepositoryTest",
+      "name": "zoneAndCareListsFilterInRepositoriesAndCareTreeCannotCrossFarm",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.SecurityConfigTest",
+      "name": "credentialedCorsOnlyAllowsExplicitOriginsAndRejectsWildcardConfig",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.SecurityConfigTest",
+      "name": "protectedApiReturns401AndValidBearerPassesWithoutSession",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.SecurityConfigTest",
+      "name": "realCsrfCookieAndHeaderWorkWithoutHttpSession",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.auth.SecurityConfigTest",
+      "name": "refreshAndLogoutNeedCsrfEvenWithValidBearer",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertCleanupServiceTest",
+      "name": "keepsNewestPerZoneAndTypeExpiresOnlyOldAgenticAndIsIdempotent",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "name": "dashboardDefaultsToUnresolvedAcrossZones",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "name": "emptyHistoryReturnsArrayAndMissingZoneReturns404",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "name": "resolveAlertSetsResolvedTrueAndReturnsAlertResponse",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "name": "resolveAlertUnknownIdReturns404",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "name": "unsupportedAndMalformedFiltersReturn400WithoutQueries",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "name": "zoneEndpointUsesOrderedQueryAndSerializesFlatResponse",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineLiveTest",
+      "name": "repeatedViolationCreatesOneRowAndOneNotificationThenRecoveryResolvesIt",
+      "status": "SKIPPED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "humidity_outOfRangeAndInRange",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "sensorFault_duplicateImplausibleReading_doesNotRaiseDuplicateAlert",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "sensorFault_readingBackInPlausibleRange_autoResolvesSensorFaultAndEvaluatesThreshold",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "sensorFault_readingOutsidePlausibleRange_raisesSensorFaultAndDoesNotRaiseThresholdAlert",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "soilMoisture_backInRange_resolvesBothDryAndWetAlerts",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "soilMoisture_dryViolation_alreadyHasSoilTooDry_doesNotRaiseDuplicate",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "soilMoisture_dryViolation_resolvesSoilTooWetAndRaisesSoilTooDry",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "soilMoisture_wetViolation_resolvesSoilTooDryAndRaisesSoilTooWet",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "temperature_backInRange_resolvesExistingAlert",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "temperature_outOfRange_existingAlertExists_doesNothing",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "name": "temperature_outOfRange_noExistingAlert_createsAlertAndSendsNotification",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureBacktestTest",
+      "name": "futureSpikeCannotBecomeObservedGroundTruthCrossing",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureBacktestTest",
+      "name": "invalidAndUnboundedBacktestsAreRejected",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureBacktestTest",
+      "name": "linearBacktestHasZeroMaeAndNoFutureLeakage",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureBacktestTest",
+      "name": "unreachedCrossingsAreCensoredNotZeroError",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "alreadyBelowHasNoFutureCrossing",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "cleanLinearDryingUsesFixedClockAndExactCrossing",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "conflictingDuplicatesCannotDependOnInputOrder",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "futureDataNeverChangesHistoricalAnalysis",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "invalidWindowIsRejected",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "isolatedSpikeIsExcludedWithoutDiscardingReturnToNormal",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "lowConfidenceIsExplicitWhenMinimumOnlyPasses",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "minimumCoverageAndGapAreConfigurable",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "noisyDryingReportsFitQuality",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "olderOutOfRangePointIsCountedAndExcluded",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "poorR2SuppressesForecast",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "risingAndFlatAreNotDrying",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "slowRiseOutsideTwoHourWindowIsNotWateringEvent",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "sparseDataHasNoProjectionNumbers",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "stageDependentTargetsComeFromThresholdPolicy",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "staleAndLatestInvalidReadingsNeverProduceForecast",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "stuckSensorSuppressesAllFitAndProjectionNumbers",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "name": "wateringInMiddleFitsOnlyLatestDryingSegment",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendServiceTest",
+      "name": "serviceUsesCanonicalStageTargetsAndChecksAccessBeforeReadingData",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.analytics.MoistureTrendServiceTest",
+      "name": "trustedToolContextIsFarmScopedAndRecorderStoresOnlyArgumentsAndOutcome",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.controller.OverviewControllerTest",
+      "name": "getOverview_withoutTrendHours_returnsFullDtoAndOmitsSoilMoistureTrend",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.controller.OverviewControllerTest",
+      "name": "getOverview_withTrendHours_returnsSoilMoistureTrend",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "cachesTokenAndRenewsSixtySecondsBeforeExpiry",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "configurationRejectsCredentialBearingUrlsAndMissingCredentialsSafely",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "postBodyQueryHeadersResponseAndCountMatchVerifiedContract",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "rejectsMalformedJsonAndMissingCountWithoutExposingBody",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "requestTimeoutIsControlled",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "secondUnauthorizedFailsWithoutThirdAttempt",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "simultaneousRequestsAuthenticateOnlyOnce",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "stationResponseUsesSuppliedSampleAndGetMethod",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "stationUnknownStructureIsReportedAsUnverified",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "unauthorizedInvalidatesTokenAuthenticatesAndRetriesOnce",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "name": "unexpectedHttpStatusDoesNotRetryOrExposeResponse",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "name": "actualDdlUpdateCreatesNullableColumnsUniqueConstraintAndAcceptsLegacyNullRows",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "name": "allBusinessQueriesAndAiSensorToolExcludeIoTDataButRetainMqttRows",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "name": "concurrentDuplicateInsertsUseDatabaseProtectionWithoutPoisoningTransactions",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "name": "durableBackfillCursorSurvivesReloadAndCompletesOlderObservationsAtPageLimit",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "name": "realPersistenceIsIdempotentPreservesSourceTimeAndOrdering",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "name": "runningBackendAdminSyncTwiceStatusValidationAndAuthorizationGiveSanitizedEvidence",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "name": "countsUnitNonNumericMalformedTimestampMissingIdUnmappedAndDuplicates",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "name": "duplicateConstraintRaceDoesNotPoisonNextInsert",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "name": "firstRunInsertsSecondIdenticalRunInsertsZeroAndSortsTiesDeterministically",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "name": "nullExpectedUnitAcceptsNumericAndWarnsOnlyOncePerMapping",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "name": "otherPersistenceFailureIsCountedAndSubsequentRowsContinue",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabLiveTest",
+      "name": "authenticatesAndFetchesOneReadOnlySmallPage",
+      "status": "SKIPPED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "name": "deleteChecksZoneAccessBeforeRemovingMapping",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "name": "ownerDeniedAtServiceBoundaryBeforeRepositoryAccess",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "name": "rejectsDuplicateStreamAndInvalidZoneSensor",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "name": "updateRevalidatesReferencesAndResetsPendingWindowWhenUnitChanges",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "name": "validationGroupsByStationAndReportsMatchMismatchAndMissingWithoutWrites",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "name": "validationReportsStationMissingAndSanitizesNetworkFailures",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "differentMappingCheckpointsUseTheirOwnSafeWindows",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "disabledDoesNotScheduleOrAuthenticate",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "firstRunUsesThreeDaysAndEmptySuccessDoesNotInventMeasurementCheckpoint",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "invalidManualBoundsAreRejectedAndSecretsDoNotEscapeBoundary",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "manualAndScheduledSyncShareSingleFlight",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "maximumPagesPreservesOldestPendingRangeAndResumesAfterRestart",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "oneWindowNetworkFailureDoesNotStopIndependentWindow",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "outOfWindowResponseCannotAdvanceCheckpoint",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "overlapUsesIndependentCheckpointAndManualBackfillUsesExplicitDays",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "pageBudgetRotatesGroupsAndNeverShrinksAnUnattemptedWindow",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "pageNetworkFailureRetainsWindowAndMeasurementCheckpoint",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "paginationHasFixedRunStartAccurateCountsAndDeduplicatesAcrossPages",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "persistenceFailureDoesNotAdvanceCheckpointOrStopOtherMapping",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "repeatedPagesCannotAdvanceCheckpointAndAreDeduplicated",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "name": "unexpectedEmptyPageAndChangingCountAreIncomplete",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "name": "directIotLabReadingCannotReachThresholdsAlertsNotificationsOrZoneLocks",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "name": "enabledAlertFlagWarnsButCannotEnableAnAlertDependency",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "name": "iotLabWriterOnlyPersistsAndPublishesNoDomainEvents",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "name": "mqttRetainsThreeReadingsNullSourceAndHardAlertCalls",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "name": "schemaGuardFailsClosedWhenActualUniqueConstraintIsAbsent",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "name": "schemaGuardQualifiesDefaultPublicSchemaWithoutRelyingOnSessionSearchPath",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "name": "adminAuthorizedForEveryEndpoint",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "name": "anonymousUnauthorizedForEveryEndpoint",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "name": "invalidMappingAndManualDaysRejected",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "name": "ownerForbiddenForEveryEndpointBeforeServiceCalls",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "name": "statusDoesNotExposeConfigurationCredentialsOrTokens",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "classifiesNonNumericDirection",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "normalizesCaseAndWhitespaceWithoutConvertingPhysicalUnits",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[1]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[2]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[3]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[4]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[5]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[6]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "parsesEveryObservedNumericFormat(String, double, String)[7]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "preservesAllObservedTimestampFractions(String)[1]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "preservesAllObservedTimestampFractions(String)[2]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "preservesAllObservedTimestampFractions(String)[3]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedTimestamps(String)[1]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedTimestamps(String)[2]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedTimestamps(String)[3]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedTimestamps(String)[4]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[1]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[10]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[11]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[2]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[3]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[4]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[5]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[6]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[7]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[8]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "name": "rejectsMalformedValues(String)[9]",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "emptyDatabase_returnsEmptyOverview",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "expiredInsightIsNotPresentedAsCurrentEvenIfResolved",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "getOverview_aggregatesDataCorrectly",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "getOverview_withTrendHours_returnsGroupedSoilMoistureTrend",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "metricStatus_missingReading_returnsNoSignalWithNullValue",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "metricStatus_outsidePlausibleRange_returnsSensorError",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "name": "metricStatus_staleReading_returnsNoSignal",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+      "name": "getForFarm_apiFailsAfterCacheExpired_returnsLastCachedValueAndNeverThrows",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+      "name": "getForFarm_apiFailsWithNoPriorCache_returnsNullAndNeverThrows",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+      "name": "getForFarm_nullFarmOrMissingCoordinates_returnsNullWithoutCallingApi",
+      "status": "PASSED"
+    },
+    {
+      "class": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+      "name": "getForFarm_successfulApiCall_parsesAllFieldsAndCachesFor10Minutes",
+      "status": "PASSED"
+    }
+  ]
+}

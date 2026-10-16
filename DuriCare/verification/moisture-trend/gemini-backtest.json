@@ -1,0 +1,64 @@
+{
+  "maeHours": null,
+  "coverage": 1.0,
+  "evaluationCoverage": 0.0,
+  "steps": 5,
+  "predictions": 5,
+  "evaluatedPredictions": 0,
+  "censoredPredictions": 5,
+  "countsPerConfidence": {
+    "HIGH": 3,
+    "MEDIUM": 2,
+    "LOW": 0,
+    "INSUFFICIENT_DATA": 0
+  },
+  "results": [
+    {
+      "at": "2026-10-05T10:36:26Z",
+      "state": "DRYING",
+      "confidence": "MEDIUM",
+      "projectedAt": "2026-10-07T05:36:26Z",
+      "observedCrossingAt": null,
+      "absoluteErrorHours": null
+    },
+    {
+      "at": "2026-10-05T16:36:26Z",
+      "state": "DRYING",
+      "confidence": "MEDIUM",
+      "projectedAt": "2026-10-07T05:36:26Z",
+      "observedCrossingAt": null,
+      "absoluteErrorHours": null
+    },
+    {
+      "at": "2026-10-05T22:36:26Z",
+      "state": "DRYING",
+      "confidence": "HIGH",
+      "projectedAt": "2026-10-07T05:36:26Z",
+      "observedCrossingAt": null,
+      "absoluteErrorHours": null
+    },
+    {
+      "at": "2026-10-06T04:36:26Z",
+      "state": "DRYING",
+      "confidence": "HIGH",
+      "projectedAt": "2026-10-07T05:36:26Z",
+      "observedCrossingAt": null,
+      "absoluteErrorHours": null
+    },
+    {
+      "at": "2026-10-06T10:36:26Z",
+      "state": "DRYING",
+      "confidence": "HIGH",
+      "projectedAt": "2026-10-07T05:36:26Z",
+      "observedCrossingAt": null,
+      "absoluteErrorHours": null
+    }
+  ],
+  "notes": [
+    "Kết quả trên dữ liệu mô phỏng không phải bằng chứng độ chính xác thực địa; công cụ dành cho dữ liệu thật sau này.",
+    "coverage = số bước có dự báo / tổng bước; evaluationCoverage = dự báo có quan sát chạm ngưỡng / số dự báo.",
+    "Mốc chạm ngưỡng là lần đo đầu tiên <= targetMin sau lọc giá trị lỗi, trùng và spike, không phải thời điểm liên tục chính xác; dữ liệu thưa có thể làm MAE lớn hơn.",
+    "Chỉ quan sát đến to; không thấy chạm ngưỡng được tính censored và không tham gia MAE. Tưới/mưa sau dự báo vẫn ảnh hưởng sai số.",
+    "Dùng giai đoạn/ngưỡng hiện tại cho toàn kỳ vì chưa có lịch sử thay đổi giai đoạn; không đánh giá xuyên kỳ đổi giai đoạn."
+  ]
+}

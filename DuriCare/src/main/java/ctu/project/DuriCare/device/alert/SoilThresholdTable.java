@@ -19,7 +19,7 @@ public class SoilThresholdTable {
     }
 
 
-    public static SoilThresholdRule get(GrowthStage stage){
+    public static SoilThresholdRule get(GrowthStage stage) {
         return TABLE.get(stage);
     }
 }

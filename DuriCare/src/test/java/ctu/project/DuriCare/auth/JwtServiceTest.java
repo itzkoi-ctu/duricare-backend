@@ -6,34 +6,49 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
+
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+
 import static org.assertj.core.api.Assertions.*;
 
 class JwtServiceTest {
     static final String SECRET = Base64.getEncoder().encodeToString(new byte[32]);
-    static JwtService service() { return new JwtService(SECRET, 15, 30, false, new MockEnvironment()); }
-    static User admin() {
-        User user = new User(); user.setEmail("admin@test.invalid"); user.setRole(Role.ADMIN); return user;
+
+    static JwtService service() {
+        return new JwtService(SECRET, 15, 30, false, new MockEnvironment());
     }
 
-    @Test void accessClaimsAndOwnerScope() {
+    static User admin() {
+        User user = new User();
+        user.setEmail("admin@test.invalid");
+        user.setRole(Role.ADMIN);
+        return user;
+    }
+
+    @Test
+    void accessClaimsAndOwnerScope() {
         var service = service();
         var claims = service.validateAccessToken(service.generateAccessToken(admin()));
         assertThat(claims.getSubject()).isEqualTo("admin@test.invalid");
         assertThat(claims.get("role")).isEqualTo("ADMIN");
         assertThat(claims.getExpiration().toInstant()).isBetween(Instant.now().plusSeconds(898), Instant.now().plusSeconds(901));
-        User owner = admin(); owner.setRole(Role.OWNER);
-        Farm farm = new Farm(); farm.setId(7L); owner.setFarm(farm);
+        User owner = admin();
+        owner.setRole(Role.OWNER);
+        Farm farm = new Farm();
+        farm.setId(7L);
+        owner.setFarm(farm);
         assertThat(service.validateAccessToken(service.generateAccessToken(owner)).get("farmId", Number.class).longValue()).isEqualTo(7L);
         owner.setFarm(null);
         assertThatThrownBy(() -> service.generateAccessToken(owner)).isInstanceOf(IllegalArgumentException.class);
-        var disabled = admin(); disabled.setEnabled(false);
+        var disabled = admin();
+        disabled.setEnabled(false);
         assertThatThrownBy(() -> service.generateAccessToken(disabled)).isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test void rejectsExpiredTamperedWrongKeyAndMissingExpiry() {
+    @Test
+    void rejectsExpiredTamperedWrongKeyAndMissingExpiry() {
         var service = service();
         var key = Keys.hmacShaKeyFor(new byte[32]);
         String expired = Jwts.builder().issuer("duricare").subject("a@test.invalid").claim("role", "ADMIN")
@@ -45,13 +60,15 @@ class JwtServiceTest {
         String[] parts = valid.split("\\.");
         String changed = parts[0] + "." + Base64.getUrlEncoder().withoutPadding().encodeToString("{\"sub\":\"attacker\"}".getBytes()) + "." + parts[2];
         assertThatThrownBy(() -> service.validateAccessToken(changed)).isInstanceOf(JwtException.class);
-        byte[] other = new byte[32]; other[0] = 1;
+        byte[] other = new byte[32];
+        other[0] = 1;
         var wrongKey = new JwtService(Base64.getEncoder().encodeToString(other), 15, 30, false, new MockEnvironment());
         assertThatThrownBy(() -> wrongKey.validateAccessToken(valid)).isInstanceOf(JwtException.class);
         assertThatThrownBy(() -> service.validateAccessToken("not-a-jwt")).isInstanceOf(JwtException.class);
     }
 
-    @Test void refreshIsOpaqueRandomAndOnlyHashIsPersisted() {
+    @Test
+    void refreshIsOpaqueRandomAndOnlyHashIsPersisted() {
         var service = service();
         String first = service.generateRefreshToken();
         assertThat(first).hasSize(43).doesNotContain(".").isNotEqualTo(service.generateRefreshToken());
@@ -64,9 +81,11 @@ class JwtServiceTest {
         assertThatThrownBy(record::validateHash).isInstanceOf(IllegalStateException.class);
     }
 
-    @Test void missingSecretFailsExceptExplicitLocalAndWeakKeysFail() {
+    @Test
+    void missingSecretFailsExceptExplicitLocalAndWeakKeysFail() {
         assertThatThrownBy(() -> new JwtService("", 15, 30, true, new MockEnvironment())).isInstanceOf(IllegalStateException.class);
-        MockEnvironment local = new MockEnvironment(); local.setActiveProfiles("local");
+        MockEnvironment local = new MockEnvironment();
+        local.setActiveProfiles("local");
         var first = new JwtService("", 15, 30, true, local);
         var second = new JwtService("", 15, 30, true, local);
         String token = first.generateAccessToken(admin());

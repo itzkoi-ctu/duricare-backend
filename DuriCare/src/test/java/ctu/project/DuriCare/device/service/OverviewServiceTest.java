@@ -44,6 +44,7 @@ class OverviewServiceTest {
     private final ThresholdPolicy thresholdPolicy = new ThresholdPolicy();
     private final WeatherService weatherService = mock(WeatherService.class);
 
+    private final ctu.project.DuriCare.device.iotlab.IotLabMappingProgressRepository mappingProgress = mock(ctu.project.DuriCare.device.iotlab.IotLabMappingProgressRepository.class);
     private OverviewService overviewService;
 
     @BeforeEach
@@ -57,7 +58,7 @@ class OverviewServiceTest {
                 alertRepository,
                 thresholdPolicy,
                 weatherService,
-                ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
+                ctu.project.DuriCare.auth.AuthTestSupport.adminContext(), mappingProgress);
         when(farmRepository.findById(1L)).thenReturn(Optional.of(Farm.builder().id(1L).build()));
     }
 
@@ -348,3 +349,4 @@ class OverviewServiceTest {
         assertNull(response.latestInsight());
     }
 }
+

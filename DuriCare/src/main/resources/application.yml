@@ -1,3 +1,30 @@
+logging:
+  level:
+    # Hibernate's INFO connection banner may print credential-bearing JDBC URLs.
+    org.hibernate.orm.connections.pooling: WARN
+
+iotlab:
+  enabled: ${IOTLAB_ENABLED:false}
+  poll-interval-ms: ${IOTLAB_POLL_INTERVAL_MS:300000}
+  backfill-days: ${IOTLAB_BACKFILL_DAYS:3}
+  overlap-minutes: ${IOTLAB_OVERLAP_MINUTES:40}
+  freshness-warn-minutes: ${IOTLAB_FRESHNESS_WARN_MINUTES:120}
+  health-notify: ${IOTLAB_HEALTH_NOTIFY:false}
+  health-check-interval-ms: ${IOTLAB_HEALTH_CHECK_INTERVAL_MS:60000}
+  run-log-prune-interval-ms: ${IOTLAB_RUN_LOG_PRUNE_INTERVAL_MS:86400000}
+  run-log-prune-initial-delay-ms: ${IOTLAB_RUN_LOG_PRUNE_INITIAL_DELAY_MS:60000}
+  page-size: ${IOTLAB_PAGE_SIZE:90}
+  max-pages-per-run: ${IOTLAB_MAX_PAGES_PER_RUN:50}
+  evaluate-alerts: ${IOTLAB_EVALUATE_ALERTS:false}
+  alert-max-age-minutes: ${IOTLAB_ALERT_MAX_AGE_MINUTES:60}
+  auth-url: ${IOTLAB_AUTH_URL:}
+  api-url: ${IOTLAB_API_URL:}
+  username: ${IOTLAB_USERNAME:}
+  password: ${IOTLAB_PASSWORD:}
+  client-id: ${IOTLAB_CLIENT_ID:iotlab}
+  connect-timeout: ${IOTLAB_CONNECT_TIMEOUT:10s}
+  request-timeout: ${IOTLAB_REQUEST_TIMEOUT:30s}
+
 server:
   port: ${SERVER_PORT}
 
@@ -28,9 +55,28 @@ admin:
   seed-password: ${ADMIN_SEED_PASSWORD:}
 
 agentic-alert:
+  horizon-hours: ${AGENTIC_ALERT_HORIZON_HOURS:24}
   interval-ms: ${AGENTIC_ALERT_INTERVAL_MS:14400000}
   max-age-hours: ${AGENTIC_ALERT_MAX_AGE_HOURS:12}
   initial-delay-ms: ${AGENTIC_ALERT_INITIAL_DELAY_MS:0}
+
+alert:
+  min-consecutive-readings: ${ALERT_MIN_CONSECUTIVE_READINGS:1}
+
+moisture-trend:
+  window-hours: ${MOISTURE_TREND_WINDOW_HOURS:48}
+  # Must match the REAL device reporting cadence before collecting field evidence.
+  expected-interval-minutes: ${MOISTURE_TREND_EXPECTED_INTERVAL_MINUTES:17.6}
+  min-points: ${MOISTURE_TREND_MIN_POINTS:6}
+  min-span-hours: ${MOISTURE_TREND_MIN_SPAN_HOURS:6}
+  min-r2: ${MOISTURE_TREND_MIN_R2:0.6}
+  min-coverage: ${MOISTURE_TREND_MIN_COVERAGE:0.25}
+  stuck-consecutive: ${MOISTURE_TREND_STUCK_CONSECUTIVE:8}
+  spike-points: ${MOISTURE_TREND_SPIKE_POINTS:20}
+  event-rise-points: ${MOISTURE_TREND_EVENT_RISE_POINTS:5}
+  event-window-hours: ${MOISTURE_TREND_EVENT_WINDOW_HOURS:2}
+  max-reading-age-minutes: ${MOISTURE_TREND_MAX_READING_AGE_MINUTES:120}
+  max-gap-minutes: ${MOISTURE_TREND_MAX_GAP_MINUTES:360}
 
 agent:
   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}
@@ -113,6 +159,8 @@ spring:
     show-sql: false # Hiển thị câu lệnh SQL ở console để dễ debug lúc dev
     properties:
       hibernate:
+        # Qualify DDL/queries: transaction-pool connections can retain another search_path.
+        default_schema: ${DB_SCHEMA:public}
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
 

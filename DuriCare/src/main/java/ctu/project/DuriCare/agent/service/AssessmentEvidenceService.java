@@ -2,6 +2,7 @@ package ctu.project.DuriCare.agent.service;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+
 import ctu.project.DuriCare.agent.config.DuriCareToolRegistry;
 import ctu.project.DuriCare.agent.tool.SensorSnapshot;
 import ctu.project.DuriCare.device.alert.SoilThresholdTable;
@@ -20,8 +21,15 @@ public class AssessmentEvidenceService {
     private final ObjectMapper mapper;
     private final KnowledgeSearchService search;
 
-    public record Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge) {
-        public Evidence(SensorSnapshot sensors, String promptContext) { this(sensors, promptContext, List.of()); }
+    public record Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge,
+                           ctu.project.DuriCare.device.analytics.MoistureTrendResult trend) {
+        public Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge) {
+            this(sensors, promptContext, knowledge, null);
+        }
+
+        public Evidence(SensorSnapshot sensors, String promptContext) {
+            this(sensors, promptContext, List.of());
+        }
     }
 
 
@@ -45,7 +53,10 @@ public class AssessmentEvidenceService {
         evidence.put("SoilThresholdTableCrossCheck", range);
         evidence.put("getWeather", weather);
         evidence.put("getCareHistory", history);
+        Object trendOutput = tools.getTrend().getMoistureTrend(zoneCode, null);
+        evidence.put("getMoistureTrend", trendOutput);
+        var trend = trendOutput instanceof ctu.project.DuriCare.device.analytics.MoistureTrendResult value ? value : null;
         log.info("Agent evidence zone={} sensors={} soilThreshold={} knowledgePassages={}", zoneCode, sensors, range, knowledge);
-        return new Evidence(sensors, mapper.writeValueAsString(evidence), knowledge);
+        return new Evidence(sensors, mapper.writeValueAsString(evidence), knowledge, trend);
     }
 }

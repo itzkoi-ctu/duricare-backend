@@ -2,11 +2,14 @@ package ctu.project.DuriCare.agent.service;
 
 import java.math.BigDecimal;
 import java.util.stream.Stream;
+
 import ctu.project.DuriCare.agent.tool.SensorSnapshot;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-/** Operational warning only, not a complete numeric fact checker or save veto. */
+/**
+ * Operational warning only, not a complete numeric fact checker or save veto.
+ */
 @Component
 @Slf4j
 public class AssessmentGroundingCheck {

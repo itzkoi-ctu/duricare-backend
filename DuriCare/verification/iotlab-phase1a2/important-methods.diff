@@ -1,0 +1,104 @@
+# Review excerpts against the Phase 1A working tree read before this task.
+# IoT Lab sources were already untracked, so git diff against HEAD cannot express
+# the Phase 1A -> Phase 1A.2 delta. Added operational classes are listed in REPORT.md.
+
+--- a/IotLabClient.java
++++ b/IotLabClient.java
+@@ fetchObservations
+-        URI uri = URI.create(base() + "/observations/dataStreamIds/byRange?startTime=" + encode(from.toString())
+-                + "&endTime=" + encode(to.toString()) + "&top=" + top + "&skip=" + skip + "&count=true");
++        var window = new IotLabTimeWindow(from, to);
++        URI uri = URI.create(base() + "/observations/dataStreamIds/byRange?startTime=" + encode(IotLabTimeWindow.format(window.from()))
++                + "&endTime=" + encode(IotLabTimeWindow.format(window.to())) + "&top=" + top + "&skip=" + skip + "&count=true");
+@@ response metadata
+-        new RequestMetadata(List.copyOf(streamIds), from, to, top, skip, 200)
++        new RequestMetadata(List.copyOf(streamIds), window.from(), window.to(), top, skip, 200)
+
+--- a/IotLabPoller.java
++++ b/IotLabPoller.java
+@@ pending-window preparation
+-        Map<Window, List<IotLabStreamMapping>> groups = new LinkedHashMap<>();
++        List<Map.Entry<IotLabTimeWindow, List<IotLabStreamMapping>>> groups = new ArrayList<>();
++        // Load operational state in one repository call, skip BLOCKED mappings.
++        if (state.getBlockedSince() != null) { incomplete = true; continue; }
+-        Instant from = days != null ? start.minus(Duration.ofDays(days))
++        Instant from = state.getRestartFrom() != null ? state.getRestartFrom()
++                : days != null ? start.minus(Duration.ofDays(days))
+@@ normalize persisted windows and request one stream at a time
+-        groups.computeIfAbsent(new Window(mapping.getPendingFrom(), mapping.getPendingEnd()), k -> new ArrayList<>()).add(mapping);
++        var window = new IotLabTimeWindow(mapping.getPendingFrom(), mapping.getPendingEnd());
++        mapping.setPendingFrom(window.from());
++        mapping.setPendingEnd(window.to());
++        mapping.setPendingTo(IotLabTimeWindow.ceil(mapping.getPendingTo()));
++        mapping = mappings.saveAndFlush(mapping);
++        groups.add(Map.entry(window, List.of(mapping)));
+@@ validate response before ingesting a page
+-        if (time.isBefore(window.from()) || time.isAfter(window.to()))
+-            return new Retrieved(rows, false, "RESPONSE_OUTSIDE_WINDOW");
++        // Collect extrema across the whole returned page, including out-of-window rows.
++        outside |= !window.contains(time);
++        // A rejected page is accounted for in fetched + skippedResponse, by stream.
++        // Return safe diagnostics (bounds, min/max, count); never a remote error body.
+@@ ingestion statistics
+-        stats.add(result.stats());
++        stats.add(mapping.getStreamId(), result.stats());
+@@ failure handling
++        if (!"PAGE_BUDGET_WAITING".equals(mapping.getLastError()))
++            state.fail(mapping.getLastError(), window, retrieved.min(), retrieved.max(), retrieved.count(), clock.instant());
++        progress.saveAndFlush(state);
+
+--- /dev/null
++++ b/IotLabMappingProgress.java
+@@ fail
++    public void fail(String code, IotLabTimeWindow window, Instant min, Instant max, Long count, Instant now) {
++        errorFrom = window.from(); errorTo = window.to();
++        errorMinResultTime = min; errorMaxResultTime = max; errorCount = count;
++        String signature = code + ":" + window.from() + ":" + window.to();
++        consecutiveFailures = signature.equals(failureSignature) ? consecutiveFailures + 1 : 1;
++        failureSignature = signature;
++        if (consecutiveFailures >= 3 && blockedSince == null) blockedSince = now;
++    }
+
+--- a/IotLabAdminController.java
++++ b/IotLabAdminController.java
+@@ existing class-level @PreAuthorize("hasRole('ADMIN')") remains in effect
++    @PostMapping("/mappings/{id}/reset-progress")
++    public IotLabMappingService.MappingResponse resetProgress(@PathVariable @Positive Long id,
++            @Valid @RequestBody(required = false) IotLabMappingService.ResetProgressRequest request) {
++        return mappings.resetProgress(id, request);
++    }
+
+--- a/IotLabMappingService.java
++++ b/IotLabMappingService.java
+@@ new resetProgress service boundary
++        admin();
++        if (id == null || id <= 0) throw bad("Mapping ID must be positive");
++        Instant now = iotLabClock.instant();
++        Instant from = request == null || request.from() == null
++                ? now.minus(Duration.ofDays(properties.getBackfillDays())) : request.from();
++        if (from.isAfter(now) || from.isBefore(now.minus(Duration.ofDays(30))))
++            throw bad("from must be within the last 30 days and not in the future");
++        if (!gate.enter()) throw new ResponseStatusException(HttpStatus.CONFLICT, "IoT Lab synchronization is running");
++        try {
++            Long adminId = userRepository.findByEmail(users.getCurrentUser().email())
++                    .filter(u -> u.getRole() == Role.ADMIN && u.isEnabled()).map(User::getId)
++                    .orElseThrow(ForbiddenException::new);
++            var result = new TransactionTemplate(transactions).execute(status -> {
++                var mapping = mappings.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
++                users.assertZoneIdAccess(mapping.getZone().getId());
++                var state = progress.findById(id).orElseGet(() -> IotLabMappingProgress.fresh(id));
++                state.clearFailure();
++                state.setEmptyRuns(0);
++                state.setRestartFrom(IotLabTimeWindow.floor(from));
++                mapping.setPendingFrom(null);
++                mapping.setPendingTo(null);
++                mapping.setPendingEnd(null);
++                mapping.setLastError(null);
++                mappings.saveAndFlush(mapping);
++                return dto(mapping, progress.saveAndFlush(state));
++            });
++            log.info("IoT Lab reset-progress adminId={} mappingId={} from={}", adminId, id, IotLabTimeWindow.format(IotLabTimeWindow.floor(from)));
++            return result;
++        } finally {
++            gate.leave();
++        }

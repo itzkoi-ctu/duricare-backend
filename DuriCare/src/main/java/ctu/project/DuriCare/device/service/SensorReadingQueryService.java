@@ -85,6 +85,7 @@ public class SensorReadingQueryService {
                 reading.getId(),
                 reading.getSensor() == null ? null : reading.getSensor().getId(),
                 reading.getValue(),
-                reading.getRecordAt());
+                reading.getRecordAt(),
+                reading.getSource());
     }
 }

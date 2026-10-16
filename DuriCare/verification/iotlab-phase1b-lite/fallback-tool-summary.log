@@ -1,0 +1,7 @@
+2026-10-16T17:13:49.233+07:00  WARN 14616 --- [durian-farm-backend] [nio-8087-exec-1] c.p.D.agent.service.AgentChatService     : Agent Gemini chat HTTP 429; retrying same request once via DeepSeek
+2026-10-16T17:13:52.610+07:00  INFO 14616 --- [durian-farm-backend] [nio-8087-exec-1] c.p.DuriCare.agent.tool.SensorDataTool   : AI tool invoked: getSensorData(zoneCode=TESTTH)
+2026-10-16T17:13:53.564+07:00  INFO 14616 --- [durian-farm-backend] [nio-8087-exec-1] c.p.D.a.c.ToolInvocationRecorder         : AI tool invoked requestId=a43cbb39-98e9-442f-b173-ca6df9f101f3 name=getSensorData arguments={zoneCode=TESTTH} outcome=OK
+2026-10-16T17:13:54.559+07:00  INFO 14616 --- [durian-farm-backend] [nio-8087-exec-1] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=deepseek/deepseek-flash
+2026-10-16T17:13:54.803+07:00  INFO 14616 --- [durian-farm-backend] [nio-8087-exec-1] c.p.D.a.c.AgentConversationService       : Agent conversation completed requestId=a43cbb39-98e9-442f-b173-ca6df9f101f3 conversationId=ab7dabd3-6161-43c1-8c47-a680641a3f87 modelUsed=deepseek/deepseek-flash toolsUsed=[{"name":"getSensorData","arguments":{"zoneCode":"TESTTH"},"outcome":"OK"}] latencyMs=5679
+PHASE1B_FALLBACK_ASK_HTTP=200
+PHASE1B_FALLBACK_CONVERSATION_CLEANUP_HTTP=204

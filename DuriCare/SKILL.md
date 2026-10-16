@@ -77,6 +77,7 @@ không tự thêm Flyway/Liquibase.
   trả lời gắn `modelUsed`. Embedding vẫn dùng Gemini.
 - KB: **không bịa nguồn.** Đoạn thiếu nguồn mang tier UNKNOWN. Trọng số tầng tính
   lúc truy vấn từ cấu hình, không lưu cứng vào vector.
+- Mọi tiến trình chạy nền phải có trạng thái quan sát được (giờ máy chủ, loại lượt chạy, lịch sử vài lượt gần nhất) và có cảnh báo khi dừng.
 
 ## 5. Cảnh báo
 - Hard alert chạy đồng bộ khi có SensorReading mới, **không gọi LLM**.

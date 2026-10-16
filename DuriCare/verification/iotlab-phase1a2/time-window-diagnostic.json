@@ -1,0 +1,64 @@
+{
+  "executedAt" : "2026-10-13T15:45:51.358680700Z",
+  "streamId" : 104,
+  "note" : "0 digits truncates subsecond precision; 3/6/9 represent exactly the same instants. Min/max cover every fetched page.",
+  "results" : [ {
+    "variant" : "fraction-0",
+    "startTime" : "2026-10-11T09:24:27Z",
+    "endTime" : "2026-10-12T09:24:27Z",
+    "httpStatus" : 404,
+    "count" : -1,
+    "fetched" : 0,
+    "minResultTime" : null,
+    "maxResultTime" : null
+  }, {
+    "variant" : "fraction-3",
+    "startTime" : "2026-10-11T09:24:27.595Z",
+    "endTime" : "2026-10-12T09:24:27.595Z",
+    "httpStatus" : 200,
+    "count" : 89,
+    "fetched" : 89,
+    "minResultTime" : "2026-10-11T09:34:15.931Z",
+    "maxResultTime" : "2026-10-12T09:16:50.314Z"
+  }, {
+    "variant" : "fraction-6",
+    "startTime" : "2026-10-11T09:24:27.595000Z",
+    "endTime" : "2026-10-12T09:24:27.595000Z",
+    "httpStatus" : 200,
+    "count" : 89,
+    "fetched" : 89,
+    "minResultTime" : "2026-10-11T09:51:10.690Z",
+    "maxResultTime" : "2026-10-12T09:33:45.634Z"
+  }, {
+    "variant" : "fraction-9",
+    "startTime" : "2026-10-11T09:24:27.595000000Z",
+    "endTime" : "2026-10-12T09:24:27.595000000Z",
+    "httpStatus" : 200,
+    "count" : 0,
+    "fetched" : 0,
+    "minResultTime" : null,
+    "maxResultTime" : null
+  }, {
+    "variant" : "millisecond-shift-control-6",
+    "startTime" : "2026-10-11T09:34:22.000Z",
+    "endTime" : "2026-10-12T09:34:22.000Z",
+    "httpStatus" : 200,
+    "count" : 89,
+    "fetched" : 89,
+    "minResultTime" : "2026-10-11T09:51:10.690Z",
+    "maxResultTime" : "2026-10-12T09:33:45.634Z"
+  }, {
+    "variant" : "millisecond-shift-control-9",
+    "startTime" : "2026-10-18T06:41:07.000Z",
+    "endTime" : "2026-10-19T06:41:07.000Z",
+    "httpStatus" : 200,
+    "count" : 0,
+    "fetched" : 0,
+    "minResultTime" : null,
+    "maxResultTime" : null
+  } ],
+  "sixDigitMatchesShiftControl" : true,
+  "nineDigitMatchesShiftControl" : true,
+  "canonicalDiffersFromHigherPrecision" : true,
+  "hypothesisConfirmed" : true
+}

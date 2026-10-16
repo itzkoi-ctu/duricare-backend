@@ -1,0 +1,34 @@
+{
+  "response": {
+    "answer": "Dựa trên dữ liệu cảm biến hiện tại cho zone **TEST-DRY-20261007**, độ ẩm đất đang là 66%. Hệ thống tính toán xu hướng khô đi với tốc độ -0.5 điểm phần trăm/giờ.\n\nVới tốc độ này, dự kiến độ ẩm sẽ chạm ngưỡng cấu hình tối thiểu (60%) vào lúc **2026-10-07 05:36:26 UTC**. Đây là tính toán dựa trên xu hướng khô tự nhiên của hệ thống, giả định không có mưa hoặc tưới thêm.\n\nVề mặt nông học, trong giai đoạn phát triển trái, cần duy trì độ ẩm đất ổn định, tránh để đất quá khô hoặc quá ẩm để hạn chế rụng trái hoặc sượng cơm.\n\nCăn cứ: chưa xác định nguồn (tầng UNKNOWN)",
+    "modelUsed": "gemini/gemini-3.1-flash-lite",
+    "conversationId": "8e109056-88b3-4641-9a34-145cc240d697",
+    "toolsUsed": [
+      {
+        "name": "getMoistureTrend",
+        "arguments": {
+          "zoneCode": "TEST-DRY-20261007"
+        },
+        "outcome": "OK"
+      },
+      {
+        "name": "getZoneProfile",
+        "arguments": {
+          "zoneCode": "TEST-DRY-20261007"
+        },
+        "outcome": "OK"
+      },
+      {
+        "name": "searchKnowledge",
+        "arguments": {
+          "query": "độ ẩm đất phù hợp cho giai đoạn phát triển trái",
+          "stage": "PHAT_TRIEN_TRAI",
+          "topic": "IRRIGATION"
+        },
+        "outcome": "OK"
+      }
+    ]
+  },
+  "elapsedSeconds": 47.1667727,
+  "question": "Khi nào zone TEST-DRY-20261007 cần tưới?"
+}
