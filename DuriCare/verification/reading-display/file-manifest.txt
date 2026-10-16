@@ -1,0 +1,11 @@
+Modified: src/main/java/ctu/project/DuriCare/device/iotlab/IotLabMappingProgressRepository.java
+Modified: src/main/java/ctu/project/DuriCare/device/dto/MetricResponse.java
+Modified: src/main/java/ctu/project/DuriCare/device/service/OverviewService.java
+Modified: src/main/java/ctu/project/DuriCare/device/service/SensorReadingQueryService.java
+Modified: src/main/java/ctu/project/DuriCare/device/dto/SensorReadingResponse.java
+Modified: src/main/java/ctu/project/DuriCare/device/dto/ZoneOverviewResponse.java
+Modified: src/test/java/ctu/project/DuriCare/device/service/OverviewServiceTest.java
+Modified: src/test/java/ctu/project/DuriCare/auth/ScopedRepositoryTest.java
+Modified: src/test/java/ctu/project/DuriCare/device/iotlab/IotLabDatabaseIntegrationTest.java
+Created: src/test/java/ctu/project/DuriCare/device/service/ReadingDisplayMetadataTest.java
+Created: verification/reading-display/* (report, curl output, DB reconciliation, diff and test names)

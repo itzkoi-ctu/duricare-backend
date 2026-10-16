@@ -10,5 +10,9 @@ public record MetricResponse(
         Instant recordedAt,
         MetricStatus status,
         Double targetMin,
-        Double targetMax) {
+        Double targetMax,
+        String source) {
+    public MetricResponse(Double value, String unit, Instant recordedAt, MetricStatus status, Double targetMin, Double targetMax) {
+        this(value, unit, recordedAt, status, targetMin, targetMax, null);
+    }
 }

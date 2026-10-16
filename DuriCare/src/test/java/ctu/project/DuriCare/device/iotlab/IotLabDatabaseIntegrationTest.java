@@ -228,6 +228,27 @@ class IotLabDatabaseIntegrationTest {
     }
 
     @Test
+    void overviewCadenceUsesStoredSlowestMappingAndScopesToFarmIncludingDisabledMappings() {
+        mappings.deleteAll();
+        var first = mappings.saveAndFlush(mapped());
+        var second = mapped(); second.setStreamId(105L); second.setEnabled(false); second = mappings.saveAndFlush(second);
+        var p1 = IotLabMappingProgress.fresh(first.getId()); p1.setObservedCadenceMillis(1015598L); progress.saveAndFlush(p1);
+        var p2 = IotLabMappingProgress.fresh(second.getId()); p2.setObservedCadenceMillis(1056462L); progress.saveAndFlush(p2);
+        var foreignFarm = farms.saveAndFlush(Farm.builder().name("TEST-DISPLAY-FOREIGN").build());
+        var foreignZone = zones.saveAndFlush(Zone.builder().code("TEST-DISPLAY-FOREIGN-" + UUID.randomUUID()).farm(foreignFarm).build());
+        var foreign = mapped(); foreign.setStreamId(95L); foreign.setZone(foreignZone); foreign = mappings.saveAndFlush(foreign);
+        var p3 = IotLabMappingProgress.fresh(foreign.getId()); p3.setObservedCadenceMillis(9999999L); progress.saveAndFlush(p3);
+        var values = progress.findObservedCadencesForFarm(farmId);
+        assertThat(values).hasSize(1);
+        assertThat(values.get(0).getZoneId()).isEqualTo(zone.getId());
+        assertThat(values.get(0).getObservedCadenceMillis()).isEqualTo(1056462L);
+        try (var scope = users.withIdentity(new CurrentUserContext.Identity("TEST-admin", Role.ADMIN, null, false))) {
+            assertThat(overview.getOverview(farmId, null).zones().get(0).observedCadenceSeconds()).isEqualTo(1056.462);
+        }
+        mappings.deleteAll();
+    }
+
+    @Test
     void runLogPersistedRecentRunsNewestTwentyAndPrunedAfterThirtyDays() {
         runLogs.deleteAll();
         var now = Instant.now();
@@ -517,7 +538,7 @@ class IotLabDatabaseIntegrationTest {
         var saved = jdbc.queryForMap(sql("select count(*) as rows,min(record_at) as earliest,max(record_at) as latest from sensor_reading where sensor_id=? and source='IOTLAB'"), sensor.getId());
         assertThat(((Number) saved.get("rows")).intValue()).isEqualTo(2);
         verifyNoInteractions(hard, notifications, llm, thresholds);
-        Path evidence = Path.of("verification/iotlab-phase1b-lite/database-http-evidence.json");
+        Path evidence = Path.of("verification/reading-display/database-http-evidence.json");
         Files.createDirectories(evidence.getParent());
         var output = new LinkedHashMap<String, Object>();
         output.put("evidenceType", "SYNTHETIC LOCAL HTTP + REAL POSTGRESQL, NOT LIVE IOTLAB");
@@ -617,3 +638,5 @@ class IotLabDatabaseIntegrationTest {
         }
     }
 }
+
+
