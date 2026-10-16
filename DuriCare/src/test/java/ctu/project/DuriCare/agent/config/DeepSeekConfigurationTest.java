@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.ai.google.genai.GoogleGenAiChatModel;
 import ctu.project.DuriCare.agent.tool.*;
+
 import static org.mockito.Mockito.mock;
 
 import static org.assertj.core.api.Assertions.*;
@@ -36,8 +37,12 @@ class DeepSeekConfigurationTest {
 
     public static class ReadTool {
         int calls;
+
         @Tool(description = "Read a sensor")
-        public String readSensor() { calls++; return "soil=42"; }
+        public String readSensor() {
+            calls++;
+            return "soil=42";
+        }
     }
 
     @Test
@@ -84,6 +89,7 @@ class DeepSeekConfigurationTest {
                 .withBean(KnowledgeSearchTool.class, () -> mock(KnowledgeSearchTool.class))
                 .withBean(CareHistoryTool.class, () -> mock(CareHistoryTool.class))
                 .withBean(AlertTool.class, () -> mock(AlertTool.class))
+                .withBean(MoistureTrendTool.class, () -> mock(MoistureTrendTool.class))
                 .withBean(ctu.project.DuriCare.agent.tool.ZoneProfileTool.class, () -> mock(ctu.project.DuriCare.agent.tool.ZoneProfileTool.class))
                 .withPropertyValues("spring.ai.model.chat=google-genai", "spring.ai.deepseek.api-key=test-key",
                         "spring.ai.deepseek.chat.options.model=deepseek-flash",

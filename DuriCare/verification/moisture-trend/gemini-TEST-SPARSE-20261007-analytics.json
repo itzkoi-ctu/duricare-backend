@@ -1,0 +1,36 @@
+{
+  "currentValue": 66.0,
+  "targetMin": 60.0,
+  "targetMax": 80.0,
+  "growthStage": "PHAT_TRIEN_TRAI",
+  "asOf": "2026-10-06T18:04:55.263485600Z",
+  "currentReadingAt": "2026-10-06T17:36:26Z",
+  "slopePerHour": null,
+  "r2": null,
+  "segmentStart": "2026-10-06T17:21:26Z",
+  "pointsUsed": 2,
+  "state": "INSUFFICIENT_DATA",
+  "hoursToLower": null,
+  "projectedAt": null,
+  "confidence": "INSUFFICIENT_DATA",
+  "dataQuality": {
+    "pointsInWindow": 2,
+    "validPoints": 2,
+    "pointsUsed": 2,
+    "coverage": 0.04081632653061224,
+    "segmentCoverage": 1.0,
+    "maxGapMinutes": 15.0,
+    "lastReadingAgeMinutes": 28.487716666666667,
+    "stuckSensor": false,
+    "spikes": 0,
+    "outOfRangeValues": 0,
+    "duplicateTimestamps": 0,
+    "events": 0,
+    "lastEventAt": null,
+    "segmentSpanHours": 0.25
+  },
+  "notes": [
+    "Không đủ số điểm hoặc độ dài đoạn khô.",
+    "Dữ liệu thưa hoặc khoảng trống quá lớn."
+  ]
+}

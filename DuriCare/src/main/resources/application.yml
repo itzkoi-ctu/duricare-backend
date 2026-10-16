@@ -28,9 +28,25 @@ admin:
   seed-password: ${ADMIN_SEED_PASSWORD:}
 
 agentic-alert:
+  horizon-hours: ${AGENTIC_ALERT_HORIZON_HOURS:24}
   interval-ms: ${AGENTIC_ALERT_INTERVAL_MS:14400000}
   max-age-hours: ${AGENTIC_ALERT_MAX_AGE_HOURS:12}
   initial-delay-ms: ${AGENTIC_ALERT_INITIAL_DELAY_MS:0}
+
+moisture-trend:
+  window-hours: ${MOISTURE_TREND_WINDOW_HOURS:48}
+  # Must match the REAL device reporting cadence before collecting field evidence.
+  expected-interval-minutes: ${MOISTURE_TREND_EXPECTED_INTERVAL_MINUTES:60}
+  min-points: ${MOISTURE_TREND_MIN_POINTS:6}
+  min-span-hours: ${MOISTURE_TREND_MIN_SPAN_HOURS:6}
+  min-r2: ${MOISTURE_TREND_MIN_R2:0.6}
+  min-coverage: ${MOISTURE_TREND_MIN_COVERAGE:0.25}
+  stuck-consecutive: ${MOISTURE_TREND_STUCK_CONSECUTIVE:8}
+  spike-points: ${MOISTURE_TREND_SPIKE_POINTS:20}
+  event-rise-points: ${MOISTURE_TREND_EVENT_RISE_POINTS:5}
+  event-window-hours: ${MOISTURE_TREND_EVENT_WINDOW_HOURS:2}
+  max-reading-age-minutes: ${MOISTURE_TREND_MAX_READING_AGE_MINUTES:120}
+  max-gap-minutes: ${MOISTURE_TREND_MAX_GAP_MINUTES:360}
 
 agent:
   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}

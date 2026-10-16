@@ -25,6 +25,9 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
             String zoneCode, SensorType type, Instant from, Instant to);
 
+    List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
+            String zoneCode, SensorType type, Instant from, Instant to, org.springframework.data.domain.Pageable pageable);
+
     Optional<SensorReading> findFirstBySensorZoneCodeAndSensorTypeOrderByRecordAtDesc(
             String zoneCode, SensorType type);
 

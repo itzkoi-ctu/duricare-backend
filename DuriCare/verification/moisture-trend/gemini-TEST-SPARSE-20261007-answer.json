@@ -1,0 +1,18 @@
+{
+  "response": {
+    "answer": "Hiện tại, hệ thống không đủ dữ liệu để dự báo thời điểm cần tưới cho zone TEST-SPARSE-20261007. Dữ liệu độ ẩm đất hiện tại đang thưa hoặc có khoảng trống quá lớn, khiến việc tính toán xu hướng khô hạn không đạt độ tin cậy cần thiết.",
+    "modelUsed": "gemini/gemini-3.1-flash-lite",
+    "conversationId": "626e7e8b-d280-418c-babc-994b223ea91a",
+    "toolsUsed": [
+      {
+        "name": "getMoistureTrend",
+        "arguments": {
+          "zoneCode": "TEST-SPARSE-20261007"
+        },
+        "outcome": "EMPTY"
+      }
+    ]
+  },
+  "elapsedSeconds": 20.5828651,
+  "question": "Khi nào zone TEST-SPARSE-20261007 cần tưới?"
+}

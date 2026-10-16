@@ -1,0 +1,36 @@
+{
+  "currentValue": 66.0,
+  "targetMin": 60.0,
+  "targetMax": 80.0,
+  "growthStage": "PHAT_TRIEN_TRAI",
+  "asOf": "2026-10-06T18:04:07.097091400Z",
+  "currentReadingAt": "2026-10-06T17:36:26Z",
+  "slopePerHour": -0.5,
+  "r2": 1.0,
+  "segmentStart": "2026-10-04T18:06:26Z",
+  "pointsUsed": 191,
+  "state": "DRYING",
+  "hoursToLower": 12.0,
+  "projectedAt": "2026-10-07T05:36:26Z",
+  "confidence": "HIGH",
+  "dataQuality": {
+    "pointsInWindow": 191,
+    "validPoints": 191,
+    "pointsUsed": 191,
+    "coverage": 1.0,
+    "segmentCoverage": 1.0,
+    "maxGapMinutes": 15.0,
+    "lastReadingAgeMinutes": 27.68495,
+    "stuckSensor": false,
+    "spikes": 0,
+    "outOfRangeValues": 0,
+    "duplicateTimestamps": 0,
+    "events": 0,
+    "lastEventAt": null,
+    "segmentSpanHours": 47.5
+  },
+  "notes": [
+    "Dự báo có điều kiện: tốc độ khô và giai đoạn không đổi, không có tưới hoặc mưa mới; không phải xác suất đã được hiệu chuẩn.",
+    "hoursToLower tính từ currentReadingAt, dùng ngưỡng cấu hình của hệ thống, không phải khuyến cáo nông học độc lập."
+  ]
+}

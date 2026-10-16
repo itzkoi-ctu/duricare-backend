@@ -108,6 +108,36 @@ class AgenticAlertSchedulerTest {
     }
 
     @Test
+    void preemptiveAlertPreservesJavaComputedNumbersAndConfiguredHorizon() {
+        Instant now = Instant.parse("2026-10-07T00:00:00Z");
+        var hourlyFixture = new ctu.project.DuriCare.device.analytics.MoistureTrendProperties();
+        hourlyFixture.setExpectedIntervalMinutes(60);
+        var analyzer = new ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzer(
+                hourlyFixture, java.time.Clock.fixed(now, java.time.ZoneOffset.UTC));
+        var readings = new ArrayList<ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzer.Reading>();
+        for (int h = -48; h <= 0; h++)
+            readings.add(new ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzer.Reading(now.plusSeconds(h * 3600L), 66.0 - h * .5));
+        var trend = analyzer.analyze(readings, 60.0, 80.0, GrowthStage.PHAT_TRIEN_TRAI, null);
+        when(evidenceService.collect(anyString(), any())).thenReturn(new AssessmentEvidenceService.Evidence(
+                new SensorSnapshot(30.0, 80.0, 66.0, zone.getCode()), "verified context",
+                List.of(new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("test", "verified threshold", null,
+                        ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.UNKNOWN, null, .8, .5, .71)), trend));
+        when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(true, "WARNING", "Cần theo dõi độ ẩm."));
+        scheduler.evaluateZones();
+        var saved = ArgumentCaptor.forClass(Alert.class);
+        verify(alerts).save(saved.capture());
+        assertThat(saved.getValue().getMessage()).contains("-0.500", "12.000", "60.0%", "2026-10-07T12:00:00Z", "HIGH");
+        verify(sender).send(contains("12.000"));
+        verify(request).user(contains("A pre-emptive WARNING may be warranted"));
+        clearInvocations(request, alerts);
+        org.springframework.test.util.ReflectionTestUtils.setField(scheduler, "horizonHours", 6.0);
+        scheduler.evaluateZones();
+        verify(request).user(contains("Do not invent a pre-emptive crossing forecast"));
+        verify(alerts).save(saved.capture());
+        assertThat(saved.getValue().getMessage()).doesNotContain("12.000");
+    }
+
+    @Test
     void fallbackAlertKeepsModelMetadataWithinDatabaseLimit() {
         var fallbackService = mock(AgentChatService.class);
         when(fallbackService.assess(anyString(), anyList())).thenReturn(new AgentChatService.Result<>(
