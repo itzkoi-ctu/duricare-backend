@@ -75,14 +75,16 @@ public class IotLabIngestService implements IIotLabIngestService {
         accepted.sort(Comparator.comparing(Candidate::time).thenComparing(c -> c.row().id()));
         for (var candidate : accepted) {
             try {
-                if (readings.existsBySourceAndExternalId("IOTLAB", candidate.row().id())) stats.duplicates++;
+                if (exists(candidate.row().id(), stats)) stats.duplicates++;
                 else {
                     try {
-                        writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time());
+                        long insertStarted = System.nanoTime();
+                        try { writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time()); }
+                        finally { stats.dbInsertNanos += System.nanoTime() - insertStarted; }
                         stats.inserted++;
                     } catch (DataIntegrityViolationException race) {
                         // Recheck in a fresh transaction; only an actual existing ID is an expected duplicate.
-                        if (readings.existsBySourceAndExternalId("IOTLAB", candidate.row().id())) stats.duplicates++;
+                        if (exists(candidate.row().id(), stats)) stats.duplicates++;
                         else {
                             stats.errors++;
                             continue;
@@ -95,5 +97,11 @@ public class IotLabIngestService implements IIotLabIngestService {
             }
         }
         return new Result(stats, latest);
+    }
+
+    private boolean exists(String externalId, IotLabStats stats) {
+        long started = System.nanoTime();
+        try { return readings.existsBySourceAndExternalId("IOTLAB", externalId); }
+        finally { stats.dbCheckNanos += System.nanoTime() - started; }
     }
 }

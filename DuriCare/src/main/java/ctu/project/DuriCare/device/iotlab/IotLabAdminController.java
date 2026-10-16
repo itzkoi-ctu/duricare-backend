@@ -18,6 +18,8 @@ public class IotLabAdminController {
     private final IIotLabMappingService mappings;
     private final IotLabPoller poller;
     private final IotLabProperties properties;
+    private final IIotLabRunLogService runLog;
+    private final java.time.Clock iotLabClock;
 
     @GetMapping("/mappings")
     public List<IotLabMappingService.MappingResponse> list() {
@@ -53,12 +55,14 @@ public class IotLabAdminController {
     }
 
     public record Status(boolean enabled, boolean running, IotLabPoller.Run lastRun,
-                         List<IotLabMappingService.MappingResponse> mappings) {
+                         List<IotLabMappingService.MappingResponse> mappings, java.time.Instant serverTime,
+                         List<IotLabPoller.Run> recentRuns) {
     }
 
     @GetMapping("/status")
     public Status status() {
-        return new Status(properties.isEnabled(), poller.isRunning(), poller.lastRun(), mappings.list());
+        var configured = mappings.list();
+        return new Status(properties.isEnabled(), poller.isRunning(), poller.lastRun(), configured, iotLabClock.instant(), runLog.recentRuns());
     }
 
     @ExceptionHandler(IotLabException.class)

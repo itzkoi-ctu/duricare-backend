@@ -32,6 +32,7 @@ public class IotLabMappingService implements IIotLabMappingService {
     private final IotLabProperties properties;
     private final Clock iotLabClock;
     private final UserRepository userRepository;
+    private final IIotLabRunLogService runLog;
 
     public record ResetProgressRequest(Instant from) {}
 
@@ -161,7 +162,9 @@ public class IotLabMappingService implements IIotLabMappingService {
                 mapping.setPendingEnd(null);
                 mapping.setLastError(null);
                 mappings.saveAndFlush(mapping);
-                return dto(mapping, progress.saveAndFlush(state));
+                var response = dto(mapping, progress.saveAndFlush(state));
+                runLog.recordReset(now, iotLabClock.instant(), mapping.getStreamId());
+                return response;
             });
             log.info("IoT Lab reset-progress adminId={} mappingId={} from={}", adminId, id, IotLabTimeWindow.format(IotLabTimeWindow.floor(from)));
             return result;

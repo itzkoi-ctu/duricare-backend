@@ -1,0 +1,8 @@
+{
+  "command": "mvn -o test",
+  "database": "Separate local PostgreSQL 17 Docker database, port 55432",
+  "total": 275,
+  "passed": 269,
+  "skipped": 6,
+  "failed": 0
+}

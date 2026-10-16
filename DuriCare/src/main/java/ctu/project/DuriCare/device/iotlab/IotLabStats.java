@@ -9,20 +9,23 @@ import java.util.Map;
 public class IotLabStats {
     long fetched, inserted, duplicates, skippedUnit, skippedNonNumeric, skippedMalformed, skippedUnmapped, pages, errors;
     long skippedResponse;
+    long fetchNanos, dbCheckNanos, dbInsertNanos;
     private final Map<String, IotLabStats> streams = new LinkedHashMap<>();
 
     public record StreamSnapshot(long fetched, long inserted, long duplicates, long skipped) {}
 
     public record Snapshot(long fetched, long inserted, long duplicates, long skippedUnit,
                            long skippedNonNumeric, long skippedMalformed, long skippedUnmapped, long pages,
-                           long errors, long skippedResponse, long skipped, Map<String, StreamSnapshot> perStream) {
+                           long errors, long skippedResponse, long skipped, Map<String, StreamSnapshot> perStream,
+                           long fetchMs, long dbCheckMs, long dbInsertMs) {
     }
 
     public Snapshot snapshot() {
         var perStream = new LinkedHashMap<String, StreamSnapshot>();
         streams.forEach((id, s) -> perStream.put(id, new StreamSnapshot(s.fetched, s.inserted, s.duplicates, s.skipped())));
         return new Snapshot(fetched, inserted, duplicates, skippedUnit,
-                skippedNonNumeric, skippedMalformed, skippedUnmapped, pages, errors, skippedResponse, skipped(), Map.copyOf(perStream));
+                skippedNonNumeric, skippedMalformed, skippedUnmapped, pages, errors, skippedResponse, skipped(), Map.copyOf(perStream),
+                fetchNanos / 1_000_000, dbCheckNanos / 1_000_000, dbInsertNanos / 1_000_000);
     }
 
     long skipped() {
@@ -49,5 +52,8 @@ public class IotLabStats {
         skippedUnmapped += other.skippedUnmapped;
         errors += other.errors;
         skippedResponse += other.skippedResponse;
+        fetchNanos += other.fetchNanos;
+        dbCheckNanos += other.dbCheckNanos;
+        dbInsertNanos += other.dbInsertNanos;
     }
 }

@@ -9,6 +9,10 @@ iotlab:
   backfill-days: ${IOTLAB_BACKFILL_DAYS:3}
   overlap-minutes: ${IOTLAB_OVERLAP_MINUTES:40}
   freshness-warn-minutes: ${IOTLAB_FRESHNESS_WARN_MINUTES:120}
+  health-notify: ${IOTLAB_HEALTH_NOTIFY:false}
+  health-check-interval-ms: ${IOTLAB_HEALTH_CHECK_INTERVAL_MS:60000}
+  run-log-prune-interval-ms: ${IOTLAB_RUN_LOG_PRUNE_INTERVAL_MS:86400000}
+  run-log-prune-initial-delay-ms: ${IOTLAB_RUN_LOG_PRUNE_INITIAL_DELAY_MS:60000}
   page-size: ${IOTLAB_PAGE_SIZE:90}
   max-pages-per-run: ${IOTLAB_MAX_PAGES_PER_RUN:50}
   evaluate-alerts: ${IOTLAB_EVALUATE_ALERTS:false}

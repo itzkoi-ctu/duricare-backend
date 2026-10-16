@@ -1,0 +1,585 @@
+diff --git a/target/phase1a1-prime-baseline/IotLabAdminController.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabAdminController.java
+index b00407c..61724fe 100644
+--- a/target/phase1a1-prime-baseline/IotLabAdminController.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabAdminController.java
+@@ -18,6 +18,8 @@ public class IotLabAdminController {
+     private final IIotLabMappingService mappings;
+     private final IotLabPoller poller;
+     private final IotLabProperties properties;
++    private final IIotLabRunLogService runLog;
++    private final java.time.Clock iotLabClock;
+ 
+     @GetMapping("/mappings")
+     public List<IotLabMappingService.MappingResponse> list() {
+@@ -53,12 +55,14 @@ public class IotLabAdminController {
+     }
+ 
+     public record Status(boolean enabled, boolean running, IotLabPoller.Run lastRun,
+-                         List<IotLabMappingService.MappingResponse> mappings) {
++                         List<IotLabMappingService.MappingResponse> mappings, java.time.Instant serverTime,
++                         List<IotLabPoller.Run> recentRuns) {
+     }
+ 
+     @GetMapping("/status")
+     public Status status() {
+-        return new Status(properties.isEnabled(), poller.isRunning(), poller.lastRun(), mappings.list());
++        var configured = mappings.list();
++        return new Status(properties.isEnabled(), poller.isRunning(), poller.lastRun(), configured, iotLabClock.instant(), runLog.recentRuns());
+     }
+ 
+     @ExceptionHandler(IotLabException.class)
+diff --git a/target/phase1a1-prime-baseline/IotLabConfig.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabConfig.java
+index 3bc4b60..703edb1 100644
+--- a/target/phase1a1-prime-baseline/IotLabConfig.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabConfig.java
+@@ -10,6 +10,14 @@ import org.springframework.context.annotation.Configuration;
+ @Configuration
+ @EnableConfigurationProperties(IotLabProperties.class)
+ public class IotLabConfig {
++    @Bean(name = "iotLabHealthScheduler", defaultCandidate = false)
++    org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler iotLabHealthScheduler() {
++        var scheduler = new org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler();
++        scheduler.setPoolSize(1);
++        scheduler.setThreadNamePrefix("iotlab-health-");
++        return scheduler;
++    }
++
+     @Bean("iotLabClock")
+     Clock iotLabClock() {
+         return Clock.systemUTC();
+diff --git a/target/phase1a1-prime-baseline/IotLabDatabaseSafety.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabDatabaseSafety.java
+index a66d419..97c6f0a 100644
+--- a/target/phase1a1-prime-baseline/IotLabDatabaseSafety.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabDatabaseSafety.java
+@@ -30,7 +30,7 @@ public class IotLabDatabaseSafety implements InitializingBean {
+                 """, Boolean.class, schemaName + ".sensor_reading");
+         if (!Boolean.TRUE.equals(present)) throw new IotLabException("SCHEMA_SOURCE_EXTERNAL_UNIQUENESS_MISSING");
+         // Same backend-only policy as ConversationDatabasePrivacy; DuriCare JWT is not Supabase Auth.
+-        for (String table : new String[]{"iotlab_stream_mapping", "iotlab_mapping_progress"}) jdbc.execute("""
++        for (String table : new String[]{"iotlab_stream_mapping", "iotlab_mapping_progress", "iotlab_run_log", "iotlab_health_notification_state"}) jdbc.execute("""
+                 DO $$ BEGIN
+                   ALTER TABLE iotlab_stream_mapping ENABLE ROW LEVEL SECURITY;
+                   REVOKE ALL ON iotlab_stream_mapping FROM PUBLIC;
+diff --git a/target/phase1a1-prime-baseline/IotLabIngestService.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabIngestService.java
+index c6ed8be..3516db2 100644
+--- a/target/phase1a1-prime-baseline/IotLabIngestService.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabIngestService.java
+@@ -75,14 +75,16 @@ public class IotLabIngestService implements IIotLabIngestService {
+         accepted.sort(Comparator.comparing(Candidate::time).thenComparing(c -> c.row().id()));
+         for (var candidate : accepted) {
+             try {
+-                if (readings.existsBySourceAndExternalId("IOTLAB", candidate.row().id())) stats.duplicates++;
++                if (exists(candidate.row().id(), stats)) stats.duplicates++;
+                 else {
+                     try {
+-                        writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time());
++                        long insertStarted = System.nanoTime();
++                        try { writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time()); }
++                        finally { stats.dbInsertNanos += System.nanoTime() - insertStarted; }
+                         stats.inserted++;
+                     } catch (DataIntegrityViolationException race) {
+                         // Recheck in a fresh transaction; only an actual existing ID is an expected duplicate.
+-                        if (readings.existsBySourceAndExternalId("IOTLAB", candidate.row().id())) stats.duplicates++;
++                        if (exists(candidate.row().id(), stats)) stats.duplicates++;
+                         else {
+                             stats.errors++;
+                             continue;
+@@ -96,4 +98,10 @@ public class IotLabIngestService implements IIotLabIngestService {
+         }
+         return new Result(stats, latest);
+     }
++
++    private boolean exists(String externalId, IotLabStats stats) {
++        long started = System.nanoTime();
++        try { return readings.existsBySourceAndExternalId("IOTLAB", externalId); }
++        finally { stats.dbCheckNanos += System.nanoTime() - started; }
++    }
+ }
+diff --git a/target/phase1a1-prime-baseline/IotLabMappingService.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabMappingService.java
+index 5538eb7..de5dc47 100644
+--- a/target/phase1a1-prime-baseline/IotLabMappingService.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabMappingService.java
+@@ -32,6 +32,7 @@ public class IotLabMappingService implements IIotLabMappingService {
+     private final IotLabProperties properties;
+     private final Clock iotLabClock;
+     private final UserRepository userRepository;
++    private final IIotLabRunLogService runLog;
+ 
+     public record ResetProgressRequest(Instant from) {}
+ 
+@@ -161,7 +162,9 @@ public class IotLabMappingService implements IIotLabMappingService {
+                 mapping.setPendingEnd(null);
+                 mapping.setLastError(null);
+                 mappings.saveAndFlush(mapping);
+-                return dto(mapping, progress.saveAndFlush(state));
++                var response = dto(mapping, progress.saveAndFlush(state));
++                runLog.recordReset(now, iotLabClock.instant(), mapping.getStreamId());
++                return response;
+             });
+             log.info("IoT Lab reset-progress adminId={} mappingId={} from={}", adminId, id, IotLabTimeWindow.format(IotLabTimeWindow.floor(from)));
+             return result;
+diff --git a/target/phase1a1-prime-baseline/IotLabPoller.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabPoller.java
+index f57c3da..657cb3f 100644
+--- a/target/phase1a1-prime-baseline/IotLabPoller.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabPoller.java
+@@ -18,14 +18,15 @@ public class IotLabPoller {
+     private final IotLabMappingProgressRepository progress;
+     private final IotLabExecutionGate gate;
+     private final Clock clock;
++    private final IIotLabRunLogService runLog;
+     private volatile boolean running;
+     private long groupRotation;
+ 
+     public record Run(Instant startedAt, Instant completedAt, String outcome, IotLabStats.Snapshot statistics,
+-                      Map<Long, Long> insertedPerStream) {
++                      Map<Long, Long> insertedPerStream, IotLabRunTrigger trigger, Long durationMs) {
+     }
+ 
+-    private volatile Run last = new Run(null, null, "NEVER_RUN", new IotLabStats().snapshot(), Map.of());
++    private volatile Run last = new Run(null, null, "NEVER_RUN", new IotLabStats().snapshot(), Map.of(), null, null);
+ 
+     private record Retrieved(List<IotLabClient.Observation> rows, boolean complete, String error,
+                              Long count, Instant min, Instant max) {
+@@ -33,7 +34,7 @@ public class IotLabPoller {
+ 
+     public IotLabPoller(IotLabProperties properties, IotLabClient client, IIotLabIngestService ingest,
+                         IotLabStreamMappingRepository mappings, IotLabExecutionGate gate,
+-                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress) {
++                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress, IIotLabRunLogService runLog) {
+         this.properties = properties;
+         this.client = client;
+         this.ingest = ingest;
+@@ -41,10 +42,11 @@ public class IotLabPoller {
+         this.gate = gate;
+         this.clock = clock;
+         this.progress = progress;
++        this.runLog = runLog;
+     }
+ 
+     public Run lastRun() {
+-        return last;
++        return running ? last : runLog.latest().orElse(last);
+     }
+ 
+     public boolean isRunning() {
+@@ -55,7 +57,7 @@ public class IotLabPoller {
+     public void scheduledSync() {
+         if (!properties.isEnabled()) return;
+         try {
+-            synchronize(null);
++            synchronize(null, IotLabRunTrigger.SCHEDULED);
+         } catch (RuntimeException ignored) {
+             log.warn("IoT Lab scheduled synchronization failed safely");
+         }
+@@ -65,14 +67,21 @@ public class IotLabPoller {
+      * Synchronous; days=1..30. Pending windows resume before a new manual range may start.
+      */
+     public Run synchronize(Integer days) {
++        return synchronize(days, IotLabRunTrigger.MANUAL);
++    }
++
++    private Run synchronize(Integer days, IotLabRunTrigger trigger) {
+         if (days != null && (days < 1 || days > 30)) throw new IotLabException("BACKFILL_DAYS_INVALID");
+-        if (!properties.isEnabled()) return new Run(null, null, "DISABLED", new IotLabStats().snapshot(), Map.of());
+-        if (!gate.enter()) return new Run(null, null, "BUSY", new IotLabStats().snapshot(), Map.of());
++        if (!properties.isEnabled()) return new Run(null, null, "DISABLED", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
++        if (!gate.enter()) return new Run(null, null, "BUSY", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
+         running = true;
+         Instant start = clock.instant();
+         IotLabStats stats = new IotLabStats();
+         Map<Long, Long> inserted = new LinkedHashMap<>();
+-        last = new Run(start, null, "RUNNING", stats.snapshot(), Map.of());
++        last = new Run(start, null, "RUNNING", stats.snapshot(), Map.of(), trigger, null);
++        Long logId = null;
++        try { logId = runLog.begin(start, trigger); }
++        catch (RuntimeException failure) { log.warn("IoT Lab run log start persistence failed"); }
+         boolean incomplete = false;
+         try {
+             properties.validateForUse();
+@@ -215,10 +224,17 @@ public class IotLabPoller {
+             incomplete = true;
+         } finally {
+             String outcome = stats.errors > 0 ? (stats.inserted > 0 ? "PARTIAL" : "FAILED") : incomplete ? "INCOMPLETE" : "COMPLETED";
+-            last = new Run(start, clock.instant(), outcome, stats.snapshot(), Map.copyOf(inserted));
+-            log.info("IoT Lab SAVE-ONLY synchronization outcome={} statistics={}", outcome, stats.snapshot());
+-            running = false;
+-            gate.leave();
++            Instant completed = clock.instant();
++            last = new Run(start, completed, outcome, stats.snapshot(), Map.copyOf(inserted), trigger,
++                    Math.max(0, Duration.between(start, completed).toMillis()));
++            try {
++                runLog.complete(logId, last);
++            } catch (RuntimeException failure) { log.warn("IoT Lab run log completion persistence failed"); }
++            finally {
++                log.info("IoT Lab SAVE-ONLY synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
++                running = false;
++                gate.leave();
++            }
+         }
+         return last;
+     }
+@@ -232,11 +248,14 @@ public class IotLabPoller {
+         for (int attempt = 0; attempt < allowance; attempt++) {
+             IotLabClient.Page page;
+             stats.pages++;
++            long fetchStarted = System.nanoTime();
+             try {
+                 page = client.fetchObservations(streams, window.from(), window.to(), properties.getPageSize(), offset);
+             } catch (RuntimeException failure) {
+                 stats.errors++;
+                 return new Retrieved(rows, false, safeError(failure), declared, min, max);
++            } finally {
++                stats.fetchNanos += System.nanoTime() - fetchStarted;
+             }
+             stats.fetched += page.rows().size();
+             boolean outside = false;
+diff --git a/target/phase1a1-prime-baseline/IotLabProperties.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabProperties.java
+index e0ec2ea..7f2f0ec 100644
+--- a/target/phase1a1-prime-baseline/IotLabProperties.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabProperties.java
+@@ -18,6 +18,7 @@ public class IotLabProperties {
+     private int backfillDays = 3;
+     private int overlapMinutes = 40;
+     private int freshnessWarnMinutes = 120;
++    private boolean healthNotify;
+     private int pageSize = 90;
+     private int maxPagesPerRun = 50;
+     private boolean evaluateAlerts;
+diff --git a/target/phase1a1-prime-baseline/IotLabStats.java b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabStats.java
+index 01eaf5e..5c2bad5 100644
+--- a/target/phase1a1-prime-baseline/IotLabStats.java
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabStats.java
+@@ -9,20 +9,23 @@ import java.util.Map;
+ public class IotLabStats {
+     long fetched, inserted, duplicates, skippedUnit, skippedNonNumeric, skippedMalformed, skippedUnmapped, pages, errors;
+     long skippedResponse;
++    long fetchNanos, dbCheckNanos, dbInsertNanos;
+     private final Map<String, IotLabStats> streams = new LinkedHashMap<>();
+ 
+     public record StreamSnapshot(long fetched, long inserted, long duplicates, long skipped) {}
+ 
+     public record Snapshot(long fetched, long inserted, long duplicates, long skippedUnit,
+                            long skippedNonNumeric, long skippedMalformed, long skippedUnmapped, long pages,
+-                           long errors, long skippedResponse, long skipped, Map<String, StreamSnapshot> perStream) {
++                           long errors, long skippedResponse, long skipped, Map<String, StreamSnapshot> perStream,
++                           long fetchMs, long dbCheckMs, long dbInsertMs) {
+     }
+ 
+     public Snapshot snapshot() {
+         var perStream = new LinkedHashMap<String, StreamSnapshot>();
+         streams.forEach((id, s) -> perStream.put(id, new StreamSnapshot(s.fetched, s.inserted, s.duplicates, s.skipped())));
+         return new Snapshot(fetched, inserted, duplicates, skippedUnit,
+-                skippedNonNumeric, skippedMalformed, skippedUnmapped, pages, errors, skippedResponse, skipped(), Map.copyOf(perStream));
++                skippedNonNumeric, skippedMalformed, skippedUnmapped, pages, errors, skippedResponse, skipped(), Map.copyOf(perStream),
++                fetchNanos / 1_000_000, dbCheckNanos / 1_000_000, dbInsertNanos / 1_000_000);
+     }
+ 
+     long skipped() {
+@@ -49,5 +52,8 @@ public class IotLabStats {
+         skippedUnmapped += other.skippedUnmapped;
+         errors += other.errors;
+         skippedResponse += other.skippedResponse;
++        fetchNanos += other.fetchNanos;
++        dbCheckNanos += other.dbCheckNanos;
++        dbInsertNanos += other.dbInsertNanos;
+     }
+ }
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabHealthService.java
+index e69de29..7a8777e 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabHealthService.java
+@@ -0,0 +1,5 @@
++package ctu.project.DuriCare.device.iotlab;
++
++public interface IIotLabHealthService {
++    void check();
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabRunLogService.java
+index e69de29..1c7c78f 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabRunLogService.java
+@@ -0,0 +1,12 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import java.time.Instant;
++import java.util.*;
++
++public interface IIotLabRunLogService {
++    Long begin(Instant startedAt, IotLabRunTrigger trigger);
++    void complete(Long id, IotLabPoller.Run run);
++    void recordReset(Instant startedAt, Instant completedAt, Long streamId);
++    Optional<IotLabPoller.Run> latest();
++    List<IotLabPoller.Run> recentRuns();
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabHealthNotificationRepository.java
+index e69de29..792830e 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabHealthNotificationRepository.java
+@@ -0,0 +1,12 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import java.util.Optional;
++import jakarta.persistence.LockModeType;
++import org.springframework.data.jpa.repository.*;
++import org.springframework.data.repository.query.Param;
++
++public interface IotLabHealthNotificationRepository extends JpaRepository<IotLabHealthNotificationState, Long> {
++    @Lock(LockModeType.PESSIMISTIC_WRITE)
++    @Query("select s from IotLabHealthNotificationState s where s.mappingId = :id")
++    Optional<IotLabHealthNotificationState> findForUpdate(@Param("id") Long id);
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabHealthNotificationState.java
+index e69de29..fbf93c6 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabHealthNotificationState.java
+@@ -0,0 +1,15 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import jakarta.persistence.*;
++import lombok.Getter;
++import lombok.Setter;
++import java.time.Instant;
++
++@Entity @Table(name = "iotlab_health_notification_state") @Getter @Setter
++public class IotLabHealthNotificationState {
++    @Id private Long mappingId;
++    @Column(nullable = false) private boolean notified;
++    private Instant transitionedAt;
++    @Column(length = 16) private String notifiedState;
++    @Version private Long version;
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabHealthService.java
+index e69de29..cd09419 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabHealthService.java
+@@ -0,0 +1,70 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import java.time.*;
++import java.util.*;
++import ctu.project.DuriCare.notification.NotificationSender;
++import lombok.RequiredArgsConstructor;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.scheduling.annotation.Scheduled;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.support.TransactionTemplate;
++
++@Service @RequiredArgsConstructor @Slf4j
++public class IotLabHealthService implements IIotLabHealthService {
++    private final IotLabProperties properties;
++    private final IotLabStreamMappingRepository mappings;
++    private final IotLabMappingProgressRepository progress;
++    private final IotLabHealthNotificationRepository notifications;
++    private final NotificationSender sender;
++    private final PlatformTransactionManager transactions;
++    private final Clock iotLabClock;
++
++    @Override
++    @Scheduled(scheduler = "iotLabHealthScheduler", fixedDelayString = "${iotlab.health-check-interval-ms:60000}",
++            initialDelayString = "${iotlab.health-check-interval-ms:60000}")
++    public void check() {
++        if (!properties.isHealthNotify()) return;
++        try {
++            var configured = mappings.findByEnabledTrueOrderByStreamIdAsc();
++            Map<Long, IotLabMappingProgress> states = new HashMap<>();
++            progress.findAllById(configured.stream().map(IotLabStreamMapping::getId).toList())
++                    .forEach(s -> states.put(s.getMappingId(), s));
++            for (var mapping : configured) {
++                try {
++                    Instant now = iotLabClock.instant();
++                    var p = states.get(mapping.getId());
++                    boolean blocked = p != null && p.getBlockedSince() != null;
++                    boolean stale = mapping.getLastResultTime() == null || mapping.getLastResultTime()
++                            .isBefore(now.minus(Duration.ofMinutes(properties.getFreshnessWarnMinutes())));
++                    String state = blocked ? "BLOCKED" : stale ? "STALE" : "READY";
++                    boolean unhealthy = blocked || stale;
++                    Boolean send = new TransactionTemplate(transactions).execute(tx -> {
++                        var record = notifications.findForUpdate(mapping.getId()).orElseGet(() -> {
++                            var fresh = new IotLabHealthNotificationState(); fresh.setMappingId(mapping.getId()); return fresh;
++                        });
++                        if (record.isNotified() == unhealthy) return false;
++                        // Reserve the transition before external delivery: no repeat after restart.
++                        record.setNotified(unhealthy); record.setNotifiedState(state); record.setTransitionedAt(now);
++                        notifications.saveAndFlush(record);
++                        return true;
++                    });
++                    if (Boolean.TRUE.equals(send)) {
++                        sender.send("[DuriCare IoT Lab pipeline] " + (unhealthy ? "UNHEALTHY" : "RECOVERED")
++                                + "\nzone=" + safeZone(mapping.getZone().getCode()) + " (id=" + mapping.getZone().getId() + ")"
++                                + "\nstreamId=" + mapping.getStreamId() + "\nlastResultTime=" + mapping.getLastResultTime() + "\nstate=" + state);
++                        log.info("IoT Lab health transition mappingId={} streamId={} state={}", mapping.getId(), mapping.getStreamId(), state);
++                    }
++                } catch (RuntimeException failure) {
++                    log.warn("IoT Lab health check failed mappingId={}", mapping.getId());
++                }
++            }
++        } catch (RuntimeException failure) { log.warn("IoT Lab health check could not load mapping state"); }
++    }
++
++    private static String safeZone(String code) {
++        if (code == null) return "unknown";
++        String safe = code.replaceAll("[\\p{Cntrl}]", " ");
++        return safe.substring(0, Math.min(120, safe.length()));
++    }
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunLog.java
+index e69de29..d79072f 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunLog.java
+@@ -0,0 +1,23 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import jakarta.persistence.*;
++import lombok.Getter;
++import lombok.Setter;
++import java.time.Instant;
++
++@Entity
++@Table(name = "iotlab_run_log", indexes = @Index(name = "idx_iotlab_run_started", columnList = "startedAt"))
++@Getter @Setter
++public class IotLabRunLog {
++    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
++    private Long id;
++    @Column(nullable = false)
++    private Instant startedAt;
++    private Instant completedAt;
++    @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16)
++    private IotLabRunTrigger trigger;
++    @Column(nullable = false, length = 32)
++    private String outcome;
++    @Column(nullable = false, columnDefinition = "text")
++    private String statsJson;
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunLogRepository.java
+index e69de29..89b1791 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunLogRepository.java
+@@ -0,0 +1,13 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import java.time.Instant;
++import java.util.*;
++import org.springframework.data.jpa.repository.*;
++
++public interface IotLabRunLogRepository extends JpaRepository<IotLabRunLog, Long> {
++    List<IotLabRunLog> findTop20ByOrderByStartedAtDescIdDesc();
++    Optional<IotLabRunLog> findFirstByOrderByStartedAtDescIdDesc();
++    @Modifying
++    @org.springframework.data.jpa.repository.Query("delete from IotLabRunLog r where r.startedAt < :cutoff")
++    int pruneBefore(@org.springframework.data.repository.query.Param("cutoff") Instant cutoff);
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunLogService.java
+index e69de29..2850807 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunLogService.java
+@@ -0,0 +1,65 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import java.time.*;
++import java.util.*;
++import lombok.RequiredArgsConstructor;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.scheduling.annotation.Scheduled;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++import tools.jackson.databind.ObjectMapper;
++
++@Service @RequiredArgsConstructor @Slf4j
++public class IotLabRunLogService implements IIotLabRunLogService {
++    private final IotLabRunLogRepository repository;
++    private final ObjectMapper json;
++    private final Clock iotLabClock;
++
++    @Override
++    public Long begin(Instant startedAt, IotLabRunTrigger trigger) {
++        var row = new IotLabRunLog();
++        row.setStartedAt(startedAt); row.setTrigger(trigger); row.setOutcome("RUNNING");
++        row.setStatsJson(json.writeValueAsString(new IotLabStats().snapshot()));
++        return repository.saveAndFlush(row).getId();
++    }
++
++    @Override
++    public void complete(Long id, IotLabPoller.Run run) {
++        var row = id == null ? new IotLabRunLog() : repository.findById(id).orElseGet(IotLabRunLog::new);
++        row.setStartedAt(run.startedAt()); row.setCompletedAt(run.completedAt());
++        row.setTrigger(run.trigger()); row.setOutcome(run.outcome());
++        row.setStatsJson(json.writeValueAsString(run.statistics()));
++        repository.saveAndFlush(row);
++    }
++
++    @Override
++    public void recordReset(Instant startedAt, Instant completedAt, Long streamId) {
++        var stats = new IotLabStats(); stats.stream(streamId.toString());
++        complete(null, new IotLabPoller.Run(startedAt, completedAt, "COMPLETED", stats.snapshot(),
++                Map.of(streamId, 0L), IotLabRunTrigger.RESET, Math.max(0, Duration.between(startedAt, completedAt).toMillis())));
++    }
++
++    @Override
++    public Optional<IotLabPoller.Run> latest() { return repository.findFirstByOrderByStartedAtDescIdDesc().map(this::dto); }
++
++    @Override
++    public List<IotLabPoller.Run> recentRuns() {
++        return repository.findTop20ByOrderByStartedAtDescIdDesc().stream().map(this::dto).toList();
++    }
++
++    @Scheduled(fixedRateString = "${iotlab.run-log-prune-interval-ms:86400000}",
++            initialDelayString = "${iotlab.run-log-prune-initial-delay-ms:60000}")
++    @Transactional
++    public void prune() {
++        int deleted = repository.pruneBefore(iotLabClock.instant().minus(Duration.ofDays(30)));
++        log.info("IoT Lab run log cleanup deleted={} retentionDays=30", deleted);
++    }
++
++    private IotLabPoller.Run dto(IotLabRunLog row) {
++        var stats = json.readValue(row.getStatsJson(), IotLabStats.Snapshot.class);
++        var inserted = new LinkedHashMap<Long, Long>();
++        stats.perStream().forEach((id, s) -> { if (id.matches("[0-9]{1,18}")) inserted.put(Long.valueOf(id), s.inserted()); });
++        return new IotLabPoller.Run(row.getStartedAt(), row.getCompletedAt(), row.getOutcome(), stats, Map.copyOf(inserted),
++                row.getTrigger(), row.getCompletedAt() == null ? null : Math.max(0, Duration.between(row.getStartedAt(), row.getCompletedAt()).toMillis()));
++    }
++}
+diff --git a/target/phase1a1-prime-empty.txt b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunTrigger.java
+index e69de29..927a4da 100644
+--- a/target/phase1a1-prime-empty.txt
++++ b/E:/CTU/LuanVan/duricare-backend/DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabRunTrigger.java
+@@ -0,0 +1,3 @@
++package ctu.project.DuriCare.device.iotlab;
++
++public enum IotLabRunTrigger { SCHEDULED, MANUAL, RESET }
+diff --git a/target/phase1a1-prime-baseline/TelegramNotificationSender.java b/src/main/java/ctu/project/DuriCare/notification/TelegramNotificationSender.java
+index 410d1a6..6b37e22 100644
+--- a/target/phase1a1-prime-baseline/TelegramNotificationSender.java
++++ b/src/main/java/ctu/project/DuriCare/notification/TelegramNotificationSender.java
+@@ -17,16 +17,28 @@ public class TelegramNotificationSender implements NotificationSender {
+     @Value("${notification.telegram.chat-id}")
+     private String chatId;
+ 
+-    private final RestTemplate restTemplate = new RestTemplate();
++    private final RestTemplate restTemplate;
++
++    public TelegramNotificationSender() {
++        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
++        factory.setConnectTimeout(10000); factory.setReadTimeout(10000);
++        restTemplate = new RestTemplate(factory);
++    }
+ 
+     @Override
+     public void send(String message) {
+         String url = "https://api.telegram.org/bot" + botToken + "/sendMessage";
+ 
+         try {
+-            restTemplate.postForEntity(url, Map.of("chat_id", chatId, "text", message), Void.class);
++            var response = restTemplate.postForEntity(url, Map.of("chat_id", chatId, "text", message), Map.class);
++            var body = response.getBody();
++            if (body != null && Boolean.TRUE.equals(body.get("ok")) && body.get("result") instanceof Map<?, ?> result
++                    && result.get("message_id") instanceof Number id)
++                log.info("Telegram notification accepted messageId={}", id);
++            else log.warn("Telegram notification was not acknowledged");
+         } catch (Exception exception) {
+-            log.error("Failed to send Telegram notification", exception);
++            // HTTP exception messages can contain the bot token in the request URL.
++            log.error("Failed to send Telegram notification (details redacted)");
+         }
+     }
+ }

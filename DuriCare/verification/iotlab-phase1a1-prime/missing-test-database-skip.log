@@ -1,0 +1,5 @@
+[INFO] Building  0.0.1-SNAPSHOT
+SKIP database integration: IOTLAB_TEST_DB_URL is not configured; shared dev DB is forbidden
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.008 s -- in ctu.project.DuriCare.DuriCareApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS

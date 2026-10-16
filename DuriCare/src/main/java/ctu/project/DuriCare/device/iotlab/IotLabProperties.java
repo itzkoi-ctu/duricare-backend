@@ -18,6 +18,7 @@ public class IotLabProperties {
     private int backfillDays = 3;
     private int overlapMinutes = 40;
     private int freshnessWarnMinutes = 120;
+    private boolean healthNotify;
     private int pageSize = 90;
     private int maxPagesPerRun = 50;
     private boolean evaluateAlerts;

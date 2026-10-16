@@ -18,14 +18,15 @@ public class IotLabPoller {
     private final IotLabMappingProgressRepository progress;
     private final IotLabExecutionGate gate;
     private final Clock clock;
+    private final IIotLabRunLogService runLog;
     private volatile boolean running;
     private long groupRotation;
 
     public record Run(Instant startedAt, Instant completedAt, String outcome, IotLabStats.Snapshot statistics,
-                      Map<Long, Long> insertedPerStream) {
+                      Map<Long, Long> insertedPerStream, IotLabRunTrigger trigger, Long durationMs) {
     }
 
-    private volatile Run last = new Run(null, null, "NEVER_RUN", new IotLabStats().snapshot(), Map.of());
+    private volatile Run last = new Run(null, null, "NEVER_RUN", new IotLabStats().snapshot(), Map.of(), null, null);
 
     private record Retrieved(List<IotLabClient.Observation> rows, boolean complete, String error,
                              Long count, Instant min, Instant max) {
@@ -33,7 +34,7 @@ public class IotLabPoller {
 
     public IotLabPoller(IotLabProperties properties, IotLabClient client, IIotLabIngestService ingest,
                         IotLabStreamMappingRepository mappings, IotLabExecutionGate gate,
-                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress) {
+                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress, IIotLabRunLogService runLog) {
         this.properties = properties;
         this.client = client;
         this.ingest = ingest;
@@ -41,10 +42,11 @@ public class IotLabPoller {
         this.gate = gate;
         this.clock = clock;
         this.progress = progress;
+        this.runLog = runLog;
     }
 
     public Run lastRun() {
-        return last;
+        return running ? last : runLog.latest().orElse(last);
     }
 
     public boolean isRunning() {
@@ -55,7 +57,7 @@ public class IotLabPoller {
     public void scheduledSync() {
         if (!properties.isEnabled()) return;
         try {
-            synchronize(null);
+            synchronize(null, IotLabRunTrigger.SCHEDULED);
         } catch (RuntimeException ignored) {
             log.warn("IoT Lab scheduled synchronization failed safely");
         }
@@ -65,14 +67,21 @@ public class IotLabPoller {
      * Synchronous; days=1..30. Pending windows resume before a new manual range may start.
      */
     public Run synchronize(Integer days) {
+        return synchronize(days, IotLabRunTrigger.MANUAL);
+    }
+
+    private Run synchronize(Integer days, IotLabRunTrigger trigger) {
         if (days != null && (days < 1 || days > 30)) throw new IotLabException("BACKFILL_DAYS_INVALID");
-        if (!properties.isEnabled()) return new Run(null, null, "DISABLED", new IotLabStats().snapshot(), Map.of());
-        if (!gate.enter()) return new Run(null, null, "BUSY", new IotLabStats().snapshot(), Map.of());
+        if (!properties.isEnabled()) return new Run(null, null, "DISABLED", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
+        if (!gate.enter()) return new Run(null, null, "BUSY", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
         running = true;
         Instant start = clock.instant();
         IotLabStats stats = new IotLabStats();
         Map<Long, Long> inserted = new LinkedHashMap<>();
-        last = new Run(start, null, "RUNNING", stats.snapshot(), Map.of());
+        last = new Run(start, null, "RUNNING", stats.snapshot(), Map.of(), trigger, null);
+        Long logId = null;
+        try { logId = runLog.begin(start, trigger); }
+        catch (RuntimeException failure) { log.warn("IoT Lab run log start persistence failed"); }
         boolean incomplete = false;
         try {
             properties.validateForUse();
@@ -215,10 +224,17 @@ public class IotLabPoller {
             incomplete = true;
         } finally {
             String outcome = stats.errors > 0 ? (stats.inserted > 0 ? "PARTIAL" : "FAILED") : incomplete ? "INCOMPLETE" : "COMPLETED";
-            last = new Run(start, clock.instant(), outcome, stats.snapshot(), Map.copyOf(inserted));
-            log.info("IoT Lab SAVE-ONLY synchronization outcome={} statistics={}", outcome, stats.snapshot());
-            running = false;
-            gate.leave();
+            Instant completed = clock.instant();
+            last = new Run(start, completed, outcome, stats.snapshot(), Map.copyOf(inserted), trigger,
+                    Math.max(0, Duration.between(start, completed).toMillis()));
+            try {
+                runLog.complete(logId, last);
+            } catch (RuntimeException failure) { log.warn("IoT Lab run log completion persistence failed"); }
+            finally {
+                log.info("IoT Lab SAVE-ONLY synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
+                running = false;
+                gate.leave();
+            }
         }
         return last;
     }
@@ -232,11 +248,14 @@ public class IotLabPoller {
         for (int attempt = 0; attempt < allowance; attempt++) {
             IotLabClient.Page page;
             stats.pages++;
+            long fetchStarted = System.nanoTime();
             try {
                 page = client.fetchObservations(streams, window.from(), window.to(), properties.getPageSize(), offset);
             } catch (RuntimeException failure) {
                 stats.errors++;
                 return new Retrieved(rows, false, safeError(failure), declared, min, max);
+            } finally {
+                stats.fetchNanos += System.nanoTime() - fetchStarted;
             }
             stats.fetched += page.rows().size();
             boolean outside = false;

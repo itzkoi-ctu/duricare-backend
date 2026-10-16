@@ -10,6 +10,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @EnableConfigurationProperties(IotLabProperties.class)
 public class IotLabConfig {
+    @Bean(name = "iotLabHealthScheduler", defaultCandidate = false)
+    org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler iotLabHealthScheduler() {
+        var scheduler = new org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("iotlab-health-");
+        return scheduler;
+    }
+
     @Bean("iotLabClock")
     Clock iotLabClock() {
         return Clock.systemUTC();

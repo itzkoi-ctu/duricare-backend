@@ -2,6 +2,7 @@ package ctu.project.DuriCare.device.alert;
 
 import java.time.Instant;
 import java.util.UUID;
+
 import ctu.project.DuriCare.device.entity.Zone;
 import ctu.project.DuriCare.device.entity.Sensor;
 import ctu.project.DuriCare.device.entity.SensorReading;
@@ -17,20 +18,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-/** Opt-in real PostgreSQL verification; test rows roll back and no Telegram/MQTT is sent. */
+/**
+ * Opt-in real PostgreSQL verification; test rows roll back and no Telegram/MQTT is sent.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
         properties = {"agentic-alert.initial-delay-ms=86400000", "knowledge.ingest-on-startup=false"})
 @EnabledIfEnvironmentVariable(named = "DURICARE_LIVE_DB_TEST", matches = "true")
+@ctu.project.DuriCare.testing.IsolatedDatabaseTest
 @Transactional
 class HardAlertRuleEngineLiveTest {
-    @Autowired HardAlertRuleEngine engine;
-    @Autowired ZoneRepository zones;
-    @Autowired AlertRepository alerts;
-    @MockitoBean NotificationSender sender;
-    @MockitoBean(name = "mqttClient") MqttClient mqtt;
+    @Autowired
+    HardAlertRuleEngine engine;
+    @Autowired
+    ZoneRepository zones;
+    @Autowired
+    AlertRepository alerts;
+    @MockitoBean
+    NotificationSender sender;
+    @MockitoBean(name = "mqttClient")
+    MqttClient mqtt;
 
     @Test
     void repeatedViolationCreatesOneRowAndOneNotificationThenRecoveryResolvesIt() {
