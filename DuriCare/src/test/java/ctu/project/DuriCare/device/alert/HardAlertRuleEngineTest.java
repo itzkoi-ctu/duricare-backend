@@ -24,7 +24,9 @@ import ctu.project.DuriCare.device.enums.SensorType;
 import ctu.project.DuriCare.device.repository.AlertRepository;
 import ctu.project.DuriCare.device.repository.TreeRepository;
 import ctu.project.DuriCare.device.repository.ZoneRepository;
+
 import java.util.Optional;
+
 import ctu.project.DuriCare.notification.NotificationSender;
 
 class HardAlertRuleEngineTest {
@@ -34,6 +36,8 @@ class HardAlertRuleEngineTest {
     private final ZoneRepository zoneRepository = mock(ZoneRepository.class);
     private final ThresholdPolicy thresholdPolicy = new ThresholdPolicy();
 
+    private final ctu.project.DuriCare.device.repository.SensorReadingRepository readingRepository = mock(ctu.project.DuriCare.device.repository.SensorReadingRepository.class);
+    private final AlertProperties alertProperties = new AlertProperties();
     private HardAlertRuleEngine engine;
 
     private Zone zone;
@@ -43,7 +47,7 @@ class HardAlertRuleEngineTest {
 
     @BeforeEach
     void setUp() {
-        engine = new HardAlertRuleEngine(treeRepository, alertRepository, notificationSender, thresholdPolicy, zoneRepository);
+        engine = new HardAlertRuleEngine(treeRepository, alertRepository, notificationSender, thresholdPolicy, zoneRepository, readingRepository, alertProperties);
 
         zone = Zone.builder().id(10L).code("ZONE-01").build();
         when(zoneRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(zone));
@@ -62,6 +66,44 @@ class HardAlertRuleEngineTest {
         soilSensor.setId(3L);
         soilSensor.setType(SensorType.SOIL_MOISTURE);
         soilSensor.setZone(zone);
+    }
+
+    @Test
+    void n2SingleViolationDoesNotRaiseAndTwoConsecutiveViolationsRaiseForEitherSource() {
+        alertProperties.setMinConsecutiveReadings(2);
+        for (String source : new String[]{null, "IOTLAB"}) {
+            reset(alertRepository, notificationSender);
+            var first = new SensorReading(); first.setId(1L); first.setRecordAt(Instant.parse("2026-10-16T00:00:00Z")); first.setValue(35.0); first.setSource(source);
+            when(readingRepository.findRecentForSensor(eq(1L), any())).thenReturn(List.of(first));
+            engine.check(tempSensor, first);
+            verify(alertRepository, never()).save(any()); verifyNoInteractions(notificationSender);
+            var second = new SensorReading(); second.setId(2L); second.setRecordAt(first.getRecordAt().plusSeconds(1015)); second.setValue(36.0); second.setSource(source);
+            when(readingRepository.findRecentForSensor(eq(1L), any())).thenReturn(List.of(second, first));
+            engine.check(tempSensor, second);
+            verify(alertRepository, times(1)).save(argThat(a -> a.getType().equals("TEMPERATURE")));
+            verify(notificationSender, times(1)).send(anyString());
+        }
+    }
+
+    @Test
+    void n2NormalReadingBreaksStreakAndStillResolvesImmediately() {
+        alertProperties.setMinConsecutiveReadings(2);
+        var out = new SensorReading(); out.setId(3L); out.setRecordAt(Instant.now()); out.setValue(35.0);
+        var normal = new SensorReading(); normal.setValue(27.0);
+        when(readingRepository.findRecentForSensor(any(), any())).thenReturn(List.of(out, normal));
+        engine.check(tempSensor, out);
+        verify(alertRepository, never()).save(any());
+        var open = new Alert();
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(10L, AlertSource.HARD, "TEMPERATURE")).thenReturn(List.of(open));
+        engine.check(tempSensor, normal);
+        assertTrue(open.isResolved());
+    }
+
+    @Test
+    void n1DefaultPreservesImmediateMqttBehaviorWithoutHistoryQuery() {
+        var reading = new SensorReading(); reading.setValue(35.0);
+        engine.check(tempSensor, reading);
+        verify(alertRepository).save(any()); verify(notificationSender).send(anyString()); verifyNoInteractions(readingRepository);
     }
 
     @Test
@@ -295,3 +337,4 @@ class HardAlertRuleEngineTest {
                 && !alert.isResolved()));
     }
 }
+

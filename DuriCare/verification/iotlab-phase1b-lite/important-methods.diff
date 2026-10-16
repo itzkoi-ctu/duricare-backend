@@ -1,0 +1,513 @@
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/.env.example b/.env.example
+index 8e13f75..070cf8d 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/.env.example
++++ b/.env.example
+@@ -1,6 +1,6 @@
+ DB_URL=jdbc:postgresql://your-postgres-host:5432/postgres
+ DB_SCHEMA=public
+-# IoT Lab Phase 1A: rice-field technical SAVE-ONLY source. No mappings are seeded.
++# IoT Lab Phase 1B-lite: enabled mappings feed normal zone data for technical validation.
+ IOTLAB_ENABLED=false
+ IOTLAB_AUTH_URL=
+ IOTLAB_API_URL=
+@@ -17,6 +17,10 @@ IOTLAB_USERNAME=
+ IOTLAB_PASSWORD=
+ IOTLAB_CLIENT_ID=iotlab
+ IOTLAB_EVALUATE_ALERTS=false
++IOTLAB_ALERT_MAX_AGE_MINUTES=60
++ALERT_MIN_CONSECUTIVE_READINGS=1
++# Global cadence for independent station 22/23 feeds; no cross-station timestamp matching.
++MOISTURE_TREND_EXPECTED_INTERVAL_MINUTES=17.6
+ IOTLAB_LIVE_TEST=false
+ DB_USERNAME=your_db_username
+ DB_PASSWORD=replace_with_db_password
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/application.yml b/src/main/resources/application.yml
+index d5a3ccd..3b19c94 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/application.yml
++++ b/src/main/resources/application.yml
+@@ -16,6 +16,7 @@ iotlab:
+   page-size: ${IOTLAB_PAGE_SIZE:90}
+   max-pages-per-run: ${IOTLAB_MAX_PAGES_PER_RUN:50}
+   evaluate-alerts: ${IOTLAB_EVALUATE_ALERTS:false}
++  alert-max-age-minutes: ${IOTLAB_ALERT_MAX_AGE_MINUTES:60}
+   auth-url: ${IOTLAB_AUTH_URL:}
+   api-url: ${IOTLAB_API_URL:}
+   username: ${IOTLAB_USERNAME:}
+@@ -59,10 +60,13 @@ agentic-alert:
+   max-age-hours: ${AGENTIC_ALERT_MAX_AGE_HOURS:12}
+   initial-delay-ms: ${AGENTIC_ALERT_INITIAL_DELAY_MS:0}
+ 
++alert:
++  min-consecutive-readings: ${ALERT_MIN_CONSECUTIVE_READINGS:1}
++
+ moisture-trend:
+   window-hours: ${MOISTURE_TREND_WINDOW_HOURS:48}
+   # Must match the REAL device reporting cadence before collecting field evidence.
+-  expected-interval-minutes: ${MOISTURE_TREND_EXPECTED_INTERVAL_MINUTES:60}
++  expected-interval-minutes: ${MOISTURE_TREND_EXPECTED_INTERVAL_MINUTES:17.6}
+   min-points: ${MOISTURE_TREND_MIN_POINTS:6}
+   min-span-hours: ${MOISTURE_TREND_MIN_SPAN_HOURS:6}
+   min-r2: ${MOISTURE_TREND_MIN_R2:0.6}
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/HardAlertRuleEngine.java b/src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java
+index 7307ef2..64b9bf0 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/HardAlertRuleEngine.java
++++ b/src/main/java/ctu/project/DuriCare/device/alert/HardAlertRuleEngine.java
+@@ -2,6 +2,9 @@ package ctu.project.DuriCare.device.alert;
+ 
+ import java.time.Instant;
+ import java.util.List;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.function.Predicate;
+ 
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
+@@ -28,9 +31,10 @@ public class HardAlertRuleEngine {
+     private final NotificationSender notificationSender;
+     private final ThresholdPolicy thresholdPolicy;
+     private final ZoneRepository zoneRepository;
++    private final ctu.project.DuriCare.device.repository.SensorReadingRepository readingRepository;
++    private final AlertProperties alertProperties;
+ 
+     public void check(Sensor sensor, SensorReading reading) {
+-        if (reading != null && "IOTLAB".equals(reading.getSource())) return;
+         if (sensor == null || reading == null || sensor.getZone() == null) {
+             return;
+         }
+@@ -42,6 +46,7 @@ public class HardAlertRuleEngine {
+         Double value = reading.getValue();
+ 
+         if (sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
++            if (!consecutive(sensor, reading, r -> !thresholdPolicy.isPlausible(sensor.getType(), r.getValue()))) return;
+             raiseAlertIfNotPresent(zone, "SENSOR_FAULT", "WARNING",
+                     "Cảm biến " + (sensor.getType() != null ? sensor.getType() : "UNKNOWN")
+                             + " ghi nhận giá trị không hợp lệ: " + value);
+@@ -51,13 +56,13 @@ public class HardAlertRuleEngine {
+         resolveOpenHardAlerts(zone, "SENSOR_FAULT");
+ 
+         switch (sensor.getType()) {
+-            case SOIL_MOISTURE -> checkSoilMoisture(zone, value);
+-            case TEMPERATURE -> checkTemperature(zone, value);
+-            case HUMIDITY -> checkHumidity(zone, value);
++            case SOIL_MOISTURE -> checkSoilMoisture(zone, sensor, reading, value);
++            case TEMPERATURE -> checkTemperature(zone, sensor, reading, value);
++            case HUMIDITY -> checkHumidity(zone, sensor, reading, value);
+         }
+     }
+ 
+-    private void checkSoilMoisture(Zone zone, double value) {
++    private void checkSoilMoisture(Zone zone, Sensor sensor, SensorReading reading, double value) {
+         List<Tree> trees = treeRepository.findByZoneId(zone.getId());
+         if (trees.isEmpty())
+             return;
+@@ -70,11 +75,13 @@ public class HardAlertRuleEngine {
+ 
+         if (value < rule.minPercent()) {
+             resolveOpenHardAlerts(zone, "SOIL_TOO_WET");
++            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && r.getValue() < rule.minPercent())) return;
+             raiseAlertIfNotPresent(zone, "SOIL_TOO_DRY", "WARNING",
+                     "Độ ẩm đất " + value + " % dưới ngưỡng " + rule.minPercent()
+                             + "% (giai đoạn " + stage + ") - cần tưới");
+         } else if (value > rule.maxPercent()) {
+             resolveOpenHardAlerts(zone, "SOIL_TOO_DRY");
++            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && r.getValue() > rule.maxPercent())) return;
+             raiseAlertIfNotPresent(zone, "SOIL_TOO_WET", "WARNING",
+                     "Độ ẩm đất " + value + " % vượt ngưỡng " + rule.maxPercent()
+                             + "% (giai đoạn " + stage + ") - kiểm tra hệ thống thoát nước");
+@@ -84,11 +91,12 @@ public class HardAlertRuleEngine {
+         }
+     }
+ 
+-    private void checkTemperature(Zone zone, double value) {
++    private void checkTemperature(Zone zone, Sensor sensor, SensorReading reading, double value) {
+         double min = thresholdPolicy.getTemperatureMin();
+         double max = thresholdPolicy.getTemperatureMax();
+         String type = "TEMPERATURE";
+         if (value < min || value > max) {
++            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max))) return;
+             raiseAlertIfNotPresent(zone, type, "INFO",
+                     "Nhiệt độ " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+         } else {
+@@ -96,11 +104,12 @@ public class HardAlertRuleEngine {
+         }
+     }
+ 
+-    private void checkHumidity(Zone zone, double value) {
++    private void checkHumidity(Zone zone, Sensor sensor, SensorReading reading, double value) {
+         double min = thresholdPolicy.getAirHumidityMin();
+         double max = thresholdPolicy.getAirHumidityMax();
+         String type = "AIR_HUMIDITY";
+         if (value < min || value > max) {
++            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max))) return;
+             raiseAlertIfNotPresent(zone, type, "INFO",
+                     "Độ ẩm không khí " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+         } else {
+@@ -108,6 +117,20 @@ public class HardAlertRuleEngine {
+         }
+     }
+ 
++    private boolean plausible(Sensor sensor, SensorReading reading) {
++        return thresholdPolicy.isPlausible(sensor.getType(), reading.getValue());
++    }
++
++    private boolean consecutive(Sensor sensor, SensorReading reading, Predicate<SensorReading> outOfRange) {
++        int required = alertProperties.getMinConsecutiveReadings();
++        if (required == 1) return true;
++        if (sensor.getId() == null) return false;
++        var recent = new ArrayList<>(readingRepository.findRecentForSensor(sensor.getId(),
++                org.springframework.data.domain.PageRequest.of(0, required)));
++        Collections.reverse(recent); // Evaluate the chronological last N of this sensor, regardless of source.
++        return recent.size() == required && recent.stream().allMatch(outOfRange);
++    }
++
+     private void raiseAlertIfNotPresent(Zone zone, String type, String severity, String message) {
+         // check() holds the zone lock until this transaction commits.
+         List<Alert> existing = alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/IotLabIngestService.java b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabIngestService.java
+index 3516db2..627614d 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/IotLabIngestService.java
++++ b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabIngestService.java
+@@ -20,7 +20,8 @@ public class IotLabIngestService implements IIotLabIngestService {
+     private final IotLabReadingWriter writer;
+     private final Set<Long> warnedUnits = ConcurrentHashMap.newKeySet();
+ 
+-    public record Result(IotLabStats stats, Instant maxResultTime) {
++    public record Result(IotLabStats stats, Instant maxResultTime, String newestSavedExternalId) {
++        public Result(IotLabStats stats, Instant maxResultTime) { this(stats, maxResultTime, null); }
+     }
+ 
+     private record Candidate(IotLabClient.Observation row, double value, Instant time) {
+@@ -30,8 +31,9 @@ public class IotLabIngestService implements IIotLabIngestService {
+     public Result ingest(IotLabStreamMapping mapping, List<IotLabClient.Observation> rows) {
+         IotLabStats stats = new IotLabStats();
+         Instant latest = null;
++        String newestSavedExternalId = null;
+         if (mapping.getExpectedUnit() == null && warnedUnits.add(mapping.getStreamId()))
+-            log.warn("IoT Lab stream={} has an unverified unit; numeric data remains technical SAVE-ONLY", mapping.getStreamId());
++            log.warn("IoT Lab stream={} has an unverified unit", mapping.getStreamId());
+         Sensor sensor = sensors.findByZoneCodeAndType(mapping.getZone().getCode(), mapping.getSensorType())
+                 .orElseThrow(() -> new IotLabException("MAPPING_SENSOR_MISSING"));
+         List<Candidate> accepted = new ArrayList<>();
+@@ -91,12 +93,15 @@ public class IotLabIngestService implements IIotLabIngestService {
+                         }
+                     }
+                 }
+-                if (latest == null || candidate.time().isAfter(latest)) latest = candidate.time();
++                if (latest == null || !candidate.time().isBefore(latest)) {
++                    latest = candidate.time();
++                    newestSavedExternalId = candidate.row().id();
++                }
+             } catch (RuntimeException failure) {
+                 stats.errors++;
+             }
+         }
+-        return new Result(stats, latest);
++        return new Result(stats, latest, newestSavedExternalId);
+     }
+ 
+     private boolean exists(String externalId, IotLabStats stats) {
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/IotLabPoller.java b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabPoller.java
+index 657cb3f..d9555ad 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/IotLabPoller.java
++++ b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabPoller.java
+@@ -19,6 +19,7 @@ public class IotLabPoller {
+     private final IotLabExecutionGate gate;
+     private final Clock clock;
+     private final IIotLabRunLogService runLog;
++    private final IIotLabAlertService alertEvaluation;
+     private volatile boolean running;
+     private long groupRotation;
+ 
+@@ -34,7 +35,8 @@ public class IotLabPoller {
+ 
+     public IotLabPoller(IotLabProperties properties, IotLabClient client, IIotLabIngestService ingest,
+                         IotLabStreamMappingRepository mappings, IotLabExecutionGate gate,
+-                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress, IIotLabRunLogService runLog) {
++                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress, IIotLabRunLogService runLog,
++                        IIotLabAlertService alertEvaluation) {
+         this.properties = properties;
+         this.client = client;
+         this.ingest = ingest;
+@@ -43,6 +45,7 @@ public class IotLabPoller {
+         this.clock = clock;
+         this.progress = progress;
+         this.runLog = runLog;
++        this.alertEvaluation = alertEvaluation;
+     }
+ 
+     public Run lastRun() {
+@@ -207,6 +210,13 @@ public class IotLabPoller {
+                         }
+                         mappings.saveAndFlush(mapping);
+                         progress.saveAndFlush(state);
++                        if (mapping.getPendingFrom() == null && mapping.getLastError() == null) {
++                            try { alertEvaluation.evaluate(mapping, result.newestSavedExternalId()); }
++                            catch (RuntimeException failure) {
++                                stats.errors++;
++                                log.warn("IoT Lab alert decision mappingId={} streamId={} decision=failed", mapping.getId(), mapping.getStreamId());
++                            }
++                        }
+                     } catch (RuntimeException failure) {
+                         stats.errors++;
+                         incomplete = true;
+@@ -231,7 +241,7 @@ public class IotLabPoller {
+                 runLog.complete(logId, last);
+             } catch (RuntimeException failure) { log.warn("IoT Lab run log completion persistence failed"); }
+             finally {
+-                log.info("IoT Lab SAVE-ONLY synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
++                log.info("IoT Lab synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
+                 running = false;
+                 gate.leave();
+             }
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/IotLabProperties.java b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabProperties.java
+index 7f2f0ec..40a3024 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/IotLabProperties.java
++++ b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabProperties.java
+@@ -22,6 +22,7 @@ public class IotLabProperties {
+     private int pageSize = 90;
+     private int maxPagesPerRun = 50;
+     private boolean evaluateAlerts;
++    private int alertMaxAgeMinutes = 60;
+     private String authUrl = "";
+     private String apiUrl = "";
+     private String username = "";
+@@ -31,7 +32,6 @@ public class IotLabProperties {
+     private Duration requestTimeout = Duration.ofSeconds(30);
+ 
+     public void startup() {
+-        if (evaluateAlerts) log.warn("IoT Lab alert evaluation is not implemented in Phase 1A; SAVE-ONLY is enforced");
+         for (String endpoint : new String[]{authUrl, apiUrl}) {
+             if (endpoint != null && !endpoint.isBlank() && !endpoint.startsWith("https://"))
+                 log.warn("A configured IoT Lab endpoint does not use HTTPS; credentials/data may travel in plaintext");
+@@ -45,7 +45,7 @@ public class IotLabProperties {
+         endpoint(authUrl);
+         endpoint(apiUrl);
+         if (pollIntervalMs < 1000 || backfillDays < 1 || backfillDays > 30 || overlapMinutes < 0
+-                || overlapMinutes > 1440 || freshnessWarnMinutes < 1 || pageSize < 1 || pageSize > 90 || maxPagesPerRun < 1
++                || overlapMinutes > 1440 || freshnessWarnMinutes < 1 || alertMaxAgeMinutes < 1 || alertMaxAgeMinutes > 1440 || pageSize < 1 || pageSize > 90 || maxPagesPerRun < 1
+                 || maxPagesPerRun > 1000 || connectTimeout == null || requestTimeout == null
+                 || connectTimeout.isNegative() || connectTimeout.isZero() || requestTimeout.isNegative()
+                 || requestTimeout.isZero() || connectTimeout.compareTo(Duration.ofMinutes(2)) > 0
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/MoistureTrendProperties.java b/src/main/java/ctu/project/DuriCare/device/analytics/MoistureTrendProperties.java
+index 125925a..2ff9734 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/MoistureTrendProperties.java
++++ b/src/main/java/ctu/project/DuriCare/device/analytics/MoistureTrendProperties.java
+@@ -18,7 +18,7 @@ public class MoistureTrendProperties {
+     private int windowHours = 48;
+     @DecimalMin("0.1")
+     @DecimalMax("1440")
+-    private double expectedIntervalMinutes = 60;
++    private double expectedIntervalMinutes = 17.6;
+     @Min(3)
+     private int minPoints = 6;
+     @DecimalMin("0.1")
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorDataTool.java b/src/main/java/ctu/project/DuriCare/agent/tool/SensorDataTool.java
+index bf19c70..29cde5e 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorDataTool.java
++++ b/src/main/java/ctu/project/DuriCare/agent/tool/SensorDataTool.java
+@@ -32,17 +32,19 @@ public class SensorDataTool {
+         }
+         log.info("AI tool invoked: getSensorData(zoneCode={})", zoneCode);
+ 
+-        Double temperature = latestValue(zoneCode, SensorType.TEMPERATURE);
+-        Double humidity = latestValue(zoneCode, SensorType.HUMIDITY);
+-        Double soilMoisture = latestValue(zoneCode, SensorType.SOIL_MOISTURE);
++        var temperature = latestReading(zoneCode, SensorType.TEMPERATURE);
++        var humidity = latestReading(zoneCode, SensorType.HUMIDITY);
++        var soilMoisture = latestReading(zoneCode, SensorType.SOIL_MOISTURE);
+ 
+-        return new SensorSnapshot(temperature, humidity, soilMoisture, zoneCode);
++        return new SensorSnapshot(temperature == null ? null : temperature.value(), humidity == null ? null : humidity.value(),
++                soilMoisture == null ? null : soilMoisture.value(), zoneCode, null,
++                temperature == null ? null : temperature.recordAt(), humidity == null ? null : humidity.recordAt(),
++                soilMoisture == null ? null : soilMoisture.recordAt());
+     }
+ 
+-    private Double latestValue(String zoneCode, SensorType type) {
++    private SensorReadingResponse latestReading(String zoneCode, SensorType type) {
+         try {
+-            SensorReadingResponse reading = sensorReadingQueryService.getLatest(zoneCode, type);
+-            return reading.value();
++            return sensorReadingQueryService.getLatest(zoneCode, type);
+         } catch (ResourceNotFoundException exception) {
+             log.warn("No latest {} reading available for zone {}", type, zoneCode);
+             return null;
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorReading.java b/src/main/java/ctu/project/DuriCare/device/entity/SensorReading.java
+index 5f38f8e..ae9edf2 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorReading.java
++++ b/src/main/java/ctu/project/DuriCare/device/entity/SensorReading.java
+@@ -25,7 +25,7 @@ public class SensorReading {
+     @Column(nullable = false)
+     private Instant recordAt;
+ 
+-    // NULL preserves legacy/MQTT semantics. IOTLAB is technical SAVE-ONLY data.
++    // Provenance only: NULL for legacy/MQTT, IOTLAB for the mapped platform feed.
+     private String source;
+ 
+     @Column(name = "external_id")
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorReadingRepository.java b/src/main/java/ctu/project/DuriCare/device/repository/SensorReadingRepository.java
+index c6569f1..9b28f8f 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorReadingRepository.java
++++ b/src/main/java/ctu/project/DuriCare/device/repository/SensorReadingRepository.java
+@@ -15,42 +15,51 @@ import ctu.project.DuriCare.device.enums.SensorType;
+ public interface SensorReadingRepository extends JpaRepository<SensorReading, Long> {
+     boolean existsBySourceAndExternalId(String source, String externalId);
+ 
+-    // All existing consumers feed durian decisions/AI. Technical rice-field data stays SAVE-ONLY.
+-    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and (r.source is null or r.source <> 'IOTLAB') order by r.recordAt asc")
++    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sensor", "sensor.zone"})
++    Optional<SensorReading> findBySourceAndExternalId(String source, String externalId);
++
++    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sensor", "sensor.zone"})
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.source='IOTLAB' and r.recordAt=:at order by r.id desc limit 1")
++    Optional<SensorReading> findIoTCheckpointReading(String zoneCode, SensorType type, Instant at);
++
++    @Query("select r from SensorReading r where r.sensor.id=:sensorId order by r.recordAt desc, r.id desc")
++    List<SensorReading> findRecentForSensor(Long sensorId, org.springframework.data.domain.Pageable pageable);
++
++    // Source is provenance; all zone readings participate in normal queries.
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type order by r.recordAt asc")
+     List<SensorReading> findBySensorZoneCodeAndSensorTypeOrderByRecordAtAsc(
+             String zoneCode, SensorType type);
+ 
+-    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt>=:from and (r.source is null or r.source <> 'IOTLAB') order by r.recordAt asc")
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt>=:from order by r.recordAt asc")
+     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtGreaterThanEqualOrderByRecordAtAsc(
+             String zoneCode, SensorType type, Instant from);
+ 
+-    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt<=:to and (r.source is null or r.source <> 'IOTLAB') order by r.recordAt asc")
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt<=:to order by r.recordAt asc")
+     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtLessThanEqualOrderByRecordAtAsc(
+             String zoneCode, SensorType type, Instant to);
+ 
+-    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt between :from and :to and (r.source is null or r.source <> 'IOTLAB') order by r.recordAt asc")
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt between :from and :to order by r.recordAt asc")
+     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
+             String zoneCode, SensorType type, Instant from, Instant to);
+ 
+-    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt between :from and :to and (r.source is null or r.source <> 'IOTLAB') order by r.recordAt asc")
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and r.recordAt between :from and :to order by r.recordAt asc")
+     List<SensorReading> findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
+             String zoneCode, SensorType type, Instant from, Instant to, org.springframework.data.domain.Pageable pageable);
+ 
+-    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type and (r.source is null or r.source <> 'IOTLAB') order by r.recordAt desc limit 1")
++    @Query("select r from SensorReading r where r.sensor.zone.code=:zoneCode and r.sensor.type=:type order by r.recordAt desc, r.id desc limit 1")
+     Optional<SensorReading> findFirstBySensorZoneCodeAndSensorTypeOrderByRecordAtDesc(
+             String zoneCode, SensorType type);
+ 
+-    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE r.id IN (SELECT MAX(r2.id) FROM SensorReading r2 WHERE (r2.source is null or r2.source <> 'IOTLAB') GROUP BY r2.sensor.id)")
++    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE NOT EXISTS (SELECT 1 FROM SensorReading r2 WHERE r2.sensor.id=r.sensor.id AND (r2.recordAt>r.recordAt OR (r2.recordAt=r.recordAt AND r2.id>r.id)))")
+     List<SensorReading> findLatestReadingsPerSensor();
+ 
+-    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE s.zone.farm.id = :farmId AND r.id IN (SELECT MAX(r2.id) FROM SensorReading r2 WHERE r2.sensor.zone.farm.id = :farmId AND (r2.source is null or r2.source <> 'IOTLAB') GROUP BY r2.sensor.id)")
++    @Query("SELECT r FROM SensorReading r JOIN FETCH r.sensor s WHERE s.zone.farm.id = :farmId AND NOT EXISTS (SELECT 1 FROM SensorReading r2 WHERE r2.sensor.id=r.sensor.id AND (r2.recordAt>r.recordAt OR (r2.recordAt=r.recordAt AND r2.id>r.id)))")
+     List<SensorReading> findLatestReadingsForFarm(@org.springframework.data.repository.query.Param("farmId") Long farmId);
+ 
+     @Query(value = """
+             SELECT s.zone_id AS zone_id, date_trunc('hour', r.record_at) AS t, AVG(r.value) AS v
+             FROM {h-schema}sensor_reading r JOIN {h-schema}sensor s ON r.sensor_id = s.id JOIN {h-schema}zone z ON s.zone_id = z.id
+             WHERE z.farm_id = :farmId AND s.type = 'SOIL_MOISTURE' AND r.record_at >= :since
+-              AND (r.source IS NULL OR r.source <> 'IOTLAB')
+             GROUP BY s.zone_id, date_trunc('hour', r.record_at) ORDER BY s.zone_id, t ASC
+             """, nativeQuery = true)
+     List<ZoneSoilMoistureTrendProjection> findSoilMoistureHourlyAveragesForFarm(
+@@ -64,7 +73,6 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
+             FROM {h-schema}sensor_reading r
+             JOIN {h-schema}sensor s ON r.sensor_id = s.id
+             WHERE s.type = 'SOIL_MOISTURE'
+-              AND (r.source IS NULL OR r.source <> 'IOTLAB')
+               AND r.record_at >= :since
+             GROUP BY s.zone_id, date_trunc('hour', r.record_at)
+             ORDER BY s.zone_id, t ASC
+diff --git a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorSnapshot.java b/src/main/java/ctu/project/DuriCare/agent/tool/SensorSnapshot.java
+index 0407acf..da510da 100644
+--- a/E:/CTU/LuanVan/duricare-backend/DuriCare/target/phase1b-lite-baseline/SensorSnapshot.java
++++ b/src/main/java/ctu/project/DuriCare/agent/tool/SensorSnapshot.java
+@@ -4,7 +4,13 @@ public record SensorSnapshot(
+         Double temperature,
+         Double humidity,
+         Double soilMoisture,
+-        String zoneCode, String error) {
++        String zoneCode, String error,
++        java.time.Instant temperatureRecordedAt,
++        java.time.Instant humidityRecordedAt,
++        java.time.Instant soilMoistureRecordedAt) {
++    public SensorSnapshot(Double temperature, Double humidity, Double soilMoisture, String zoneCode, String error) {
++        this(temperature, humidity, soilMoisture, zoneCode, error, null, null, null);
++    }
+     public SensorSnapshot(Double temperature, Double humidity, Double soilMoisture, String zoneCode) {
+         this(temperature, humidity, soilMoisture, zoneCode, null);
+     }
+diff --git a/target/phase1b-lite-empty.txt b/src/main/java/ctu/project/DuriCare/device/alert/AlertProperties.java
+index e69de29..c0bd011 100644
+--- a/target/phase1b-lite-empty.txt
++++ b/src/main/java/ctu/project/DuriCare/device/alert/AlertProperties.java
+@@ -0,0 +1,14 @@
++package ctu.project.DuriCare.device.alert;
++
++import jakarta.validation.constraints.*;
++import lombok.Getter;
++import lombok.Setter;
++import org.springframework.boot.context.properties.ConfigurationProperties;
++import org.springframework.stereotype.Component;
++import org.springframework.validation.annotation.Validated;
++
++@Component @ConfigurationProperties("alert") @Validated @Getter @Setter
++public class AlertProperties {
++    @Min(1) @Max(1000)
++    private int minConsecutiveReadings = 1;
++}
+diff --git a/target/phase1b-lite-empty.txt b/src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabAlertService.java
+index e69de29..e6274b9 100644
+--- a/target/phase1b-lite-empty.txt
++++ b/src/main/java/ctu/project/DuriCare/device/iotlab/IIotLabAlertService.java
+@@ -0,0 +1,5 @@
++package ctu.project.DuriCare.device.iotlab;
++
++public interface IIotLabAlertService {
++    void evaluate(IotLabStreamMapping mapping, String newestSavedExternalId);
++}
+diff --git a/target/phase1b-lite-empty.txt b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabAlertService.java
+index e69de29..57259e9 100644
+--- a/target/phase1b-lite-empty.txt
++++ b/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabAlertService.java
+@@ -0,0 +1,39 @@
++package ctu.project.DuriCare.device.iotlab;
++
++import java.time.*;
++import ctu.project.DuriCare.device.alert.HardAlertRuleEngine;
++import ctu.project.DuriCare.device.repository.SensorReadingRepository;
++import lombok.RequiredArgsConstructor;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.stereotype.Service;
++
++/** Called only after the full pending window and progress have been committed. */
++@Service @RequiredArgsConstructor @Slf4j
++public class IotLabAlertService implements IIotLabAlertService {
++    private final IotLabProperties properties;
++    private final SensorReadingRepository readings;
++    private final HardAlertRuleEngine hardAlerts;
++    private final Clock iotLabClock;
++
++    @Override
++    public void evaluate(IotLabStreamMapping mapping, String newestSavedExternalId) {
++        if (!mapping.isEnabled() || !properties.isEvaluateAlerts()) { decision(mapping, "skipped disabled"); return; }
++        var saved = newestSavedExternalId != null ? readings.findBySourceAndExternalId("IOTLAB", newestSavedExternalId).orElse(null)
++                : mapping.getLastResultTime() == null ? null
++                : readings.findIoTCheckpointReading(mapping.getZone().getCode(), mapping.getSensorType(), mapping.getLastResultTime()).orElse(null);
++        if (saved == null || !mapping.getZone().getId().equals(saved.getSensor().getZone().getId())
++                || mapping.getSensorType() != saved.getSensor().getType()) { decision(mapping, "skipped no saved reading"); return; }
++        Instant now = iotLabClock.instant();
++        if (saved.getRecordAt().isBefore(now.minus(Duration.ofMinutes(properties.getAlertMaxAgeMinutes())))) {
++            decision(mapping, "skipped old"); return;
++        }
++        if (saved.getRecordAt().isAfter(now)) { decision(mapping, "skipped future"); return; }
++        hardAlerts.check(saved.getSensor(), saved);
++        decision(mapping, "evaluated");
++    }
++
++    private void decision(IotLabStreamMapping mapping, String decision) {
++        log.info("IoT Lab alert decision mappingId={} streamId={} zoneId={} decision={}",
++                mapping.getId(), mapping.getStreamId(), mapping.getZone().getId(), decision);
++    }
++}

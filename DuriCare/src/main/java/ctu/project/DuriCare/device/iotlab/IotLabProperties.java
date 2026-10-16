@@ -22,6 +22,7 @@ public class IotLabProperties {
     private int pageSize = 90;
     private int maxPagesPerRun = 50;
     private boolean evaluateAlerts;
+    private int alertMaxAgeMinutes = 60;
     private String authUrl = "";
     private String apiUrl = "";
     private String username = "";
@@ -31,7 +32,6 @@ public class IotLabProperties {
     private Duration requestTimeout = Duration.ofSeconds(30);
 
     public void startup() {
-        if (evaluateAlerts) log.warn("IoT Lab alert evaluation is not implemented in Phase 1A; SAVE-ONLY is enforced");
         for (String endpoint : new String[]{authUrl, apiUrl}) {
             if (endpoint != null && !endpoint.isBlank() && !endpoint.startsWith("https://"))
                 log.warn("A configured IoT Lab endpoint does not use HTTPS; credentials/data may travel in plaintext");
@@ -45,7 +45,7 @@ public class IotLabProperties {
         endpoint(authUrl);
         endpoint(apiUrl);
         if (pollIntervalMs < 1000 || backfillDays < 1 || backfillDays > 30 || overlapMinutes < 0
-                || overlapMinutes > 1440 || freshnessWarnMinutes < 1 || pageSize < 1 || pageSize > 90 || maxPagesPerRun < 1
+                || overlapMinutes > 1440 || freshnessWarnMinutes < 1 || alertMaxAgeMinutes < 1 || alertMaxAgeMinutes > 1440 || pageSize < 1 || pageSize > 90 || maxPagesPerRun < 1
                 || maxPagesPerRun > 1000 || connectTimeout == null || requestTimeout == null
                 || connectTimeout.isNegative() || connectTimeout.isZero() || requestTimeout.isNegative()
                 || requestTimeout.isZero() || connectTimeout.compareTo(Duration.ofMinutes(2)) > 0

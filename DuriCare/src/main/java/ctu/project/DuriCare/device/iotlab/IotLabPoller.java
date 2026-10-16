@@ -19,6 +19,7 @@ public class IotLabPoller {
     private final IotLabExecutionGate gate;
     private final Clock clock;
     private final IIotLabRunLogService runLog;
+    private final IIotLabAlertService alertEvaluation;
     private volatile boolean running;
     private long groupRotation;
 
@@ -34,7 +35,8 @@ public class IotLabPoller {
 
     public IotLabPoller(IotLabProperties properties, IotLabClient client, IIotLabIngestService ingest,
                         IotLabStreamMappingRepository mappings, IotLabExecutionGate gate,
-                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress, IIotLabRunLogService runLog) {
+                        @Qualifier("iotLabClock") Clock clock, IotLabMappingProgressRepository progress, IIotLabRunLogService runLog,
+                        IIotLabAlertService alertEvaluation) {
         this.properties = properties;
         this.client = client;
         this.ingest = ingest;
@@ -43,6 +45,7 @@ public class IotLabPoller {
         this.clock = clock;
         this.progress = progress;
         this.runLog = runLog;
+        this.alertEvaluation = alertEvaluation;
     }
 
     public Run lastRun() {
@@ -207,6 +210,13 @@ public class IotLabPoller {
                         }
                         mappings.saveAndFlush(mapping);
                         progress.saveAndFlush(state);
+                        if (mapping.getPendingFrom() == null && mapping.getLastError() == null) {
+                            try { alertEvaluation.evaluate(mapping, result.newestSavedExternalId()); }
+                            catch (RuntimeException failure) {
+                                stats.errors++;
+                                log.warn("IoT Lab alert decision mappingId={} streamId={} decision=failed", mapping.getId(), mapping.getStreamId());
+                            }
+                        }
                     } catch (RuntimeException failure) {
                         stats.errors++;
                         incomplete = true;
@@ -231,7 +241,7 @@ public class IotLabPoller {
                 runLog.complete(logId, last);
             } catch (RuntimeException failure) { log.warn("IoT Lab run log completion persistence failed"); }
             finally {
-                log.info("IoT Lab SAVE-ONLY synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
+                log.info("IoT Lab synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
                 running = false;
                 gate.leave();
             }

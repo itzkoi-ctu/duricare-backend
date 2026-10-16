@@ -1,0 +1,8 @@
+2026-10-16T17:05:03.059+07:00  INFO 29980 --- [durian-farm-backend] [   scheduling-1] c.p.D.device.iotlab.IotLabAlertService   : IoT Lab alert decision mappingId=3 streamId=95 zoneId=9 decision=evaluated
+2026-10-16T17:06:39.306+07:00  INFO 29980 --- [durian-farm-backend] [   scheduling-1] c.p.D.device.iotlab.IotLabAlertService   : IoT Lab alert decision mappingId=1 streamId=104 zoneId=9 decision=evaluated
+2026-10-16T17:08:20.645+07:00  INFO 29980 --- [durian-farm-backend] [   scheduling-1] c.p.D.n.TelegramNotificationSender       : Telegram notification accepted messageId=470
+2026-10-16T17:08:20.867+07:00  INFO 29980 --- [durian-farm-backend] [   scheduling-1] c.p.D.device.iotlab.IotLabAlertService   : IoT Lab alert decision mappingId=2 streamId=105 zoneId=9 decision=evaluated
+2026-10-16T17:08:22.375+07:00  INFO 29980 --- [durian-farm-backend] [   scheduling-1] c.p.DuriCare.device.iotlab.IotLabPoller  : IoT Lab synchronization trigger=SCHEDULED outcome=COMPLETED durationMs=275269 statistics=Snapshot[fetched=739, inserted=730, duplicates=9, skippedUnit=0, skippedNonNumeric=0, skippedMalformed=0, skippedUnmapped=0, pages=11, errors=0, skippedResponse=0, skipped=0, perStream={104=StreamSnapshot[fetched=271, inserted=268, duplicates=3, skipped=0], 105=StreamSnapshot[fetched=271, inserted=268, duplicates=3, skipped=0], 95=StreamSnapshot[fetched=197, inserted=194, duplicates=3, skipped=0]}, fetchMs=710, dbCheckMs=88783, dbInsertMs=175733]
+2026-10-16T17:08:28.833+07:00  INFO 29980 --- [durian-farm-backend] [           main] c.p.DuriCare.agent.tool.SensorDataTool   : AI tool invoked: getSensorData(zoneCode=TESTTH)
+PHASE1B_HTTP zoneId=9 overview=200 ask=500
+PHASE1B_LIVE_EVIDENCE_COMPLETE

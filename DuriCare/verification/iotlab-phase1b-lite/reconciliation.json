@@ -1,0 +1,29 @@
+[
+  {
+    "sensor": "TEMPERATURE",
+    "value": 26.2,
+    "recordedAt": "2026-10-16T09:48:52.767Z",
+    "source": "IOTLAB",
+    "overviewMatches": true,
+    "toolMatches": true,
+    "independentDbMatches": true
+  },
+  {
+    "sensor": "HUMIDITY",
+    "value": 90.4,
+    "recordedAt": "2026-10-16T09:48:52.767Z",
+    "source": "IOTLAB",
+    "overviewMatches": true,
+    "toolMatches": true,
+    "independentDbMatches": true
+  },
+  {
+    "sensor": "SOIL_MOISTURE",
+    "value": 44.1,
+    "recordedAt": "2026-10-16T09:53:51.547Z",
+    "source": "IOTLAB",
+    "overviewMatches": true,
+    "toolMatches": true,
+    "independentDbMatches": true
+  }
+]

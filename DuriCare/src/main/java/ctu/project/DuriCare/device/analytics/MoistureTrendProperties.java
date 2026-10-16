@@ -18,7 +18,7 @@ public class MoistureTrendProperties {
     private int windowHours = 48;
     @DecimalMin("0.1")
     @DecimalMax("1440")
-    private double expectedIntervalMinutes = 60;
+    private double expectedIntervalMinutes = 17.6;
     @Min(3)
     private int minPoints = 6;
     @DecimalMin("0.1")

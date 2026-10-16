@@ -25,7 +25,7 @@ public class SensorReading {
     @Column(nullable = false)
     private Instant recordAt;
 
-    // NULL preserves legacy/MQTT semantics. IOTLAB is technical SAVE-ONLY data.
+    // Provenance only: NULL for legacy/MQTT, IOTLAB for the mapped platform feed.
     private String source;
 
     @Column(name = "external_id")

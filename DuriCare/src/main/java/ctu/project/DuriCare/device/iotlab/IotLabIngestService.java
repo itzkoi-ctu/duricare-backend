@@ -20,7 +20,8 @@ public class IotLabIngestService implements IIotLabIngestService {
     private final IotLabReadingWriter writer;
     private final Set<Long> warnedUnits = ConcurrentHashMap.newKeySet();
 
-    public record Result(IotLabStats stats, Instant maxResultTime) {
+    public record Result(IotLabStats stats, Instant maxResultTime, String newestSavedExternalId) {
+        public Result(IotLabStats stats, Instant maxResultTime) { this(stats, maxResultTime, null); }
     }
 
     private record Candidate(IotLabClient.Observation row, double value, Instant time) {
@@ -30,8 +31,9 @@ public class IotLabIngestService implements IIotLabIngestService {
     public Result ingest(IotLabStreamMapping mapping, List<IotLabClient.Observation> rows) {
         IotLabStats stats = new IotLabStats();
         Instant latest = null;
+        String newestSavedExternalId = null;
         if (mapping.getExpectedUnit() == null && warnedUnits.add(mapping.getStreamId()))
-            log.warn("IoT Lab stream={} has an unverified unit; numeric data remains technical SAVE-ONLY", mapping.getStreamId());
+            log.warn("IoT Lab stream={} has an unverified unit", mapping.getStreamId());
         Sensor sensor = sensors.findByZoneCodeAndType(mapping.getZone().getCode(), mapping.getSensorType())
                 .orElseThrow(() -> new IotLabException("MAPPING_SENSOR_MISSING"));
         List<Candidate> accepted = new ArrayList<>();
@@ -91,12 +93,15 @@ public class IotLabIngestService implements IIotLabIngestService {
                         }
                     }
                 }
-                if (latest == null || candidate.time().isAfter(latest)) latest = candidate.time();
+                if (latest == null || !candidate.time().isBefore(latest)) {
+                    latest = candidate.time();
+                    newestSavedExternalId = candidate.row().id();
+                }
             } catch (RuntimeException failure) {
                 stats.errors++;
             }
         }
-        return new Result(stats, latest);
+        return new Result(stats, latest, newestSavedExternalId);
     }
 
     private boolean exists(String externalId, IotLabStats stats) {
