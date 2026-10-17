@@ -1,0 +1,434 @@
+{
+  "database" : "Separate PostgreSQL Docker, port 55432; real IoT Lab source",
+  "from" : "2026-10-17T08:11:17.197Z",
+  "to" : "2026-10-17T09:11:18.449Z",
+  "streams" : {
+    "96" : {
+      "platformRows" : [ {
+        "dataStreamId" : "96",
+        "id" : "6ad33a40e81c9b7d66d0483e",
+        "result" : "124.2 µS/cm",
+        "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+      }, {
+        "dataStreamId" : "96",
+        "id" : "6ad33639e81c9b7d66d047b4",
+        "result" : "124.2 µS/cm",
+        "resultTime" : "2026-10-17T08:47:53.248Z[UTC]"
+      }, {
+        "dataStreamId" : "96",
+        "id" : "6ad3320de81c9b7d66d0472c",
+        "result" : "124.2 µS/cm",
+        "resultTime" : "2026-10-17T08:30:05.095Z[UTC]"
+      }, {
+        "dataStreamId" : "96",
+        "id" : "6ad32de0e81c9b7d66d0469f",
+        "result" : "124.2 µS/cm",
+        "resultTime" : "2026-10-17T08:12:16.554Z[UTC]"
+      } ],
+      "database" : [ {
+        "external_id" : "6ad33a40e81c9b7d66d0483e",
+        "value" : 124.2,
+        "record_at" : "2026-10-17T09:05:04.133Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_EC",
+        "unit" : "µS/cm"
+      }, {
+        "external_id" : "6ad33639e81c9b7d66d047b4",
+        "value" : 124.2,
+        "record_at" : "2026-10-17T08:47:53.248Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_EC",
+        "unit" : "µS/cm"
+      }, {
+        "external_id" : "6ad3320de81c9b7d66d0472c",
+        "value" : 124.2,
+        "record_at" : "2026-10-17T08:30:05.095Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_EC",
+        "unit" : "µS/cm"
+      }, {
+        "external_id" : "6ad32de0e81c9b7d66d0469f",
+        "value" : 124.2,
+        "record_at" : "2026-10-17T08:12:16.554Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_EC",
+        "unit" : "µS/cm"
+      } ],
+      "top1" : {
+        "count" : 4,
+        "rows" : [ {
+          "dataStreamId" : "96",
+          "id" : "6ad33a40e81c9b7d66d0483e",
+          "result" : "124.2 µS/cm",
+          "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+        } ],
+        "request" : {
+          "streamIds" : [ 96 ],
+          "from" : "2026-10-17T08:11:17.197Z",
+          "to" : "2026-10-17T09:11:18.449Z",
+          "top" : 1,
+          "skip" : 0,
+          "httpStatus" : 200
+        }
+      },
+      "fetched" : 4,
+      "matches" : true
+    },
+    "97" : {
+      "platformRows" : [ {
+        "dataStreamId" : "97",
+        "id" : "6ad33a40e81c9b7d66d0483f",
+        "result" : "9",
+        "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+      }, {
+        "dataStreamId" : "97",
+        "id" : "6ad33639e81c9b7d66d047b5",
+        "result" : "9",
+        "resultTime" : "2026-10-17T08:47:53.248Z[UTC]"
+      }, {
+        "dataStreamId" : "97",
+        "id" : "6ad3320de81c9b7d66d0472d",
+        "result" : "9",
+        "resultTime" : "2026-10-17T08:30:05.095Z[UTC]"
+      }, {
+        "dataStreamId" : "97",
+        "id" : "6ad32de0e81c9b7d66d046a0",
+        "result" : "9",
+        "resultTime" : "2026-10-17T08:12:16.554Z[UTC]"
+      } ],
+      "database" : [ {
+        "external_id" : "6ad33a40e81c9b7d66d0483f",
+        "value" : 9.0,
+        "record_at" : "2026-10-17T09:05:04.133Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_PH",
+        "unit" : "NONE"
+      }, {
+        "external_id" : "6ad33639e81c9b7d66d047b5",
+        "value" : 9.0,
+        "record_at" : "2026-10-17T08:47:53.248Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_PH",
+        "unit" : "NONE"
+      }, {
+        "external_id" : "6ad3320de81c9b7d66d0472d",
+        "value" : 9.0,
+        "record_at" : "2026-10-17T08:30:05.095Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_PH",
+        "unit" : "NONE"
+      }, {
+        "external_id" : "6ad32de0e81c9b7d66d046a0",
+        "value" : 9.0,
+        "record_at" : "2026-10-17T08:12:16.554Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_PH",
+        "unit" : "NONE"
+      } ],
+      "top1" : {
+        "count" : 4,
+        "rows" : [ {
+          "dataStreamId" : "97",
+          "id" : "6ad33a40e81c9b7d66d0483f",
+          "result" : "9",
+          "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+        } ],
+        "request" : {
+          "streamIds" : [ 97 ],
+          "from" : "2026-10-17T08:11:17.197Z",
+          "to" : "2026-10-17T09:11:18.449Z",
+          "top" : 1,
+          "skip" : 0,
+          "httpStatus" : 200
+        }
+      },
+      "fetched" : 4,
+      "matches" : true
+    },
+    "99" : {
+      "platformRows" : [ {
+        "dataStreamId" : "99",
+        "id" : "6ad33a40e81c9b7d66d04840",
+        "result" : "155 mg/kg",
+        "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+      }, {
+        "dataStreamId" : "99",
+        "id" : "6ad33639e81c9b7d66d047b6",
+        "result" : "155 mg/kg",
+        "resultTime" : "2026-10-17T08:47:53.248Z[UTC]"
+      }, {
+        "dataStreamId" : "99",
+        "id" : "6ad3320de81c9b7d66d0472e",
+        "result" : "155 mg/kg",
+        "resultTime" : "2026-10-17T08:30:05.095Z[UTC]"
+      }, {
+        "dataStreamId" : "99",
+        "id" : "6ad32de0e81c9b7d66d046a1",
+        "result" : "155 mg/kg",
+        "resultTime" : "2026-10-17T08:12:16.554Z[UTC]"
+      } ],
+      "database" : [ {
+        "external_id" : "6ad33a40e81c9b7d66d04840",
+        "value" : 155.0,
+        "record_at" : "2026-10-17T09:05:04.133Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_N",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad33639e81c9b7d66d047b6",
+        "value" : 155.0,
+        "record_at" : "2026-10-17T08:47:53.248Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_N",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad3320de81c9b7d66d0472e",
+        "value" : 155.0,
+        "record_at" : "2026-10-17T08:30:05.095Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_N",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad32de0e81c9b7d66d046a1",
+        "value" : 155.0,
+        "record_at" : "2026-10-17T08:12:16.554Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_N",
+        "unit" : "mg/kg"
+      } ],
+      "top1" : {
+        "count" : 4,
+        "rows" : [ {
+          "dataStreamId" : "99",
+          "id" : "6ad33a40e81c9b7d66d04840",
+          "result" : "155 mg/kg",
+          "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+        } ],
+        "request" : {
+          "streamIds" : [ 99 ],
+          "from" : "2026-10-17T08:11:17.197Z",
+          "to" : "2026-10-17T09:11:18.449Z",
+          "top" : 1,
+          "skip" : 0,
+          "httpStatus" : 200
+        }
+      },
+      "fetched" : 4,
+      "matches" : true
+    },
+    "100" : {
+      "platformRows" : [ {
+        "dataStreamId" : "100",
+        "id" : "6ad33a40e81c9b7d66d04841",
+        "result" : "143 mg/kg",
+        "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+      }, {
+        "dataStreamId" : "100",
+        "id" : "6ad33639e81c9b7d66d047b7",
+        "result" : "143 mg/kg",
+        "resultTime" : "2026-10-17T08:47:53.248Z[UTC]"
+      }, {
+        "dataStreamId" : "100",
+        "id" : "6ad3320de81c9b7d66d0472f",
+        "result" : "143 mg/kg",
+        "resultTime" : "2026-10-17T08:30:05.095Z[UTC]"
+      }, {
+        "dataStreamId" : "100",
+        "id" : "6ad32de0e81c9b7d66d046a2",
+        "result" : "143 mg/kg",
+        "resultTime" : "2026-10-17T08:12:16.554Z[UTC]"
+      } ],
+      "database" : [ {
+        "external_id" : "6ad33a40e81c9b7d66d04841",
+        "value" : 143.0,
+        "record_at" : "2026-10-17T09:05:04.133Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_P",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad33639e81c9b7d66d047b7",
+        "value" : 143.0,
+        "record_at" : "2026-10-17T08:47:53.248Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_P",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad3320de81c9b7d66d0472f",
+        "value" : 143.0,
+        "record_at" : "2026-10-17T08:30:05.095Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_P",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad32de0e81c9b7d66d046a2",
+        "value" : 143.0,
+        "record_at" : "2026-10-17T08:12:16.554Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_P",
+        "unit" : "mg/kg"
+      } ],
+      "top1" : {
+        "count" : 4,
+        "rows" : [ {
+          "dataStreamId" : "100",
+          "id" : "6ad33a40e81c9b7d66d04841",
+          "result" : "143 mg/kg",
+          "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+        } ],
+        "request" : {
+          "streamIds" : [ 100 ],
+          "from" : "2026-10-17T08:11:17.197Z",
+          "to" : "2026-10-17T09:11:18.449Z",
+          "top" : 1,
+          "skip" : 0,
+          "httpStatus" : 200
+        }
+      },
+      "fetched" : 4,
+      "matches" : true
+    },
+    "101" : {
+      "platformRows" : [ {
+        "dataStreamId" : "101",
+        "id" : "6ad33a40e81c9b7d66d04842",
+        "result" : "381 mg/kg",
+        "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+      }, {
+        "dataStreamId" : "101",
+        "id" : "6ad33639e81c9b7d66d047b8",
+        "result" : "381 mg/kg",
+        "resultTime" : "2026-10-17T08:47:53.248Z[UTC]"
+      }, {
+        "dataStreamId" : "101",
+        "id" : "6ad3320de81c9b7d66d04730",
+        "result" : "381 mg/kg",
+        "resultTime" : "2026-10-17T08:30:05.095Z[UTC]"
+      }, {
+        "dataStreamId" : "101",
+        "id" : "6ad32de0e81c9b7d66d046a3",
+        "result" : "381 mg/kg",
+        "resultTime" : "2026-10-17T08:12:16.554Z[UTC]"
+      } ],
+      "database" : [ {
+        "external_id" : "6ad33a40e81c9b7d66d04842",
+        "value" : 381.0,
+        "record_at" : "2026-10-17T09:05:04.133Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_K",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad33639e81c9b7d66d047b8",
+        "value" : 381.0,
+        "record_at" : "2026-10-17T08:47:53.248Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_K",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad3320de81c9b7d66d04730",
+        "value" : 381.0,
+        "record_at" : "2026-10-17T08:30:05.095Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_K",
+        "unit" : "mg/kg"
+      }, {
+        "external_id" : "6ad32de0e81c9b7d66d046a3",
+        "value" : 381.0,
+        "record_at" : "2026-10-17T08:12:16.554Z",
+        "source" : "IOTLAB",
+        "type" : "SOIL_K",
+        "unit" : "mg/kg"
+      } ],
+      "top1" : {
+        "count" : 4,
+        "rows" : [ {
+          "dataStreamId" : "101",
+          "id" : "6ad33a40e81c9b7d66d04842",
+          "result" : "381 mg/kg",
+          "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+        } ],
+        "request" : {
+          "streamIds" : [ 101 ],
+          "from" : "2026-10-17T08:11:17.197Z",
+          "to" : "2026-10-17T09:11:18.449Z",
+          "top" : 1,
+          "skip" : 0,
+          "httpStatus" : 200
+        }
+      },
+      "fetched" : 4,
+      "matches" : true
+    },
+    "102" : {
+      "platformRows" : [ {
+        "dataStreamId" : "102",
+        "id" : "6ad33a40e81c9b7d66d04843",
+        "result" : "4.191 V",
+        "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+      }, {
+        "dataStreamId" : "102",
+        "id" : "6ad33639e81c9b7d66d047b9",
+        "result" : "4.191 V",
+        "resultTime" : "2026-10-17T08:47:53.248Z[UTC]"
+      }, {
+        "dataStreamId" : "102",
+        "id" : "6ad3320de81c9b7d66d04731",
+        "result" : "4.191 V",
+        "resultTime" : "2026-10-17T08:30:05.095Z[UTC]"
+      }, {
+        "dataStreamId" : "102",
+        "id" : "6ad32de0e81c9b7d66d046a4",
+        "result" : "4.191 V",
+        "resultTime" : "2026-10-17T08:12:16.554Z[UTC]"
+      } ],
+      "database" : [ {
+        "external_id" : "6ad33a40e81c9b7d66d04843",
+        "value" : 4.191,
+        "record_at" : "2026-10-17T09:05:04.133Z",
+        "source" : "IOTLAB",
+        "type" : "BATTERY_VOLTAGE",
+        "unit" : "V"
+      }, {
+        "external_id" : "6ad33639e81c9b7d66d047b9",
+        "value" : 4.191,
+        "record_at" : "2026-10-17T08:47:53.248Z",
+        "source" : "IOTLAB",
+        "type" : "BATTERY_VOLTAGE",
+        "unit" : "V"
+      }, {
+        "external_id" : "6ad3320de81c9b7d66d04731",
+        "value" : 4.191,
+        "record_at" : "2026-10-17T08:30:05.095Z",
+        "source" : "IOTLAB",
+        "type" : "BATTERY_VOLTAGE",
+        "unit" : "V"
+      }, {
+        "external_id" : "6ad32de0e81c9b7d66d046a4",
+        "value" : 4.191,
+        "record_at" : "2026-10-17T08:12:16.554Z",
+        "source" : "IOTLAB",
+        "type" : "BATTERY_VOLTAGE",
+        "unit" : "V"
+      } ],
+      "top1" : {
+        "count" : 4,
+        "rows" : [ {
+          "dataStreamId" : "102",
+          "id" : "6ad33a40e81c9b7d66d04843",
+          "result" : "4.191 V",
+          "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+        } ],
+        "request" : {
+          "streamIds" : [ 102 ],
+          "from" : "2026-10-17T08:11:17.197Z",
+          "to" : "2026-10-17T09:11:18.449Z",
+          "top" : 1,
+          "skip" : 0,
+          "httpStatus" : 200
+        }
+      },
+      "fetched" : 4,
+      "matches" : true
+    }
+  },
+  "zoneCode" : "TEST-S1-LIVE"
+}

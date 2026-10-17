@@ -76,6 +76,8 @@ public class IotLabMappingService implements IIotLabMappingService {
         users.assertZoneIdAccess(request.zoneId());
         if (request.expectedUnit() != null && request.expectedUnit().isBlank())
             throw bad("expectedUnit must be null or nonblank");
+        if (request.sensorType().isMappingCreated() && request.expectedUnit() == null)
+            throw bad("New sensor types require expectedUnit; use NONE for a unitless reading");
         if (!gate.enter()) throw new ResponseStatusException(HttpStatus.CONFLICT, "IoT Lab synchronization is running");
         try {
             return new TransactionTemplate(transactions).execute(status -> {
@@ -85,8 +87,16 @@ public class IotLabMappingService implements IIotLabMappingService {
                 if (mappings.existsByStreamIdAndIdNot(request.streamId(), request.id() == null ? -1L : request.id()))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Duplicate stream ID");
                 var zone = zones.findById(request.zoneId()).orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
-                if (sensors.findByZoneCodeAndType(zone.getCode(), request.sensorType()).isEmpty())
-                    throw bad("Zone sensor does not exist");
+                boolean createdSensor = false;
+                if (sensors.findByZoneCodeAndType(zone.getCode(), request.sensorType()).isEmpty()) {
+                    if (!request.sensorType().isMappingCreated()) throw bad("Zone sensor does not exist");
+                    var sensor = new ctu.project.DuriCare.device.entity.Sensor();
+                    sensor.setZone(zone);
+                    sensor.setType(request.sensorType());
+                    sensor.setUnit(request.expectedUnit());
+                    sensors.saveAndFlush(sensor);
+                    createdSensor = true;
+                }
                 boolean changed = !Objects.equals(mapping.getStreamId(), request.streamId()) || !Objects.equals(mapping.getStationId(), request.stationId())
                         || mapping.getZone() == null || !Objects.equals(mapping.getZone().getId(), request.zoneId())
                         || mapping.getSensorType() != request.sensorType() || !Objects.equals(mapping.getExpectedUnit(), request.expectedUnit())
@@ -110,6 +120,17 @@ public class IotLabMappingService implements IIotLabMappingService {
                 mapping.setExpectedUnit(request.expectedUnit());
                 mapping.setEnabled(request.enabled());
                 var saved = mappings.saveAndFlush(mapping);
+                if (createdSensor) {
+                    Long adminId = userRepository.findByEmail(users.getCurrentUser().email())
+                            .map(User::getId).orElseThrow(() -> new IllegalStateException("ADMIN_ACCOUNT_MISSING"));
+                    org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                            new org.springframework.transaction.support.TransactionSynchronization() {
+                                @Override public void afterCommit() {
+                                    log.info("IoT Lab sensor-created adminId={} mappingId={} zoneId={} sensorType={}",
+                                            adminId, saved.getId(), zone.getId(), request.sensorType());
+                                }
+                            });
+                }
                 return dto(saved, progress.findById(saved.getId()).orElseGet(() -> IotLabMappingProgress.fresh(saved.getId())));
             });
         } catch (DataIntegrityViolationException duplicate) {

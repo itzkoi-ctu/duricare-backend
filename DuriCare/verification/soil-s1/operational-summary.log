@@ -1,0 +1,44 @@
+2026-10-17T16:11:17.658+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-1] c.p.D.d.iotlab.IotLabMappingService      : IoT Lab sensor-created adminId=1 mappingId=1 zoneId=1 sensorType=SOIL_EC
+S1_HTTP method=PUT path=/api/admin/iotlab/mappings status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/1/reset-progress status=200
+2026-10-17T16:11:17.878+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-3] c.p.D.d.iotlab.IotLabMappingService      : IoT Lab sensor-created adminId=1 mappingId=2 zoneId=1 sensorType=SOIL_PH
+S1_HTTP method=PUT path=/api/admin/iotlab/mappings status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/2/reset-progress status=200
+2026-10-17T16:11:17.952+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-5] c.p.D.d.iotlab.IotLabMappingService      : IoT Lab sensor-created adminId=1 mappingId=3 zoneId=1 sensorType=SOIL_N
+S1_HTTP method=PUT path=/api/admin/iotlab/mappings status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/3/reset-progress status=200
+2026-10-17T16:11:18.021+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-7] c.p.D.d.iotlab.IotLabMappingService      : IoT Lab sensor-created adminId=1 mappingId=4 zoneId=1 sensorType=SOIL_P
+S1_HTTP method=PUT path=/api/admin/iotlab/mappings status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/4/reset-progress status=200
+2026-10-17T16:11:18.077+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-9] c.p.D.d.iotlab.IotLabMappingService      : IoT Lab sensor-created adminId=1 mappingId=5 zoneId=1 sensorType=SOIL_K
+S1_HTTP method=PUT path=/api/admin/iotlab/mappings status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/5/reset-progress status=200
+2026-10-17T16:11:18.135+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-1] c.p.D.d.iotlab.IotLabMappingService      : IoT Lab sensor-created adminId=1 mappingId=6 zoneId=1 sensorType=BATTERY_VOLTAGE
+S1_HTTP method=PUT path=/api/admin/iotlab/mappings status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/6/reset-progress status=200
+S1_HTTP method=POST path=/api/admin/iotlab/mappings/validate status=200
+2026-10-17T16:11:19.226+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-4] c.p.DuriCare.device.iotlab.IotLabPoller  : IoT Lab synchronization trigger=MANUAL outcome=COMPLETED durationMs=768 statistics=Snapshot[fetched=24, inserted=24, duplicates=0, skippedUnit=0, skippedNonNumeric=0, skippedMalformed=0, skippedUnmapped=0, pages=6, errors=0, skippedResponse=0, skipped=0, perStream={96=StreamSnapshot[fetched=4, inserted=4, duplicates=0, skipped=0], 97=StreamSnapshot[fetched=4, inserted=4, duplicates=0, skipped=0], 99=StreamSnapshot[fetched=4, inserted=4, duplicates=0, skipped=0], 100=StreamSnapshot[fetched=4, inserted=4, duplicates=0, skipped=0], 101=StreamSnapshot[fetched=4, inserted=4, duplicates=0, skipped=0], 102=StreamSnapshot[fetched=4, inserted=4, duplicates=0, skipped=0]}, fetchMs=166, dbCheckMs=82, dbInsertMs=217]
+S1_HTTP method=POST path=/api/admin/iotlab/sync status=200
+S1_HTTP method=GET path=/api/zones/TEST-S1-LIVE/sensors/SOIL_EC/readings status=200
+S1_RECONCILED stream=96 count=4 stored=4
+S1_HTTP method=GET path=/api/zones/TEST-S1-LIVE/sensors/SOIL_PH/readings status=200
+S1_RECONCILED stream=97 count=4 stored=4
+S1_HTTP method=GET path=/api/zones/TEST-S1-LIVE/sensors/SOIL_N/readings status=200
+S1_RECONCILED stream=99 count=4 stored=4
+S1_HTTP method=GET path=/api/zones/TEST-S1-LIVE/sensors/SOIL_P/readings status=200
+S1_RECONCILED stream=100 count=4 stored=4
+S1_HTTP method=GET path=/api/zones/TEST-S1-LIVE/sensors/SOIL_K/readings status=200
+S1_RECONCILED stream=101 count=4 stored=4
+S1_HTTP method=GET path=/api/zones/TEST-S1-LIVE/sensors/BATTERY_VOLTAGE/readings status=200
+S1_RECONCILED stream=102 count=4 stored=4
+S1_HTTP method=GET path=/api/admin/iotlab/status status=200
+S1_HTTP method=GET path=/api/overview?farmId=1 status=200
+2026-10-17T16:11:20.356+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-3] c.p.DuriCare.device.iotlab.IotLabPoller  : IoT Lab synchronization trigger=MANUAL outcome=COMPLETED durationMs=305 statistics=Snapshot[fetched=18, inserted=0, duplicates=18, skippedUnit=0, skippedNonNumeric=0, skippedMalformed=0, skippedUnmapped=0, pages=6, errors=0, skippedResponse=0, skipped=0, perStream={96=StreamSnapshot[fetched=3, inserted=0, duplicates=3, skipped=0], 97=StreamSnapshot[fetched=3, inserted=0, duplicates=3, skipped=0], 99=StreamSnapshot[fetched=3, inserted=0, duplicates=3, skipped=0], 100=StreamSnapshot[fetched=3, inserted=0, duplicates=3, skipped=0], 101=StreamSnapshot[fetched=3, inserted=0, duplicates=3, skipped=0], 102=StreamSnapshot[fetched=3, inserted=0, duplicates=3, skipped=0]}, fetchMs=118, dbCheckMs=58, dbInsertMs=0]
+S1_HTTP method=POST path=/api/admin/iotlab/sync status=200
+2026-10-17T16:11:27.415+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-4] c.p.DuriCare.agent.tool.SoilProfileTool  : AI tool invoked: getSoilProfile(zoneCode=TEST-S1-LIVE)
+2026-10-17T16:11:27.436+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-4] c.p.D.a.c.ToolInvocationRecorder         : AI tool invoked requestId=0f8e3c65-aa9b-48a5-9d6d-5b28a13374fa name=getSoilProfile arguments={zoneCode=TEST-S1-LIVE} outcome=OK
+2026-10-17T16:11:30.741+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-4] c.p.D.agent.service.AgentChatService     : Agent response completed modelUsed=gemini/gemini-3.1-flash-lite
+2026-10-17T16:11:30.759+07:00  INFO 34384 --- [durian-farm-backend] [nio-8088-exec-4] c.p.D.a.c.AgentConversationService       : Agent conversation completed requestId=0f8e3c65-aa9b-48a5-9d6d-5b28a13374fa conversationId=38320a97-c41f-468f-91da-d8c93b1cc001 modelUsed=gemini/gemini-3.1-flash-lite toolsUsed=[{"name":"getSoilProfile","arguments":{"zoneCode":"TEST-S1-LIVE"},"outcome":"OK"}] latencyMs=10323
+S1_HTTP method=POST path=/api/agent/ask status=200
+S1_HTTP method=DELETE path=/api/agent/conversations/38320a97-c41f-468f-91da-d8c93b1cc001 status=204
+S1_LIVE_EVIDENCE_COMPLETE

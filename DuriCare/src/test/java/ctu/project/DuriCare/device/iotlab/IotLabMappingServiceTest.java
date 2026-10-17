@@ -12,6 +12,39 @@ import static org.mockito.Mockito.*;
 import static ctu.project.DuriCare.device.iotlab.IotLabTestSupport.*;
 
 class IotLabMappingServiceTest {
+    @Test
+    void extendedSensorAutoCreatedOnceWithExpectedUnitAndAdminAuditOnCreateOrUpdate() {
+        var m = mapping(97); m.setId(97L);
+        var request = new IotLabMappingService.MappingRequest(null, 97L, 23L, 1L,
+                ctu.project.DuriCare.device.enums.SensorType.SOIL_PH, 7L, "NONE", true);
+        when(zones.findById(1L)).thenReturn(Optional.of(m.getZone()));
+        var account = new User(); account.setId(7L);
+        when(accounts.findByEmail("TEST-admin")).thenReturn(Optional.of(account));
+        when(mappings.saveAndFlush(any())).thenAnswer(i -> {
+            IotLabStreamMapping saved = i.getArgument(0); saved.setId(97L); return saved;
+        });
+        final var savedSensor = new java.util.concurrent.atomic.AtomicReference<ctu.project.DuriCare.device.entity.Sensor>();
+        when(sensors.findByZoneCodeAndType(any(), any())).thenAnswer(i -> Optional.ofNullable(savedSensor.get()));
+        when(sensors.saveAndFlush(any())).thenAnswer(i -> { savedSensor.set(i.getArgument(0)); return i.getArgument(0); });
+        org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(IotLabMappingService.class);
+        var logs = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        logs.start(); logger.addAppender(logs);
+        try {
+            service.put(request);
+            when(mappings.findById(97L)).thenReturn(Optional.of(m));
+            service.put(new IotLabMappingService.MappingRequest(97L, 97L, 23L, 1L, request.sensorType(), 7L, "NONE", true));
+            org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCommit());
+            assertThat(logs.list.stream().map(e -> e.getFormattedMessage()).filter(s -> s.contains("sensor-created")))
+                    .containsExactly("IoT Lab sensor-created adminId=7 mappingId=97 zoneId=1 sensorType=SOIL_PH");
+        } finally {
+            org.springframework.transaction.support.TransactionSynchronizationManager.clearSynchronization();
+            logger.detachAppender(logs); logs.stop();
+        }
+        verify(sensors, times(1)).saveAndFlush(any());
+        assertThat(savedSensor.get().getUnit()).isEqualTo("NONE");
+        assertThat(savedSensor.get().getType()).isEqualTo(request.sensorType());
+    }
     final IotLabStreamMappingRepository mappings = mock(IotLabStreamMappingRepository.class);
     final ZoneRepository zones = mock(ZoneRepository.class);
     final SensorRepository sensors = mock(SensorRepository.class);

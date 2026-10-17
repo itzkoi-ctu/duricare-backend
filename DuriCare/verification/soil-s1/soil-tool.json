@@ -1,0 +1,80 @@
+{
+  "zoneCode" : "TEST-S1-LIVE",
+  "from" : "2026-10-10T09:16:46.405496600Z",
+  "to" : "2026-10-17T09:16:46.405496600Z",
+  "ph" : {
+    "latest" : {
+      "value" : 9.0,
+      "unit" : null,
+      "recordedAt" : "2026-10-17T09:05:04.133Z",
+      "status" : "NO_TARGET",
+      "source" : "IOTLAB"
+    },
+    "sevenDays" : {
+      "points" : 4,
+      "min" : 9.0,
+      "max" : 9.0,
+      "mean" : 9.0
+    }
+  },
+  "ec" : {
+    "latest" : {
+      "value" : 124.2,
+      "unit" : "µS/cm",
+      "recordedAt" : "2026-10-17T09:05:04.133Z",
+      "status" : "NO_TARGET",
+      "source" : "IOTLAB"
+    },
+    "sevenDays" : {
+      "points" : 4,
+      "min" : 124.2,
+      "max" : 124.2,
+      "mean" : 124.2
+    }
+  },
+  "n" : {
+    "latest" : {
+      "value" : 155.0,
+      "unit" : "mg/kg",
+      "recordedAt" : "2026-10-17T09:05:04.133Z",
+      "status" : "NO_TARGET",
+      "source" : "IOTLAB"
+    },
+    "sevenDays" : {
+      "points" : 4,
+      "min" : 155.0,
+      "max" : 155.0,
+      "mean" : 155.0
+    }
+  },
+  "p" : {
+    "latest" : {
+      "value" : 143.0,
+      "unit" : "mg/kg",
+      "recordedAt" : "2026-10-17T09:05:04.133Z",
+      "status" : "NO_TARGET",
+      "source" : "IOTLAB"
+    },
+    "sevenDays" : {
+      "points" : 4,
+      "min" : 143.0,
+      "max" : 143.0,
+      "mean" : 143.0
+    }
+  },
+  "k" : {
+    "latest" : {
+      "value" : 381.0,
+      "unit" : "mg/kg",
+      "recordedAt" : "2026-10-17T09:05:04.133Z",
+      "status" : "NO_TARGET",
+      "source" : "IOTLAB"
+    },
+    "sevenDays" : {
+      "points" : 4,
+      "min" : 381.0,
+      "max" : 381.0,
+      "mean" : 381.0
+    }
+  }
+}

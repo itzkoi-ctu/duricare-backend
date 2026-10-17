@@ -1,0 +1,11 @@
+{
+  "overviewHttp" : 200,
+  "recordedAt" : "2026-10-17T09:16:46.572032Z",
+  "testSchemasRemaining" : 0,
+  "alerts" : 0,
+  "conversations" : 0,
+  "markedFixtures" : [ {
+    "code" : "TEST-S1-LIVE",
+    "name" : "TEST soil chemistry real IoT Lab feed"
+  } ]
+}

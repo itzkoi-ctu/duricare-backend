@@ -5,5 +5,6 @@ public enum MetricStatus {
     LOW,
     HIGH,
     SENSOR_ERROR,
-    NO_SIGNAL
+    NO_SIGNAL,
+    NO_TARGET
 }

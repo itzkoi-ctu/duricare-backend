@@ -10,6 +10,24 @@ import static org.assertj.core.api.Assertions.*;
 import static ctu.project.DuriCare.device.iotlab.ObservationResultParser.*;
 
 class ObservationResultParserTest {
+    @Test
+    void unitlessPhAcceptedOnlyWithNoneAndLiteralNoneIsNotAUnit() {
+        assertThat(parse("9")).isEqualTo(new Result(Classification.NUMERIC, 9.0, ""));
+        assertThat(matchesUnit(parse("9").unit(), "NONE")).isTrue();
+        for (String unit : new String[]{null, "", "pH", "mg/kg"})
+            assertThat(matchesUnit(parse("9").unit(), unit)).isFalse();
+        assertThat(matchesUnit("NONE", "NONE")).isFalse();
+        assertThat(matchesUnit("mg/kg", "NONE")).isFalse();
+    }
+
+    @Test
+    void chemistryFormatsPreserveUnitsAndMgKgMismatchIsNotConverted() {
+        assertThat(parse("155 mg/kg")).isEqualTo(new Result(Classification.NUMERIC, 155.0, "mg/kg"));
+        assertThat(parse("122.5 µS/cm")).isEqualTo(new Result(Classification.NUMERIC, 122.5, "µS/cm"));
+        assertThat(matchesUnit("mg/kg", "mg/kg")).isTrue();
+        assertThat(matchesUnit("mg/kg", "g/kg")).isFalse();
+        assertThat(matchesUnit("µS/cm", "mS/cm")).isFalse();
+    }
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {"26.4 °C|26.4|°C", "89.9 %RH|89.9|%RH", "0.347578 kPa|0.347578|kPa",
             "100.6 KPa|100.6|KPa", "0 mm/minute|0|mm/minute", "0.8 m/s|0.8|m/s", "4.191 V|4.191|V"})

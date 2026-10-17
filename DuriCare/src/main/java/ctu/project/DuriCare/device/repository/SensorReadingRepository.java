@@ -13,6 +13,12 @@ import ctu.project.DuriCare.device.enums.SensorType;
 
 @Repository
 public interface SensorReadingRepository extends JpaRepository<SensorReading, Long> {
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type in :types and not exists (select 1 from SensorReading x where x.sensor.id=s.id and (x.recordAt>r.recordAt or (x.recordAt=r.recordAt and x.id>r.id)))")
+    List<SensorReading> findLatestForZoneTypes(String zoneCode, List<SensorType> types);
+
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type in :types and r.recordAt between :from and :to order by r.recordAt, r.id")
+    List<SensorReading> findHistoryForZoneTypes(String zoneCode, List<SensorType> types, Instant from, Instant to);
+
     boolean existsBySourceAndExternalId(String source, String externalId);
 
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sensor", "sensor.zone"})

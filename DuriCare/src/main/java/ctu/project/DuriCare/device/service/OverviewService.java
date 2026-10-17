@@ -189,7 +189,9 @@ public class OverviewService {
                     metrics,
                     alertCounts,
                     soilMoistureTrend,
-                    cadenceByZone.get(zoneId)));
+                    cadenceByZone.get(zoneId),
+                    SoilProfileService.profileForOverview(zoneSensors, latestReadingBySensorId,
+                            now, staleAfterMinutes, thresholdPolicy)));
         }
 
         return new OverviewResponse(farmName, now, totalUnresolvedAlerts, weather, zoneResponses, latestInsight);

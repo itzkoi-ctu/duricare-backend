@@ -57,7 +57,8 @@ public class IotLabIngestService implements IIotLabIngestService {
                 continue;
             }
             mapping.setLastObservedUnit(parsed.unit().substring(0, Math.min(64, parsed.unit().length())));
-            if (mapping.getExpectedUnit() != null && !ObservationResultParser.matchesUnit(parsed.unit(), mapping.getExpectedUnit())) {
+            if ((mapping.getExpectedUnit() != null || parsed.unit().isBlank())
+                    && !ObservationResultParser.matchesUnit(parsed.unit(), mapping.getExpectedUnit())) {
                 stats.skippedUnit++;
                 continue;
             }

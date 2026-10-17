@@ -60,6 +60,8 @@ public class ToolInvocationRecorder {
             if (node == null || node.isNull() || (node.isArray() && node.isEmpty())) return Outcome.EMPTY;
             if (name.equals("getSensorData") && absent(node, "temperature", "humidity", "soilMoisture"))
                 return Outcome.EMPTY;
+            if (name.equals("getSoilProfile") && java.util.stream.Stream.of("ph", "ec", "n", "p", "k")
+                    .noneMatch(key -> node.path(key).path("latest").hasNonNull("value"))) return Outcome.EMPTY;
             if (name.equals("getWeather") && absent(node, "currentTemperature", "rainExpectedNext48h", "totalRainfallMm"))
                 return Outcome.EMPTY;
             if (name.equals("getZoneProfile") && absent(node, "growthStage", "variety", "plantingDate"))

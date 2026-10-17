@@ -17,11 +17,18 @@ public record ZoneOverviewResponse(
         ZoneMetricsResponse metrics,
         ZoneAlertCountsResponse alerts,
         List<TrendPoint> soilMoistureTrend,
-        Double observedCadenceSeconds) {
+        Double observedCadenceSeconds,
+        SoilProfileResponse soilProfile) {
+
+    public ZoneOverviewResponse(String code, String name, GrowthStage growthStage, String variety,
+            LocalDate plantingDate, ZoneMetricsResponse metrics, ZoneAlertCountsResponse alerts,
+            List<TrendPoint> soilMoistureTrend, Double observedCadenceSeconds) {
+        this(code, name, growthStage, variety, plantingDate, metrics, alerts, soilMoistureTrend, observedCadenceSeconds, null);
+    }
 
     public ZoneOverviewResponse(String code, String name, GrowthStage growthStage, String variety,
             LocalDate plantingDate, ZoneMetricsResponse metrics, ZoneAlertCountsResponse alerts, List<TrendPoint> soilMoistureTrend) {
-        this(code, name, growthStage, variety, plantingDate, metrics, alerts, soilMoistureTrend, null);
+        this(code, name, growthStage, variety, plantingDate, metrics, alerts, soilMoistureTrend, null, null);
     }
 
     public ZoneOverviewResponse(
@@ -32,6 +39,6 @@ public record ZoneOverviewResponse(
             LocalDate plantingDate,
             ZoneMetricsResponse metrics,
             ZoneAlertCountsResponse alerts) {
-        this(code, name, growthStage, variety, plantingDate, metrics, alerts, null, null);
+        this(code, name, growthStage, variety, plantingDate, metrics, alerts, null, null, null);
     }
 }

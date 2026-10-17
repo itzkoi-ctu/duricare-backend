@@ -1,0 +1,12 @@
+{
+  "answer" : "Dưới đây là số liệu thô về thành phần đất của zone TEST-S1-LIVE (thời điểm đo gần nhất: 2026-10-17 09:05:04 UTC):\n\n*   **pH:** 9 (không đơn vị)\n    *   Thống kê 7 ngày: Min 9, Max 9, Mean 9 (4 điểm đo).\n*   **EC:** 124.2 µS/cm\n    *   Thống kê 7 ngày: Min 124.2, Max 124.2, Mean 124.2 (4 điểm đo).\n*   **N (Nitơ):** 155 mg/kg\n    *   Thống kê 7 ngày: Min 155, Max 155, Mean 155 (4 điểm đo).\n*   **P (Photpho):** 143 mg/kg\n    *   Thống kê 7 ngày: Min 143, Max 143, Mean 143 (4 điểm đo).\n*   **K (Kali):** 381 mg/kg\n    *   Thống kê 7 ngày: Min 381, Max 381, Mean 381 (4 điểm đo).",
+  "modelUsed" : "gemini/gemini-3.1-flash-lite",
+  "conversationId" : "38320a97-c41f-468f-91da-d8c93b1cc001",
+  "toolsUsed" : [ {
+    "name" : "getSoilProfile",
+    "arguments" : {
+      "zoneCode" : "TEST-S1-LIVE"
+    },
+    "outcome" : "OK"
+  } ]
+}
