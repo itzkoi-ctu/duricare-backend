@@ -1,0 +1,25 @@
+[ {
+  "id" : 21,
+  "sensorId" : 9,
+  "value" : 4.191,
+  "recordAt" : "2026-10-17T08:12:16.554Z",
+  "source" : "IOTLAB"
+}, {
+  "id" : 22,
+  "sensorId" : 9,
+  "value" : 4.191,
+  "recordAt" : "2026-10-17T08:30:05.095Z",
+  "source" : "IOTLAB"
+}, {
+  "id" : 23,
+  "sensorId" : 9,
+  "value" : 4.191,
+  "recordAt" : "2026-10-17T08:47:53.248Z",
+  "source" : "IOTLAB"
+}, {
+  "id" : 24,
+  "sensorId" : 9,
+  "value" : 4.191,
+  "recordAt" : "2026-10-17T09:05:04.133Z",
+  "source" : "IOTLAB"
+} ]

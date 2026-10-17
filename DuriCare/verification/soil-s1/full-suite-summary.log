@@ -1,0 +1,54 @@
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.35 s -- in ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.833 s -- in ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in ctu.project.DuriCare.agent.conversation.AgentMemoryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.815 s -- in ctu.project.DuriCare.agent.conversation.ConversationApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.114 s -- in ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.978 s -- in ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.292 s -- in ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.084 s -- in ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.736 s -- in ctu.project.DuriCare.agent.service.AgentChatServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in ctu.project.DuriCare.agent.service.AssessmentEvidenceServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s -- in ctu.project.DuriCare.agent.tool.AlertToolTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.175 s -- in ctu.project.DuriCare.agent.tool.CareHistoryToolTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s -- in ctu.project.DuriCare.agent.tool.SoilProfileToolTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.114 s -- in ctu.project.DuriCare.agent.tool.WeatherToolTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.109 s -- in ctu.project.DuriCare.agent.tool.ZoneProfileToolTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.374 s -- in ctu.project.DuriCare.auth.AdminSeedRunnerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in ctu.project.DuriCare.auth.AgentFarmScopingTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.307 s -- in ctu.project.DuriCare.auth.AuthEndpointsTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.495 s -- in ctu.project.DuriCare.auth.FarmAuthorizationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in ctu.project.DuriCare.auth.JwtServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.026 s -- in ctu.project.DuriCare.auth.RefreshTokenRotationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.470 s -- in ctu.project.DuriCare.auth.ScopedRepositoryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.471 s -- in ctu.project.DuriCare.auth.SecurityConfigTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in ctu.project.DuriCare.device.alert.AlertCleanupServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.336 s -- in ctu.project.DuriCare.device.alert.AlertControllerTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.348 s -- in ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in ctu.project.DuriCare.device.analytics.MoistureBacktestTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in ctu.project.DuriCare.device.analytics.MoistureTrendServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in ctu.project.DuriCare.device.controller.OverviewControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in ctu.project.DuriCare.device.iotlab.IotLabAlertServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.357 s -- in ctu.project.DuriCare.device.iotlab.IotLabClientTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 55.36 s -- in ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.451 s -- in ctu.project.DuriCare.device.iotlab.IotLabHealthServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.200 s -- in ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.355 s -- in ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.429 s -- in ctu.project.DuriCare.device.iotlab.IotLabPollerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.649 s -- in ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.621 s -- in ctu.project.DuriCare.device.iotlab.IotLabSecurityTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 s -- in ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in ctu.project.DuriCare.device.iotlab.ObservationResultParserTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.309 s -- in ctu.project.DuriCare.device.service.OverviewServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.225 s -- in ctu.project.DuriCare.device.service.ReadingDisplayMetadataTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.336 s -- in ctu.project.DuriCare.device.service.WeatherServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.920 s -- in ctu.project.DuriCare.DuriCareApplicationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in ctu.project.DuriCare.testing.TestDatabaseGuardTest
+[INFO] Tests run: 312, Failures: 0, Errors: 0, Skipped: 6
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:21 min
+[INFO] Finished at: 2026-10-17T16:15:04+07:00

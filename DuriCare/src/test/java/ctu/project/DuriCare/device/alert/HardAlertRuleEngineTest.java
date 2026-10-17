@@ -30,6 +30,38 @@ import java.util.Optional;
 import ctu.project.DuriCare.notification.NotificationSender;
 
 class HardAlertRuleEngineTest {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"SOIL_PH,9,15", "SOIL_EC,122.5,-1", "SOIL_N,155,-1",
+            "SOIL_P,143,-1", "SOIL_K,381,-1", "BATTERY_VOLTAGE,4.191,61"})
+    void chemistryHasNoAgronomicAlertAndSensorFaultIsDeduplicated(SensorType type, double valid, double invalid) {
+        var sensor = new Sensor(); sensor.setId(99L); sensor.setZone(zone); sensor.setType(type);
+        var reading = new SensorReading(); reading.setSensor(sensor); reading.setValue(valid); reading.setRecordAt(Instant.now());
+        engine.check(sensor, reading);
+        verify(alertRepository, never()).save(any());
+        verifyNoInteractions(treeRepository);
+        reading.setValue(invalid);
+        engine.check(sensor, reading);
+        var open = new Alert(); open.setType("SENSOR_FAULT");
+        when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, "SENSOR_FAULT"))
+                .thenReturn(List.of(open));
+        engine.check(sensor, reading);
+        verify(alertRepository, times(1)).save(argThat(a -> "SENSOR_FAULT".equals(a.getType())));
+        verify(notificationSender, times(1)).send(anyString());
+    }
+
+    @Test
+    void chemistryPlausibilityConfigurationOverridesDefaultsAndRejectsNonFiniteValues() {
+        org.springframework.test.util.ReflectionTestUtils.setField(thresholdPolicy, "phMax", 10.0);
+        org.springframework.test.util.ReflectionTestUtils.setField(thresholdPolicy, "ecMax", 200.0);
+        org.springframework.test.util.ReflectionTestUtils.setField(thresholdPolicy, "batteryMin", 2.0);
+        org.assertj.core.api.Assertions.assertThat(thresholdPolicy.isPlausible(SensorType.SOIL_PH, 11.0)).isFalse();
+        org.assertj.core.api.Assertions.assertThat(thresholdPolicy.isPlausible(SensorType.SOIL_EC, 201.0)).isFalse();
+        org.assertj.core.api.Assertions.assertThat(thresholdPolicy.isPlausible(SensorType.BATTERY_VOLTAGE, 1.0)).isFalse();
+        for (var type : SensorType.values()) {
+            org.assertj.core.api.Assertions.assertThat(thresholdPolicy.isPlausible(type, Double.POSITIVE_INFINITY)).isFalse();
+            org.assertj.core.api.Assertions.assertThat(thresholdPolicy.isPlausible(type, Double.NaN)).isFalse();
+        }
+    }
     private final TreeRepository treeRepository = mock(TreeRepository.class);
     private final AlertRepository alertRepository = mock(AlertRepository.class);
     private final NotificationSender notificationSender = mock(NotificationSender.class);

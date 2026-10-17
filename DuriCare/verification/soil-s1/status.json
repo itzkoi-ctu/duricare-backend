@@ -1,0 +1,486 @@
+{
+  "enabled" : true,
+  "running" : false,
+  "lastRun" : {
+    "startedAt" : "2026-10-17T09:11:18.448956Z",
+    "completedAt" : "2026-10-17T09:11:19.217916Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 24,
+      "inserted" : 24,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 6,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "96" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "97" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "99" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "100" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "101" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "102" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 166,
+      "dbCheckMs" : 82,
+      "dbInsertMs" : 217
+    },
+    "insertedPerStream" : {
+      "101" : 4,
+      "102" : 4,
+      "96" : 4,
+      "97" : 4,
+      "99" : 4,
+      "100" : 4
+    },
+    "trigger" : "MANUAL",
+    "durationMs" : 768
+  },
+  "mappings" : [ {
+    "id" : 1,
+    "streamId" : 96,
+    "stationId" : 23,
+    "zoneId" : 1,
+    "sensorType" : "SOIL_EC",
+    "expectedSensorId" : 8,
+    "expectedUnit" : "µS/cm",
+    "lastObservedUnit" : "µS/cm",
+    "enabled" : true,
+    "lastResultTime" : "2026-10-17T09:05:04.133Z",
+    "lastSuccessAt" : "2026-10-17T09:11:18.731248Z",
+    "lastError" : null,
+    "pendingFrom" : null,
+    "pendingTo" : null,
+    "pendingEnd" : null,
+    "lastErrorDetail" : null,
+    "consecutiveFailures" : 0,
+    "emptyRuns" : 0,
+    "stale" : false,
+    "state" : "READY",
+    "blockedSince" : null,
+    "restartFrom" : null,
+    "observedCadenceMillis" : 1068153
+  }, {
+    "id" : 2,
+    "streamId" : 97,
+    "stationId" : 23,
+    "zoneId" : 1,
+    "sensorType" : "SOIL_PH",
+    "expectedSensorId" : 9,
+    "expectedUnit" : "NONE",
+    "lastObservedUnit" : "",
+    "enabled" : true,
+    "lastResultTime" : "2026-10-17T09:05:04.133Z",
+    "lastSuccessAt" : "2026-10-17T09:11:18.821655Z",
+    "lastError" : null,
+    "pendingFrom" : null,
+    "pendingTo" : null,
+    "pendingEnd" : null,
+    "lastErrorDetail" : null,
+    "consecutiveFailures" : 0,
+    "emptyRuns" : 0,
+    "stale" : false,
+    "state" : "READY",
+    "blockedSince" : null,
+    "restartFrom" : null,
+    "observedCadenceMillis" : 1068153
+  }, {
+    "id" : 3,
+    "streamId" : 99,
+    "stationId" : 23,
+    "zoneId" : 1,
+    "sensorType" : "SOIL_N",
+    "expectedSensorId" : 11,
+    "expectedUnit" : "mg/kg",
+    "lastObservedUnit" : "mg/kg",
+    "enabled" : true,
+    "lastResultTime" : "2026-10-17T09:05:04.133Z",
+    "lastSuccessAt" : "2026-10-17T09:11:18.916950Z",
+    "lastError" : null,
+    "pendingFrom" : null,
+    "pendingTo" : null,
+    "pendingEnd" : null,
+    "lastErrorDetail" : null,
+    "consecutiveFailures" : 0,
+    "emptyRuns" : 0,
+    "stale" : false,
+    "state" : "READY",
+    "blockedSince" : null,
+    "restartFrom" : null,
+    "observedCadenceMillis" : 1068153
+  }, {
+    "id" : 4,
+    "streamId" : 100,
+    "stationId" : 23,
+    "zoneId" : 1,
+    "sensorType" : "SOIL_P",
+    "expectedSensorId" : 12,
+    "expectedUnit" : "mg/kg",
+    "lastObservedUnit" : "mg/kg",
+    "enabled" : true,
+    "lastResultTime" : "2026-10-17T09:05:04.133Z",
+    "lastSuccessAt" : "2026-10-17T09:11:19.009691Z",
+    "lastError" : null,
+    "pendingFrom" : null,
+    "pendingTo" : null,
+    "pendingEnd" : null,
+    "lastErrorDetail" : null,
+    "consecutiveFailures" : 0,
+    "emptyRuns" : 0,
+    "stale" : false,
+    "state" : "READY",
+    "blockedSince" : null,
+    "restartFrom" : null,
+    "observedCadenceMillis" : 1068153
+  }, {
+    "id" : 5,
+    "streamId" : 101,
+    "stationId" : 23,
+    "zoneId" : 1,
+    "sensorType" : "SOIL_K",
+    "expectedSensorId" : 13,
+    "expectedUnit" : "mg/kg",
+    "lastObservedUnit" : "mg/kg",
+    "enabled" : true,
+    "lastResultTime" : "2026-10-17T09:05:04.133Z",
+    "lastSuccessAt" : "2026-10-17T09:11:19.119464Z",
+    "lastError" : null,
+    "pendingFrom" : null,
+    "pendingTo" : null,
+    "pendingEnd" : null,
+    "lastErrorDetail" : null,
+    "consecutiveFailures" : 0,
+    "emptyRuns" : 0,
+    "stale" : false,
+    "state" : "READY",
+    "blockedSince" : null,
+    "restartFrom" : null,
+    "observedCadenceMillis" : 1068153
+  }, {
+    "id" : 6,
+    "streamId" : 102,
+    "stationId" : 23,
+    "zoneId" : 1,
+    "sensorType" : "BATTERY_VOLTAGE",
+    "expectedSensorId" : 14,
+    "expectedUnit" : "V",
+    "lastObservedUnit" : "V",
+    "enabled" : true,
+    "lastResultTime" : "2026-10-17T09:05:04.133Z",
+    "lastSuccessAt" : "2026-10-17T09:11:19.207054Z",
+    "lastError" : null,
+    "pendingFrom" : null,
+    "pendingTo" : null,
+    "pendingEnd" : null,
+    "lastErrorDetail" : null,
+    "consecutiveFailures" : 0,
+    "emptyRuns" : 0,
+    "stale" : false,
+    "state" : "READY",
+    "blockedSince" : null,
+    "restartFrom" : null,
+    "observedCadenceMillis" : 1068153
+  } ],
+  "serverTime" : "2026-10-17T09:11:19.865499100Z",
+  "recentRuns" : [ {
+    "startedAt" : "2026-10-17T09:11:18.448956Z",
+    "completedAt" : "2026-10-17T09:11:19.217916Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 24,
+      "inserted" : 24,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 6,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "96" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "97" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "99" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "100" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "101" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        },
+        "102" : {
+          "fetched" : 4,
+          "inserted" : 4,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 166,
+      "dbCheckMs" : 82,
+      "dbInsertMs" : 217
+    },
+    "insertedPerStream" : {
+      "101" : 4,
+      "102" : 4,
+      "96" : 4,
+      "97" : 4,
+      "99" : 4,
+      "100" : 4
+    },
+    "trigger" : "MANUAL",
+    "durationMs" : 768
+  }, {
+    "startedAt" : "2026-10-17T09:11:18.141593Z",
+    "completedAt" : "2026-10-17T09:11:18.156224Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 0,
+      "inserted" : 0,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 0,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "102" : {
+          "fetched" : 0,
+          "inserted" : 0,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 0,
+      "dbCheckMs" : 0,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "102" : 0
+    },
+    "trigger" : "RESET",
+    "durationMs" : 14
+  }, {
+    "startedAt" : "2026-10-17T09:11:18.085779Z",
+    "completedAt" : "2026-10-17T09:11:18.101259Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 0,
+      "inserted" : 0,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 0,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "101" : {
+          "fetched" : 0,
+          "inserted" : 0,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 0,
+      "dbCheckMs" : 0,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "101" : 0
+    },
+    "trigger" : "RESET",
+    "durationMs" : 15
+  }, {
+    "startedAt" : "2026-10-17T09:11:18.022454Z",
+    "completedAt" : "2026-10-17T09:11:18.043213Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 0,
+      "inserted" : 0,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 0,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "100" : {
+          "fetched" : 0,
+          "inserted" : 0,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 0,
+      "dbCheckMs" : 0,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "100" : 0
+    },
+    "trigger" : "RESET",
+    "durationMs" : 20
+  }, {
+    "startedAt" : "2026-10-17T09:11:17.960572Z",
+    "completedAt" : "2026-10-17T09:11:17.980131Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 0,
+      "inserted" : 0,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 0,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "99" : {
+          "fetched" : 0,
+          "inserted" : 0,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 0,
+      "dbCheckMs" : 0,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "99" : 0
+    },
+    "trigger" : "RESET",
+    "durationMs" : 19
+  }, {
+    "startedAt" : "2026-10-17T09:11:17.886602Z",
+    "completedAt" : "2026-10-17T09:11:17.905711Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 0,
+      "inserted" : 0,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 0,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "97" : {
+          "fetched" : 0,
+          "inserted" : 0,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 0,
+      "dbCheckMs" : 0,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "97" : 0
+    },
+    "trigger" : "RESET",
+    "durationMs" : 19
+  }, {
+    "startedAt" : "2026-10-17T09:11:17.790229Z",
+    "completedAt" : "2026-10-17T09:11:17.821804Z",
+    "outcome" : "COMPLETED",
+    "statistics" : {
+      "fetched" : 0,
+      "inserted" : 0,
+      "duplicates" : 0,
+      "skippedUnit" : 0,
+      "skippedNonNumeric" : 0,
+      "skippedMalformed" : 0,
+      "skippedUnmapped" : 0,
+      "pages" : 0,
+      "errors" : 0,
+      "skippedResponse" : 0,
+      "skipped" : 0,
+      "perStream" : {
+        "96" : {
+          "fetched" : 0,
+          "inserted" : 0,
+          "duplicates" : 0,
+          "skipped" : 0
+        }
+      },
+      "fetchMs" : 0,
+      "dbCheckMs" : 0,
+      "dbInsertMs" : 0
+    },
+    "insertedPerStream" : {
+      "96" : 0
+    },
+    "trigger" : "RESET",
+    "durationMs" : 31
+  } ]
+}

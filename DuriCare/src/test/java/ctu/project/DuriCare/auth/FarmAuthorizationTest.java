@@ -35,6 +35,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {"jwt.secret=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
         "cors.allowed-origins=http://localhost:5173", "auth.csrf-cookie-secure=false"})
 class FarmAuthorizationTest {
+    @Test
+    void readingsEndpointAcceptsEveryNewTypeAndKeepsAnonymousAndForeignFarmDenied() throws Exception {
+        for (var type : SensorType.values()) {
+            if (!type.isMappingCreated()) continue;
+            String ownPath = "/api/zones/OWN/sensors/" + type + "/readings";
+            mvc.perform(get(ownPath)).andExpect(status().isUnauthorized());
+            mvc.perform(get("/api/zones/OTHER/sensors/" + type + "/readings").header("Authorization", owner))
+                    .andExpect(status().isForbidden());
+            verify(readings, never()).getReadings("OTHER", type, null, null);
+            mvc.perform(get(ownPath).header("Authorization", owner)).andExpect(status().isOk());
+            verify(readings).getReadings("OWN", type, null, null);
+        }
+    }
     @Configuration
     @EnableWebSecurity
     @EnableWebMvc

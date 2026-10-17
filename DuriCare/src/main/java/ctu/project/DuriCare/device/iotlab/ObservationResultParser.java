@@ -46,7 +46,10 @@ public final class ObservationResultParser {
     }
 
     public static boolean matchesUnit(String actual, String expected) {
-        return normalizeUnit(actual).equals(normalizeUnit(expected));
+        String normalizedActual = normalizeUnit(actual);
+        String normalizedExpected = normalizeUnit(expected);
+        if (normalizedExpected.equals("none")) return normalizedActual.isEmpty();
+        return !normalizedActual.isEmpty() && normalizedActual.equals(normalizedExpected);
     }
 
     public static Instant timestamp(String value) {

@@ -32,6 +32,31 @@ public class ThresholdPolicy {
     @Value("${overview.plausible.soil.max:100.0}")
     private double soilPlausibleMax = 100.0;
 
+    @Value("${soil-chemistry.plausible.ph.min:0}")
+    private double phMin = 0;
+    @Value("${soil-chemistry.plausible.ph.max:14}")
+    private double phMax = 14;
+    @Value("${soil-chemistry.plausible.ec.min:0}")
+    private double ecMin = 0;
+    @Value("${soil-chemistry.plausible.ec.max:1.7976931348623157E308}")
+    private double ecMax = Double.MAX_VALUE;
+    @Value("${soil-chemistry.plausible.n.min:0}")
+    private double nMin = 0;
+    @Value("${soil-chemistry.plausible.n.max:1.7976931348623157E308}")
+    private double nMax = Double.MAX_VALUE;
+    @Value("${soil-chemistry.plausible.p.min:0}")
+    private double pMin = 0;
+    @Value("${soil-chemistry.plausible.p.max:1.7976931348623157E308}")
+    private double pMax = Double.MAX_VALUE;
+    @Value("${soil-chemistry.plausible.k.min:0}")
+    private double kMin = 0;
+    @Value("${soil-chemistry.plausible.k.max:1.7976931348623157E308}")
+    private double kMax = Double.MAX_VALUE;
+    @Value("${soil-chemistry.plausible.battery.min:0}")
+    private double batteryMin = 0;
+    @Value("${soil-chemistry.plausible.battery.max:60}")
+    private double batteryMax = 60;
+
     public record ThresholdRange(Double min, Double max) {
         public boolean isBelow(double value) {
             return min != null && value < min;
@@ -96,13 +121,19 @@ public class ThresholdPolicy {
     }
 
     public boolean isPlausible(SensorType type, Double value) {
-        if (value == null || Double.isNaN(value) || type == null) {
+        if (value == null || !Double.isFinite(value) || type == null) {
             return false;
         }
         return switch (type) {
             case TEMPERATURE -> value >= tempPlausibleMin && value <= tempPlausibleMax;
             case HUMIDITY -> value >= humPlausibleMin && value <= humPlausibleMax;
             case SOIL_MOISTURE -> value >= soilPlausibleMin && value <= soilPlausibleMax;
+            case SOIL_PH -> value >= phMin && value <= phMax;
+            case SOIL_EC -> value >= ecMin && value <= ecMax;
+            case SOIL_N -> value >= nMin && value <= nMax;
+            case SOIL_P -> value >= pMin && value <= pMax;
+            case SOIL_K -> value >= kMin && value <= kMax;
+            case BATTERY_VOLTAGE -> value >= batteryMin && value <= batteryMax;
         };
     }
 

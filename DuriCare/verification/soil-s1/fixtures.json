@@ -1,0 +1,9 @@
+{
+  "zoneId" : 1,
+  "source" : "Real IoT Lab; no synthetic readings",
+  "markedTest" : true,
+  "zoneCode" : "TEST-S1-LIVE",
+  "farmId" : 1,
+  "productionModified" : false,
+  "database" : "duricare_iotlab_test"
+}

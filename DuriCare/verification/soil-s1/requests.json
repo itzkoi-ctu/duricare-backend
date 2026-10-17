@@ -1,0 +1,101 @@
+[ {
+  "path" : "/api/admin/iotlab/mappings",
+  "status" : 200,
+  "method" : "PUT"
+}, {
+  "path" : "/api/admin/iotlab/mappings/1/reset-progress",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/mappings",
+  "status" : 200,
+  "method" : "PUT"
+}, {
+  "path" : "/api/admin/iotlab/mappings/2/reset-progress",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/mappings",
+  "status" : 200,
+  "method" : "PUT"
+}, {
+  "path" : "/api/admin/iotlab/mappings/3/reset-progress",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/mappings",
+  "status" : 200,
+  "method" : "PUT"
+}, {
+  "path" : "/api/admin/iotlab/mappings/4/reset-progress",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/mappings",
+  "status" : 200,
+  "method" : "PUT"
+}, {
+  "path" : "/api/admin/iotlab/mappings/5/reset-progress",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/mappings",
+  "status" : 200,
+  "method" : "PUT"
+}, {
+  "path" : "/api/admin/iotlab/mappings/6/reset-progress",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/mappings/validate",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/admin/iotlab/sync",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/zones/TEST-S1-LIVE/sensors/SOIL_EC/readings",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/zones/TEST-S1-LIVE/sensors/SOIL_PH/readings",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/zones/TEST-S1-LIVE/sensors/SOIL_N/readings",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/zones/TEST-S1-LIVE/sensors/SOIL_P/readings",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/zones/TEST-S1-LIVE/sensors/SOIL_K/readings",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/zones/TEST-S1-LIVE/sensors/BATTERY_VOLTAGE/readings",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/admin/iotlab/status",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/overview?farmId=1",
+  "status" : 200,
+  "method" : "GET"
+}, {
+  "path" : "/api/admin/iotlab/sync",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/agent/ask",
+  "status" : 200,
+  "method" : "POST"
+}, {
+  "path" : "/api/agent/conversations/38320a97-c41f-468f-91da-d8c93b1cc001",
+  "status" : 204,
+  "method" : "DELETE"
+} ]

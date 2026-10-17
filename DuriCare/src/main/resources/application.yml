@@ -60,6 +60,27 @@ agentic-alert:
   max-age-hours: ${AGENTIC_ALERT_MAX_AGE_HOURS:12}
   initial-delay-ms: ${AGENTIC_ALERT_INITIAL_DELAY_MS:0}
 
+soil-chemistry:
+  plausible:
+    ph:
+      min: ${SOIL_PH_PLAUSIBLE_MIN:0}
+      max: ${SOIL_PH_PLAUSIBLE_MAX:14}
+    ec:
+      min: ${SOIL_EC_PLAUSIBLE_MIN:0}
+      max: ${SOIL_EC_PLAUSIBLE_MAX:1.7976931348623157E308}
+    n:
+      min: ${SOIL_N_PLAUSIBLE_MIN:0}
+      max: ${SOIL_N_PLAUSIBLE_MAX:1.7976931348623157E308}
+    p:
+      min: ${SOIL_P_PLAUSIBLE_MIN:0}
+      max: ${SOIL_P_PLAUSIBLE_MAX:1.7976931348623157E308}
+    k:
+      min: ${SOIL_K_PLAUSIBLE_MIN:0}
+      max: ${SOIL_K_PLAUSIBLE_MAX:1.7976931348623157E308}
+    battery:
+      min: ${BATTERY_VOLTAGE_PLAUSIBLE_MIN:0}
+      max: ${BATTERY_VOLTAGE_PLAUSIBLE_MAX:60}
+
 alert:
   min-consecutive-readings: ${ALERT_MIN_CONSECUTIVE_READINGS:1}
 

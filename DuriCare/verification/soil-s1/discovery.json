@@ -1,0 +1,114 @@
+{
+  "station22" : [ {
+    "streamId" : 104,
+    "sensorId" : 1
+  }, {
+    "streamId" : 105,
+    "sensorId" : 4
+  }, {
+    "streamId" : 106,
+    "sensorId" : 3
+  }, {
+    "streamId" : 107,
+    "sensorId" : 25
+  }, {
+    "streamId" : 108,
+    "sensorId" : 24
+  }, {
+    "streamId" : 109,
+    "sensorId" : 20
+  }, {
+    "streamId" : 110,
+    "sensorId" : 23
+  }, {
+    "streamId" : 111,
+    "sensorId" : 22
+  }, {
+    "streamId" : 112,
+    "sensorId" : 14
+  } ],
+  "station23" : [ {
+    "streamId" : 95,
+    "sensorId" : 5
+  }, {
+    "streamId" : 96,
+    "sensorId" : 8
+  }, {
+    "streamId" : 97,
+    "sensorId" : 9
+  }, {
+    "streamId" : 99,
+    "sensorId" : 11
+  }, {
+    "streamId" : 100,
+    "sensorId" : 12
+  }, {
+    "streamId" : 101,
+    "sensorId" : 13
+  }, {
+    "streamId" : 102,
+    "sensorId" : 14
+  }, {
+    "streamId" : 103,
+    "sensorId" : 6
+  }, {
+    "streamId" : 202,
+    "sensorId" : 2
+  } ],
+  "from" : "2026-10-17T08:08:54.988Z",
+  "to" : "2026-10-17T09:08:54.988Z",
+  "stream96" : {
+    "sample" : [ {
+      "dataStreamId" : "96",
+      "id" : "6ad33a40e81c9b7d66d0483e",
+      "result" : "124.2 µS/cm",
+      "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+    } ],
+    "count" : 4
+  },
+  "stream97" : {
+    "sample" : [ {
+      "dataStreamId" : "97",
+      "id" : "6ad33a40e81c9b7d66d0483f",
+      "result" : "9",
+      "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+    } ],
+    "count" : 4
+  },
+  "stream99" : {
+    "sample" : [ {
+      "dataStreamId" : "99",
+      "id" : "6ad33a40e81c9b7d66d04840",
+      "result" : "155 mg/kg",
+      "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+    } ],
+    "count" : 4
+  },
+  "stream100" : {
+    "sample" : [ {
+      "dataStreamId" : "100",
+      "id" : "6ad33a40e81c9b7d66d04841",
+      "result" : "143 mg/kg",
+      "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+    } ],
+    "count" : 4
+  },
+  "stream101" : {
+    "sample" : [ {
+      "dataStreamId" : "101",
+      "id" : "6ad33a40e81c9b7d66d04842",
+      "result" : "381 mg/kg",
+      "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+    } ],
+    "count" : 4
+  },
+  "stream102" : {
+    "sample" : [ {
+      "dataStreamId" : "102",
+      "id" : "6ad33a40e81c9b7d66d04843",
+      "result" : "4.191 V",
+      "resultTime" : "2026-10-17T09:05:04.133Z[UTC]"
+    } ],
+    "count" : 4
+  }
+}

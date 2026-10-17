@@ -59,6 +59,7 @@ public class HardAlertRuleEngine {
             case SOIL_MOISTURE -> checkSoilMoisture(zone, sensor, reading, value);
             case TEMPERATURE -> checkTemperature(zone, sensor, reading, value);
             case HUMIDITY -> checkHumidity(zone, sensor, reading, value);
+            case SOIL_PH, SOIL_EC, SOIL_N, SOIL_P, SOIL_K, BATTERY_VOLTAGE -> { /* No agronomic targets in S1. */ }
         }
     }
 

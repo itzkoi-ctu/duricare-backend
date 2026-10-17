@@ -90,6 +90,7 @@ class DeepSeekConfigurationTest {
                 .withBean(CareHistoryTool.class, () -> mock(CareHistoryTool.class))
                 .withBean(AlertTool.class, () -> mock(AlertTool.class))
                 .withBean(MoistureTrendTool.class, () -> mock(MoistureTrendTool.class))
+                .withBean(SoilProfileTool.class, () -> mock(SoilProfileTool.class))
                 .withBean(ctu.project.DuriCare.agent.tool.ZoneProfileTool.class, () -> mock(ctu.project.DuriCare.agent.tool.ZoneProfileTool.class))
                 .withPropertyValues("spring.ai.model.chat=google-genai", "spring.ai.deepseek.api-key=test-key",
                         "spring.ai.deepseek.chat.options.model=deepseek-flash",

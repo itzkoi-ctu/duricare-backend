@@ -1,0 +1,84 @@
+{
+  "farmName" : "TEST-S1-LIVE",
+  "generatedAt" : "2026-10-17T09:16:45.233693300Z",
+  "totalUnresolvedAlerts" : 0,
+  "weather" : null,
+  "zones" : [ {
+    "code" : "TEST-S1-LIVE",
+    "name" : "TEST soil chemistry real IoT Lab feed",
+    "growthStage" : "KIEN_THIET_CO_BAN",
+    "plantingDate" : "2026-10-17",
+    "metrics" : {
+      "temperature" : {
+        "value" : null,
+        "unit" : "C",
+        "recordedAt" : null,
+        "status" : "NO_SIGNAL",
+        "targetMin" : 24.0,
+        "targetMax" : 30.0,
+        "source" : null
+      },
+      "humidity" : {
+        "value" : null,
+        "unit" : "%",
+        "recordedAt" : null,
+        "status" : "NO_SIGNAL",
+        "targetMin" : 75.0,
+        "targetMax" : 85.0,
+        "source" : null
+      },
+      "soilMoisture" : {
+        "value" : null,
+        "unit" : "%",
+        "recordedAt" : null,
+        "status" : "NO_SIGNAL",
+        "targetMin" : 65.0,
+        "targetMax" : 80.0,
+        "source" : null
+      }
+    },
+    "alerts" : {
+      "hard" : 0,
+      "agentic" : 0
+    },
+    "observedCadenceSeconds" : 1068.153,
+    "soilProfile" : {
+      "ph" : {
+        "value" : 9.0,
+        "unit" : null,
+        "recordedAt" : "2026-10-17T09:05:04.133Z",
+        "status" : "NO_TARGET",
+        "source" : "IOTLAB"
+      },
+      "ec" : {
+        "value" : 124.2,
+        "unit" : "µS/cm",
+        "recordedAt" : "2026-10-17T09:05:04.133Z",
+        "status" : "NO_TARGET",
+        "source" : "IOTLAB"
+      },
+      "n" : {
+        "value" : 155.0,
+        "unit" : "mg/kg",
+        "recordedAt" : "2026-10-17T09:05:04.133Z",
+        "status" : "NO_TARGET",
+        "source" : "IOTLAB"
+      },
+      "p" : {
+        "value" : 143.0,
+        "unit" : "mg/kg",
+        "recordedAt" : "2026-10-17T09:05:04.133Z",
+        "status" : "NO_TARGET",
+        "source" : "IOTLAB"
+      },
+      "k" : {
+        "value" : 381.0,
+        "unit" : "mg/kg",
+        "recordedAt" : "2026-10-17T09:05:04.133Z",
+        "status" : "NO_TARGET",
+        "source" : "IOTLAB"
+      }
+    }
+  } ],
+  "latestInsight" : null
+}

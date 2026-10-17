@@ -12,6 +12,22 @@ import static org.mockito.Mockito.*;
 import static ctu.project.DuriCare.device.iotlab.IotLabTestSupport.*;
 
 class IotLabIngestServiceTest {
+    @Test
+    void unitlessPhRequiresNoneAndMgKgMismatchIsSkippedByWriter() {
+        mapping.setExpectedUnit(null);
+        assertThat(service.ingest(mapping, List.of(row("TEST-bare", "9", NOW))).stats().skippedUnit).isEqualTo(1);
+        mapping.setExpectedUnit("pH");
+        assertThat(service.ingest(mapping, List.of(row("TEST-bare", "9", NOW))).stats().skippedUnit).isEqualTo(1);
+        mapping.setExpectedUnit("NONE");
+        assertThat(service.ingest(mapping, List.of(row("TEST-ph", "9", NOW))).stats().inserted).isEqualTo(1);
+        mapping.setExpectedUnit("mg/kg");
+        var result = service.ingest(mapping, List.of(row("TEST-n", "155 mg/kg", NOW), row("TEST-wrong", "155 g/kg", NOW)));
+        assertThat(result.stats().inserted).isEqualTo(1);
+        assertThat(result.stats().skippedUnit).isEqualTo(1);
+        verify(writer).insert(sensor, "TEST-ph", 9, NOW);
+        verify(writer).insert(sensor, "TEST-n", 155, NOW);
+        verify(writer, never()).insert(eq(sensor), eq("TEST-wrong"), anyDouble(), any());
+    }
     final SensorReadingRepository readings = mock(SensorReadingRepository.class);
     final SensorRepository sensors = mock(SensorRepository.class);
     final IotLabReadingWriter writer = mock(IotLabReadingWriter.class);

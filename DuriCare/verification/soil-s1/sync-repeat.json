@@ -1,0 +1,69 @@
+{
+  "startedAt" : "2026-10-17T09:11:20.035324300Z",
+  "completedAt" : "2026-10-17T09:11:20.341206100Z",
+  "outcome" : "COMPLETED",
+  "statistics" : {
+    "fetched" : 18,
+    "inserted" : 0,
+    "duplicates" : 18,
+    "skippedUnit" : 0,
+    "skippedNonNumeric" : 0,
+    "skippedMalformed" : 0,
+    "skippedUnmapped" : 0,
+    "pages" : 6,
+    "errors" : 0,
+    "skippedResponse" : 0,
+    "skipped" : 0,
+    "perStream" : {
+      "96" : {
+        "fetched" : 3,
+        "inserted" : 0,
+        "duplicates" : 3,
+        "skipped" : 0
+      },
+      "97" : {
+        "fetched" : 3,
+        "inserted" : 0,
+        "duplicates" : 3,
+        "skipped" : 0
+      },
+      "99" : {
+        "fetched" : 3,
+        "inserted" : 0,
+        "duplicates" : 3,
+        "skipped" : 0
+      },
+      "100" : {
+        "fetched" : 3,
+        "inserted" : 0,
+        "duplicates" : 3,
+        "skipped" : 0
+      },
+      "101" : {
+        "fetched" : 3,
+        "inserted" : 0,
+        "duplicates" : 3,
+        "skipped" : 0
+      },
+      "102" : {
+        "fetched" : 3,
+        "inserted" : 0,
+        "duplicates" : 3,
+        "skipped" : 0
+      }
+    },
+    "fetchMs" : 118,
+    "dbCheckMs" : 58,
+    "dbInsertMs" : 0
+  },
+  "insertedPerStream" : {
+    "101" : 0,
+    "102" : 0,
+    "96" : 0,
+    "97" : 0,
+    "99" : 0,
+    "100" : 0
+  },
+  "trigger" : "MANUAL",
+  "durationMs" : 305
+}

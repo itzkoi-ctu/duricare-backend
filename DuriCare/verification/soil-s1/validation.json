@@ -1,0 +1,37 @@
+[ {
+  "streamId" : 96,
+  "stationId" : 23,
+  "outcome" : "MATCH",
+  "expectedSensorId" : 8,
+  "actualSensorId" : 8
+}, {
+  "streamId" : 97,
+  "stationId" : 23,
+  "outcome" : "MATCH",
+  "expectedSensorId" : 9,
+  "actualSensorId" : 9
+}, {
+  "streamId" : 99,
+  "stationId" : 23,
+  "outcome" : "MATCH",
+  "expectedSensorId" : 11,
+  "actualSensorId" : 11
+}, {
+  "streamId" : 100,
+  "stationId" : 23,
+  "outcome" : "MATCH",
+  "expectedSensorId" : 12,
+  "actualSensorId" : 12
+}, {
+  "streamId" : 101,
+  "stationId" : 23,
+  "outcome" : "MATCH",
+  "expectedSensorId" : 13,
+  "actualSensorId" : 13
+}, {
+  "streamId" : 102,
+  "stationId" : 23,
+  "outcome" : "MATCH",
+  "expectedSensorId" : 14,
+  "actualSensorId" : 14
+} ]
