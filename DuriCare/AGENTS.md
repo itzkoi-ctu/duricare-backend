@@ -1,0 +1,29 @@
+# Maven backend instructions
+Read SKILL.md before every backend coding task. Preserve its content and conventions: current code first, exact dependency versions, DTO controllers, constructor injection, service/repository boundaries, scoped authorization, one authorized tool registry, Java-computed thresholds/analytics, grounding, deduplicated alerts, safe MQTT callback and evidence-based verification.
+
+Explicit human task constraints take priority. SKILL.md §8 live-runtime acceptance does not authorize external calls or DB writes during a documentation-only task. At publication base 4ac8e240565404bd6ed25078615e4539fef919e3, ADMIN/OWNER matches main. EXPERT/governance appears in the original workspace's separate branch/uncommitted snapshot, not this main base. Inspect the approved task revision; preserve any newer behaviour actually present there rather than inferring it from shared historical docs.
+
+## Shared documentation inputs
+
+The human developer or execution environment must explicitly supply DOCS_ROOT and DOCS_REVISION through task inputs or environment variables; neither has an inferred default. DOCS_ROOT is the shared documentation location. DOCS_REVISION must identify the human-approved immutable docs commit or, while unversioned, an approved local packet revision with a hash manifest. Resolve shared-document filenames below under DOCS_ROOT; repository-local instruction and skill paths remain repository-relative. Do not assume private duricare-docs is initialized, published, cloned or accessible.
+
+Before work that depends on shared documents, explicitly load the required files and verify the supplied revision against the checkout or approved packet/hash manifest. If either input is missing, ambiguous, inaccessible or cannot be verified, ask the human for the documentation root and approved revision and wait; do not guess paths/revisions or fetch a repository automatically. Report only the document paths actually loaded and the revision/hash checks actually completed; never claim access to unloaded or unverified documents. Both coding agents must use the same approved packet revision.
+
+Codex implements backend only. Antigravity implements frontend. Read DOCS_ROOT/BACKEND_GUIDE.md, API_CONTRACT.md, DATABASE.md, IOT_INGESTION.md, CURRENT_STATUS.md and WORKFLOW.md plus the approved task/contract revision. Worktree/relocated tasks must be given the approved packet location explicitly.
+
+Keep MQTT unchanged during setup. IoT Lab historical Phase 1A SAVE-ONLY and current Phase 1B-lite/S1 differ: row writer persists only, but shared queries can feed dashboards/AI and an opt-in hard-alert hook exists. Do not silently reinstate exclusions or enable processing. Preserve observation provenance, unique keys, precise time windows and recovery behavior.
+
+No feature/refactor/migration/configuration change during setup. Preserve any pre-existing uncommitted code/tests/SQL; do not assume knowledge/governance implementation exists on this checkout. No production operations, credentials exposure, dependency installation or real ingestion/alerts/LLM calls. Future task branches use the clean-workspace standing permission below; worktree provisioning needs authorization and commit/push require explicit approval after the full review report. Documentation-only setup authorizes no Git mutation unless the human explicitly approves the specific operation. Never run a full backend merely to verify docs: startup can connect MQTT, perform DDL and schedule provider calls.
+
+Future tests must inspect live flags and separate-test-DB guard. Report exact tests and skips, paths changed, contract compatibility and unknowns. See parent AGENTS.md.
+
+## Task branches and human review
+For each human-approved new feature, bug, fix or improvement: read the Issue/task and approved plan/docs; inspect Git status, staged work and worktree inventory; create a dedicated task branch only in a clean, safely isolated, task-owned workspace with a confirmed base. Standing authorization covers that task branch, never dirty-tree cleanup or ownership changes. Obtain authorization for any new worktree provisioning; do not assume a clean registered worktree is available to reuse.
+
+Implement assigned scope, run relevant authorized tests, provide the full diff/file/test/impact/limitations report, then STOP for human review. Do not stage, commit or push until the human explicitly approves the report/exact diff and authorizes commit/push. Earlier task/plan/branch approval is insufficient; material later edits require renewed approval.
+
+The human manually creates and merges the PR into main. Agents never create PRs (including drafts), merge, push directly to main or directly deploy. After a human merge, existing CI/CD may run under its current triggers; preserve GitHub Actions, Docker Compose and Oracle infrastructure.
+
+Preserve all pre-existing staged/uncommitted work and respect the human's protected-workspace exclusions. Branches and detached worktrees named in historical setup reports describe the original workspace; do not assume they exist in this checkout or are available to reuse. During documentation/publication preparation, edit only the explicitly approved docs/templates and STOP before staging, commit or push. For an approved implementation task, follow the clean isolated task-branch and human-review policy above. Never reset, clean, stash or discard unrelated work to manufacture a clean workspace.
+
+Read DOCS_ROOT/GITHUB_WORKFLOW.md and GITHUB_MCP.md. The six board statuses are Backlog, In Progress, In Review, Approved, Done, Blocked. Plan approval is separate from the post-report Approved status. MCP connection/settings/auth and remote Issue/Project changes require separate explicit authorization. PR creation and merge remain human-only.
