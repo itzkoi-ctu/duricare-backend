@@ -54,7 +54,7 @@ public class TreeController {
      * Update the growth stage OF THE ZONE (represented by this tree).
      */
     @PatchMapping("/{id}/growth-stage")
-    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
     public TreeResponse updateGrowthStage(
             @PathVariable Long id,
             @RequestBody UpdateGrowthStageRequest request) {

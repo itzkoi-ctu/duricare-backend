@@ -40,19 +40,26 @@ public class CurrentUserContext {
                 || authentication.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_" + identity.role()))) {
             throw new ForbiddenException();
         }
-        if (identity.role() == Role.OWNER && identity.farmId() == null) throw new ForbiddenException();
+        if ((identity.role() == Role.OWNER && (identity.farmId() == null || identity.farmId() <= 0))
+                || (identity.role() != Role.OWNER && identity.farmId() != null)) throw new ForbiddenException();
         return identity;
     }
 
-    public void assertFarmAccess(Long targetFarmId) {
+    public Identity requireOperationalUser() {
         Identity user = getCurrentUser();
+        if (user.role() != Role.ADMIN && user.role() != Role.OWNER) throw new ForbiddenException();
+        return user;
+    }
+
+    public void assertFarmAccess(Long targetFarmId) {
+        Identity user = requireOperationalUser();
         if (user.role() != Role.ADMIN && (targetFarmId == null || !targetFarmId.equals(user.farmId()))) {
             throw new ForbiddenException();
         }
     }
 
     public void assertZoneAccess(String zoneCode) {
-        getCurrentUser(); // Fail closed before even resolving a resource when context is missing.
+        requireOperationalUser(); // Deny EXPERT before resolving a resource.
         if (zoneCode == null || zoneCode.isBlank()) throw new ForbiddenException();
         Long farm = zones.findFarmIdByCode(zoneCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
@@ -60,7 +67,7 @@ public class CurrentUserContext {
     }
 
     public void assertZoneIdAccess(Long zoneId) {
-        getCurrentUser();
+        requireOperationalUser();
         if (zoneId == null) throw new ForbiddenException();
         String code = zones.findCodeById(zoneId).orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
         assertZoneAccess(code);
@@ -70,12 +77,12 @@ public class CurrentUserContext {
      * Null means global for ADMIN; OWNER always receives their own farm, never caller input.
      */
     public Long listFarmId() {
-        Identity user = getCurrentUser();
+        Identity user = requireOperationalUser();
         return user.role() == Role.ADMIN ? null : user.farmId();
     }
 
     public Long overviewFarmId(Long requestedFarmId) {
-        Identity user = getCurrentUser();
+        Identity user = requireOperationalUser();
         Long farmId = user.role() == Role.OWNER ? user.farmId() : requestedFarmId;
         if (farmId == null || farmId <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "farmId is required for ADMIN and must be positive");

@@ -32,6 +32,10 @@ class IotLabSecurityTest {
     @Import({SecurityConfig.class, JwtService.class, IotLabAdminController.class, AuthorizationExceptionHandler.class})
     static class Config {
         @Bean
+        UserRepository users() {
+            return mock(UserRepository.class);
+        }
+        @Bean
         IIotLabRunLogService runLog() { return mock(IIotLabRunLogService.class); }
         @Bean
         java.time.Clock iotLabClock() { return java.time.Clock.fixed(IotLabTestSupport.NOW, java.time.ZoneOffset.UTC); }
@@ -80,6 +84,7 @@ class IotLabSecurityTest {
         user.setEmail("TEST-" + role + "@example.invalid");
         user.setRole(role);
         user.setFarm(role == Role.OWNER ? ctu.project.DuriCare.device.entity.Farm.builder().id(1L).build() : null);
+        when(context.getBean(UserRepository.class).findByEmail(user.getEmail())).thenReturn(java.util.Optional.of(user));
         return "Bearer " + jwt.generateAccessToken(user);
     }
 

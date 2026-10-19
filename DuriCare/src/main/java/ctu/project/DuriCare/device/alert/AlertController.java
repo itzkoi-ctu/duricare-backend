@@ -19,7 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 @RequiredArgsConstructor
 @Tag(name = "Alerts", description = "Alert queries and resolution")
 public class AlertController {

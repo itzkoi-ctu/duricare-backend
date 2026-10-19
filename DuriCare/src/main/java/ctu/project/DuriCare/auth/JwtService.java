@@ -88,7 +88,7 @@ public class JwtService {
     }
 
     private static void validateScope(Role role, Long farmId) {
-        if ((role == Role.ADMIN && farmId != null) || (role == Role.OWNER && (farmId == null || farmId <= 0))) {
+        if (role == null || (role != Role.OWNER && farmId != null) || (role == Role.OWNER && (farmId == null || farmId <= 0))) {
             throw new IllegalArgumentException("Invalid user farm scope");
         }
     }

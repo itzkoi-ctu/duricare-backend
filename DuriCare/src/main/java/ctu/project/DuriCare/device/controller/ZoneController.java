@@ -19,7 +19,7 @@ import ctu.project.DuriCare.device.service.IZoneService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 @RequestMapping("/api/zones")
 @RequiredArgsConstructor
 public class ZoneController {

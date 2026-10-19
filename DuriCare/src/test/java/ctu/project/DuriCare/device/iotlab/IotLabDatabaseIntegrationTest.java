@@ -219,6 +219,12 @@ class IotLabDatabaseIntegrationTest {
     NotificationSender notifications;
     @MockitoBean
     AgentChatService llm;
+    @MockitoBean
+    io.qdrant.client.QdrantClient qdrant;
+    @MockitoBean
+    org.springframework.ai.vectorstore.VectorStore vectorStore;
+    @MockitoBean
+    ctu.project.DuriCare.device.service.WeatherService weather;
     @MockitoSpyBean
     HardAlertRuleEngine hard;
     @MockitoSpyBean
@@ -258,6 +264,10 @@ class IotLabDatabaseIntegrationTest {
         user.setEmail("test-" + role.name().toLowerCase(Locale.ROOT) + "@example.invalid");
         user.setRole(role);
         user.setFarm(role == Role.OWNER ? Farm.builder().id(farmId).build() : null);
+        var persisted = accounts.findByEmail(user.getEmail()).orElse(user);
+        persisted.setFarm(user.getFarm());
+        persisted.setPasswordHash("TEST-not-a-login-hash");
+        accounts.saveAndFlush(persisted);
         return jwt.generateAccessToken(user);
     }
 

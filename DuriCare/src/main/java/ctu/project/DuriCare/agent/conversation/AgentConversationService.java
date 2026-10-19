@@ -84,7 +84,7 @@ public class AgentConversationService implements IAgentConversationService {
     }
 
     private User user() {
-        var identity = currentUser.getCurrentUser();
+        var identity = currentUser.requireOperationalUser();
         return users.findByEmail(identity.email()).filter(User::isEnabled)
                 .orElseThrow(() -> new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException("Authentication required"));
     }

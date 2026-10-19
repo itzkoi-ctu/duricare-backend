@@ -58,6 +58,10 @@ class FarmAuthorizationTest {
             ctu.project.DuriCare.agent.controller.KnowledgeAdminController.class})
     static class Config {
         @Bean
+        UserRepository users() {
+            return mock(UserRepository.class);
+        }
+        @Bean
         ZoneRepository zones() {
             return mock(ZoneRepository.class);
         }
@@ -166,8 +170,13 @@ class FarmAuthorizationTest {
         reset(zones, trees, careLogs, alerts, readings, overview);
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         User user = JwtServiceTest.admin();
+        user.setEmail("owner@test.invalid");
         user.setRole(Role.OWNER);
         user.setFarm(Farm.builder().id(1L).build());
+        var accounts = context.getBean(UserRepository.class);
+        reset(accounts);
+        when(accounts.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(accounts.findByEmail("admin@test.invalid")).thenReturn(Optional.of(JwtServiceTest.admin()));
         owner = "Bearer " + jwt.generateAccessToken(user);
         admin = "Bearer " + jwt.generateAccessToken(JwtServiceTest.admin());
         when(zones.findFarmIdByCode("OWN")).thenReturn(Optional.of(1L));

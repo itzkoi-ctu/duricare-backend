@@ -20,7 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 @RequestMapping("/api/zones/{zoneCode}/sensors")
 @RequiredArgsConstructor
 @Tag(name = "Sensor readings", description = "Read-only sensor metadata and historical readings")

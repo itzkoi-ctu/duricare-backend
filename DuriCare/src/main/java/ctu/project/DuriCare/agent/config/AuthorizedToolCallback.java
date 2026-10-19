@@ -31,6 +31,12 @@ public class AuthorizedToolCallback implements ToolCallback {
 
     @Override
     public String call(String input) {
+        try {
+            users.requireOperationalUser();
+        } catch (ctu.project.DuriCare.auth.ForbiddenException |
+                 org.springframework.security.core.AuthenticationException denied) {
+            return CurrentUserContext.TOOL_REFUSAL;
+        }
         return delegate.call(input);
     }
 
@@ -56,10 +62,22 @@ public class AuthorizedToolCallback implements ToolCallback {
         Object identity = context == null ? null : context.getContext().get(CurrentUserContext.TOOL_CONTEXT_KEY);
         if (identity instanceof CurrentUserContext.Identity trusted) {
             try (var scope = users.withIdentity(trusted)) {
+                try {
+                    users.requireOperationalUser();
+                } catch (ctu.project.DuriCare.auth.ForbiddenException |
+                         org.springframework.security.core.AuthenticationException denied) {
+                    return CurrentUserContext.TOOL_REFUSAL;
+                }
                 return delegate.call(input, context);
             }
         }
         // No trusted context: scoped tools fail closed and return their safe refusal.
+        try {
+            users.requireOperationalUser();
+        } catch (ctu.project.DuriCare.auth.ForbiddenException |
+                 org.springframework.security.core.AuthenticationException denied) {
+            return CurrentUserContext.TOOL_REFUSAL;
+        }
         return delegate.call(input, context);
     }
 }
