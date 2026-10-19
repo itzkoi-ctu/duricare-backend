@@ -12,7 +12,7 @@ import java.util.Locale;
 
 @Entity
 @Table(name = "app_user", uniqueConstraints = @UniqueConstraint(name = "uk_app_user_email", columnNames = "email"))
-@Check(constraints = "(role = 'ADMIN' and farm_id is null) or (role = 'OWNER' and farm_id is not null)")
+@Check(name = "ck_app_user_role_farm", constraints = "(role in ('ADMIN', 'EXPERT') and farm_id is null) or (role = 'OWNER' and farm_id is not null)")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,8 +44,9 @@ public class User {
     void validateScope() {
         if (email == null || email.isBlank()) throw new IllegalStateException("User email is required");
         email = email.strip().toLowerCase(Locale.ROOT);
-        if (role == null || (role == Role.ADMIN && farm != null) || (role == Role.OWNER && farm == null)) {
-            throw new IllegalStateException("ADMIN must be global; OWNER must have a farm");
+        if (role == null || (role != Role.OWNER && farm != null)
+                || (role == Role.OWNER && (getFarmId() == null || getFarmId() <= 0))) {
+            throw new IllegalStateException("ADMIN/EXPERT must be global; OWNER must have a farm");
         }
     }
 }

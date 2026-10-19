@@ -29,6 +29,10 @@ class SecurityConfigTest {
     @EnableWebMvc
     @Import({SecurityConfig.class, JwtService.class, StubController.class})
     static class TestConfig {
+        @org.springframework.context.annotation.Bean
+        UserRepository users() {
+            return org.mockito.Mockito.mock(UserRepository.class);
+        }
     }
 
     @RestController
@@ -62,6 +66,9 @@ class SecurityConfigTest {
 
     @BeforeEach
     void setup() {
+        var users = context.getBean(UserRepository.class);
+        org.mockito.Mockito.reset(users);
+        org.mockito.Mockito.when(users.findByEmail("admin@test.invalid")).thenReturn(java.util.Optional.of(JwtServiceTest.admin()));
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 

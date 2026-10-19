@@ -11,7 +11,7 @@ public class MoistureAnalyticsController {
     private final IMoistureTrendService trends;
 
     @GetMapping("/api/zones/{zoneCode}/analytics/moisture-trend")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
     public MoistureTrendResult trend(@PathVariable String zoneCode, @RequestParam(required = false) Integer windowHours) {
         return trends.analyze(zoneCode, windowHours);
     }

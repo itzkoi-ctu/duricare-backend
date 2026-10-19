@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 @RequestMapping("/api/agent")
 @RequiredArgsConstructor
 @Slf4j

@@ -56,7 +56,7 @@ public class SecurityConfig {
 
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, UserRepository users,
                                             UrlBasedCorsConfigurationSource corsConfigurationSource,
                                             @Value("${auth.csrf-cookie-secure:true}") boolean secureCookie,
                                             @Value("${auth.cookie-same-site:#{null}}") String sameSite) throws Exception {
@@ -95,7 +95,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 // Created here so Boot cannot also register it as a standalone servlet filter.
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, users), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

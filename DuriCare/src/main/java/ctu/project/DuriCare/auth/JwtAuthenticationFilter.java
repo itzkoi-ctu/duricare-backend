@@ -18,8 +18,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    private final UserRepository users;
+
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository users) {
         this.jwtService = jwtService;
+        this.users = users;
     }
 
     @Override
@@ -29,11 +32,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)) {
             try {
                 Claims claims = jwtService.validateAccessToken(header.substring(7).strip());
-                var authentication = new UsernamePasswordAuthenticationToken(claims.getSubject(), null,
-                        List.of(new SimpleGrantedAuthority("ROLE_" + claims.get("role", String.class))));
+                User user = users.findByEmail(claims.getSubject()).filter(User::isEnabled)
+                        .orElseThrow(() -> new JwtException("Account unavailable"));
                 Number farmId = claims.get("farmId", Number.class);
-                authentication.setDetails(new CurrentUserContext.Identity(claims.getSubject(),
-                        Role.valueOf(claims.get("role", String.class)), farmId == null ? null : farmId.longValue(), false));
+                if (user.getRole() != Role.valueOf(claims.get("role", String.class))
+                        || !java.util.Objects.equals(user.getFarmId(), farmId == null ? null : farmId.longValue())) {
+                    throw new JwtException("Account scope changed");
+                }
+                var authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), null,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole())));
+                authentication.setDetails(new CurrentUserContext.Identity(user.getEmail(), user.getRole(), user.getFarmId(), false));
                 var context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(authentication);
                 SecurityContextHolder.setContext(context);
