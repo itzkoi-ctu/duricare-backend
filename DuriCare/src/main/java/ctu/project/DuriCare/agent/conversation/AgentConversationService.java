@@ -3,6 +3,7 @@ package ctu.project.DuriCare.agent.conversation;
 import ctu.project.DuriCare.agent.dto.*;
 import ctu.project.DuriCare.agent.service.AgentChatService;
 import ctu.project.DuriCare.auth.*;
+import ctu.project.DuriCare.config.ApiHistoryLimits;
 import ctu.project.DuriCare.device.exception.ResourceNotFoundException;
 import ctu.project.DuriCare.device.repository.ZoneRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
@@ -28,6 +31,7 @@ public class AgentConversationService implements IAgentConversationService {
     private final AgentMemory memory;
     private final AgentRateLimiter rateLimit;
     private final ObjectMapper json;
+    private final ApiHistoryLimits historyLimits;
 
     @Override
     @Transactional
@@ -110,14 +114,26 @@ public class AgentConversationService implements IAgentConversationService {
     @Override
     @Transactional(readOnly = true)
     public List<ConversationSummary> list() {
-        return conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(user().getId()).stream().map(this::summary).toList();
+        var history = conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(user().getId(),
+                PageRequest.of(0, historyLimits.getConversationMaxRecords() + 1));
+        if (history.size() > historyLimits.getConversationMaxRecords()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Conversation history exceeds " + historyLimits.getConversationMaxRecords() + " conversations.");
+        }
+        return history.stream().map(this::summary).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MessageResponse> messages(UUID id) {
         owned(id, user().getId(), false);
-        return messages.findByConversation_IdOrderByIdAsc(id).stream().map(this::message).toList();
+        var history = messages.findByConversation_IdOrderByIdAsc(id,
+                PageRequest.of(0, historyLimits.getMessageMaxRecords() + 1));
+        if (history.size() > historyLimits.getMessageMaxRecords()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Conversation history exceeds " + historyLimits.getMessageMaxRecords() + " messages.");
+        }
+        return history.stream().map(this::message).toList();
     }
 
     @Override

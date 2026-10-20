@@ -21,7 +21,8 @@ class AgentConversationServiceTest {
     final ZoneRepository zones = mock(ZoneRepository.class);
     final AgentChatService chat = mock(AgentChatService.class);
     final AgentConversationService service = new AgentConversationService(conversations, messages, users, identity, zones, chat,
-            new AgentMemory(6, 12000), new AgentRateLimiter(10), new ObjectMapper());
+            new AgentMemory(6, 12000), new AgentRateLimiter(10), new ObjectMapper(),
+            new ctu.project.DuriCare.config.ApiHistoryLimits(30, 20000, 100, 500));
 
     @BeforeEach
     void setup() {
@@ -73,9 +74,9 @@ class AgentConversationServiceTest {
         doThrow(new ForbiddenException()).when(identity).assertZoneAccess("other");
         assertThatThrownBy(() -> service.ask(new AgentAskRequest("q", null, "other"))).isInstanceOf(ForbiddenException.class);
         verifyNoInteractions(conversations, chat, messages);
-        when(conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(1L)).thenReturn(List.of());
+        when(conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(eq(1L), any())).thenReturn(List.of());
         assertThat(service.list()).isEmpty();
-        verify(conversations).findByUser_IdOrderByUpdatedAtDescIdDesc(1L);
+        verify(conversations).findByUser_IdOrderByUpdatedAtDescIdDesc(eq(1L), any());
     }
 
     @Test

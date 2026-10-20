@@ -13,6 +13,19 @@ import ctu.project.DuriCare.device.enums.SensorType;
 
 @Repository
 public interface SensorReadingRepository extends JpaRepository<SensorReading, Long> {
+    // API-only bounded queries. Fetching the to-one sensor keeps DTO mapping independent of OSIV.
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type order by r.recordAt asc, r.id asc")
+    List<SensorReading> findApiHistory(String zoneCode, SensorType type, org.springframework.data.domain.Pageable pageable);
+
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and r.recordAt>=:from order by r.recordAt asc, r.id asc")
+    List<SensorReading> findApiHistoryFrom(String zoneCode, SensorType type, Instant from, org.springframework.data.domain.Pageable pageable);
+
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and r.recordAt<=:to order by r.recordAt asc, r.id asc")
+    List<SensorReading> findApiHistoryTo(String zoneCode, SensorType type, Instant to, org.springframework.data.domain.Pageable pageable);
+
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and r.recordAt between :from and :to order by r.recordAt asc, r.id asc")
+    List<SensorReading> findApiHistoryBetween(String zoneCode, SensorType type, Instant from, Instant to, org.springframework.data.domain.Pageable pageable);
+
     @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type in :types and not exists (select 1 from SensorReading x where x.sensor.id=s.id and (x.recordAt>r.recordAt or (x.recordAt=r.recordAt and x.id>r.id)))")
     List<SensorReading> findLatestForZoneTypes(String zoneCode, List<SensorType> types);
 

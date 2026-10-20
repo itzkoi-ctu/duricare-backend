@@ -1,11 +1,16 @@
 package ctu.project.DuriCare.device.service;
 
 import java.time.Instant;
+import java.time.Duration;
 import java.util.List;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import ctu.project.DuriCare.config.ApiHistoryLimits;
 import ctu.project.DuriCare.device.dto.SensorReadingResponse;
 import ctu.project.DuriCare.device.dto.SensorResponse;
 import ctu.project.DuriCare.device.entity.Sensor;
@@ -25,6 +30,7 @@ public class SensorReadingQueryService {
     private final SensorRepository sensorRepository;
     private final SensorReadingRepository sensorReadingRepository;
     private final ZoneRepository zoneRepository;
+    private final ApiHistoryLimits historyLimits;
 
     @Transactional(readOnly = true)
     public List<SensorResponse> getSensors(String zoneCode) {
@@ -36,22 +42,33 @@ public class SensorReadingQueryService {
     public List<SensorReadingResponse> getReadings(
             String zoneCode, SensorType type, Instant from, Instant to) {
         ensureZoneExists(zoneCode);
+        if (from != null && to != null) {
+            if (from.isAfter(to)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "from must be before or equal to to.");
+            }
+            if (Duration.between(from, to).compareTo(Duration.ofDays(historyLimits.getSensorMaxDays())) > 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Sensor history range must not exceed " + historyLimits.getSensorMaxDays() + " days.");
+            }
+        }
+        var page = PageRequest.of(0, historyLimits.getSensorMaxRecords() + 1);
         List<SensorReading> readings;
         if (from != null && to != null) {
             readings = sensorReadingRepository
-                    .findBySensorZoneCodeAndSensorTypeAndRecordAtBetweenOrderByRecordAtAsc(
-                            zoneCode, type, from, to);
+                    .findApiHistoryBetween(zoneCode, type, from, to, page);
         } else if (from != null) {
             readings = sensorReadingRepository
-                    .findBySensorZoneCodeAndSensorTypeAndRecordAtGreaterThanEqualOrderByRecordAtAsc(
-                            zoneCode, type, from);
+                    .findApiHistoryFrom(zoneCode, type, from, page);
         } else if (to != null) {
             readings = sensorReadingRepository
-                    .findBySensorZoneCodeAndSensorTypeAndRecordAtLessThanEqualOrderByRecordAtAsc(
-                            zoneCode, type, to);
+                    .findApiHistoryTo(zoneCode, type, to, page);
         } else {
-            readings = sensorReadingRepository
-                    .findBySensorZoneCodeAndSensorTypeOrderByRecordAtAsc(zoneCode, type);
+            readings = sensorReadingRepository.findApiHistory(zoneCode, type, page);
+        }
+        if (readings.size() > historyLimits.getSensorMaxRecords()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Sensor history exceeds " + historyLimits.getSensorMaxRecords()
+                            + " readings; request a smaller time range.");
         }
         return readings.stream().map(this::toReadingResponse).toList();
     }

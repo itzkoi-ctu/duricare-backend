@@ -10,5 +10,7 @@ public interface AgentMessageRepository extends JpaRepository<AgentMessage, Long
 
     List<AgentMessage> findByConversation_IdOrderByIdAsc(UUID conversationId);
 
+    List<AgentMessage> findByConversation_IdOrderByIdAsc(UUID conversationId, Pageable pageable);
+
     void deleteByConversation_Id(UUID conversationId);
 }

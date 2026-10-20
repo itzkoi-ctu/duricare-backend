@@ -53,10 +53,11 @@ class ReadingDisplayMetadataTest {
         }
     }
     @Test void historyPointsAndLatestPreserveRawIotLabMqttAndNullSource() {
-        var service = new SensorReadingQueryService(sensors, readings, zones);
+        var service = new SensorReadingQueryService(sensors, readings, zones,
+                new ctu.project.DuriCare.config.ApiHistoryLimits(30, 20000, 100, 500));
         for (String source : new String[]{"IOTLAB", "MQTT", null}) {
             var row = row(source);
-            when(readings.findBySensorZoneCodeAndSensorTypeOrderByRecordAtAsc(zone.getCode(), SensorType.TEMPERATURE)).thenReturn(List.of(row));
+            when(readings.findApiHistory(eq(zone.getCode()), eq(SensorType.TEMPERATURE), any())).thenReturn(List.of(row));
             when(readings.findFirstBySensorZoneCodeAndSensorTypeOrderByRecordAtDesc(zone.getCode(), SensorType.TEMPERATURE)).thenReturn(Optional.of(row));
             assertThat(service.getReadings(zone.getCode(), SensorType.TEMPERATURE, null, null).get(0).source()).isEqualTo(source);
             assertThat(service.getLatest(zone.getCode(), SensorType.TEMPERATURE).source()).isEqualTo(source);
