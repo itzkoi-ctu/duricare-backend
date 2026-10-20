@@ -29,7 +29,9 @@ import static org.mockito.Mockito.*;
 /** Actual loopback HTTP with only the history MVC/security beans and synthetic repository mocks. */
 class HistoryHttpSmokeTest {
     @Test void realHttpPreservesArraysSecurityAndExplicitOverflowWithoutStartingApplicationJobs() throws Exception {
-        Path base = Files.createTempDirectory(Path.of("target", "be-002"), "tomcat-").toAbsolutePath();
+        Path artifactDir = Path.of("target", "be-002");
+        Files.createDirectories(artifactDir);
+        Path base = Files.createTempDirectory(artifactDir, "tomcat-").toAbsolutePath();
         var tomcat = new Tomcat(); tomcat.setBaseDir(base.toString()); tomcat.setPort(0);
         tomcat.getConnector().setProperty("address", "127.0.0.1");
         var servletContext = tomcat.addContext("", base.toString());
