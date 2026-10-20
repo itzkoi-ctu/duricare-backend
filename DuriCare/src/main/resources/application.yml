@@ -99,6 +99,13 @@ moisture-trend:
   max-reading-age-minutes: ${MOISTURE_TREND_MAX_READING_AGE_MINUTES:120}
   max-gap-minutes: ${MOISTURE_TREND_MAX_GAP_MINUTES:360}
 
+api:
+  history:
+    sensor-max-days: ${API_HISTORY_SENSOR_MAX_DAYS:30}
+    sensor-max-records: ${API_HISTORY_SENSOR_MAX_RECORDS:20000}
+    conversation-max-records: ${API_HISTORY_CONVERSATION_MAX_RECORDS:100}
+    message-max-records: ${API_HISTORY_MESSAGE_MAX_RECORDS:500}
+
 agent:
   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}
   rate-limit-per-minute: ${AGENT_RATE_LIMIT_PER_MINUTE:10}

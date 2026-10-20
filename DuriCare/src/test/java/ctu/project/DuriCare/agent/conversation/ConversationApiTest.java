@@ -72,6 +72,11 @@ class ConversationApiTest {
         }
 
         @Bean
+        ctu.project.DuriCare.config.ApiHistoryLimits historyLimits() {
+            return new ctu.project.DuriCare.config.ApiHistoryLimits(30, 20000, 100, 500);
+        }
+
+        @Bean
         ObjectMapper json() {
             return new ObjectMapper();
         }
