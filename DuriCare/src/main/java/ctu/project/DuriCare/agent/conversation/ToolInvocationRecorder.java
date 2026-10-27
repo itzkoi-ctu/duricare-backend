@@ -7,7 +7,7 @@ import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Per HTTP request, passed by trusted ToolContext. Never retain tool payloads.
+ * Per HTTP request, passed by trusted ToolContext. Retain only allowlisted invocation metadata and curated sensor acquisition evidence; never raw tool payloads.
  */
 @Slf4j
 public class ToolInvocationRecorder {
@@ -22,6 +22,13 @@ public class ToolInvocationRecorder {
     private static final List<String> KEYS = List.of("zoneCode", "query", "stage", "topic", "limit", "windowHours");
     private final String requestId;
     private final List<Invocation> calls = new ArrayList<>();
+    private final List<ctu.project.DuriCare.device.source.SourceReadingEvidence> acquisitions=new ArrayList<>();
+    private boolean acquisitionCaptureIncomplete;
+    public synchronized String acquisitionEvidenceJson(){
+        return JSON.writeValueAsString(Map.of("schemaVersion",1,"selectionSemantics","SHARED_V1",
+            "evidenceScope","LATEST_SENSOR_TOOLS_ONLY","captureIncomplete",acquisitionCaptureIncomplete,
+            "readings",List.copyOf(acquisitions)));
+    }
 
     public ToolInvocationRecorder(String requestId) {
         this.requestId = requestId;
@@ -32,7 +39,24 @@ public class ToolInvocationRecorder {
     }
 
     public void record(String name, String input, String output) {
-        record(name, input, outcome(name, output));
+        Outcome status=outcome(name,output);
+        record(name, input, status);
+        if(name.equals("getSensorData") && status==Outcome.OK) captureAcquisition(input,output);
+    }
+
+    private synchronized void captureAcquisition(String input,String output){
+        try {
+            var expected=JSON.readTree(input).path("zoneCode").asText();
+            var result=JSON.readTree(output);
+            if(!expected.equals(result.path("zoneCode").asText())){acquisitionCaptureIncomplete=true;return;}
+            for(String key:List.of("temperatureEvidence","humidityEvidence","soilMoistureEvidence")){
+                var node=result.get(key);
+                if(node==null || node.isNull())continue;
+                if(!expected.equals(node.path("zoneCode").asText()) || !node.hasNonNull("readingId")) {acquisitionCaptureIncomplete=true;continue;}
+                if(acquisitions.size()>=256){acquisitionCaptureIncomplete=true;continue;}
+                acquisitions.add(JSON.treeToValue(node,ctu.project.DuriCare.device.source.SourceReadingEvidence.class));
+            }
+        }catch(RuntimeException invalid){acquisitionCaptureIncomplete=true;}
     }
 
     public synchronized void record(String name, String input, Outcome outcome) {

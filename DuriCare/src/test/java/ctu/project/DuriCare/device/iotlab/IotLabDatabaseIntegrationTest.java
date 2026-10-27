@@ -43,10 +43,13 @@ import static ctu.project.DuriCare.device.iotlab.IotLabTestSupport.*;
         "knowledge.ingest-on-startup=false", "spring.ai.vectorstore.qdrant.initialize-schema=false",
         "spring.security.user.password=TEST-unused-password",
         "admin.seed-enabled=false", "jwt.allow-ephemeral-key=true", "spring.profiles.active=local",
-        "iotlab.enabled=true", "iotlab.poll-interval-ms=86400000", "iotlab.evaluate-alerts=true"})
+        "iotlab.enabled=true", "iotlab.poll-interval-ms=86400000", "iotlab.evaluate-alerts=true",
+        "spring.jpa.hibernate.ddl-auto=update"})
 @ctu.project.DuriCare.testing.IsolatedDatabaseTest
 @org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class IotLabDatabaseIntegrationTest {
+    // Explicit historical schema fixture only, guarded by IsolatedDatabaseTest.
+    @MockitoBean ctu.project.DuriCare.device.source.SourceSchemaGenerationSafety fixtureSchemaGeneration;
     @Test
     void extendedMappingCreatesSensorsOnceAndExportsChemistryWithRealScopedQueriesAndUpgradedChecks() throws Exception {
         progress.deleteAll(); mappings.deleteAll();

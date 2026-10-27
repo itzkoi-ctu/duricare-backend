@@ -6,18 +6,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import ctu.project.DuriCare.device.entity.Sensor;
 import ctu.project.DuriCare.device.repository.*;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class IotLabIngestService implements IIotLabIngestService {
     private final SensorReadingRepository readings;
     private final SensorRepository sensors;
     private final IotLabReadingWriter writer;
+    private final IotLabAcquisitionBridge acquisition;
+    public IotLabIngestService(SensorReadingRepository readings,SensorRepository sensors,IotLabReadingWriter writer){this(readings,sensors,writer,null);}
+    @org.springframework.beans.factory.annotation.Autowired
+    public IotLabIngestService(SensorReadingRepository readings,SensorRepository sensors,IotLabReadingWriter writer,IotLabAcquisitionBridge acquisition){this.readings=readings;this.sensors=sensors;this.writer=writer;this.acquisition=acquisition;}
     private final Set<Long> warnedUnits = ConcurrentHashMap.newKeySet();
 
     public record Result(IotLabStats stats, Instant maxResultTime, String newestSavedExternalId) {
@@ -78,7 +80,10 @@ public class IotLabIngestService implements IIotLabIngestService {
         accepted.sort(Comparator.comparing(Candidate::time).thenComparing(c -> c.row().id()));
         for (var candidate : accepted) {
             try {
-                if (exists(candidate.row().id(), stats)) stats.duplicates++;
+                if (acquisition != null && acquisition.active(mapping)) {
+                    var saved=acquisition.write(mapping,sensor,candidate.row().id(),candidate.value(),candidate.time(),ObservationResultParser.parse(candidate.row().result()).unit());
+                    if(saved.inserted())stats.inserted++;else stats.duplicates++;
+                } else if (exists(candidate.row().id(), stats)) stats.duplicates++;
                 else {
                     try {
                         long insertStarted = System.nanoTime();

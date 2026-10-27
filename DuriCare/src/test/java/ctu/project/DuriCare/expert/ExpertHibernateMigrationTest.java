@@ -25,6 +25,8 @@ import static org.assertj.core.api.Assertions.*;
 @IsolatedDatabaseTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ExpertHibernateMigrationTest {
+    // This test deliberately constructs a bare Hibernate fixture, never a deployable configuration.
+    @MockitoBean ctu.project.DuriCare.device.source.SourceSchemaGenerationSafety fixtureSchemaGeneration;
     static final String SCHEMA="test_be001_hibernate_"+UUID.randomUUID().toString().replace("-","");
     @DynamicPropertySource
     static void schema(DynamicPropertyRegistry registry) throws Exception {

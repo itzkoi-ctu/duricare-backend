@@ -13,6 +13,24 @@ import ctu.project.DuriCare.device.enums.SensorType;
 
 @Repository
 public interface SensorReadingRepository extends JpaRepository<SensorReading, Long> {
+    default List<SensorReading> findSourceHistory(String zoneCode,SensorType type,Long streamId,Instant from,Instant to,org.springframework.data.domain.Pageable page) {
+        if(from!=null && to!=null)return findSourceHistoryBetween(zoneCode,type,streamId,from,to,page);
+        if(from!=null)return findSourceHistoryFrom(zoneCode,type,streamId,from,page);
+        if(to!=null)return findSourceHistoryTo(zoneCode,type,streamId,to,page);
+        return findSourceHistoryAll(zoneCode,type,streamId,page);
+    }
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and (:streamId is null or r.sourceStreamId=:streamId) order by r.recordAt asc,r.id asc")
+    List<SensorReading> findSourceHistoryAll(String zoneCode,SensorType type,Long streamId,org.springframework.data.domain.Pageable page);
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and (:streamId is null or r.sourceStreamId=:streamId) and r.recordAt>=:from order by r.recordAt asc,r.id asc")
+    List<SensorReading> findSourceHistoryFrom(String zoneCode,SensorType type,Long streamId,Instant from,org.springframework.data.domain.Pageable page);
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and (:streamId is null or r.sourceStreamId=:streamId) and r.recordAt<=:to order by r.recordAt asc,r.id asc")
+    List<SensorReading> findSourceHistoryTo(String zoneCode,SensorType type,Long streamId,Instant to,org.springframework.data.domain.Pageable page);
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and (:streamId is null or r.sourceStreamId=:streamId) and r.recordAt between :from and :to order by r.recordAt asc,r.id asc")
+    List<SensorReading> findSourceHistoryBetween(String zoneCode,SensorType type,Long streamId,Instant from,Instant to,org.springframework.data.domain.Pageable page);
+    @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type and (:streamId is null or r.sourceStreamId=:streamId) order by r.recordAt desc,r.id desc")
+    List<SensorReading> findSourceLatest(String zoneCode,SensorType type,Long streamId,org.springframework.data.domain.Pageable page);
+    @Query("select r from SensorReading r join fetch r.sensor s where r.id=:id and s.zone.code=:zoneCode")
+    Optional<SensorReading> findEvidenceReading(Long id,String zoneCode);
     // API-only bounded queries. Fetching the to-one sensor keeps DTO mapping independent of OSIV.
     @Query("select r from SensorReading r join fetch r.sensor s where s.zone.code=:zoneCode and s.type=:type order by r.recordAt asc, r.id asc")
     List<SensorReading> findApiHistory(String zoneCode, SensorType type, org.springframework.data.domain.Pageable pageable);

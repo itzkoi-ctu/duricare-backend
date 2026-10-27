@@ -84,6 +84,7 @@ public class IotLabMappingService implements IIotLabMappingService {
                 var mapping = request.id() == null ? new IotLabStreamMapping() : mappings.findById(request.id())
                         .orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
                 if (mapping.getZone() != null) users.assertZoneIdAccess(mapping.getZone().getId());
+                if (mapping.getSourceStreamId()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"SOURCE_USE_VERSIONED_ASSIGNMENT_API");
                 if (mappings.existsByStreamIdAndIdNot(request.streamId(), request.id() == null ? -1L : request.id()))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Duplicate stream ID");
                 var zone = zones.findById(request.zoneId()).orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
@@ -148,6 +149,7 @@ public class IotLabMappingService implements IIotLabMappingService {
             new TransactionTemplate(transactions).executeWithoutResult(status -> {
                 var mapping = mappings.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
                 users.assertZoneIdAccess(mapping.getZone().getId());
+                if (mapping.getSourceStreamId()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"SOURCE_USE_VERSIONED_ASSIGNMENT_API");
                 progress.deleteById(id);
                 mappings.delete(mapping);
                 mappings.flush();
@@ -214,7 +216,8 @@ public class IotLabMappingService implements IIotLabMappingService {
                     .map(IotLabClient.StationStream::sensorId).findFirst().orElse(null);
             String outcome = errors.get(station);
             if (outcome == null)
-                outcome = actual == null ? "STREAM_NOT_FOUND" : actual.equals(mapping.expectedSensorId()) ? "MATCH" : "SENSOR_MISMATCH";
+                outcome = actual == null ? "STREAM_NOT_FOUND" : mapping.expectedSensorId()==null
+                        ? "EXPECTED_SENSOR_UNSPECIFIED" : actual.equals(mapping.expectedSensorId()) ? "MATCH" : "SENSOR_MISMATCH";
             results.add(new Validation(mapping.streamId(), station, outcome, mapping.expectedSensorId(), actual));
         }
         return List.copyOf(results);

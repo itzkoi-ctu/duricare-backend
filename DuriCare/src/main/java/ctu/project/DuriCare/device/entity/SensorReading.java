@@ -30,4 +30,17 @@ public class SensorReading {
 
     @Column(name = "external_id")
     private String externalId;
+    @Column(nullable = false, columnDefinition = "smallint default 0")
+    private short identityVersion;
+    private Long sourceStreamId;
+    private Long sourceAssignmentId;
+    private Instant receivedAt;
+    private Instant acceptedAt;
+    private java.util.UUID receiptId;
+    @Column(length = 24) private String timeBasis;
+    @Column(length = 24) private String identityAssurance;
+    @Column(length = 128) private String signatureKeyId;
+    @Column(length = 64) private String observedUnit;
+    @Column(length = 512) private String identityEvidenceRef;
+
 }

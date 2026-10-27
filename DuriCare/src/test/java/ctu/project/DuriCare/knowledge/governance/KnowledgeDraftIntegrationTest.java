@@ -40,6 +40,8 @@ import static org.mockito.Mockito.*;
 @ctu.project.DuriCare.testing.IsolatedDatabaseTest
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class KnowledgeDraftIntegrationTest {
+    // Explicit historical schema fixture only; guarded disposable datasource.
+    @MockitoBean ctu.project.DuriCare.device.source.SourceSchemaGenerationSafety fixtureSchemaGeneration;
     static final String SCHEMA="test_knowledge_"+UUID.randomUUID().toString().replace("-","");
     static final JsonMapper JSON=JsonMapper.builder().build();
     static final List<Map<String,Object>> EVIDENCE=Collections.synchronizedList(new ArrayList<>());
@@ -57,6 +59,7 @@ class KnowledgeDraftIntegrationTest {
             s.execute(sql("knowledge-phase1b1.sql"));
         }
         registry.add("spring.jpa.properties.hibernate.default_schema",()->SCHEMA);
+        registry.add("spring.jpa.hibernate.ddl-auto",()->"update");
     }
     @org.springframework.beans.factory.annotation.Value("${local.server.port}") int port;
     @Autowired UserRepository users;

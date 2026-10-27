@@ -17,6 +17,8 @@ public class IotLabStreamMapping {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private Long providerId;
+    private Long sourceStreamId;
     @Column(nullable = false, unique = true)
     private Long streamId;
     @Column(nullable = false)
@@ -27,7 +29,7 @@ public class IotLabStreamMapping {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private SensorType sensorType;
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Long expectedSensorId;
     private String expectedUnit;
     // Diagnostic only; does not confirm calibration or perform unit conversion.
