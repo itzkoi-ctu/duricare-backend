@@ -113,7 +113,7 @@ class MqttMessageListenerTest {
         listener.messageArrived("durian/ZONE-MQTT-01/sensors", message("{\"zone\":\"" + secret));
         listener.messageArrived("durian/ZONE-MQTT-01/sensors", null);
         var service = mock(ISensorIngestService.class);
-        doThrow(new IllegalStateException(secret)).when(service).process(any());
+        doThrow(new IllegalStateException(secret)).when(service).process(any(),anyString());
         new MqttMessageListener(service, new MqttRoutingValidator("durian/+/sensors"))
                 .messageArrived("durian/ZONE-MQTT-01/sensors", body("ZONE-MQTT-01", 30));
         listener.connectionLost(new IllegalStateException(secret)); listener.connectionLost(null);

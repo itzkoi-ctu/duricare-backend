@@ -45,7 +45,7 @@ public class MqttMessageListener implements MqttCallback {
                 log.warn("MQTT message rejected reason={}", rejection);
                 return;
             }
-            sensorIngestService.process(payload);
+            sensorIngestService.process(payload,topic);
         } catch (Exception failure) {
             // Parser/service exception messages can contain untrusted payloads or sensitive details.
             log.error("MQTT message processing failed (details redacted)");

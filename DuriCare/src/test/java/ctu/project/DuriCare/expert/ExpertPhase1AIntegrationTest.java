@@ -44,6 +44,8 @@ import static org.mockito.Mockito.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ExpertPhase1AIntegrationTest {
+    // Explicit historical schema fixture only; no application/runtime bypass flag.
+    @MockitoBean ctu.project.DuriCare.device.source.SourceSchemaGenerationSafety fixtureSchemaGeneration;
     static final String SCHEMA = "test_expert_" + UUID.randomUUID().toString().replace("-", "");
     static final JsonMapper JSON = JsonMapper.builder().build();
     static final List<Map<String, Object>> EVIDENCE = new ArrayList<>();
@@ -64,6 +66,7 @@ class ExpertPhase1AIntegrationTest {
             s.execute(upgrade()); // Explicit upgrade must be repeatable.
         }
         registry.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "update");
     }
 
     @Autowired

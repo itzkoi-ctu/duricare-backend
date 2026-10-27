@@ -63,9 +63,9 @@ public class AgentConversationService implements IAgentConversationService {
         var result = chat.ask(request.question(), history, zoneHint(zone), recorder);
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         Instant completed = Instant.now();
-        saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, now);
+        saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, now,null);
         saveMessage(conversation, AgentMessage.Role.ASSISTANT, result.value(), result.modelUsed(),
-                json.writeValueAsString(recorder.snapshot()), elapsed, completed);
+                json.writeValueAsString(recorder.snapshot()), elapsed, completed,recorder.acquisitionEvidenceJson());
         conversation.setUpdatedAt(completed);
         log.info("Agent conversation completed requestId={} conversationId={} modelUsed={} toolsUsed={} latencyMs={}",
                 requestId, conversation.getId(), result.modelUsed(), json.writeValueAsString(recorder.snapshot()), elapsed);
@@ -99,13 +99,14 @@ public class AgentConversationService implements IAgentConversationService {
     }
 
     private void saveMessage(AgentConversation conversation, AgentMessage.Role role, String content,
-                             String model, String tools, Long latency, Instant timestamp) {
+                             String model, String tools, Long latency, Instant timestamp,String acquisitionEvidence) {
         var message = new AgentMessage();
         message.setConversation(conversation);
         message.setRole(role);
         message.setContent(content);
         message.setModelUsed(model);
         message.setToolsUsed(tools);
+        message.setAcquisitionEvidence(acquisitionEvidence);
         message.setLatencyMs(latency);
         message.setCreatedAt(timestamp);
         messages.save(message);

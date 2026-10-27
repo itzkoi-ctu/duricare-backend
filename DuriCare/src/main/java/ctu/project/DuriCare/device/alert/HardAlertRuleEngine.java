@@ -49,7 +49,7 @@ public class HardAlertRuleEngine {
             if (!consecutive(sensor, reading, r -> !thresholdPolicy.isPlausible(sensor.getType(), r.getValue()))) return;
             raiseAlertIfNotPresent(zone, "SENSOR_FAULT", "WARNING",
                     "Cảm biến " + (sensor.getType() != null ? sensor.getType() : "UNKNOWN")
-                            + " ghi nhận giá trị không hợp lệ: " + value);
+                            + " ghi nhận giá trị không hợp lệ: " + value, reading, sensor);
             return;
         }
 
@@ -79,13 +79,13 @@ public class HardAlertRuleEngine {
             if (!consecutive(sensor, reading, r -> plausible(sensor, r) && r.getValue() < rule.minPercent())) return;
             raiseAlertIfNotPresent(zone, "SOIL_TOO_DRY", "WARNING",
                     "Độ ẩm đất " + value + " % dưới ngưỡng " + rule.minPercent()
-                            + "% (giai đoạn " + stage + ") - cần tưới");
+                            + "% (giai đoạn " + stage + ") - cần tưới", reading, sensor);
         } else if (value > rule.maxPercent()) {
             resolveOpenHardAlerts(zone, "SOIL_TOO_DRY");
             if (!consecutive(sensor, reading, r -> plausible(sensor, r) && r.getValue() > rule.maxPercent())) return;
             raiseAlertIfNotPresent(zone, "SOIL_TOO_WET", "WARNING",
                     "Độ ẩm đất " + value + " % vượt ngưỡng " + rule.maxPercent()
-                            + "% (giai đoạn " + stage + ") - kiểm tra hệ thống thoát nước");
+                            + "% (giai đoạn " + stage + ") - kiểm tra hệ thống thoát nước", reading, sensor);
         } else {
             resolveOpenHardAlerts(zone, "SOIL_TOO_DRY");
             resolveOpenHardAlerts(zone, "SOIL_TOO_WET");
@@ -99,7 +99,7 @@ public class HardAlertRuleEngine {
         if (value < min || value > max) {
             if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max))) return;
             raiseAlertIfNotPresent(zone, type, "INFO",
-                    "Nhiệt độ " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+                    "Nhiệt độ " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]", reading, sensor);
         } else {
             resolveOpenHardAlerts(zone, type);
         }
@@ -112,7 +112,7 @@ public class HardAlertRuleEngine {
         if (value < min || value > max) {
             if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max))) return;
             raiseAlertIfNotPresent(zone, type, "INFO",
-                    "Độ ẩm không khí " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]");
+                    "Độ ẩm không khí " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]", reading, sensor);
         } else {
             resolveOpenHardAlerts(zone, type);
         }
@@ -132,7 +132,7 @@ public class HardAlertRuleEngine {
         return recent.size() == required && recent.stream().allMatch(outOfRange);
     }
 
-    private void raiseAlertIfNotPresent(Zone zone, String type, String severity, String message) {
+    private void raiseAlertIfNotPresent(Zone zone, String type, String severity, String message, SensorReading reading, Sensor sensor) {
         // check() holds the zone lock until this transaction commits.
         List<Alert> existing = alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(
                 zone.getId(), AlertSource.HARD, type);
@@ -147,6 +147,7 @@ public class HardAlertRuleEngine {
         alert.setMessage(message);
         alert.setCreatedAt(Instant.now());
         alert.setResolved(false);
+        alert.setAcquisitionEvidence(ctu.project.DuriCare.device.source.SourceEvidenceJson.reading(reading,sensor));
         alertRepository.save(alert);
         notificationSender.send("[" + zone.getCode() + "] " + message);
     }

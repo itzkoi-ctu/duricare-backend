@@ -180,10 +180,11 @@ spring:
       maximum-pool-size: 10
       data-source-properties:
         prepareThreshold: 0
-  # Cấu hình Hibernate (Tự động cập nhật bảng từ Entity)
+  # Explicit SQL owns schema changes. An unexpanded schema must fail validation,
+  # even when source identity is disabled; startup must never migrate it.
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false # Hiển thị câu lệnh SQL ở console để dễ debug lúc dev
     properties:
       hibernate:
@@ -191,6 +192,9 @@ spring:
         default_schema: ${DB_SCHEMA:public}
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+  sql:
+    init:
+      mode: never
 
 # ==========================================
 # MODULE 1: DEVICE (Xử lý IoT)

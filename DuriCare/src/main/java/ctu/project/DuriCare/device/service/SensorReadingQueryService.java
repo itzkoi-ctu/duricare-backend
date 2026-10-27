@@ -73,7 +73,8 @@ public class SensorReadingQueryService {
         return readings.stream().map(this::toReadingResponse).toList();
     }
 
-    @Transactional(readOnly = true)
+    // Missing metrics are normal for the AI snapshot's enclosing read transaction.
+    @Transactional(readOnly = true, noRollbackFor = ResourceNotFoundException.class)
     public SensorReadingResponse getLatest(String zoneCode, SensorType type) {
         ensureZoneExists(zoneCode);
         SensorReading reading = sensorReadingRepository

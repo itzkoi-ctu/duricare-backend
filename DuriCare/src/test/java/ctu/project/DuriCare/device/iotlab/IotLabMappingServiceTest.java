@@ -82,6 +82,13 @@ class IotLabMappingServiceTest {
         verify(users).assertFarmAccess(null);
         verify(users, never()).assertZoneIdAccess(any());
     }
+    @Test void clearedExternalExpectationIsExplicitlyUnspecifiedWithoutInventingAnId(){
+        var m=mapping(104);m.setExpectedSensorId(null);
+        when(mappings.findAllByOrderByStreamIdAsc()).thenReturn(List.of(m));
+        when(client.fetchStation(m.getStationId())).thenReturn(List.of(new IotLabClient.StationStream(104,100)));
+        assertThat(service.validate()).extracting(IotLabMappingService.Validation::outcome).containsExactly("EXPECTED_SENSOR_UNSPECIFIED");
+        assertThat(m.getExpectedSensorId()).isNull();verify(mappings,never()).saveAndFlush(any());
+    }
 
     @Test
     void validationReportsStationMissingAndSanitizesNetworkFailures() {
@@ -144,6 +151,14 @@ class IotLabMappingServiceTest {
         order.verify(mappings).findById(104L);
         order.verify(users).assertZoneIdAccess(1L);
         order.verify(mappings).delete(m);
+    }
+    @Test void legacyPutAndDeleteCannotBypassActiveSourceAssignment(){
+        var m=mapping(104);m.setId(104L);m.setSourceStreamId(10L);
+        when(mappings.findById(104L)).thenReturn(Optional.of(m));
+        var request=new IotLabMappingService.MappingRequest(104L,104L,22L,1L,m.getSensorType(),200L,"C",true);
+        assertThatThrownBy(()->service.put(request)).hasMessageContaining("SOURCE_USE_VERSIONED_ASSIGNMENT_API");
+        assertThatThrownBy(()->service.delete(104L)).hasMessageContaining("SOURCE_USE_VERSIONED_ASSIGNMENT_API");
+        verify(mappings,never()).saveAndFlush(any());verify(mappings,never()).delete(any());verifyNoInteractions(progress);
     }
 
     @Test

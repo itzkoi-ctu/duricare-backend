@@ -30,4 +30,7 @@ public class AgentMessage {
     private Long latencyMs;
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private String acquisitionEvidence;
 }

@@ -150,6 +150,7 @@ public class AgenticAlertScheduler {
         }
         Alert alert = new Alert();
         alert.setZone(zone);
+        alert.setAcquisitionEvidence(ctu.project.DuriCare.device.source.SourceEvidenceJson.snapshot(evidence.sensors()));
         alert.setType("AGENTIC_ASSESSMENT");
         alert.setSeverity(assessment.severity());
         alert.setSource(AlertSource.AGENTIC);
