@@ -246,3 +246,6 @@ auth:
   refresh-cookie-secure: false
   # Keep the env setting effective in every profile; None fails fast on local HTTP.
   cookie-same-site: ${AUTH_COOKIE_SAME_SITE:Lax}
+source-identity:
+  metadata-enabled: false
+  scoped-writer-enabled: false
