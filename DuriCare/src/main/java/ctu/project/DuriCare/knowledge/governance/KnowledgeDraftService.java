@@ -26,17 +26,22 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
     private final EntityManager em;
     private final Clock clock;
     private final GovernanceSchemaCheck schema;
+    private final KnowledgeAssignmentRepository assignments;
+    private final KnowledgeDecisionRepository decisions;
+    private final GovernanceWorkflowSchema workflowSchema;
 
     public KnowledgeDraftService(KnowledgeSourceRepository sources, KnowledgeRevisionRepository revisions,
                                  KnowledgeChunkRepository chunks, KnowledgeAuditRepository audits,
                                  UserRepository users, GovernanceAccountRepository accounts,
                                  CurrentUserContext context, ExpertAuthorization experts, EntityManager em,
-                                 @Qualifier("knowledgeGovernanceClock") Clock clock,GovernanceSchemaCheck schema) {
+                                 @Qualifier("knowledgeGovernanceClock") Clock clock,GovernanceSchemaCheck schema,KnowledgeAssignmentRepository assignments,
+                                 KnowledgeDecisionRepository decisions,GovernanceWorkflowSchema workflowSchema) {
         this.sources=sources; this.revisions=revisions; this.chunks=chunks; this.audits=audits;
         this.users=users; this.accounts=accounts; this.context=context; this.experts=experts; this.em=em; this.clock=clock; this.schema=schema;
+        this.assignments=assignments;this.decisions=decisions;this.workflowSchema=workflowSchema;
     }
 
-    private User actor(boolean write) {
+    User actor(boolean write) {
         var identity = context.getCurrentUser();
         if (identity.systemInvocation() || (identity.role()!=Role.ADMIN && identity.role()!=Role.EXPERT)) throw new ForbiddenException();
         User user = users.findByEmail(identity.email()).orElseThrow(ForbiddenException::new);
@@ -56,7 +61,7 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         return user;
     }
 
-    private KnowledgeSource visible(UUID id, User actor) {
+    KnowledgeSource visible(UUID id, User actor) {
         return sources.visibleOne(id, actor.getRole()==Role.ADMIN ? null : actor.getId()).orElseThrow(GovernanceException::missing);
     }
 
@@ -135,6 +140,135 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         return revisionDto(revision);
     }
 
+    KnowledgeSource ownedLocked(UUID sourceId, User actor) {
+        var source = visible(sourceId, actor);
+        if (!source.getOwnerUserId().equals(actor.getId())) throw new ForbiddenException();
+        em.refresh(source, LockModeType.PESSIMISTIC_WRITE);
+        return source;
+    }
+
+    KnowledgeSourceRevision lockedRevision(UUID id, User actor) {
+        var r = revisions.findById(id).orElseThrow(GovernanceException::missing);
+        ownedLocked(r.getSourceId(), actor);
+        em.refresh(r, LockModeType.PESSIMISTIC_WRITE);
+        return r;
+    }
+
+    static void expected(KnowledgeSourceRevision r, Long version) {
+        GovernanceValidation.version(version);
+        if (!version.equals(r.getVersion())) throw GovernanceException.conflict("stale_version");
+    }
+
+    List<Chunk> chunkInputs(UUID id) {
+        return chunks.findByRevisionIdOrderByPosition(id).stream().map(c -> new Chunk(c.getChunkId(), c.getTitle(), c.getTopic(), c.getStage(), c.getContent(), c.getOriginalExcerpt(), c.getLocator(), c.getApplicabilityNotes(), c.getMeasurementNotes())).toList();
+    }
+
+    @Override
+    @Transactional
+    public RevisionResponse submit(UUID id, SubmitRequest request) {
+        var actor = actor(true);
+        workflowSchema.requireReady();
+        var r = lockedRevision(id, actor);
+        expected(r, request == null ? null : request.version());
+        if (r.getStatus() != RevisionStatus.DRAFT) throw GovernanceException.conflict("invalid_transition");
+        GovernanceValidation.submission(r.getMetadata(), chunkInputs(id), clock);
+        long old = r.getVersion();
+        r.setStatus(RevisionStatus.SUBMITTED);
+        r.setSubmittedAt(clock.instant());
+        r.setSubmittedBy(actor.getId());
+        r.setTierPolicyVersion("DURI-1B-v1");
+        r.setUpdatedAt(clock.instant());
+        revisions.flush();
+        workflowEvent(r, actor, "SUBMITTED", RevisionStatus.DRAFT, old, null, null);
+        return revisionDto(r);
+    }
+
+    @Override
+    @Transactional
+    public RevisionResponse withdraw(UUID id, WithdrawRequest request) {
+        var actor = actor(true);
+        workflowSchema.requireReady();
+        var r = lockedRevision(id, actor);
+        expected(r, request == null ? null : request.version());
+        if (r.getStatus() != RevisionStatus.SUBMITTED && r.getStatus() != RevisionStatus.IN_REVIEW)
+            throw GovernanceException.conflict("invalid_transition");
+        var previous = r.getStatus();
+        String reason = GovernanceValidation.reason(request.reason());
+        long old = r.getVersion();
+        UUID assignmentId = null;
+        if (previous == RevisionStatus.IN_REVIEW) {
+            var a = assignments.findByRevisionIdAndStatus(id, AssignmentStatus.ACTIVE).orElseThrow(() -> GovernanceException.conflict("assignment_changed"));
+            em.refresh(a, LockModeType.PESSIMISTIC_WRITE);
+            a.setStatus(AssignmentStatus.CANCELLED);
+            a.setClosedAt(clock.instant());
+            a.setClosedBy(actor.getId());
+            a.setClosureReason(reason);
+            assignments.flush();
+            assignmentId = a.getId();
+        }
+        r.setStatus(RevisionStatus.WITHDRAWN);
+        r.setClosedAt(clock.instant());
+        r.setUpdatedAt(clock.instant());
+        r.setWithdrawalReason(reason);
+        revisions.flush();
+        workflowEvent(r, actor, "WITHDRAWN", previous, old, reason, assignmentId);
+        return revisionDto(r);
+    }
+
+    @Override
+    @Transactional
+    public RevisionResponse nextRevision(UUID sourceId, NewRevisionRequest request) {
+        var actor = actor(true);
+        workflowSchema.requireReady();
+        var source = ownedLocked(sourceId, actor);
+        var base = source.getLatestRevision();
+        em.refresh(base, LockModeType.PESSIMISTIC_WRITE);
+        if (request == null || request.baseRevisionId() == null) throw new GovernanceException(400, "validation");
+        if (!base.getId().equals(request.baseRevisionId()))
+            throw GovernanceException.conflict("active_revision_exists");
+        expected(base, request.baseVersion());
+        if (Set.of(RevisionStatus.DRAFT, RevisionStatus.SUBMITTED, RevisionStatus.IN_REVIEW).contains(base.getStatus()))
+            throw GovernanceException.conflict("active_revision_exists");
+        var r = new KnowledgeSourceRevision();
+        r.setSourceId(sourceId);
+        r.setRevisionNumber(base.getRevisionNumber() + 1);
+        r.setBaseRevisionId(base.getId());
+        r.setMetadata(base.getMetadata());
+        r.setCreatedAt(clock.instant());
+        r.setUpdatedAt(clock.instant());
+        revisions.saveAndFlush(r);
+        replaceChunks(r.getId(), chunkInputs(base.getId()));
+        source.setLatestRevision(r);
+        source.setUpdatedAt(clock.instant());
+        sources.flush();
+        workflowEvent(r, actor, "REVISION_CREATED", null, null, null, null);
+        return revisionDto(r);
+    }
+
+    @Override
+    public PageResponse<RevisionSummary> revisions(UUID sourceId, int page, int size) {
+        visible(sourceId, actor(false));
+        var found = revisions.findBySourceId(sourceId, paging(page, size, "revisionNumber"));
+        return new PageResponse<>(found.stream().map(this::summary).toList(), page, size, found.getTotalElements(), found.getTotalPages());
+    }
+
+    void workflowEvent(KnowledgeSourceRevision r, User actor, String action, RevisionStatus previous, Long old, String reason, UUID assignmentId) {
+        var a = new KnowledgeAuditEvent();
+        a.setSourceId(r.getSourceId());
+        a.setRevisionId(r.getId());
+        a.setAssignmentId(assignmentId);
+        a.setActorUserId(actor.getId());
+        a.setOccurredAt(clock.instant());
+        a.setAction(action);
+        a.setPreviousStatus(previous);
+        a.setNewStatus(r.getStatus());
+        a.setPreviousVersion(old);
+        a.setNewVersion(r.getVersion());
+        a.setReason(reason);
+        a.setMetadata(Map.of());
+        audits.saveAndFlush(a);
+    }
+
     @Override
     public PageResponse<AuditResponse> history(UUID id,int page,int size) {
         visible(id,actor(false));
@@ -146,11 +280,11 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
                 page,size,found.getTotalElements(),found.getTotalPages());
     }
 
-    private Pageable paging(int page,int size,String timestamp) {
+    Pageable paging(int page,int size,String timestamp) {
         if(page<0 || size<1 || size>100) throw new GovernanceException(400,"invalid_page");
         return PageRequest.of(page,size,Sort.by(Sort.Order.desc(timestamp),Sort.Order.desc("id")));
     }
-    private Map<Long,String> labels(Collection<Long> ids) {
+    Map<Long,String> labels(Collection<Long> ids) {
         if(ids.isEmpty()) return Map.of();
         return accounts.labels(ids).stream().collect(Collectors.toMap(GovernanceAccountRepository.Label::getId,
                 l -> l.getName()==null ? "Quản trị viên" : l.getName()));
@@ -160,18 +294,28 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         return new SourceResponse(s.getId(),s.getOwnerUserId(),names.get(s.getOwnerUserId()),s.getCreatedAt(),
                 s.getUpdatedAt(),s.getVersion(),summary(r),r.getId());
     }
-    private RevisionSummary summary(KnowledgeSourceRevision r) {
+    RevisionSummary summary(KnowledgeSourceRevision r) {
         return new RevisionSummary(r.getId(),r.getSourceId(),r.getRevisionNumber(),r.getStatus(),r.getMetadata().title(),
                 r.getVersion(),r.getSubmittedAt(),r.getUpdatedAt());
     }
-    private RevisionResponse revisionDto(KnowledgeSourceRevision r) {
-        return new RevisionResponse(r.getId(),r.getSourceId(),r.getRevisionNumber(),r.getStatus(),r.getMetadata().title(),
-                r.getVersion(),r.getSubmittedAt(),r.getUpdatedAt(),r.getBaseRevisionId(),r.getMetadata(),
-                chunks.findByRevisionIdOrderByPosition(r.getId()).stream().map(c -> new ChunkResponse(c.getChunkId(),c.getPosition(),c.getTitle(),
-                        c.getTopic(),c.getStage(),c.getContent(),c.getOriginalExcerpt(),c.getLocator(),c.getApplicabilityNotes(),c.getMeasurementNotes())).toList(),
-                r.getCreatedAt(),r.getClosedAt(),r.getTierPolicyVersion(),null,null,null,null);
+    RevisionResponse revisionDto(KnowledgeSourceRevision r) {
+        var decision = decisions.findByRevisionId(r.getId()).orElse(null);
+        return new RevisionResponse(r.getId(), r.getSourceId(), r.getRevisionNumber(), r.getStatus(), r.getMetadata().title(),
+                r.getVersion(), r.getSubmittedAt(), r.getUpdatedAt(), r.getBaseRevisionId(), r.getMetadata(),
+                chunks.findByRevisionIdOrderByPosition(r.getId()).stream().map(c -> new ChunkResponse(c.getChunkId(), c.getPosition(), c.getTitle(),
+                        c.getTopic(), c.getStage(), c.getContent(), c.getOriginalExcerpt(), c.getLocator(), c.getApplicabilityNotes(), c.getMeasurementNotes())).toList(),
+                r.getCreatedAt(), r.getClosedAt(), r.getTierPolicyVersion(), decision == null ? null : decision.getAssessedTier(), decision == null ? null : decision.getTierRationale(), assignments.findByRevisionIdAndStatus(r.getId(), AssignmentStatus.ACTIVE).map(this::assignmentDto).orElse(null), decision == null ? null : decisionDto(decision));
     }
-    private void replaceChunks(UUID revisionId,List<Chunk> inputs) {
+
+    DecisionDetail decisionDto(KnowledgeReviewDecision d) {
+        return new DecisionDetail(d.getId(), d.getAssignmentId(), d.getRevisionId(), d.getReviewerUserId(), d.getDecidedAt(), d.getOutcome(), d.getReason(), d.getAssessedTier(), d.getTierRationale(), d.isConflictOfInterestDeclared(), d.isCheckedSource(), d.isCheckedFaithfulness(), d.isCheckedApplicability(), d.getChunkComments());
+    }
+
+    AssignmentSummary assignmentDto(KnowledgeReviewAssignment a) {
+        return new AssignmentSummary(a.getId(), a.getRevisionId(), a.getReviewerUserId(), labels(List.of(a.getReviewerUserId())).get(a.getReviewerUserId()), a.getAssignedBy(), a.getAssignedAt(), a.getAssignmentReason(), a.getStatus(), a.getVersion(), a.getClosedAt(), a.getClosureReason(), a.getReplacesAssignmentId(), a.getClosedBy());
+    }
+
+    void replaceChunks(UUID revisionId,List<Chunk> inputs) {
         var result=new ArrayList<KnowledgeChunkRevision>();
         for(int i=0;i<inputs.size();i++) {
             var in=inputs.get(i); var c=new KnowledgeChunkRevision();

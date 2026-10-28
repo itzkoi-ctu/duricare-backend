@@ -32,4 +32,25 @@ public class KnowledgeDraftController {
     @GetMapping("/sources/{id}/history")
     public PageResponse<AuditResponse> history(@PathVariable UUID id,@RequestParam(defaultValue="0") int page,
                                               @RequestParam(defaultValue="20") int size) { return drafts.history(id,page,size); }
+    @PostMapping("/revisions/{id}/submit")
+    public RevisionResponse submit(@PathVariable UUID id, @RequestBody SubmitRequest request) {
+        return drafts.submit(id, request);
+    }
+
+    @PostMapping("/revisions/{id}/withdraw")
+    public RevisionResponse withdraw(@PathVariable UUID id, @RequestBody WithdrawRequest request) {
+        return drafts.withdraw(id, request);
+    }
+
+    @PostMapping("/sources/{id}/revisions")
+    public ResponseEntity<RevisionResponse> next(@PathVariable UUID id, @RequestBody NewRevisionRequest request) {
+        var result = drafts.nextRevision(id, request);
+        return ResponseEntity.created(URI.create("/api/knowledge/revisions/" + result.id())).body(result);
+    }
+
+    @GetMapping("/sources/{id}/revisions")
+    public PageResponse<RevisionSummary> revisions(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return drafts.revisions(id, page, size);
+    }
+
 }

@@ -1,0 +1,84 @@
+{
+  "task": "GOV-002",
+  "observedAt": "2026-10-27T12:30:40.992704+00:00",
+  "transport": "connected GitHub MCP get_commit(main,detail=none)",
+  "observedMain": {
+    "backend": "d986b69a47c79c460a1739649223eaaed94f0c79",
+    "frontend": "2f9aaba9b28d3d4af99a8a55095636e07dafd5c3",
+    "docs": "3903e3a3adc3e5a7dd74583012bdda32c618b995"
+  },
+  "selectedBackendBaseline": "d986b69a47c79c460a1739649223eaaed94f0c79",
+  "approvedDocsRevision": "3903e3a3adc3e5a7dd74583012bdda32c618b995",
+  "approvedContract": "Governance v1.1 in selected backend baseline",
+  "contracts": [
+    {
+      "path": "E:\\CTU\\LuanVan\\duricare-worktrees\\gov-002-review-workflow\\DuriCare\\docs\\knowledge-governance\\phase-1b-contract.md",
+      "sha256": "95b3d422b950c99c13f31449738a291a8b7d8483d329e8283f01bc33ebb5c488",
+      "repositoryPath": "DuriCare/docs/knowledge-governance/phase-1b-contract.md",
+      "gitBlobSha256": "ab6e8271cee5dd4100e69eb69cb58d8712c226889b20596a09aee30591a045be",
+      "workingFileLineEndings": "CRLF",
+      "canonicalLfSha256": "ab6e8271cee5dd4100e69eb69cb58d8712c226889b20596a09aee30591a045be"
+    },
+    {
+      "path": "E:\\CTU\\LuanVan\\duricare-worktrees\\gov-002-review-workflow\\DuriCare\\docs\\knowledge-governance\\phase-1b-acceptance.md",
+      "sha256": "c3745e9fd965eb37005204ddf72f5ccc1506a7ecdaee18e96e029d8192f1d669",
+      "repositoryPath": "DuriCare/docs/knowledge-governance/phase-1b-acceptance.md",
+      "gitBlobSha256": "58f758d11bedffb5917e5926920f0cea90a938a72784a35c64def7005c032fe1",
+      "workingFileLineEndings": "CRLF",
+      "canonicalLfSha256": "58f758d11bedffb5917e5926920f0cea90a938a72784a35c64def7005c032fe1"
+    }
+  ],
+  "sharedFiles": [
+    {
+      "path": "PROJECT_OVERVIEW.md",
+      "sha256": "c54b6cf39d04617c5eb9d3db789c05a3b580407ded5b4fd4694ae142f2b0495d"
+    },
+    {
+      "path": "CURRENT_STATUS.md",
+      "sha256": "6c89de996a1aeb835b342ab3ed0aa8b8cf4c14856a21acae84522cf652b701eb"
+    },
+    {
+      "path": "IOT_INGESTION.md",
+      "sha256": "85f2862f05658e1e3de54fd6e5f70ceda4e7ecf90171ff88e4f3e7906774864e"
+    },
+    {
+      "path": "DATABASE.md",
+      "sha256": "5e54b08a3bdb34299e52d61ca4dd705b04166a43e4297a4c6e5e84592d9a309a"
+    },
+    {
+      "path": "API_CONTRACT.md",
+      "sha256": "01ac0bc6fcebff09c06624709d8c3be96423427ffc281b868b2e47a5c8e0ead9"
+    },
+    {
+      "path": "BACKEND_GUIDE.md",
+      "sha256": "bc7a4f135db9ffd37fdab9cc5f8afd86610a50c8b7411df26dfb8ae0f2b0bcfa"
+    },
+    {
+      "path": "WORKFLOW.md",
+      "sha256": "1b1abd35d629394bb36341ba5d2f13ea477fbf4a4eb582f350a33bd8b158c940"
+    },
+    {
+      "path": "GITHUB_WORKFLOW.md",
+      "sha256": "b7148749f6502b7478cd869052adabbebfb52f6798d5f476341bf94e92e85458"
+    },
+    {
+      "path": "GITHUB_MCP.md",
+      "sha256": "53a99c6b023b22518341d5a716f837713d283ce8061610a65633c35d63e10b78"
+    },
+    {
+      "path": "thesis/FEATURE_LOG.md",
+      "sha256": "2facfa6490d98993ce0728a7997d4f4af6eca2d32e327c2cb3552160fa1516ac"
+    },
+    {
+      "path": "thesis/evidence/README.md",
+      "sha256": "cea261f6d31381ec3b5faa9250d6b8867971eb55b518300454abec461a352968"
+    }
+  ],
+  "humanApprovalReference": "Human GOV-002 attachment a6ebd456-cddd-45d4-ac3b-384ee5bfe8ee: sections 1,2,3,4 explicitly authorize implementation against existing human-approved v1.1 and reuse task-context approved documentation packet",
+  "baselineDiff": "Previous fa5c1306 -> d986b69: IOT-004 82 files plus source-identity yaml defaults; no Governance contract change",
+  "branch": "be/GOV-002-review-workflow",
+  "approvedContractRevision": "bfe8492917c10a441059e2f4562f6844c58b86b0 (Governance v1.1 unchanged in selected implementation baseline)",
+  "contractApprovalRecord": "GOV-001-IMPLEMENTATION-REPORT.md: Human-approved repository-local functional source; renewed scope authorization in current GOV-002 request sections 1-4",
+  "documentationSourceRoot": "E:/CTU/LuanVan/docs/ai",
+  "materializedApprovedPacket": "DuriCare/target/gov-002/approved-docs (immutable Git show at approvedDocsRevision)"
+}

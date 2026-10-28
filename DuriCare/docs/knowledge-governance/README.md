@@ -1,5 +1,26 @@
 # Knowledge governance — Expert Phase 1B
 
+## Current local handoff — 2026-10-28
+
+The GOV-001 status below is a historical snapshot. The local GOV-002 1B-2/3/4
+candidate and its evidence are described in [GOV-002 implementation report](GOV-002-IMPLEMENTATION-REPORT.md).
+Code-review readiness does not establish merge, migration, FE integration or production readiness.
+
+The ADMIN ownership integration gap is documented separately; Governance v1.1 is
+not rewritten:
+
+- [GOV-ID-001 identity addendum](GOV-002-IDENTITY-ADDENDUM.md): one server-supplied user.id in login and /me; no capability aliases.
+- [Backend implementation prompt](GOV-002-IDENTITY-IMPLEMENTATION-PROMPT.md): inspect pre-existing code and complete tests/evidence.
+- [Identity acceptance ID01–ID12](GOV-002-IDENTITY-ACCEPTANCE.md): fresh backend results; FE integration remains separately unverified.
+- [Identity FE reconciliation](GOV-002-IDENTITY-FRONTEND-HANDOFF.md): real response contract, ownership/status checks and unresolved browser gates.
+- [Original GOV-002 frontend handoff](GOV-002-FRONTEND-HANDOFF.md): eleven Governance APIs and their approved behavior.
+
+The earlier 35-file/final-offline-03 evidence applies to its recorded candidate.
+Fresh identity implementation/test evidence and full/identity-only diffs are in
+[GOV-ID-001 implementation report](GOV-ID-001-IMPLEMENTATION-REPORT.md). These local documents are not remotely published.
+The historical sections below retain their original context.
+
+
 Ngày chốt thiết kế: 2026-10-18 (Asia/Bangkok).
 
 **Trạng thái GOV-001: contract v1.1 và K01–K09 được human phê duyệt; candidate backend 1B-1 được triển khai và kiểm chứng trong worktree/DB cô lập. Chờ ChatGPT Planner review và human phê duyệt Git. Các phase 1B-2 trở đi chưa triển khai.**

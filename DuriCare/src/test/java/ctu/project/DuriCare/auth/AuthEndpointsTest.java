@@ -88,7 +88,7 @@ class AuthEndpointsTest {
         var login = mvc.perform(post("/api/auth/login").contentType("application/json")
                         .content("{\"email\":\"ADMIN@test.invalid\",\"password\":\"test-password\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("ADMIN"))
-                .andExpect(content().json("{\"user\":{\"email\":\"admin@test.invalid\",\"role\":\"ADMIN\",\"farmId\":null}}"))
+                .andExpect(content().json("{\"user\":{\"id\":1,\"email\":\"admin@test.invalid\",\"role\":\"ADMIN\",\"farmId\":null}}"))
                 .andReturn();
         assertThat(login.getResponse().getCookie("XSRF-TOKEN")).isNotNull();
         assertThat(login.getResponse().getHeaders("Set-Cookie"))
@@ -110,6 +110,7 @@ class AuthEndpointsTest {
                         .header("X-XSRF-TOKEN", csrf.getValue()).header("Authorization", "Bearer expired-or-invalid"))
                 .andExpect(status().isOk()).andReturn();
         String newAccess = json.readTree(refreshed.getResponse().getContentAsString()).get("accessToken").asText();
+        assertThat(json.readTree(refreshed.getResponse().getContentAsString()).propertyNames()).containsExactly("accessToken");
         assertThat(newAccess).isNotEqualTo(access);
         Cookie rotated = refreshed.getResponse().getCookie("refreshToken");
         assertThat(rotated).isNotNull();
@@ -130,7 +131,8 @@ class AuthEndpointsTest {
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + newAccess))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(admin.getEmail()));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(admin.getEmail()))
+                .andExpect(jsonPath("$.id").value(admin.getId()));
         var logout = mvc.perform(post("/api/auth/logout").cookie(csrf, rotated)
                         .header("X-XSRF-TOKEN", csrf.getValue()).header("Authorization", "Bearer " + newAccess))
                 .andExpect(status().isNoContent()).andReturn();

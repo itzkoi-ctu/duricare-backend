@@ -13,7 +13,7 @@ import java.io.*;
 import java.lang.reflect.Type;
 import java.util.*;
 
-@RestControllerAdvice(assignableTypes=KnowledgeDraftController.class)
+@RestControllerAdvice(assignableTypes={KnowledgeDraftController.class,KnowledgeReviewController.class})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @lombok.extern.slf4j.Slf4j
 public class GovernanceHttpAdvice extends RequestBodyAdviceAdapter {
