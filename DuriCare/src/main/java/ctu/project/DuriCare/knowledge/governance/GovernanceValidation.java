@@ -7,7 +7,7 @@ import java.time.Year;
 import java.util.*;
 import static ctu.project.DuriCare.knowledge.governance.GovernanceDtos.*;
 
-/** Draft validation only. Submission requirements deliberately belong to Phase 1B-2. */
+/** Shared draft/submission/decision validation; never fetches external evidence. */
 final class GovernanceValidation {
     private final List<FieldError> errors = new ArrayList<>();
     private String text(String value, String field, int max, boolean required) {
@@ -66,6 +66,67 @@ final class GovernanceValidation {
         if (!v.errors.isEmpty()) throw new GovernanceException(400, "validation", List.copyOf(v.errors));
         return new CreateRequest(metadata, List.copyOf(result));
     }
+    static void submission(Metadata metadata, List<Chunk> chunks, Clock clock) {
+        var normalized = draft(metadata, chunks, clock);
+        metadata = normalized.metadata();
+        chunks = normalized.chunks();
+        var v = new GovernanceValidation();
+        if (metadata.authors() == null && metadata.publisher() == null)
+            v.errors.add(new FieldError("metadata.authors", "required", "Cần tác giả hoặc đơn vị phát hành."));
+        if (metadata.sourceUrl() == null && metadata.evidenceReference() == null)
+            v.errors.add(new FieldError("metadata.evidenceReference", "required", "Cần URL hoặc tham chiếu bằng chứng."));
+        if ((metadata.sourceType() == SourceType.FIELD_INTERVIEW || metadata.sourceType() == SourceType.OTHER) && metadata.provenanceNotes() == null)
+            v.errors.add(new FieldError("metadata.provenanceNotes", "required", "Cần ghi chú xuất xứ."));
+        if (chunks.isEmpty()) v.errors.add(new FieldError("chunks", "required", "Cần ít nhất một đoạn."));
+        for (int i = 0; i < chunks.size(); i++) {
+            var c = chunks.get(i);
+            String prefix = "chunks[" + i + "].";
+            v.text(c.content(), prefix + "content", 8000, true);
+            v.text(c.originalExcerpt(), prefix + "originalExcerpt", 12000, true);
+            v.text(c.locator(), prefix + "locator", 500, true);
+        }
+        if (!v.errors.isEmpty()) throw new GovernanceException(400, "validation", List.copyOf(v.errors));
+    }
+
+    static String reason(String reason) {
+        var v = new GovernanceValidation();
+        var text = v.text(reason, "reason", 4000, true);
+        if (!v.errors.isEmpty()) throw new GovernanceException(400, "validation", List.copyOf(v.errors));
+        return text;
+    }
+
+    static DecisionRequest decision(DecisionRequest in, Set<UUID> chunkIds) {
+        if (in == null) throw new GovernanceException(400, "validation");
+        version(in.assignmentVersion());
+        var v = new GovernanceValidation();
+        if (in.outcome() == null || !Set.of(RevisionStatus.APPROVED, RevisionStatus.CHANGES_REQUESTED, RevisionStatus.REJECTED).contains(in.outcome()))
+            v.errors.add(new FieldError("outcome", "invalid", "Quyết định không hợp lệ."));
+        String reason = v.text(in.reason(), "reason", 4000, true);
+        Tier tier = in.assessedTier() == null ? Tier.UNKNOWN : in.assessedTier();
+        String rationale = v.optional(in.tierRationale(), "tierRationale", 4000);
+        if (tier != Tier.UNKNOWN && rationale == null)
+            v.errors.add(new FieldError("tierRationale", "required", "Cần căn cứ phân tầng."));
+        if (in.conflictOfInterestDeclared() == null || in.checkedSource() == null || in.checkedFaithfulness() == null || in.checkedApplicability() == null)
+            v.errors.add(new FieldError("checks", "required", "Cần khai báo đầy đủ các xác nhận."));
+        if (Boolean.TRUE.equals(in.conflictOfInterestDeclared()))
+            v.errors.add(new FieldError("conflictOfInterestDeclared", "conflict_of_interest", "Vui lòng đề nghị ADMIN đổi reviewer."));
+        if (in.outcome() == RevisionStatus.APPROVED && (tier == Tier.UNKNOWN || !Boolean.TRUE.equals(in.checkedSource()) || !Boolean.TRUE.equals(in.checkedFaithfulness()) || !Boolean.TRUE.equals(in.checkedApplicability())))
+            v.errors.add(new FieldError("outcome", "approval_requirements", "Cần tầng A–E và đầy đủ xác nhận để duyệt."));
+        var comments = in.chunkComments() == null ? List.<ChunkComment>of() : in.chunkComments();
+        if (comments.size() > 20) v.errors.add(new FieldError("chunkComments", "max_size", "Tối đa 20 nhận xét."));
+        var normalized = new ArrayList<ChunkComment>();
+        var seen = new HashSet<UUID>();
+        for (var c : comments) {
+            if (c == null || c.chunkId() == null || !chunkIds.contains(c.chunkId()) || !seen.add(c.chunkId())) {
+                v.errors.add(new FieldError("chunkComments", "invalid_chunk_id", "Nhận xét phải thuộc đúng đoạn và không trùng."));
+                continue;
+            }
+            normalized.add(new ChunkComment(c.chunkId(), v.text(c.comment(), "chunkComments.comment", 4000, true)));
+        }
+        if (!v.errors.isEmpty()) throw new GovernanceException(400, "validation", List.copyOf(v.errors));
+        return new DecisionRequest(in.version(), in.assignmentVersion(), in.outcome(), reason, tier, rationale, false, in.checkedSource(), in.checkedFaithfulness(), in.checkedApplicability(), List.copyOf(normalized));
+    }
+
     static void version(Long version) {
         if (version == null || version < 0) throw new GovernanceException(400, "validation",
                 List.of(new FieldError("version", "required", "Vui lòng gửi phiên bản không âm.")));

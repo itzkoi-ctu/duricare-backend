@@ -39,6 +39,85 @@ public final class GovernanceDtos {
         public void unknown(String key, Object value) { throw new IllegalArgumentException("Unknown governance field"); }
     }
 
+    public record SubmitRequest(Long version) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record WithdrawRequest(Long version, String reason) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record NewRevisionRequest(UUID baseRevisionId, Long baseVersion) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record AssignRequest(Long version, Long reviewerUserId, String reason) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record ReassignRequest(Long version, UUID activeAssignmentId, Long reviewerUserId, String reason) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record ReviewerCandidate(Long userId, String fullName, String affiliation, String specialties) {
+    }
+
+    public record AssignmentSummary(UUID id, UUID revisionId, Long reviewerUserId, String reviewerDisplayName,
+                                    Long assignedBy,
+                                    Instant assignedAt, String assignmentReason, AssignmentStatus status, long version,
+                                    Instant closedAt, String closureReason, UUID replacesAssignmentId, Long closedBy) {
+    }
+
+    public record AssignmentDetail(UUID id, UUID revisionId, Long reviewerUserId, String reviewerDisplayName,
+                                   Long assignedBy,
+                                   Instant assignedAt, String assignmentReason, AssignmentStatus status, long version,
+                                   Instant closedAt, String closureReason, UUID replacesAssignmentId, Long closedBy,
+                                   RevisionResponse revision, DecisionDetail decision) {
+    }
+
+    public record ChunkComment(UUID chunkId, String comment) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record DecisionRequest(Long version, Long assignmentVersion, RevisionStatus outcome, String reason,
+                                  Tier assessedTier, String tierRationale,
+                                  Boolean conflictOfInterestDeclared, Boolean checkedSource,
+                                  Boolean checkedFaithfulness, Boolean checkedApplicability,
+                                  List<ChunkComment> chunkComments) {
+        @JsonAnySetter
+        public void unknown(String key, Object value) {
+            throw new IllegalArgumentException("Unknown governance field");
+        }
+    }
+
+    public record DecisionDetail(UUID id, UUID assignmentId, UUID revisionId, Long reviewerUserId, Instant decidedAt,
+                                 RevisionStatus outcome, String reason,
+                                 Tier assessedTier, String tierRationale, boolean conflictOfInterestDeclared,
+                                 boolean checkedSource, boolean checkedFaithfulness, boolean checkedApplicability,
+                                 List<ChunkComment> chunkComments) {
+    }
+
+    public record DecisionResponse(DecisionDetail decision, RevisionResponse revision, AssignmentSummary assignment) {
+    }
+
     public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {}
     public record RevisionSummary(UUID id, UUID sourceId, int revisionNumber, RevisionStatus status,
                                   String title, long version, Instant submittedAt, Instant updatedAt) {}

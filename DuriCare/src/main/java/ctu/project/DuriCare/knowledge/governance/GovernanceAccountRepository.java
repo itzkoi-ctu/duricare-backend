@@ -16,4 +16,6 @@ public interface GovernanceAccountRepository extends org.springframework.data.re
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select ep from ExpertProfile ep where ep.user.id=:id")
     Optional<ExpertProfile> lockProfile(Long id);
+    @Query("select ep from ExpertProfile ep where ep.user.enabled=true and ep.user.role=ctu.project.DuriCare.auth.Role.EXPERT and ep.user.farm is null and ep.verificationStatus=ctu.project.DuriCare.expert.VerificationStatus.VERIFIED and ep.user.id<>:owner")
+    org.springframework.data.domain.Page<ExpertProfile> candidates(Long owner, org.springframework.data.domain.Pageable page);
 }
