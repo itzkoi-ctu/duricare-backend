@@ -1,5 +1,27 @@
 # Knowledge governance — Expert Phase 1B
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Deployment update — 2026-10-29
+
+**GOV-ID-001 and FE-GOV-002: DEPLOYED — HUMAN REPORTED.** Backend GOV-002 /
+GOV-ID-001 is integrated through PR #17; frontend through PR #6. See the
+[dated deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md) for exact SHAs,
+historical test results, the separate test-project migration and two open FE P2
+callback reproductions. Independent runtime/integration acceptance is not
+established. APPROVED remains distinct from publication/RAG. The earlier
+local-only and awaiting-review statements below describe their original dates;
+this local documentation follow-up is not yet published.
+
 ## Current local handoff — 2026-10-28
 
 The GOV-001 status below is a historical snapshot. The local GOV-002 1B-2/3/4

@@ -1,5 +1,26 @@
 # GOV-ID-001 frontend reconciliation handoff
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Deployment handoff update — 2026-10-29
+
+GOV-ID-001 and FE-GOV-002 are deployed per human confirmation; backend PR #17
+and frontend PR #6 are merged. See [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md)
+for exact revisions and remaining evidence. Identity contract and authorization
+rules below are unchanged. Original NOT RUN entries refer to their recorded
+execution, not absence of FE implementation today. Real deployed login/me and
+combined acceptance were not tested in this update; two late-modal callback
+reproductions remain open independently of identity deployment.
+
 ## Backend implementation verification — 2026-10-28
 
 GOV-ID-001 backend verified in this local candidate: focused 99 PASS; broad

@@ -1,5 +1,29 @@
 # GOV-ID-001 local thesis and evidence record
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Chronology update — 2026-10-29
+
+Backend feature `0e5b283be8804a4c1d9c8a5599a401d78d5592b5` merged in PR #17
+at main `b80d5ccf77dbdb4692b35730ff19b3bcbd353181`; FE feature
+`cac3e2ae5e8b8fe14ea657d596a046d419033594` merged in PR #6 at main
+`de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Human reports GOV-ID-001 and
+FE-GOV-002 deployed. Evidence **EVD-GOV-RELEASE-20261029-01** and [deployment
+record](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md) separate Git verification,
+human-reported deployment, historical test-project migration and unresolved
+runtime/integration/two FE P2 findings. No new application test, scientific or
+performance claim. Original unavailable commit/PR/release statements below are
+historical; shared thesis checkout was preserved and sync text prepared locally.
+
 Date: 2026-10-28, Asia/Bangkok. CODEX_BE. Local approved scope: additive
 authenticated user ID response for Governance ownership. The user authorized
 implementation in the existing worktree and verified formatter restoration.

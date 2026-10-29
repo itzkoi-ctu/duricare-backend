@@ -1,5 +1,25 @@
 # GOV-ID-001 implementation report
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Later integration and deployment update — 2026-10-29
+
+BE PR #17 and FE PR #6 are merged; the human confirms GOV-ID-001 and FE-GOV-002
+deployed. See [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md) for
+verified Git revisions, evidence limits and remaining FE P2 follow-up. This
+supersedes the historical awaiting-review/commit/PR status below. Original test
+results are retained and were not rerun; no independent runtime acceptance is
+claimed. The current documentation follow-up remains unpublished.
+
 Date: 2026-10-28, Asia/Bangkok. Owner: CODEX_BE. Status: GOV-ID-001 READY FOR HUMAN REVIEW.
 
 ## Result and source scope

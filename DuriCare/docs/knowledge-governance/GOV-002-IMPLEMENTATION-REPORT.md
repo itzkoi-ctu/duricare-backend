@@ -1,5 +1,25 @@
 # GOV-002 implementation report
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Later integration and deployment update — 2026-10-29
+
+GOV-002 and GOV-ID-001 are integrated in backend PR #17; FE-GOV-002 in PR #6.
+The human reports GOV-ID-001 and FE-GOV-002 deployed. See [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md)
+for exact revisions, the previously executed test-project migration and remaining
+FE callback/integration evidence gaps. The original readiness and unavailable
+Git/deployment statements below are historical. No tests or operational actions
+were rerun for this documentation update; production acceptance is not inferred.
+
 ## Backend implementation verification — 2026-10-28
 
 GOV-ID-001 backend verified in this local candidate: focused 99 PASS; broad

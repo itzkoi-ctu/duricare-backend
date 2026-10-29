@@ -1,5 +1,25 @@
 # GOV-002 frontend handoff — Governance Contract v1.1
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Integration/deployment handoff update — 2026-10-29
+
+BE PR #17 and FE PR #6 are merged; GOV-ID-001 and FE-GOV-002 are deployed per
+human confirmation. [The current status record](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md)
+supersedes the original local-only availability statements below. Contract v1.1
+is unchanged. Real combined acceptance remains unverified by this update; the
+two R8.2 delayed-callback failures remain an open FE P2 follow-up. Mock browser
+passes and deployment confirmation do not close those findings or K39–K44.
+
 ## Backend implementation verification — 2026-10-28
 
 GOV-ID-001 backend verified in this local candidate: focused 99 PASS; broad

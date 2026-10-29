@@ -1,5 +1,24 @@
 # GOV-ID-001 acceptance — additive current-user id
 
+<!-- GOV-NEXT-SYNC-20261029 -->
+
+## Latest FE remediation and next-phase reconciliation — 2026-10-29
+
+The latest R8.6 candidate passed independent local/mock review with no remaining blocking finding in the reviewed scope. Its exact tested sources are now committed on the remote task branch at `a2386d1c4f9df95e2f795aa8803745f98a28d092` (MCP verified); FE main remains `de1fec81d7e8a59a57762a48220cc8de37ca1caa`. Merge/deployed R8.6 acceptance is not established. Earlier integrated FE/main deployment and this remediation are separate milestones.
+
+The earlier open-FE/no-manual-evidence statements in this document are historical. Latest scoped manual/mock results and limits are centralized in [deployment status](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md).
+
+See the local shared packet `DOCS_ROOT/KNOWLEDGE-NEXT-PHASES-2026-10-29.md` and `DOCS_ROOT/thesis/evidence/GOV-002/2026-10-29-R86-CLOSURE.md`. These new docs are local/unpublished; approved DOCS_REVISION remains 3903e3a3. No new contract approval or release permission.
+
+
+## Later status — 2026-10-29
+
+BE and FE are merged and deployed per human confirmation; see [dated deployment
+evidence](GOV-002-DEPLOYMENT-STATUS-2026-10-29.md). The matrix below retains its
+original backend-run scope. No ID09/frontend ID11 or live integration PASS is
+added from deployment alone. FE mock evidence and the two still-open delayed-
+callback failures are recorded separately; K39–K44 are not closed by this update.
+
 Date: 2026-10-28, Asia/Bangkok. IDs supplement K01–K46 without renumbering that matrix.
 Fresh backend verification: identity-focused-03 (99 PASS) and identity-offline-04
 (739 selected / 732 PASS / 7 SKIP / 0 FAIL / 0 ERROR).
