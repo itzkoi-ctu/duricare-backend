@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.*;
 
 /** Covers the actual Hibernate-first path, not a hand-written approximation of its schema. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
-        "spring.profiles.active=local", "spring.jpa.hibernate.ddl-auto=create", "jwt.allow-ephemeral-key=true",
+        "spring.profiles.active=local", "spring.jpa.hibernate.ddl-auto=validate", "jwt.allow-ephemeral-key=true",
         "admin.seed-enabled=false", "knowledge.ingest-on-startup=false", "iotlab.enabled=false",
         "agentic-alert.initial-delay-ms=86400000", "refresh-token-cleanup.initial-delay-ms=86400000",
         "iotlab.run-log-prune-initial-delay-ms=86400000", "spring.ai.vectorstore.qdrant.initialize-schema=false"
@@ -26,13 +26,13 @@ import static org.assertj.core.api.Assertions.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ExpertHibernateMigrationTest {
     // This test deliberately constructs a bare Hibernate fixture, never a deployable configuration.
-    @MockitoBean ctu.project.DuriCare.device.source.SourceSchemaGenerationSafety fixtureSchemaGeneration;
     static final String SCHEMA="test_be001_hibernate_"+UUID.randomUUID().toString().replace("-","");
     @DynamicPropertySource
     static void schema(DynamicPropertyRegistry registry) throws Exception {
         try(var db=TestDatabaseGuard.connection();var statement=db.createStatement()) {
             statement.execute("CREATE SCHEMA "+SCHEMA);
         }
+        ctu.project.DuriCare.testing.HistoricalJpaFixture.model(SCHEMA,true);
         registry.add("spring.jpa.properties.hibernate.default_schema",()->SCHEMA);
     }
     @Autowired JdbcTemplate jdbc;

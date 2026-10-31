@@ -1,0 +1,41 @@
+package ctu.project.DuriCare.knowledge.governance;
+
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import static ctu.project.DuriCare.knowledge.governance.PublicationDtos.*;
+
+/** Foundation only: reject every worker/reader/activation opt-in until separately implemented. */
+@Component
+public class PublicationConfig implements InitializingBean {
+    private final boolean api, worker, activation, reader;
+    private final String model, revision, collection, legacyCollection;
+    private final int dimension;
+    public PublicationConfig(@Value("${knowledge.publication.api-enabled:false}") boolean api,
+            @Value("${knowledge.publication.worker-enabled:false}") boolean worker,
+            @Value("${knowledge.publication.activation-enabled:false}") boolean activation,
+            @Value("${knowledge.governed-retrieval.enabled:false}") boolean reader,
+            @Value("${knowledge.publication.embedding-model-id:}") String model,
+            @Value("${knowledge.publication.embedding-model-revision:}") String revision,
+            @Value("${knowledge.publication.dimension:0}") int dimension,
+            @Value("${knowledge.publication.collection:duricare_governed_knowledge_v1}") String collection,
+            @Value("${spring.ai.vectorstore.qdrant.collection-name:}") String legacyCollection) {
+        this.api=api; this.worker=worker; this.activation=activation; this.reader=reader;
+        this.model=model; this.revision=revision; this.dimension=dimension; this.collection=collection; this.legacyCollection=legacyCollection;
+    }
+    @Override public void afterPropertiesSet() {
+        if (worker || activation || reader) throw new IllegalStateException("PUBLICATION_FOUNDATION_ONLY: worker/activation/reader unavailable");
+        if (api) fingerprint();
+    }
+    public void requireApi() { if (!api) throw new PublicationException(503,"publication_disabled"); }
+    public Fingerprint fingerprint() {
+        if (model.isBlank() || revision.isBlank() || model.length()>200 || revision.length()>200 || dimension<1 || dimension>65536
+                || collection.isBlank() || collection.length()>200 || collection.equals(legacyCollection))
+            throw new PublicationException(503,"publication_config_not_ready");
+        return new Fingerprint(1,model,revision,dimension,"COSINE",collection);
+    }
+    static java.util.Map<String,Object> projection(Fingerprint f) {
+        return PublicationCanonical.object("projectionVersion",f.projectionVersion(),"embeddingModelId",f.embeddingModelId(),
+                "embeddingModelRevision",f.embeddingModelRevision(),"dimension",f.dimension(),"distance",f.distance(),"collection",f.collection());
+    }
+}

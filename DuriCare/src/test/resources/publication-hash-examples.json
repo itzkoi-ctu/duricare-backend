@@ -1,0 +1,67 @@
+{
+  "encoding": "DURI-PUB-C14N-1",
+  "examples": [
+    {
+      "id": "ASCII",
+      "scope": "Synthetic specification golden; Java/SQL/runtime NOT RUN",
+      "projection": {
+        "sourceId": "10000000-0000-4000-8000-000000000001",
+        "revisionId": "10000000-0000-4000-8000-000000000002",
+        "revisionNumber": 1,
+        "sourceTitle": "TEST source — fixture only",
+        "sourceUrl": null,
+        "year": null,
+        "edition": null,
+        "assessedTier": "E",
+        "tierPolicyVersion": "DURI-1B-v1",
+        "chunks": [
+          {
+            "chunkId": "10000000-0000-4000-8000-000000000005",
+            "position": 0,
+            "chunkTitle": "TEST chunk",
+            "topic": "GENERAL",
+            "stage": null,
+            "content": "TEST synthetic content.",
+            "locator": "TEST section 1"
+          }
+        ]
+      },
+      "canonicalManifest": "{\"sourceId\":\"10000000-0000-4000-8000-000000000001\",\"revisionId\":\"10000000-0000-4000-8000-000000000002\",\"revisionNumber\":1,\"sourceTitle\":\"TEST source — fixture only\",\"sourceUrl\":null,\"year\":null,\"edition\":null,\"assessedTier\":\"E\",\"tierPolicyVersion\":\"DURI-1B-v1\",\"chunks\":[{\"chunkId\":\"10000000-0000-4000-8000-000000000005\",\"position\":0,\"chunkTitle\":\"TEST chunk\",\"topic\":\"GENERAL\",\"stage\":null,\"content\":\"TEST synthetic content.\",\"locator\":\"TEST section 1\"}]}",
+      "contentUtf8Hex": "544553542073796e74686574696320636f6e74656e742e",
+      "contentHash": "689162fe3f31818a9fbd221a3f378b165f1046b67e0e3c65e13898d8c704b417",
+      "chunkHash": "bc6e04745106cf3df92e2c5f416fc0c1aff6640d1cf54740823235a44414e619",
+      "manifestHash": "caddb64072190e4612908287f4cd99b4e90403a23feef4e0c27da51a5003ec3e"
+    },
+    {
+      "id": "UNICODE-CONTROL",
+      "scope": "Synthetic specification golden; Java/SQL/runtime NOT RUN",
+      "projection": {
+        "sourceId": "10000000-0000-4000-8000-000000000001",
+        "revisionId": "10000000-0000-4000-8000-000000000002",
+        "revisionNumber": 1,
+        "sourceTitle": "TEST source — fixture only",
+        "sourceUrl": null,
+        "year": null,
+        "edition": null,
+        "assessedTier": "E",
+        "tierPolicyVersion": "DURI-1B-v1",
+        "chunks": [
+          {
+            "chunkId": "10000000-0000-4000-8000-000000000005",
+            "position": 0,
+            "chunkTitle": "TEST chunk",
+            "topic": "GENERAL",
+            "stage": null,
+            "content": "Sầu riêng é — \"TEST\"\\\n\t",
+            "locator": "TEST section 1"
+          }
+        ]
+      },
+      "canonicalManifest": "{\"sourceId\":\"10000000-0000-4000-8000-000000000001\",\"revisionId\":\"10000000-0000-4000-8000-000000000002\",\"revisionNumber\":1,\"sourceTitle\":\"TEST source — fixture only\",\"sourceUrl\":null,\"year\":null,\"edition\":null,\"assessedTier\":\"E\",\"tierPolicyVersion\":\"DURI-1B-v1\",\"chunks\":[{\"chunkId\":\"10000000-0000-4000-8000-000000000005\",\"position\":0,\"chunkTitle\":\"TEST chunk\",\"topic\":\"GENERAL\",\"stage\":null,\"content\":\"Sầu riêng é — \\\"TEST\\\"\\\\\\u000a\\u0009\",\"locator\":\"TEST section 1\"}]}",
+      "contentUtf8Hex": "53e1baa775207269c3aa6e672065cc8120e28094202254455354225c0a09",
+      "contentHash": "6f6182920f8c0a3e14ac341e4eea039ba376191595e8854a322a3e0988356ae7",
+      "chunkHash": "721b0091e5258d268b709e1dfd7bba42e40d8ef7bc580797115987c6312203b8",
+      "manifestHash": "1789f403fea5cc5755c406b5f5df36332cf8659e3c77f6d1b6e7b92f226b8e39"
+    }
+  ]
+}

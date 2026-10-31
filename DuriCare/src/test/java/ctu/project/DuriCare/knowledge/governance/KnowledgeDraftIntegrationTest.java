@@ -41,14 +41,13 @@ import static org.mockito.Mockito.*;
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class KnowledgeDraftIntegrationTest {
     // Explicit historical schema fixture only; guarded disposable datasource.
-    @MockitoBean ctu.project.DuriCare.device.source.SourceSchemaGenerationSafety fixtureSchemaGeneration;
     static final String SCHEMA="test_knowledge_"+UUID.randomUUID().toString().replace("-","");
     static final JsonMapper JSON=JsonMapper.builder().build();
     static final List<Map<String,Object>> EVIDENCE=Collections.synchronizedList(new ArrayList<>());
     static final Path OUT=Path.of("verification/knowledge-phase1b1");
     static String sql(String file) throws Exception {
         return new String(Objects.requireNonNull(KnowledgeDraftIntegrationTest.class.getResourceAsStream("/db/"+file)).readAllBytes(),StandardCharsets.UTF_8)
-                .replace("__SCHEMA__",SCHEMA);
+                .replace("\r\n","\n").replace("__SCHEMA__",SCHEMA);
     }
     @DynamicPropertySource static void database(DynamicPropertyRegistry registry) throws Exception {
         try(var db=TestDatabaseGuard.connection();var s=db.createStatement()) {
@@ -58,8 +57,9 @@ class KnowledgeDraftIntegrationTest {
             s.execute(sql("knowledge-phase1b1.sql"));
             s.execute(sql("knowledge-phase1b1.sql"));
         }
+        ctu.project.DuriCare.testing.HistoricalJpaFixture.model(SCHEMA,false);
         registry.add("spring.jpa.properties.hibernate.default_schema",()->SCHEMA);
-        registry.add("spring.jpa.hibernate.ddl-auto",()->"update");
+        registry.add("spring.jpa.hibernate.ddl-auto",()->"validate");
     }
     @org.springframework.beans.factory.annotation.Value("${local.server.port}") int port;
     @Autowired UserRepository users;
