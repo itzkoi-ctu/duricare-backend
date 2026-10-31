@@ -92,6 +92,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/swagger-ui/**").permitAll()
                         .requestMatchers("/api/admin/iotlab/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/knowledge/sources/*/publication-head",
+                                "/api/admin/knowledge/sources/*/publications",
+                                "/api/admin/knowledge/publications", "/api/admin/knowledge/publications/**",
+                                "/api/admin/knowledge/publication-jobs/**",
+                                "/api/admin/knowledge/publication-operations/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 // Created here so Boot cannot also register it as a standalone servlet filter.

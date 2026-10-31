@@ -211,6 +211,17 @@ mqtt:
 # SHARED: NOTIFICATION (Cảnh báo & Khuyến nghị)
 # ==========================================
 knowledge:
+  # RAG-PUB-001A: explicit PG foundation only; no worker/provider/reader activation.
+  publication:
+    api-enabled: ${KNOWLEDGE_PUBLICATION_API_ENABLED:false}
+    worker-enabled: false
+    activation-enabled: false
+    embedding-model-id: ${KNOWLEDGE_PUBLICATION_EMBEDDING_MODEL_ID:}
+    embedding-model-revision: ${KNOWLEDGE_PUBLICATION_EMBEDDING_MODEL_REVISION:}
+    dimension: ${KNOWLEDGE_PUBLICATION_DIMENSION:0}
+    collection: ${KNOWLEDGE_PUBLICATION_COLLECTION:duricare_governed_knowledge_v1}
+  governed-retrieval:
+    enabled: false
   ingest-on-startup: ${KNOWLEDGE_INGEST_ON_STARTUP:false}
   min-final-score: ${KNOWLEDGE_MIN_FINAL_SCORE:0}
   rank:
