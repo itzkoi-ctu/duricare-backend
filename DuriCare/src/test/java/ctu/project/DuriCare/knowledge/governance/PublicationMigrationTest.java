@@ -32,6 +32,44 @@ class PublicationMigrationTest {
             throw failure;
         }
     }
+    String releaseScript(boolean expectedCrlf) throws Exception {
+        String sql=new String(getClass().getResourceAsStream("/db/knowledge-publication-foundation.sql").readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)
+                .replace("\r\n","\n").replace("__SCHEMA__",fixture.schema);
+        if (!expectedCrlf) return sql;
+        var pattern=java.util.regex.Pattern.compile("(\\$prerequisite_body\\$)(.*?)(\\$prerequisite_body\\$)",java.util.regex.Pattern.DOTALL);
+        var matcher=pattern.matcher(sql);var out=new StringBuffer();int matches=0;
+        while(matcher.find()) {matcher.appendReplacement(out,java.util.regex.Matcher.quoteReplacement(matcher.group(1)+matcher.group(2).replace("\n","\r\n")+matcher.group(3)));matches++;}
+        matcher.appendTail(out);assertThat(matches).isEqualTo(2);return out.toString();
+    }
+    void verifierBody(String name,boolean crlf,boolean tampered) throws Exception {
+        String signature=fixture.schema+"."+name+(name.equals("kg_schema_problem")?"(text)":"()");
+        String body=fixture.text("SELECT prosrc FROM pg_proc WHERE oid='"+signature+"'::regprocedure");
+        String definition=fixture.text("SELECT pg_get_functiondef('"+signature+"'::regprocedure)");
+        String replacement=body.replace("\r\n","\n");if(crlf) replacement=replacement.replace("\n","\r\n");
+        if(tampered) replacement+="\n-- TEST changed verifier body";
+        fixture.sql(definition.replace(body,replacement));
+    }
+    void executeRelease(String sql) throws Exception {
+        try {fixture.sql(sql);} catch(java.sql.SQLException failure) {fixture.sql("ROLLBACK");throw failure;}
+    }
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"false,false","true,false","false,true","true,true"})
+    void prerequisiteAuthenticationNormalizesStoredAndExpectedNewlines(boolean storedCrlf,boolean expectedCrlf) throws Exception {
+        fixture.seed();verifierBody("kg_schema_problem",storedCrlf,false);verifierBody("kg2_schema_problem",storedCrlf,false);
+        String rows=fixture.records();String script=releaseScript(expectedCrlf);
+        executeRelease(script);readiness.requireReady();String catalog=fixture.catalog();
+        executeRelease(script);readiness.requireReady();assertThat(fixture.records()).isEqualTo(rows);assertThat(fixture.catalog()).isEqualTo(catalog);
+    }
+    @Test void repeatAuthenticatesCrlfPublicationVerifierWithoutWeakeningCatalog() throws Exception {
+        migrate();String rows=fixture.records();String catalog=fixture.catalog();
+        verifierBody("kp_schema_problem",true,false);readiness.requireReady();migrate();readiness.requireReady();
+        assertThat(fixture.records()).isEqualTo(rows);assertThat(fixture.catalog()).isEqualTo(catalog);
+    }
+    @Test void newlineNormalizationStillRejectsAlteredGovernanceBodyWithoutPartialDdl() throws Exception {
+        verifierBody("kg_schema_problem",true,true);String catalog=fixture.catalog();String rows=fixture.records();
+        assertThatThrownBy(()->executeRelease(releaseScript(true))).isInstanceOf(java.sql.SQLException.class).hasMessageContaining("Untrusted governance prerequisite");
+        assertThat(fixture.catalog()).isEqualTo(catalog);assertThat(fixture.records()).isEqualTo(rows);
+    }
     @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="publication.capture-catalog",matches="true")
     void capturePristineDisposableCatalogOnlyWhenExplicitlyRequested() throws Exception {
         migrate();String query=Files.readString(Path.of("docs/knowledge-publication/catalog-query.sql.txt")).replace("__SCHEMA__",fixture.schema);

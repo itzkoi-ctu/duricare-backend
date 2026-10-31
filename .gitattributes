@@ -1,0 +1,2 @@
+# Keep pinned publication function definitions canonical in Windows checkouts.
+DuriCare/src/main/resources/db/knowledge-publication-foundation.sql text eol=lf
