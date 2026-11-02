@@ -1,0 +1,27 @@
+DECLARE p record; r record; d record; a record; owner_id bigint; expected jsonb; binding jsonb; chunks jsonb;
+BEGIN
+ SELECT * INTO p FROM __SCHEMA__.knowledge_publication WHERE id=p_id;
+ IF NOT FOUND THEN RETURN false; END IF;
+ SELECT * INTO r FROM __SCHEMA__.knowledge_source_revision WHERE id=p.revision_id;
+ SELECT * INTO d FROM __SCHEMA__.knowledge_review_decision WHERE id=p.decision_id;
+ SELECT * INTO a FROM __SCHEMA__.knowledge_review_assignment WHERE id=d.assignment_id;
+ SELECT owner_user_id INTO owner_id FROM __SCHEMA__.knowledge_source WHERE id=p.source_id;
+ IF r.id IS NULL OR d.id IS NULL OR a.id IS NULL OR owner_id IS NULL OR r.source_id<>p.source_id
+  OR r.status<>'APPROVED' OR r.version<>p.approved_revision_version OR r.revision_number<>p.revision_number
+  OR d.revision_id<>r.id OR d.outcome<>'APPROVED' OR a.revision_id<>r.id OR a.status<>'COMPLETED'
+  OR a.reviewer_user_id<>d.reviewer_user_id OR d.reviewer_user_id=owner_id OR NOT d.checked_source
+  OR NOT d.checked_faithfulness OR NOT d.checked_applicability OR d.conflict_of_interest_declared
+  OR d.assessed_tier NOT IN ('A','B','C','D','E') OR length(btrim(coalesce(d.tier_rationale,'')))=0
+  OR r.tier_policy_version<>'DURI-1B-v1' OR p.assessed_tier<>d.assessed_tier THEN RETURN false; END IF;
+ SELECT jsonb_agg(jsonb_build_object('chunkId',chunk_id,'position',position,'chunkTitle',title,'topic',topic,'stage',stage,'content',content,'locator',locator) ORDER BY position)
+ INTO chunks FROM __SCHEMA__.knowledge_chunk_revision WHERE revision_id=r.id;
+ expected:=jsonb_build_object('sourceId',p.source_id,'revisionId',r.id,'revisionNumber',r.revision_number,'sourceTitle',r.metadata->'title',
+  'sourceUrl',r.metadata->'sourceUrl','year',r.metadata->'year','edition',r.metadata->'edition','assessedTier',d.assessed_tier,'tierPolicyVersion',r.tier_policy_version,'chunks',chunks);
+ binding:=jsonb_build_object('sourceId',p.source_id,'revisionId',r.id,'revisionNumber',r.revision_number,'approvedRevisionVersion',r.version,
+  'decisionId',d.id,'assignmentId',a.id,'reviewerUserId',d.reviewer_user_id,'contributorUserId',owner_id,'policyVersion',r.tier_policy_version,
+  'assessedTier',d.assessed_tier,'checkedSource',true,'checkedFaithfulness',true,'checkedApplicability',true,'conflictOfInterestDeclared',false);
+ RETURN p.manifest=expected AND p.approval_binding=binding AND jsonb_array_length(chunks)=p.chunk_count
+  AND p.manifest_hash=encode(sha256(convert_to(__SCHEMA__.kp_canonical(expected),'UTF8')),'hex')
+  AND p.approval_hash=encode(sha256(convert_to(E'DURI-PUB-APPROVAL-1\n'||__SCHEMA__.kp_canonical(binding),'UTF8')),'hex')
+  AND p.fingerprint_hash=encode(sha256(convert_to(E'DURI-PUB-FINGERPRINT-1\n'||__SCHEMA__.kp_canonical(p.fingerprint),'UTF8')),'hex');
+END

@@ -1,0 +1,85 @@
+    @ParameterizedTest @ValueSource(strings={"BEFORE_UPSERT","AFTER_PARTIAL_UPSERT","AFTER_FULL_UPSERT","AFTER_VERIFY"})
+    void crashAtEachExternalBoundaryReclaimsFreshRunWithoutAcceptingPartialProof(String boundary) throws Exception {
+        var input=body();var chunk=(ObjectNode)input.path("chunks").get(0).deepCopy();chunk.put("title","TEST second chunk");chunk.put("content","TEST second exact content");((ArrayNode)input.path("chunks")).add(chunk);
+        var r=approved(expect("POST","/api/knowledge/sources",input,aToken,201));var q=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);var l=claim(q);var provider=new Provider();
+        var expected=PublicationWorkerVerification.chunks(l).stream().map(c->PublicationWorkerVerification.point(l,c,new float[]{1,0,0})).toList();
+        workerStore.progress(l,"EMBED");
+        if(!boundary.equals("BEFORE_UPSERT")) {
+            workerStore.progress(l,"INDEX");provider.upsert(l.publicationId(),l.runId(),boundary.equals("AFTER_PARTIAL_UPSERT")?expected.subList(0,1):expected);
+            if(boundary.equals("AFTER_VERIFY")) {workerStore.progress(l,"VERIFY");PublicationWorkerVerification.verify(l,expected,provider.read(l.publicationId(),l.runId(),expected.stream().map(PublicationWork.Point::id).toList()),2);}
+        }
+        // Simulated process death: do not call fail/complete. Expiry/restart is actual store logic.
+        assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isNull();age(l.jobId(),l.runId(),true,false);workerStore.expireLeases();age(l.jobId(),null,false,false);
+        var restarted=claim(q);assertThat(restarted.runId()).isNotEqualTo(l.runId());run(restarted,provider);
+        assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("EXPIRED");assertThat(value("knowledge_publication_job","status",restarted.jobId())).isEqualTo("WAITING_GATE");
+        assertThat(provider.namespaces.get(restarted.runId())).hasSize(2);assertThat(workerStore.complete(l,Map.of())).isFalse();
+    }
+    @Test void crashAfterActivationCommitCannotProduceSecondActivationOrHeadIncrement() throws Exception {
+        openTestGate();var q=queued();var l=claim(q);run(l,new Provider());
+        assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("ACTIVE");assertThat(workerStore.complete(l,Map.of())).isFalse();assertThat(claim(q)).isNull();
+        assertThat(workerStore.candidates()).doesNotContain(l.jobId());
+        assertThat(jdbc.queryForObject("SELECT version FROM "+SCHEMA+".knowledge_publication_head WHERE source_id=?",Long.class,l.sourceId())).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_event WHERE publication_id=? AND action='ACTIVATED'",Long.class,l.publicationId())).isEqualTo(1);
+    }
+    @Test void independentSourcesClaimConcurrentlyAndCrossSourceRunBindingIsRejected() throws Exception {
+        var a=queued();var b=queued();var pool=Executors.newFixedThreadPool(2);var start=new CountDownLatch(1);
+        try {
+            var one=pool.submit(()->{start.await();return claim(a);});var two=pool.submit(()->{start.await();return claim(b);});start.countDown();var l1=one.get(10,TimeUnit.SECONDS);var l2=two.get(10,TimeUnit.SECONDS);
+            assertThat(l1).isNotNull();assertThat(l2).isNotNull();assertThat(l1.sourceId()).isNotEqualTo(l2.sourceId());
+            assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_job SET current_run_id=? WHERE id=?",l1.runId(),l2.jobId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+            run(l1,new Provider());run(l2,new Provider());
+        }finally{pool.shutdownNow();}
+    }
+    @Test void databaseIndependentlyRejectsForgedProofAndHistoryEditsWithoutPartialCommit() throws Exception {
+        var q=queued();var l=claim(q);var forged=PublicationCanonical.object("kind","INDEX","publicationId",l.publicationId(),"jobId",l.jobId(),"runId",l.runId(),"fence",l.fence(),"manifestHash",l.manifestHash(),"fingerprintHash",l.fingerprintHash(),"points",List.of());
+        assertThatThrownBy(()->workerStore.complete(l,forged)).isInstanceOf(RuntimeException.class);
+        assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("RUNNING");assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isNull();assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("RUNNING");
+        run(l,new Provider());String receipt=value("knowledge_publication_run","receipt_hash",l.runId());
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_run SET receipt_hash=? WHERE id=?","e".repeat(64),l.runId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isEqualTo(receipt);
+        assertThatThrownBy(()->jdbc.update("DELETE FROM "+SCHEMA+".knowledge_publication_event WHERE publication_id=?",l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET manifest=manifest||'{\"authors\":\"TEST private\"}'::jsonb WHERE id=?",l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+    }
+    @Test void cleanupOutageExhaustsBudgetThenExplicitAdminRetryPreservesRevoke() throws Exception {
+        var q=queued();var l=claim(q);var provider=new Provider();run(l,provider);
+        var revoked=expect("POST",pub(q)+"/revoke",mutation(1),adminToken,200);provider.fault="deleteFailure";
+        for(int i=1;i<=5;i++){var cleanup=claim(revoked);run(cleanup,provider);assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("REVOKED");if(i<5)age(cleanup.jobId(),null,false,false);}
+        assertThat(value("knowledge_publication_job","status",job(revoked))).isEqualTo("FAILED");
+        var retry=expect("POST","/api/admin/knowledge/publication-jobs/"+job(revoked)+"/retry-cleanup",mutation(2),adminToken,202);provider.fault="";run(claim(retry),provider);
+        assertThat(job(retry)).isNotEqualTo(job(revoked));assertThat(value("knowledge_publication_job","status",job(retry))).isEqualTo("SUCCEEDED");assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("REVOKED");
+        assertThat(provider.namespaces).doesNotContainKey(l.runId());assertThat(provider.deletions).containsOnly(l.runId());
+    }
+    @Test void exhaustedWaitingGateCannotConsumeSixthClaimAndDoesNotReuseReceipt() throws Exception {
+        var q=queued();var provider=new Provider();provider.fault="timeout";
+        for(int i=1;i<=4;i++){var failed=claim(q);run(failed,provider);age(failed.jobId(),null,false,false);}
+        provider.fault="";var finalRun=claim(q);run(finalRun,provider);assertThat(value("knowledge_publication_job","status",job(q))).isEqualTo("WAITING_GATE");
+        String receipt=value("knowledge_publication_run","receipt_hash",finalRun.runId());openTestGate();workerStore.resumeWaiting();
+        assertThat(value("knowledge_publication_job","status",job(q))).isEqualTo("FAILED");assertThat(value("knowledge_publication_job","claim_count",job(q))).isEqualTo("5");assertThat(value("knowledge_publication_job","error_code",job(q))).isEqualTo("RETRY_EXHAUSTED");assertThat(claim(q)).isNull();
+        assertThat(value("knowledge_publication_run","receipt_hash",finalRun.runId())).isEqualTo(receipt);assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("PENDING");
+    }
+    @Test void cleanupCannotTargetAcceptedActiveRunForeignPublicationOrWildcard() throws Exception {
+        openTestGate();var q=queued();var l=claim(q);run(l,new Provider());
+        var targets=List.of(
+            PublicationCanonical.encode(PublicationCanonical.object("publicationId",l.publicationId(),"indexRunIds",null)),
+            PublicationCanonical.encode(PublicationCanonical.object("publicationId",l.publicationId(),"indexRunIds",List.of(l.runId()))),
+            PublicationCanonical.encode(PublicationCanonical.object("publicationId",l.publicationId(),"indexRunIds",List.of(UUID.randomUUID()))));
+        for(String target:targets)
+            assertThatThrownBy(()->jdbc.update("INSERT INTO "+SCHEMA+".knowledge_publication_job(id,publication_id,kind,status,created_at,updated_at,cleanup_target) VALUES (?,?,'CLEANUP','QUEUED',clock_timestamp(),clock_timestamp(),?::jsonb)",UUID.randomUUID(),l.publicationId(),target)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("ACTIVE");
+    }
+    @Test void sealedWaitingRunAndRevokeHistoryCannotBeRewrittenOrForgedByWorkerEvents() throws Exception {
+        var q=queued();var l=claim(q);run(l,new Provider());
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=last_lease_until+interval '1 hour' WHERE id=?",l.runId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        for(String action:List.of("REQUESTED","ACTIVATED","CLEANUP_SUCCEEDED"))
+            assertThatThrownBy(()->jdbc.update("INSERT INTO "+SCHEMA+".knowledge_publication_event(id,source_id,publication_id,job_id,run_id,actor_kind,occurred_at,action) VALUES (?,?,?,?,?,'WORKER',clock_timestamp(),?)",UUID.randomUUID(),l.sourceId(),l.publicationId(),l.jobId(),l.runId(),action)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        expect("POST",pub(q)+"/revoke",mutation(1),adminToken,200);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET accepted_run_id=?,activated_at=clock_timestamp() WHERE id=?",l.runId(),l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET revoked_at=revoked_at+interval '1 hour' WHERE id=?",l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication","accepted_run_id",l.publicationId())).isNull();assertThat(value("knowledge_publication","status",l.publicationId())).isEqualTo("REVOKED");
+    }
+    @Test void disabledActivationFlagWinsEvenIfFixtureGateReportsReady() throws Exception {
+        doAnswer(invocation->true).when(activationGate).permitsActivation();
+        assertThat(apiConfig.activationRequested()).isFalse();var q=queued();var l=claim(q);run(l,new Provider());
+        assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");assertThat(workerStore.resumeWaiting()).isZero();
+        assertThat(value("knowledge_publication","status",l.publicationId())).isEqualTo("PENDING");
+    }

@@ -1,0 +1,577 @@
+package ctu.project.DuriCare.knowledge.governance;
+
+import ctu.project.DuriCare.auth.*;
+import ctu.project.DuriCare.device.entity.Farm;
+import ctu.project.DuriCare.device.repository.FarmRepository;
+import ctu.project.DuriCare.expert.*;
+import ctu.project.DuriCare.testing.TestDatabaseGuard;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.*;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.*;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.*;
+
+import java.net.*;
+import java.net.http.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "knowledge.publication.api-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
+        "knowledge.publication.embedding-model-revision=TEST-fixed", "knowledge.publication.dimension=3", "spring.profiles.active=local", "jwt.allow-ephemeral-key=true", "admin.seed-enabled=false",
+        "knowledge.ingest-on-startup=false", "iotlab.enabled=false",
+        "spring.ai.vectorstore.qdrant.initialize-schema=false", "spring.security.user.password=TEST-unused",
+        "jwt.secret=", "mqtt.broker-url=tcp://localhost:1884", "mqtt.username=TEST", "mqtt.password=TEST",
+        "mqtt.topic-filter=durian/+/sensors", "notification.telegram.bot-token=TEST", "notification.telegram.chat-id=TEST",
+        "spring.ai.google.genai.api-key=TEST-placeholder", "spring.ai.google.genai.embedding.api-key=TEST-placeholder",
+        "spring.ai.deepseek.api-key=TEST-placeholder", "spring.ai.vectorstore.qdrant.api-key=TEST-placeholder"
+})
+@ctu.project.DuriCare.testing.IsolatedDatabaseTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class PublicationWorkerIntegrationTest {
+    // Explicit historical schema fixture only; guarded disposable datasource.
+    static final String SCHEMA = "test_gov002_c_" + UUID.randomUUID().toString().replace("-", "");
+    static final JsonMapper JSON = JsonMapper.builder().build();
+    static final List<Map<String, Object>> EVIDENCE = Collections.synchronizedList(new ArrayList<>());
+    static final Path OUT = Path.of("target/publication-worker/http");
+
+    static String sql(String file) throws Exception {
+        return new String(Objects.requireNonNull(PublicationWorkerIntegrationTest.class.getResourceAsStream("/db/" + file)).readAllBytes(), StandardCharsets.UTF_8)
+                .replace("__SCHEMA__", SCHEMA);
+    }
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) throws Exception {
+        GovernanceHttpFixture.createModel(SCHEMA);
+        try (var db=TestDatabaseGuard.connection(); var statement=db.createStatement()) {
+            // Existing fixture explicitly creates ORM schema. Remove only the NEW
+            // empty mappings here so this test exercises our explicit expansion.
+            statement.execute("DROP TABLE "+SCHEMA+".knowledge_publication_event,"+SCHEMA+".knowledge_publication_run,"+SCHEMA+".knowledge_publication_job,"+SCHEMA+".knowledge_publication,"+SCHEMA+".knowledge_publication_head CASCADE");
+            statement.execute(sql("knowledge-publication-foundation.sql"));
+            statement.execute(sql("knowledge-publication-worker.sql"));
+        }
+        registry.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+    }
+
+    @org.springframework.beans.factory.annotation.Value("${local.server.port}")
+    int port;
+    @Autowired
+    UserRepository users;
+    @Autowired
+    FarmRepository farms;
+    @Autowired
+    JwtService jwt;
+    @Autowired
+    JdbcTemplate jdbc;
+    @MockitoSpyBean
+    KnowledgeChunkRepository chunkWrites;
+    @MockitoBean(name = "knowledgeGovernanceClock")
+    Clock clock;
+    @MockitoBean(name = "mqttClient")
+    org.eclipse.paho.client.mqttv3.MqttClient mqtt;
+    @MockitoBean
+    ctu.project.DuriCare.notification.NotificationSender notifications;
+    @MockitoBean
+    ctu.project.DuriCare.agent.service.AgentChatService chat;
+    @MockitoBean
+    ctu.project.DuriCare.device.service.WeatherService weather;
+    @MockitoBean
+    org.springframework.ai.vectorstore.VectorStore vectorStore;
+    @MockitoBean
+    io.qdrant.client.QdrantClient qdrant;
+    final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    User admin;
+    String adminToken, ownerToken, aToken, bToken, pendingToken;
+    JsonNode aProfile, pendingProfile, bProfile;
+
+    @BeforeEach
+    void fixtures() throws Exception {
+        when(clock.instant()).thenReturn(Instant.parse("2026-10-18T00:00:00Z"));
+        when(clock.getZone()).thenReturn(ZoneOffset.UTC);
+        admin = account(Role.ADMIN, null);
+        adminToken = jwt.generateAccessToken(admin);
+        var farm = farms.saveAndFlush(Farm.builder().name("TEST-KNOWLEDGE").build());
+        ownerToken = jwt.generateAccessToken(account(Role.OWNER, farm));
+        aProfile = expert(true);
+        aToken = token(aProfile);
+        bProfile = expert(true);
+        bToken = token(bProfile);
+        pendingProfile = expert(false);
+        pendingToken = token(pendingProfile);
+    }
+
+    User account(Role role, Farm farm) {
+        var user = new User();
+        user.setRole(role);
+        user.setFarm(farm);
+        user.setEmail("test-knowledge-" + UUID.randomUUID() + "@example.invalid");
+        user.setPasswordHash("TEST-unused-hash");
+        return users.saveAndFlush(user);
+    }
+
+    JsonNode expert(boolean verified) throws Exception {
+        var created = expect("POST", "/api/admin/experts", Map.of("email", "test-knowledge-" + UUID.randomUUID() + "@example.invalid",
+                "initialPassword", UUID.randomUUID().toString(), "fullName", "TEST-Expert", "specialties", "TEST-workflow"), adminToken, 201);
+        return verified ? transition(created, "verify") : created;
+    }
+
+    JsonNode transition(JsonNode p, String operation) throws Exception {
+        return expect("POST", "/api/admin/experts/" + p.path("id").asLong() + "/" + operation,
+                Map.of("version", p.path("version").asLong(), "reason", "TEST-isolated fixture"), adminToken, 200);
+    }
+
+    String token(JsonNode p) {
+        return jwt.generateAccessToken(users.findById(p.path("userId").asLong()).orElseThrow());
+    }
+
+    ObjectNode body() {
+        var result = JSON.createObjectNode();
+        var m = result.putObject("metadata");
+        m.put("authors", "TEST author");
+        m.put("evidenceReference", "TEST synthetic evidence");
+        m.put("provenanceNotes", "TEST fixture only");
+        m.put("title", "TEST — Nguồn tổng hợp");
+        m.put("sourceType", "OTHER");
+        m.put("proposedTier", "UNKNOWN");
+        var c = result.putArray("chunks").addObject();
+        c.put("title", "TEST — Đoạn 1");
+        c.put("topic", "GENERAL");
+        c.putNull("stage");
+        c.put("content", "TEST content");
+        c.put("originalExcerpt", "TEST excerpt");
+        c.put("locator", "TEST section 1");
+        return result;
+    }
+
+    ObjectNode saving(JsonNode created) {
+        var r = created.path("revision");
+        var b = JSON.createObjectNode();
+        b.put("version", r.path("version").asLong());
+        b.set("metadata", r.path("metadata").deepCopy());
+        var c = r.path("chunks").get(0);
+        var array = b.putArray("chunks");
+        var input = array.addObject();
+        for (String key : List.of("chunkId", "title", "topic", "stage", "content", "originalExcerpt", "locator", "applicabilityNotes", "measurementNotes"))
+            input.set(key, c.path(key));
+        return b;
+    }
+
+    HttpResponse<String> request(String method, String path, Object body, String token) throws Exception {
+        String payload = body == null ? null : JSON.writeValueAsString(body);
+        var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).timeout(Duration.ofSeconds(30));
+        if (token != null) builder.header("Authorization", "Bearer " + token);
+        if (payload != null) builder.header("Content-Type", "application/json");
+        var response = http.send(builder.method(method, payload == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(payload)).build(), HttpResponse.BodyHandlers.ofString());
+        Object safe = JSON.readTree(response.body().isBlank() ? "null" : response.body());
+        EVIDENCE.add(Map.of("method", method, "path", path, "status", response.statusCode(), "response", safe));
+        return response;
+    }
+
+    JsonNode expect(String method, String path, Object body, String token, int status) throws Exception {
+        var response = request(method, path, body, token);
+        assertThat(response.statusCode()).as("%s %s: %s", method, path, response.body()).isEqualTo(status);
+        return JSON.readTree(response.body());
+    }
+
+    String revPath(JsonNode c) {
+        return "/api/knowledge/revisions/" + c.path("revision").path("id").asText();
+    }
+
+    String sourcePath(JsonNode c) {
+        return "/api/knowledge/sources/" + c.path("source").path("id").asText();
+    }
+
+    long count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + "." + table, Long.class);
+    }
+
+    JsonNode create() throws Exception {
+        return expect("POST", "/api/knowledge/sources", body(), aToken, 201);
+    }
+
+    JsonNode submit(JsonNode c) throws Exception {
+        return expect("POST", revPath(c) + "/submit", Map.of("version", c.path("revision").path("version").asLong()), aToken, 200);
+    }
+
+    String adminRevision(JsonNode r) {
+        return "/api/admin/knowledge/revisions/" + r.path("id").asText();
+    }
+
+    JsonNode assign(JsonNode r, JsonNode reviewer) throws Exception {
+        return expect("POST", adminRevision(r) + "/assign", Map.of("version", r.path("version").asLong(), "reviewerUserId", reviewer.path("userId").asLong(), "reason", "TEST assignment"), adminToken, 201);
+    }
+
+    String review(JsonNode a) {
+        return "/api/knowledge/reviews/" + a.path("id").asText();
+    }
+
+    @MockitoSpyBean PublicationRepository publicationWrites;
+    @MockitoSpyBean PublicationConfig apiConfig;
+    JsonNode approved() throws Exception { return approved(create()); }
+    JsonNode approved(JsonNode created) throws Exception {
+        var a=assign(submit(created),bProfile);var r=a.path("revision");
+        var decision=Map.of("version",r.path("version").asLong(),"assignmentVersion",a.path("version").asLong(),"outcome","APPROVED","reason","TEST professional fixture only","assessedTier","C","tierRationale","TEST synthetic rationale","conflictOfInterestDeclared",false,"checkedSource",true,"checkedFaithfulness",true,"checkedApplicability",true);
+        expect("POST",review(a)+"/decision",decision,bToken,200);
+        return expect("GET","/api/knowledge/revisions/"+r.path("id").asText(),null,adminToken,200);
+    }
+    String pubSource(JsonNode r) { return "/api/admin/knowledge/sources/"+r.path("sourceId").asText()+"/publications"; }
+    ObjectNode publishBody(JsonNode r,long version) {
+        var b=JSON.createObjectNode();b.put("requestId",UUID.randomUUID().toString());b.put("version",version);b.put("revisionId",r.path("id").asText());b.put("revisionVersion",r.path("version").asLong());b.put("reason","TEST publish");b.put("disclosureConfirmed",true);return b;
+    }
+    String pub(JsonNode result) { return "/api/admin/knowledge/publications/"+result.path("publication").path("id").asText(); }
+    ObjectNode mutation(long version) { var b=JSON.createObjectNode();b.put("requestId",UUID.randomUUID().toString());b.put("version",version);b.put("reason","TEST administrator reason");return b; }
+    long scopedCount(String table,String column,String id) { return jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+"."+table+" WHERE "+column+"=?::uuid",Long.class,id); }
+
+    @MockitoSpyBean PublicationWorkerStore workerStore;
+    @MockitoSpyBean PublicationActivationGate activationGate;
+    void openTestGate() {doReturn(true).when(activationGate).permitsActivation();doReturn(true).when(apiConfig).activationRequested();}
+    PublicationDtos.Fingerprint fp=new PublicationDtos.Fingerprint(1,"TEST-model","TEST-fixed",3,"COSINE","duricare_governed_knowledge_v1");
+    JsonNode queued() throws Exception {var r=approved();return expect("POST",pubSource(r),publishBody(r,0),adminToken,202);}
+    UUID job(JsonNode q) {return UUID.fromString(q.path("job").path("id").asText());}
+    UUID publication(JsonNode q) {return UUID.fromString(q.path("publication").path("id").asText());}
+    String value(String table,String field,UUID id) {return jdbc.queryForObject("SELECT "+field+"::text FROM "+SCHEMA+"."+table+" WHERE id=?",String.class,id);}
+    PublicationWork.Lease claim(JsonNode q) {return workerStore.claim(job(q),UUID.randomUUID());}
+    final class Provider implements PublicationEmbeddingPort,PublicationVectorPort {
+        final Map<UUID,List<PublicationWork.Point>> namespaces=new ConcurrentHashMap<>();
+        final List<String> content=Collections.synchronizedList(new ArrayList<>());
+        final List<UUID> deletions=Collections.synchronizedList(new ArrayList<>());
+        volatile String fault="";volatile Runnable beforeUpsert=()->{};volatile Runnable beforeEmbed=()->{};
+        public PublicationDtos.Fingerprint fingerprint(){return fp;}
+        public PublicationWork.CollectionInfo describe(){assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();return new PublicationWork.CollectionInfo(fp.collection(),fp.dimension(),fp.distance());}
+        public float[] embed(String exact){beforeEmbed.run();content.add(exact);if(fault.equals("timeout"))throw new PublicationWork.Failure("EMBEDDING_TIMEOUT",false);return new float[]{1,0,0};}
+        public void upsert(UUID p,UUID r,List<PublicationWork.Point> points){beforeUpsert.run();namespaces.put(r,List.copyOf(points));if(fault.equals("upsertTimeout"))throw new PublicationWork.Failure("VECTOR_UNAVAILABLE",false);}
+        public List<PublicationWork.Point> read(UUID p,UUID r,List<UUID> ids){
+            var result=new ArrayList<>(namespaces.getOrDefault(r,List.of()));
+            if(fault.equals("missing"))result.clear();
+            if(!result.isEmpty() && Set.of("hash","private","nan","dimension").contains(fault)) {
+                var old=result.get(0);var payload=new LinkedHashMap<>(old.payload());var vector=old.vector();
+                if(fault.equals("hash"))payload.put("manifestHash","f".repeat(64));if(fault.equals("private"))payload.put("evidenceReference","TEST PRIVATE MUST REJECT");
+                if(fault.equals("nan"))vector=new float[]{Float.NaN,0,0};if(fault.equals("dimension"))vector=new float[]{1,0};
+                result.set(0,new PublicationWork.Point(old.id(),payload,vector));
+            }
+            return result;
+        }
+        public long countNamespace(UUID p,UUID r){return namespaces.getOrDefault(r,List.of()).size()+(fault.equals("extra")?1:0);}
+        public void deleteNamespace(UUID p,UUID r){if(fault.equals("deleteFailure"))throw new PublicationWork.Failure("CLEANUP_FAILED",false);deletions.add(r);namespaces.remove(r);}
+    }
+    PublicationWorkerService engine(Provider provider) {
+        var beans=new org.springframework.beans.factory.support.DefaultListableBeanFactory();beans.registerSingleton("provider",provider);
+        return new PublicationWorkerService(workerStore,new PublicationConfig(true,true,false,false,"TEST-model","TEST-fixed",3,fp.collection(),"duricare_knowledge"),new PublicationSchema(jdbc,SCHEMA,false),beans.getBeanProvider(PublicationEmbeddingPort.class),beans.getBeanProvider(PublicationVectorPort.class));
+    }
+    void run(PublicationWork.Lease l,Provider provider){var w=engine(provider);try{w.afterPropertiesSet();w.execute(l);}finally{w.close();}}
+    // Explicit fixture-only age injection. Restores exact triggers before invoking the real
+    // CAS/recovery logic. This is not proof that120s/10min of wall-clock time elapsed.
+    void age(UUID job,UUID run,boolean lease,boolean orphan) throws Exception {
+        try(var db=TestDatabaseGuard.connection();var s=db.createStatement()) {
+            db.setAutoCommit(false);
+            try {
+                for(String table:List.of("knowledge_publication_job","knowledge_publication_run"))for(String trigger:List.of("kp_guard","kp_coherent"))s.execute("ALTER TABLE "+SCHEMA+"."+table+" DISABLE TRIGGER "+trigger);
+                if(lease)s.execute("UPDATE "+SCHEMA+".knowledge_publication_job SET lease_until=clock_timestamp()-interval '1 second' WHERE id='"+job+"'");
+                else s.execute("UPDATE "+SCHEMA+".knowledge_publication_job SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE id='"+job+"'");
+                if(run!=null) {
+                    // Time passage cannot change equality between a job's lease and
+                    // its current run. Use the exact injected job value for expiry.
+                    if(lease)s.execute("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=(SELECT lease_until FROM "+SCHEMA+".knowledge_publication_job WHERE id='"+job+"') WHERE id='"+run+"'");
+                    else s.execute("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=clock_timestamp()-interval '"+(orphan?"11 minutes":"1 second")+"' WHERE id='"+run+"'");
+                }
+                for(String table:List.of("knowledge_publication_job","knowledge_publication_run"))for(String trigger:List.of("kp_guard","kp_coherent"))s.execute("ALTER TABLE "+SCHEMA+"."+table+" ENABLE TRIGGER "+trigger);
+                db.commit();
+            }catch(Exception failure){db.rollback();throw failure;}
+        }
+        new PublicationSchema(jdbc,SCHEMA,false).requireWorkerReady();
+    }
+    @Test void verifiedWorkerWaitsForGateAndNeverLeaksPrivateFieldsOrChangesHeadVersion() throws Exception {
+        var q=queued();var l=claim(q);var provider=new Provider();long decisions=count("knowledge_review_decision"),audit=count("knowledge_audit_event");
+        run(l,provider);
+        assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");
+        assertThat(value("knowledge_publication_job","phase",l.jobId())).isEqualTo("ACTIVATE");
+        assertThat(value("knowledge_publication_job","lease_owner",l.jobId())).isNull();assertThat(value("knowledge_publication_job","current_run_id",l.jobId())).isNull();
+        assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("VERIFIED");
+        assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).hasSize(64);
+        var detail=expect("GET",pub(q),null,adminToken,200);assertThat(detail.path("publication").path("status").asText()).isEqualTo("PENDING");assertThat(detail.path("head").path("version").asLong()).isEqualTo(1);assertThat(detail.path("acceptedIndexRunId").isNull()).isTrue();
+        assertThat(provider.content).containsExactly("TEST content");assertThat(provider.namespaces.get(l.runId())).hasSize(1);
+        assertThat(provider.namespaces.get(l.runId()).get(0).payload()).doesNotContainKeys("authors","originalExcerpt","evidenceReference","reason","reviewerUserId");
+        assertThat(count("knowledge_review_decision")).isEqualTo(decisions);assertThat(count("knowledge_audit_event")).isEqualTo(audit);
+    }
+    @Test void competingClaimsUseIndependentTransactionsWithOneWinner() throws Exception {
+        var q=queued();var pool=Executors.newFixedThreadPool(2);var start=new CountDownLatch(1);
+        try {
+            var a=pool.submit(()->{start.await();return claim(q);});var b=pool.submit(()->{start.await();return claim(q);});start.countDown();
+            var results=Arrays.asList(a.get(10,TimeUnit.SECONDS),b.get(10,TimeUnit.SECONDS));assertThat(results.stream().filter(Objects::nonNull).toList()).hasSize(1);
+            assertThat(scopedCount("knowledge_publication_run","job_id",job(q).toString())).isEqualTo(1);
+            assertThat(value("knowledge_publication_job","claim_count",job(q))).isEqualTo("1");
+        }finally{pool.shutdownNow();}
+    }
+    @Test void claimAuditFailureRollsBackJobRunAndFence() throws Exception {
+        var q=queued();
+        doThrow(new org.springframework.dao.DataIntegrityViolationException("TEST injected claim audit failure")).when(workerStore).event(any(),eq("CLAIMED"),any(),any());
+        assertThatThrownBy(()->claim(q)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication_job","status",job(q))).isEqualTo("QUEUED");assertThat(value("knowledge_publication_job","fence",job(q))).isEqualTo("0");
+        assertThat(scopedCount("knowledge_publication_run","job_id",job(q).toString())).isZero();
+    }
+    @Test void staleOwnerFenceLeaseAndCompletedResponseCannotAdvanceOrRenew() throws Exception {
+        var q=queued();var l=claim(q);
+        var wrong=new PublicationWork.Lease(l.sourceId(),l.publicationId(),l.jobId(),l.runId(),UUID.randomUUID(),l.fence(),l.claimCount(),l.generation(),l.kind(),l.fingerprint(),l.manifest(),l.manifestHash(),l.fingerprintHash(),l.cleanupRuns());
+        assertThat(workerStore.renew(wrong)).isFalse();assertThat(workerStore.progress(wrong,"EMBED")).isFalse();assertThat(workerStore.renew(l)).isTrue();
+        age(l.jobId(),l.runId(),true,false);assertThat(workerStore.renew(l)).isFalse();assertThat(workerStore.progress(l,"EMBED")).isFalse();assertThat(workerStore.complete(l,Map.of())).isFalse();
+        assertThat(workerStore.expireLeases()).isGreaterThanOrEqualTo(1);assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("EXPIRED");
+        age(l.jobId(),null,false,false);var takeover=claim(q);assertThat(takeover.runId()).isNotEqualTo(l.runId());assertThat(takeover.fence()).isGreaterThan(l.fence());
+        assertThat(workerStore.complete(l,Map.of())).isFalse();run(takeover,new Provider());assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");
+    }
+    @ParameterizedTest @ValueSource(strings={"missing","extra","hash","private","dimension","nan"})
+    void wrongReadbackPermanentlyFailsAndCannotBecomeActive(String fault) throws Exception {
+        var q=queued();var l=claim(q);var provider=new Provider();provider.fault=fault;run(l,provider);
+        assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("FAILED");assertThat(value("knowledge_publication_job","error_code",l.jobId())).isEqualTo("MANIFEST_MISMATCH");
+        assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isNull();assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("PENDING");
+    }
+    @Test void ambiguousUpsertRetryUsesNewNamespaceAndImmutableManifest() throws Exception {
+        var q=queued();var first=claim(q);var provider=new Provider();provider.fault="upsertTimeout";run(first,provider);
+        assertThat(value("knowledge_publication_job","status",first.jobId())).isEqualTo("RETRY_WAIT");assertThat(provider.namespaces.get(first.runId())).hasSize(1);
+        String manifest=value("knowledge_publication","manifest_hash",first.publicationId());age(first.jobId(),null,false,false);var next=claim(q);provider.fault="";run(next,provider);
+        assertThat(next.runId()).isNotEqualTo(first.runId());assertThat(provider.namespaces.get(next.runId()).get(0).id()).isNotEqualTo(provider.namespaces.get(first.runId()).get(0).id());
+        assertThat(value("knowledge_publication","manifest_hash",first.publicationId())).isEqualTo(manifest);assertThat(value("knowledge_publication_job","status",next.jobId())).isEqualTo("WAITING_GATE");
+    }
+    @Test void fiveClaimsBudgetAndPgBackoffAreEnforcedThenAdminRetryCreatesNewJob() throws Exception {
+        var q=queued();var provider=new Provider();provider.fault="timeout";
+        for(int i=1;i<=5;i++) {
+            var l=claim(q);assertThat(l.claimCount()).isEqualTo(i);run(l,provider);
+            if(i<5) {double delay=jdbc.queryForObject("SELECT extract(epoch FROM next_attempt_at-clock_timestamp()) FROM "+SCHEMA+".knowledge_publication_job WHERE id=?",Double.class,l.jobId());assertThat(delay).isBetween((double)PublicationWorkerStore.backoff(i)-3,(double)PublicationWorkerStore.backoff(i));age(l.jobId(),null,false,false);}
+        }
+        assertThat(value("knowledge_publication_job","status",job(q))).isEqualTo("FAILED");assertThat(value("knowledge_publication_job","next_attempt_at",job(q))).isNull();assertThat(claim(q)).isNull();
+        var retried=expect("POST",pub(q)+"/retry",mutation(1),adminToken,202);assertThat(job(retried)).isNotEqualTo(job(q));assertThat(value("knowledge_publication_job","previous_job_id",job(retried))).isEqualTo(job(q).toString());
+    }
+    @Test void gateOpeningRebuildsWithFreshRunAndActivationAuditFailureIsAtomic() throws Exception {
+        var q=queued();var provider=new Provider();var first=claim(q);run(first,provider);openTestGate();
+        assertThat(workerStore.resumeWaiting()).isGreaterThanOrEqualTo(1);var next=claim(q);assertThat(next.runId()).isNotEqualTo(first.runId());
+        doThrow(new org.springframework.dao.DataIntegrityViolationException("TEST activation audit fault")).when(workerStore).event(eq(next),eq("ACTIVATED"),any(),any());
+        run(next,provider);assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("PENDING");assertThat(value("knowledge_publication","accepted_run_id",publication(q))).isNull();
+        assertThat(jdbc.queryForObject("SELECT version FROM "+SCHEMA+".knowledge_publication_head WHERE source_id=?",Long.class,next.sourceId())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_event WHERE publication_id=? AND action='ACTIVATED'",Long.class,publication(q))).isZero();
+    }
+    @Test void staleExternalWriterAfterRevokeAndCleanupOnlyCreatesOrphanThenReconciles() throws Exception {
+        var q=queued();var l=claim(q);var provider=new Provider();var entered=new CountDownLatch(1);var release=new CountDownLatch(1);var pool=Executors.newSingleThreadExecutor();
+        provider.beforeUpsert=()->{entered.countDown();try{assertThat(release.await(15,TimeUnit.SECONDS)).isTrue();}catch(InterruptedException e){throw new RuntimeException(e);}};
+        var w=engine(provider);var running=pool.submit(()->w.execute(l));
+        try {
+            assertThat(entered.await(10,TimeUnit.SECONDS)).isTrue();var revoked=expect("POST",pub(q)+"/revoke",mutation(1),adminToken,200);
+            assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("CANCELLED");var clean=workerStore.claim(job(revoked),UUID.randomUUID());run(clean,provider);
+            assertThat(value("knowledge_publication_job","status",clean.jobId())).isEqualTo("SUCCEEDED");
+            release.countDown();running.get(10,TimeUnit.SECONDS);assertThat(provider.namespaces.get(l.runId())).hasSize(1);assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("REVOKED");
+            age(l.jobId(),l.runId(),false,true);assertThat(workerStore.reconcileOrphans()).isGreaterThanOrEqualTo(1);
+            UUID cleanupJob=jdbc.queryForObject("SELECT id FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP' AND status='QUEUED'",UUID.class,publication(q));
+            run(workerStore.claim(cleanupJob,UUID.randomUUID()),provider);assertThat(provider.namespaces).doesNotContainKey(l.runId());
+            assertThat(provider.deletions).containsOnly(l.runId());
+        }finally{release.countDown();w.close();pool.shutdownNow();}
+    }
+    @Test void replacementKeepsOldActiveOnFailureThenSwitchesHeadAndQueuesExactCleanup() throws Exception {
+        openTestGate();var firstRevision=approved();
+        var first=expect("POST",pubSource(firstRevision),publishBody(firstRevision,0),adminToken,202);var provider=new Provider();var firstRun=claim(first);run(firstRun,provider);
+        assertThat(value("knowledge_publication","status",publication(first))).isEqualTo("ACTIVE");
+        var draft=expect("POST","/api/knowledge/sources/"+firstRevision.path("sourceId").asText()+"/revisions",Map.of("baseRevisionId",firstRevision.path("id").asText(),"baseVersion",firstRevision.path("version").asLong()),aToken,201);
+        var created=JSON.createObjectNode();created.set("revision",draft);var nextRevision=approved(created);
+        var second=expect("POST",pubSource(nextRevision),publishBody(nextRevision,2),adminToken,202);var bad=claim(second);provider.fault="missing";run(bad,provider);
+        assertThat(value("knowledge_publication","status",publication(first))).isEqualTo("ACTIVE");assertThat(provider.namespaces.get(firstRun.runId())).hasSize(1);
+        var retry=expect("POST",pub(second)+"/retry",mutation(3),adminToken,202);provider.fault="";var newRun=claim(retry);run(newRun,provider);
+        assertThat(value("knowledge_publication","status",publication(first))).isEqualTo("SUPERSEDED");assertThat(value("knowledge_publication","status",publication(second))).isEqualTo("ACTIVE");
+        var detail=expect("GET",pub(second),null,adminToken,200);assertThat(detail.path("head").path("version").asLong()).isEqualTo(5);assertThat(detail.path("acceptedIndexRunId").asText()).isEqualTo(newRun.runId().toString());
+        UUID cleanup=jdbc.queryForObject("SELECT id FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP' AND status='QUEUED'",UUID.class,publication(first));
+        run(workerStore.claim(cleanup,UUID.randomUUID()),provider);assertThat(provider.namespaces).doesNotContainKey(firstRun.runId());assertThat(provider.namespaces.get(newRun.runId())).hasSize(1);
+        assertThat(provider.deletions).doesNotContain(newRun.runId());
+    }
+
+    @ParameterizedTest @ValueSource(strings={"BEFORE_UPSERT","AFTER_PARTIAL_UPSERT","AFTER_FULL_UPSERT","AFTER_VERIFY"})
+    void crashAtEachExternalBoundaryReclaimsFreshRunWithoutAcceptingPartialProof(String boundary) throws Exception {
+        var input=body();var chunk=(ObjectNode)input.path("chunks").get(0).deepCopy();chunk.put("title","TEST second chunk");chunk.put("content","TEST second exact content");((ArrayNode)input.path("chunks")).add(chunk);
+        var r=approved(expect("POST","/api/knowledge/sources",input,aToken,201));var q=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);var l=claim(q);var provider=new Provider();
+        var expected=PublicationWorkerVerification.chunks(l).stream().map(c->PublicationWorkerVerification.point(l,c,new float[]{1,0,0})).toList();
+        workerStore.progress(l,"EMBED");
+        if(!boundary.equals("BEFORE_UPSERT")) {
+            workerStore.progress(l,"INDEX");provider.upsert(l.publicationId(),l.runId(),boundary.equals("AFTER_PARTIAL_UPSERT")?expected.subList(0,1):expected);
+            if(boundary.equals("AFTER_VERIFY")) {workerStore.progress(l,"VERIFY");PublicationWorkerVerification.verify(l,expected,provider.read(l.publicationId(),l.runId(),expected.stream().map(PublicationWork.Point::id).toList()),2);}
+        }
+        // Simulated process death: do not call fail/complete. Expiry/restart is actual store logic.
+        assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isNull();age(l.jobId(),l.runId(),true,false);workerStore.expireLeases();age(l.jobId(),null,false,false);
+        var restarted=claim(q);assertThat(restarted.runId()).isNotEqualTo(l.runId());run(restarted,provider);
+        assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("EXPIRED");assertThat(value("knowledge_publication_job","status",restarted.jobId())).isEqualTo("WAITING_GATE");
+        assertThat(provider.namespaces.get(restarted.runId())).hasSize(2);assertThat(workerStore.complete(l,Map.of())).isFalse();
+    }
+    @Test void crashAfterActivationCommitCannotProduceSecondActivationOrHeadIncrement() throws Exception {
+        openTestGate();var q=queued();var l=claim(q);run(l,new Provider());
+        assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("ACTIVE");assertThat(workerStore.complete(l,Map.of())).isFalse();assertThat(claim(q)).isNull();
+        assertThat(workerStore.candidates()).doesNotContain(l.jobId());
+        assertThat(jdbc.queryForObject("SELECT version FROM "+SCHEMA+".knowledge_publication_head WHERE source_id=?",Long.class,l.sourceId())).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_event WHERE publication_id=? AND action='ACTIVATED'",Long.class,l.publicationId())).isEqualTo(1);
+    }
+    @Test void independentSourcesClaimConcurrentlyAndCrossSourceRunBindingIsRejected() throws Exception {
+        var a=queued();var b=queued();var pool=Executors.newFixedThreadPool(2);var start=new CountDownLatch(1);
+        try {
+            var one=pool.submit(()->{start.await();return claim(a);});var two=pool.submit(()->{start.await();return claim(b);});start.countDown();var l1=one.get(10,TimeUnit.SECONDS);var l2=two.get(10,TimeUnit.SECONDS);
+            assertThat(l1).isNotNull();assertThat(l2).isNotNull();assertThat(l1.sourceId()).isNotEqualTo(l2.sourceId());
+            assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_job SET current_run_id=? WHERE id=?",l1.runId(),l2.jobId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+            run(l1,new Provider());run(l2,new Provider());
+        }finally{pool.shutdownNow();}
+    }
+    @Test void databaseIndependentlyRejectsForgedProofAndHistoryEditsWithoutPartialCommit() throws Exception {
+        var q=queued();var l=claim(q);var forged=PublicationCanonical.object("kind","INDEX","publicationId",l.publicationId(),"jobId",l.jobId(),"runId",l.runId(),"fence",l.fence(),"manifestHash",l.manifestHash(),"fingerprintHash",l.fingerprintHash(),"points",List.of());
+        assertThatThrownBy(()->workerStore.complete(l,forged)).isInstanceOf(RuntimeException.class);
+        assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("RUNNING");assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isNull();assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("RUNNING");
+        run(l,new Provider());String receipt=value("knowledge_publication_run","receipt_hash",l.runId());
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_run SET receipt_hash=? WHERE id=?","e".repeat(64),l.runId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication_run","receipt_hash",l.runId())).isEqualTo(receipt);
+        assertThatThrownBy(()->jdbc.update("DELETE FROM "+SCHEMA+".knowledge_publication_event WHERE publication_id=?",l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET manifest=manifest||'{\"authors\":\"TEST private\"}'::jsonb WHERE id=?",l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+    }
+    @Test void cleanupOutageExhaustsBudgetThenExplicitAdminRetryPreservesRevoke() throws Exception {
+        var q=queued();var l=claim(q);var provider=new Provider();run(l,provider);
+        var revoked=expect("POST",pub(q)+"/revoke",mutation(1),adminToken,200);provider.fault="deleteFailure";
+        for(int i=1;i<=5;i++){var cleanup=claim(revoked);run(cleanup,provider);assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("REVOKED");if(i<5)age(cleanup.jobId(),null,false,false);}
+        assertThat(value("knowledge_publication_job","status",job(revoked))).isEqualTo("FAILED");
+        var retry=expect("POST","/api/admin/knowledge/publication-jobs/"+job(revoked)+"/retry-cleanup",mutation(2),adminToken,202);provider.fault="";run(claim(retry),provider);
+        assertThat(job(retry)).isNotEqualTo(job(revoked));assertThat(value("knowledge_publication_job","status",job(retry))).isEqualTo("SUCCEEDED");assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("REVOKED");
+        assertThat(provider.namespaces).doesNotContainKey(l.runId());assertThat(provider.deletions).containsOnly(l.runId());
+    }
+    @Test void exhaustedWaitingGateCannotConsumeSixthClaimAndDoesNotReuseReceipt() throws Exception {
+        var q=queued();var provider=new Provider();provider.fault="timeout";
+        for(int i=1;i<=4;i++){var failed=claim(q);run(failed,provider);age(failed.jobId(),null,false,false);}
+        provider.fault="";var finalRun=claim(q);run(finalRun,provider);assertThat(value("knowledge_publication_job","status",job(q))).isEqualTo("WAITING_GATE");
+        String receipt=value("knowledge_publication_run","receipt_hash",finalRun.runId());openTestGate();workerStore.resumeWaiting();
+        assertThat(value("knowledge_publication_job","status",job(q))).isEqualTo("FAILED");assertThat(value("knowledge_publication_job","claim_count",job(q))).isEqualTo("5");assertThat(value("knowledge_publication_job","error_code",job(q))).isEqualTo("RETRY_EXHAUSTED");assertThat(claim(q)).isNull();
+        assertThat(value("knowledge_publication_run","receipt_hash",finalRun.runId())).isEqualTo(receipt);assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("PENDING");
+    }
+    @Test void cleanupCannotTargetAcceptedActiveRunForeignPublicationOrWildcard() throws Exception {
+        openTestGate();var q=queued();var l=claim(q);run(l,new Provider());
+        var targets=List.of(
+            PublicationCanonical.encode(PublicationCanonical.object("publicationId",l.publicationId(),"indexRunIds",null)),
+            PublicationCanonical.encode(PublicationCanonical.object("publicationId",l.publicationId(),"indexRunIds",List.of(l.runId()))),
+            PublicationCanonical.encode(PublicationCanonical.object("publicationId",l.publicationId(),"indexRunIds",List.of(UUID.randomUUID()))));
+        for(String target:targets)
+            assertThatThrownBy(()->jdbc.update("INSERT INTO "+SCHEMA+".knowledge_publication_job(id,publication_id,kind,status,created_at,updated_at,cleanup_target) VALUES (?,?,'CLEANUP','QUEUED',clock_timestamp(),clock_timestamp(),?::jsonb)",UUID.randomUUID(),l.publicationId(),target)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("ACTIVE");
+    }
+    @Test void sealedWaitingRunAndRevokeHistoryCannotBeRewrittenOrForgedByWorkerEvents() throws Exception {
+        var q=queued();var l=claim(q);run(l,new Provider());
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=last_lease_until+interval '1 hour' WHERE id=?",l.runId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        for(String action:List.of("REQUESTED","ACTIVATED","CLEANUP_SUCCEEDED"))
+            assertThatThrownBy(()->jdbc.update("INSERT INTO "+SCHEMA+".knowledge_publication_event(id,source_id,publication_id,job_id,run_id,actor_kind,occurred_at,action) VALUES (?,?,?,?,?,'WORKER',clock_timestamp(),?)",UUID.randomUUID(),l.sourceId(),l.publicationId(),l.jobId(),l.runId(),action)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        expect("POST",pub(q)+"/revoke",mutation(1),adminToken,200);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET accepted_run_id=?,activated_at=clock_timestamp() WHERE id=?",l.runId(),l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET revoked_at=revoked_at+interval '1 hour' WHERE id=?",l.publicationId())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(value("knowledge_publication","accepted_run_id",l.publicationId())).isNull();assertThat(value("knowledge_publication","status",l.publicationId())).isEqualTo("REVOKED");
+    }
+    @Test void disabledActivationFlagWinsEvenIfFixtureGateReportsReady() throws Exception {
+        doAnswer(invocation->true).when(activationGate).permitsActivation();
+        assertThat(apiConfig.activationRequested()).isFalse();var q=queued();var l=claim(q);run(l,new Provider());
+        assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");assertThat(workerStore.resumeWaiting()).isZero();
+        assertThat(value("knowledge_publication","status",l.publicationId())).isEqualTo("PENDING");
+    }
+
+    @Test void twoExpiredLeasesOnOneSourceMustRecoverIndependently() throws Exception {
+        var first=queued();var old=claim(first);assertThat(old).isNotNull();
+        var revoked=expect("POST",pub(first)+"/revoke",mutation(1),adminToken,200);
+        var cleanup=claim(revoked);assertThat(cleanup).isNotNull();
+        var revision=expect("GET","/api/knowledge/revisions/"+first.path("publication").path("revisionId").asText(),null,adminToken,200);
+        var second=expect("POST",pubSource(revision),publishBody(revision,2),adminToken,202);var index=claim(second);
+        assertThat(index).isNotNull();assertThat(index.sourceId()).isEqualTo(cleanup.sourceId());
+        age(cleanup.jobId(),cleanup.runId(),true,false);age(index.jobId(),index.runId(),true,false);
+        assertThat(workerStore.renew(cleanup)).isFalse();assertThat(workerStore.progress(index,"EMBED")).isFalse();
+        assertThat(workerStore.complete(index,Map.of())).isFalse();
+        assertThat(workerStore.expireLeases()).isGreaterThanOrEqualTo(2);
+        for(var l:List.of(cleanup,index)) {
+            assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("RETRY_WAIT");
+            assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("EXPIRED");
+            assertThat(value("knowledge_publication_job","fence",l.jobId())).isEqualTo(Long.toString(l.fence()+1));
+            assertThat(workerStore.renew(l)).isFalse();assertThat(workerStore.complete(l,Map.of())).isFalse();
+        }
+        age(cleanup.jobId(),null,false,false);age(index.jobId(),null,false,false);
+        var recoveredCleanup=claim(revoked);var recoveredIndex=claim(second);
+        assertThat(recoveredCleanup.runId()).isNotEqualTo(cleanup.runId());assertThat(recoveredIndex.runId()).isNotEqualTo(index.runId());
+        run(recoveredCleanup,new Provider());run(recoveredIndex,new Provider());
+        assertThat(value("knowledge_publication_job","status",cleanup.jobId())).isEqualTo("SUCCEEDED");
+        assertThat(value("knowledge_publication_job","status",index.jobId())).isEqualTo("WAITING_GATE");
+    }
+    @Test void coherenceStillRejectsRunLeaseMismatchWithoutChangingTheLiveClaim() throws Exception {
+        var q=queued();var l=claim(q);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=last_lease_until+interval '1 second' WHERE id=?",l.runId()))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class).hasMessageContaining("Incoherent live run");
+        assertThat(workerStore.renew(l)).isTrue();run(l,new Provider());
+        assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");
+    }
+    List<PublicationWork.Lease> terminalOrphans(JsonNode original,int count) throws Exception {
+        var result=new ArrayList<PublicationWork.Lease>();var current=original;
+        for(int i=0;i<count;i++) {
+            var l=claim(current);assertThat(l).isNotNull();assertThat(workerStore.fail(l,"MANIFEST_MISMATCH",true)).isTrue();
+            age(l.jobId(),l.runId(),false,true);result.add(l);
+            if(i+1<count)current=expect("POST",pub(original)+"/retry",mutation(i+1),adminToken,202);
+        }
+        return result;
+    }
+    PublicationWork.Lease claimOrphanCleanup(UUID publication) {
+        var id=jdbc.queryForObject("SELECT id FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP' AND status='QUEUED'",UUID.class,publication);
+        var l=workerStore.claim(id,UUID.randomUUID());assertThat(l).isNotNull();return l;
+    }
+    @Test void orphanTraversalCovers101NamespacesAndOtherPublicationThenRevisitsLateWrites() throws Exception {
+        var q=queued();var orphans=terminalOrphans(q,101);var neighbor=queued();terminalOrphans(neighbor,1);
+        var provider=new Provider();var visited=new LinkedHashSet<UUID>();
+        for(int i=0;i<101;i++) {
+            assertThat(workerStore.reconcileOrphans()).isBetween(1,100);
+            var cleanup=claimOrphanCleanup(publication(q));assertThat(cleanup.cleanupRuns()).hasSize(1);
+            UUID target=cleanup.cleanupRuns().get(0);assertThat(visited.add(target)).as("advance before revisiting previously cleaned namespace, cycle %s",i).isTrue();
+            run(cleanup,provider);assertThat(value("knowledge_publication_job","status",cleanup.jobId())).isEqualTo("SUCCEEDED");
+            if(i==0) {
+                // A second publication must get a hint even behind 101 older runs of q.
+                var other=claimOrphanCleanup(publication(neighbor));run(other,provider);
+                assertThat(other.publicationId()).isNotEqualTo(cleanup.publicationId());
+                // Simulate a stale external response after the first successful deletion.
+                var old=orphans.stream().filter(l->l.runId().equals(target)).findFirst().orElseThrow();
+                var point=PublicationWorkerVerification.point(old,PublicationWorkerVerification.chunks(old).get(0),new float[]{1,0,0});
+                provider.upsert(old.publicationId(),old.runId(),List.of(point));
+            }
+        }
+        assertThat(visited).containsExactlyInAnyOrderElementsOf(orphans.stream().map(PublicationWork.Lease::runId).toList());
+        UUID oldest=visited.iterator().next();assertThat(provider.namespaces).containsKey(oldest);
+        assertThat(workerStore.reconcileOrphans()).isBetween(1,100);
+        var revisit=claimOrphanCleanup(publication(q));assertThat(revisit.cleanupRuns()).containsExactly(oldest);run(revisit,provider);
+        assertThat(provider.namespaces).doesNotContainKey(oldest);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')",Long.class,publication(q))).isZero();
+    }
+    @Autowired org.springframework.transaction.PlatformTransactionManager workerTransactions;
+    @Autowired PublicationRepository workerRepository;
+    @Test void orphanRotationSurvivesStoreRestartAndFailedCleanupAttempts() throws Exception {
+        var q=queued();terminalOrphans(q,2);var provider=new Provider();
+        assertThat(workerStore.reconcileOrphans()).isBetween(1,100);var first=claimOrphanCleanup(publication(q));
+        assertThat(workerStore.fail(first,"CLEANUP_FAILED",true)).isTrue();
+        // No in-memory cursor: a freshly constructed store uses the same immutable PG history.
+        var restarted=new PublicationWorkerStore(workerRepository,new PublicationSchema(jdbc,SCHEMA,false),activationGate,apiConfig,workerTransactions);
+        assertThat(restarted.reconcileOrphans()).isBetween(1,100);var next=claimOrphanCleanup(publication(q));
+        assertThat(next.cleanupRuns()).isNotEqualTo(first.cleanupRuns());run(next,provider);
+        assertThat(restarted.reconcileOrphans()).isBetween(1,100);var revisit=claimOrphanCleanup(publication(q));
+        assertThat(revisit.cleanupRuns()).isEqualTo(first.cleanupRuns());run(revisit,provider);
+        assertThat(value("knowledge_publication_job","status",first.jobId())).isEqualTo("FAILED");
+    }
+
+    @AfterAll
+    static void cleanup() throws Exception {
+        Files.createDirectories(OUT);
+        Files.writeString(OUT.resolve("http-evidence.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(EVIDENCE));
+        try (var db = TestDatabaseGuard.connection(); var s = db.createStatement()) {
+            if (!SCHEMA.matches("test_gov002_c_[a-f0-9]{32}")) throw new IllegalStateException("Unsafe schema");
+            s.execute("DROP SCHEMA " + SCHEMA + " CASCADE");
+        }
+        Files.writeString(OUT.resolve("cleanup.txt"), "Dropped only " + SCHEMA + " from the separate local test database; development/shared DB unchanged.\n");
+    }
+}

@@ -47,9 +47,15 @@ class PublicationFoundationTest {
         assertThatThrownBy(()->new PublicationConfig(true,false,false,false,"","",0,"same","same").afterPropertiesSet()).isInstanceOf(PublicationException.class);
         var config=new PublicationConfig(true,false,false,false,"TEST-model","TEST-fixed",3,"governed","legacy");config.afterPropertiesSet();assertThat(config.fingerprint().dimension()).isEqualTo(3);
     }
-    @ParameterizedTest @ValueSource(strings={"worker","activation","reader"})
+    @ParameterizedTest @ValueSource(strings={"activation","reader"})
     void unavailableFutureRuntimeFlagsFailStartup(String flag) {
         assertThatThrownBy(()->new PublicationConfig(true,flag.equals("worker"),flag.equals("activation"),flag.equals("reader"),"TEST","TEST",3,"governed","legacy").afterPropertiesSet()).isInstanceOf(IllegalStateException.class);
+    }
+    @Test void workerRequiresApiButItsConfigDoesNotInventProviderOrGateAvailability() {
+        assertThatThrownBy(()->new PublicationConfig(false,true,false,false,"TEST","TEST",3,"governed","legacy").afterPropertiesSet()).isInstanceOf(IllegalStateException.class);
+        new PublicationConfig(true,true,false,false,"TEST","TEST",3,"governed","legacy").afterPropertiesSet();
+        assertThat(new PublicationActivationGate().permitsActivation()).isFalse();
+        // Actual worker startup additionally requires the authenticated bridge and explicit adapters.
     }
     @ParameterizedTest @ValueSource(strings={"update","create","create-drop","drop","create-only"})
     void automaticHibernateDdlRejectedEvenWhenMetadataDisabled(String value) {

@@ -95,8 +95,12 @@ public class PublicationService implements IPublicationService {
         if (op.equals("REVOKE")) {
             if (p.status().equals("REVOKED")) throw PublicationException.conflict("already_revoked");
             repo.jdbc().update("UPDATE "+repo.table("knowledge_publication_job")+" SET status='CANCELLED',fence=fence+1,lease_owner=null,lease_until=null,current_run_id=null,updated_at=? WHERE publication_id=? AND kind='INDEX' AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')",Timestamp.from(now),pub);
+            // Foundation has no runs; worker bridge seals cancelled in-flight runs.
+            // This precedes cleanup enqueue and preserves every receipt/snapshot.
+            if (repo.jdbc().queryForObject("SELECT count(*) FROM "+repo.table("knowledge_publication_run")+" WHERE publication_id=? AND status IN ('RUNNING','VERIFIED')",Long.class,pub)>0)
+                repo.jdbc().update("UPDATE "+repo.table("knowledge_publication_run")+" SET status='CANCELLED',finished_at=coalesce(finished_at,clock_timestamp()),error_code='CANCELLED' WHERE publication_id=? AND status IN ('RUNNING','VERIFIED')",pub);
             repo.jdbc().update("UPDATE "+repo.table("knowledge_publication")+" SET status='REVOKED',revoked_at=? WHERE id=?",Timestamp.from(now),pub);
-            // Package A has no runs. Still queue cleanup if a future compatible target has indexed history.
+            // Deletion is deferred; exact INDEX namespaces are resolved at cleanup claim.
             if (repo.jdbc().queryForObject("SELECT count(*) FROM "+repo.table("knowledge_publication_run")+" WHERE publication_id=?",Long.class,pub)>0) job=repo.enqueue(pub,"CLEANUP",null,JSON.writeValueAsString(object("publicationId",pub,"indexRunIds",null)),now);
         } else {
             boolean cleanup=op.equals("RETRY_CLEANUP");var old=cleanup?repo.job(target,true):repo.latest(pub,"INDEX");

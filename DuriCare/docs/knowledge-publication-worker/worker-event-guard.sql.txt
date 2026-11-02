@@ -1,0 +1,25 @@
+  IF NEW.actor_kind='WORKER' THEN
+   IF NEW.action IN ('REQUESTED','RETRY_REQUESTED','REVOKED') THEN RAISE EXCEPTION 'Worker cannot impersonate request actor' USING ERRCODE='23514'; END IF;
+   IF NEW.run_id IS NOT NULL AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.job_id=NEW.job_id AND x.publication_id=NEW.publication_id)
+    THEN RAISE EXCEPTION 'Worker event run/job mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='CLAIMED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.run_id AND x.status='RUNNING' AND y.status='RUNNING' AND y.current_run_id=x.id AND y.fence=x.fence AND y.lease_until>clock_timestamp())
+    THEN RAISE EXCEPTION 'Claim event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='VERIFIED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.status='VERIFIED' AND __SCHEMA__.kp_receipt_valid(x.id))
+    THEN RAISE EXCEPTION 'Verified event lacks proof' USING ERRCODE='23514'; END IF;
+   IF NEW.action='WAITING_GATE' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.run_id AND x.status='VERIFIED' AND y.status='WAITING_GATE')
+    THEN RAISE EXCEPTION 'Waiting event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='ACTIVATED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication p JOIN __SCHEMA__.knowledge_publication_run x ON x.id=p.accepted_run_id JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE p.id=NEW.publication_id AND p.status='ACTIVE' AND x.id=NEW.run_id AND x.status='SUCCEEDED' AND y.status='SUCCEEDED' AND NEW.previous_status='PENDING' AND NEW.new_status='ACTIVE' AND __SCHEMA__.kp_receipt_valid(x.id))
+    THEN RAISE EXCEPTION 'Activation event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='SUPERSEDED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication p WHERE p.id=NEW.publication_id AND p.status='SUPERSEDED' AND NEW.previous_status='ACTIVE' AND NEW.new_status='SUPERSEDED')
+    THEN RAISE EXCEPTION 'Supersession event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='CLEANUP_QUEUED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job y WHERE y.id=NEW.job_id AND y.kind='CLEANUP' AND y.status='QUEUED')
+    THEN RAISE EXCEPTION 'Cleanup queue event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='CLEANUP_SUCCEEDED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.run_id AND x.status='SUCCEEDED' AND y.kind='CLEANUP' AND y.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(x.id))
+    THEN RAISE EXCEPTION 'Cleanup event lacks proof' USING ERRCODE='23514'; END IF;
+   IF NEW.action='LEASE_EXPIRED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.status='EXPIRED')
+    THEN RAISE EXCEPTION 'Expiry event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='CANCELLED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.status='CANCELLED')
+    THEN RAISE EXCEPTION 'Cancellation event mismatch' USING ERRCODE='23514'; END IF;
+   IF NEW.action='JOB_FAILED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job y WHERE y.id=NEW.job_id AND y.status IN ('RETRY_WAIT','FAILED'))
+    THEN RAISE EXCEPTION 'Failure event mismatch' USING ERRCODE='23514'; END IF;
+  END IF;
