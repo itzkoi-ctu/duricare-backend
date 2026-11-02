@@ -1,0 +1,30 @@
+DECLARE r record; j record; p record; points jsonb; expected jsonb; target jsonb;
+BEGIN
+ SELECT * INTO r FROM __SCHEMA__.knowledge_publication_run WHERE id=r_id;
+ IF NOT FOUND OR r.receipt_hash IS NULL OR r.verification_receipt IS NULL THEN RETURN false; END IF;
+ SELECT * INTO j FROM __SCHEMA__.knowledge_publication_job WHERE id=r.job_id;
+ SELECT * INTO p FROM __SCHEMA__.knowledge_publication WHERE id=r.publication_id;
+ IF j.id IS NULL OR p.id IS NULL OR j.publication_id<>p.id THEN RETURN false; END IF;
+ IF j.kind='INDEX' THEN
+  SELECT jsonb_agg(jsonb_build_object('pointId',__SCHEMA__.kp_point_id(p.id,r.id,(c->>'chunkId')::uuid),'chunkId',c->'chunkId',
+    'chunkHash',encode(sha256(convert_to(__SCHEMA__.kp_canonical(c),'UTF8')),'hex'),
+    'contentHash',encode(sha256(convert_to(c->>'content','UTF8')),'hex')) ORDER BY (c->>'position')::int)
+  INTO points FROM jsonb_array_elements(p.manifest->'chunks') c;
+  expected:=jsonb_build_object('kind','INDEX','publicationId',p.id,'jobId',j.id,'runId',r.id,'fence',r.fence,
+   'manifestHash',p.manifest_hash,'fingerprintHash',p.fingerprint_hash,'points',points);
+  IF r.expected_points<>p.chunk_count OR r.verified_points<>p.chunk_count OR NOT __SCHEMA__.kp_snapshot_valid(p.id) THEN RETURN false; END IF;
+ ELSE
+  target:=r.verification_receipt->'targetIndexRunIds';
+  IF jsonb_typeof(target) IS DISTINCT FROM 'array' OR r.expected_points<>0 OR r.verified_points<>0 THEN RETURN false; END IF;
+  IF target IS DISTINCT FROM (SELECT coalesce(jsonb_agg(id ORDER BY id),'[]'::jsonb) FROM (
+    SELECT DISTINCT (v#>>'{}')::uuid id FROM jsonb_array_elements(target) v) x) THEN RETURN false; END IF;
+  IF EXISTS(SELECT FROM jsonb_array_elements(target) v WHERE NOT EXISTS(
+    SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id
+    WHERE x.id=(v#>>'{}')::uuid AND x.publication_id=p.id AND y.kind='INDEX'
+     AND NOT(p.status='ACTIVE' AND p.accepted_run_id=x.id)
+     AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job live WHERE live.current_run_id=x.id AND live.status='RUNNING'))) THEN RETURN false; END IF;
+  expected:=jsonb_build_object('kind','CLEANUP','publicationId',p.id,'jobId',j.id,'runId',r.id,'fence',r.fence,'targetIndexRunIds',target,'absent',true);
+ END IF;
+ RETURN r.verification_receipt=expected AND r.receipt_hash=encode(sha256(convert_to(E'DURI-PUB-RECEIPT-1\n'||__SCHEMA__.kp_canonical(expected),'UTF8')),'hex');
+EXCEPTION WHEN invalid_text_representation OR invalid_parameter_value THEN RETURN false;
+END

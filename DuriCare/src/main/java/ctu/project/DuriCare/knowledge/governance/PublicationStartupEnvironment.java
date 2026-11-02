@@ -18,7 +18,9 @@ public class PublicationStartupEnvironment implements EnvironmentPostProcessor,O
             String action=env.getProperty("spring.jpa.properties."+key);if (action!=null) properties.put(key,action);
         }
         new PublicationSchemaGenerationSafety(env.getProperty("spring.sql.init.mode","never")).customize(properties);
-        for (String flag:new String[]{"knowledge.publication.worker-enabled","knowledge.publication.activation-enabled","knowledge.governed-retrieval.enabled"})
-            if (env.getProperty(flag,Boolean.class,false)) throw new IllegalStateException("PUBLICATION_FOUNDATION_ONLY: worker/activation/reader unavailable");
+        for (String flag:new String[]{"knowledge.publication.activation-enabled","knowledge.governed-retrieval.enabled"})
+            if (env.getProperty(flag,Boolean.class,false)) throw new IllegalStateException("PUBLICATION_GATE_UNAVAILABLE: activation/reader unavailable");
+        if (env.getProperty("knowledge.publication.worker-enabled",Boolean.class,false) && !env.getProperty("knowledge.publication.api-enabled",Boolean.class,false))
+            throw new IllegalStateException("PUBLICATION_WORKER_REQUIRES_API");
     }
 }

@@ -1,0 +1,77 @@
+ IF TG_TABLE_NAME='knowledge_publication_job' THEN
+  IF NEW.kind='CLEANUP' THEN
+   SELECT * INTO r FROM __SCHEMA__.knowledge_publication WHERE id=NEW.publication_id;
+   IF jsonb_typeof(NEW.cleanup_target) IS DISTINCT FROM 'object' OR NOT NEW.cleanup_target ?& ARRAY['publicationId','indexRunIds']
+    OR (SELECT count(*) FROM jsonb_object_keys(NEW.cleanup_target))<>2
+    OR NEW.cleanup_target->>'publicationId' IS DISTINCT FROM NEW.publication_id::text THEN RAISE EXCEPTION 'Invalid cleanup identity' USING ERRCODE='23514'; END IF;
+   IF NEW.cleanup_target->'indexRunIds'='null'::jsonb THEN
+    IF r.status NOT IN ('SUPERSEDED','REVOKED') THEN RAISE EXCEPTION 'Unsafe whole cleanup' USING ERRCODE='23514'; END IF;
+   ELSE
+    IF jsonb_typeof(NEW.cleanup_target->'indexRunIds') IS DISTINCT FROM 'array' OR jsonb_array_length(NEW.cleanup_target->'indexRunIds')=0
+     THEN RAISE EXCEPTION 'Invalid cleanup namespaces' USING ERRCODE='23514'; END IF;
+    IF (SELECT count(*)<>count(DISTINCT value) FROM jsonb_array_elements(NEW.cleanup_target->'indexRunIds')) OR EXISTS(
+     SELECT FROM jsonb_array_elements(NEW.cleanup_target->'indexRunIds') v WHERE NOT EXISTS(
+      SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id
+      WHERE x.id=(v#>>'{}')::uuid AND x.publication_id=NEW.publication_id AND y.kind='INDEX'
+       AND NOT(r.status='ACTIVE' AND r.accepted_run_id=x.id)
+       AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job live WHERE live.current_run_id=x.id AND live.status='RUNNING')))
+     THEN RAISE EXCEPTION 'Unsafe cleanup namespace' USING ERRCODE='23514'; END IF;
+   END IF;
+  END IF;
+  IF TG_OP='INSERT' THEN
+   IF NEW.status<>'QUEUED' OR NEW.fence<>0 OR NEW.claim_count<>0 THEN RAISE EXCEPTION 'Invalid initial job' USING ERRCODE='23514'; END IF;
+  ELSE
+   IF (to_jsonb(NEW)-ARRAY['status','phase','updated_at','claim_count','next_attempt_at','error_code','fence','lease_owner','lease_until','current_run_id']) IS DISTINCT FROM
+      (to_jsonb(OLD)-ARRAY['status','phase','updated_at','claim_count','next_attempt_at','error_code','fence','lease_owner','lease_until','current_run_id'])
+    OR OLD.status IN ('SUCCEEDED','FAILED','CANCELLED') OR NEW.fence<OLD.fence OR NEW.fence>OLD.fence+1 THEN RAISE EXCEPTION 'Immutable or terminal job' USING ERRCODE='23514'; END IF;
+   IF NEW.status='RUNNING' AND OLD.status IN ('QUEUED','RETRY_WAIT') THEN
+    IF NEW.claim_count<>OLD.claim_count+1 OR NEW.fence<>OLD.fence+1 OR OLD.claim_count>=5 OR
+     (OLD.next_attempt_at IS NOT NULL AND OLD.next_attempt_at>clock_timestamp()) OR NEW.lease_until<=clock_timestamp()
+     OR NEW.lease_until>clock_timestamp()+interval '121 seconds' THEN RAISE EXCEPTION 'Invalid claim' USING ERRCODE='23514'; END IF;
+   ELSE
+    IF NEW.claim_count<>OLD.claim_count THEN RAISE EXCEPTION 'Invalid claim budget' USING ERRCODE='23514'; END IF;
+    IF OLD.status='RUNNING' AND NEW.status='RUNNING' THEN
+     IF OLD.lease_until<=clock_timestamp() OR NEW.fence<>OLD.fence OR NEW.lease_owner<>OLD.lease_owner OR NEW.current_run_id<>OLD.current_run_id
+      OR NEW.lease_until<OLD.lease_until OR NEW.lease_until>clock_timestamp()+interval '121 seconds'
+      OR (OLD.kind='INDEX' AND array_position(ARRAY['VALIDATE','EMBED','INDEX','VERIFY','ACTIVATE'],NEW.phase)<array_position(ARRAY['VALIDATE','EMBED','INDEX','VERIFY','ACTIVATE'],OLD.phase))
+      THEN RAISE EXCEPTION 'Stale worker or phase' USING ERRCODE='23514'; END IF;
+    ELSIF NEW.status='CANCELLED' THEN
+     IF NEW.fence<>OLD.fence+1 THEN RAISE EXCEPTION 'Missing cancel fence' USING ERRCODE='23514'; END IF;
+    ELSIF OLD.status='RUNNING' AND NEW.status IN ('RETRY_WAIT','FAILED','WAITING_GATE','SUCCEEDED') THEN
+     IF OLD.lease_until<=clock_timestamp() AND (NEW.error_code IS DISTINCT FROM 'LEASE_EXPIRED' OR NEW.fence<>OLD.fence+1)
+      THEN RAISE EXCEPTION 'Expired lease' USING ERRCODE='23514'; END IF;
+     IF NEW.status='RETRY_WAIT' AND (NEW.claim_count>=5 OR NEW.next_attempt_at IS NULL) THEN RAISE EXCEPTION 'Invalid retry budget' USING ERRCODE='23514'; END IF;
+    ELSIF OLD.status='WAITING_GATE' AND NEW.status IN ('QUEUED','FAILED') THEN
+     IF NEW.fence<>OLD.fence THEN RAISE EXCEPTION 'Invalid gate requeue' USING ERRCODE='23514'; END IF;
+    ELSE RAISE EXCEPTION 'Invalid worker transition' USING ERRCODE='23514'; END IF;
+   END IF;
+  END IF;
+  IF NEW.kind='INDEX' AND NEW.phase='CLEANUP' OR NEW.kind='CLEANUP' AND NEW.phase IS NOT NULL AND NEW.phase<>'CLEANUP'
+   THEN RAISE EXCEPTION 'Invalid job phase' USING ERRCODE='23514'; END IF;
+  RETURN NEW;
+ END IF;
+ IF TG_TABLE_NAME='knowledge_publication_run' THEN
+  SELECT * INTO j FROM __SCHEMA__.knowledge_publication_job WHERE id=NEW.job_id;
+  IF TG_OP='INSERT' THEN
+   IF NEW.status<>'RUNNING' OR NEW.receipt_hash IS NOT NULL OR NEW.finished_at IS NOT NULL OR NEW.verified_points<>0
+    OR j.status<>'RUNNING' OR j.current_run_id<>NEW.id OR j.fence<>NEW.fence OR j.lease_until<=clock_timestamp()
+    OR NEW.last_lease_until<>j.lease_until OR (j.kind='INDEX' AND NEW.verification_receipt IS NOT NULL)
+    THEN RAISE EXCEPTION 'Invalid initial run' USING ERRCODE='23514'; END IF;
+  ELSE
+   IF (to_jsonb(NEW)-ARRAY['status','finished_at','last_lease_until','verified_points','verification_receipt','receipt_hash','error_code']) IS DISTINCT FROM
+      (to_jsonb(OLD)-ARRAY['status','finished_at','last_lease_until','verified_points','verification_receipt','receipt_hash','error_code'])
+    OR OLD.status IN ('SUCCEEDED','FAILED','EXPIRED','CANCELLED')
+    OR (OLD.receipt_hash IS NOT NULL AND (NEW.receipt_hash IS DISTINCT FROM OLD.receipt_hash OR NEW.verification_receipt IS DISTINCT FROM OLD.verification_receipt OR NEW.verified_points<>OLD.verified_points))
+    OR NEW.last_lease_until<OLD.last_lease_until THEN RAISE EXCEPTION 'Immutable or terminal run' USING ERRCODE='23514'; END IF;
+   IF NEW.status IN ('RUNNING','VERIFIED','SUCCEEDED') AND (j.fence<>NEW.fence OR
+     j.status<>'RUNNING' OR j.current_run_id IS DISTINCT FROM NEW.id OR j.lease_until<=clock_timestamp()) THEN RAISE EXCEPTION 'Stale run' USING ERRCODE='23514'; END IF;
+   IF OLD.status='VERIFIED' AND NEW.status NOT IN ('VERIFIED','SUCCEEDED','EXPIRED','CANCELLED') THEN RAISE EXCEPTION 'Sealed verification' USING ERRCODE='23514'; END IF;
+   IF NEW.status='EXPIRED' AND OLD.last_lease_until>clock_timestamp() AND j.status<>'QUEUED' THEN RAISE EXCEPTION 'Lease not expired' USING ERRCODE='23514'; END IF;
+   IF NEW.status<>'RUNNING' AND NEW.finished_at IS NULL THEN RAISE EXCEPTION 'Missing run finish' USING ERRCODE='23514'; END IF;
+   IF j.kind='CLEANUP' AND OLD.verification_receipt->'targetIndexRunIds' IS DISTINCT FROM NEW.verification_receipt->'targetIndexRunIds'
+    THEN RAISE EXCEPTION 'Immutable cleanup namespace' USING ERRCODE='23514'; END IF;
+  END IF;
+  RETURN NEW;
+ END IF;
+ RAISE EXCEPTION 'Unknown publication table';
+END

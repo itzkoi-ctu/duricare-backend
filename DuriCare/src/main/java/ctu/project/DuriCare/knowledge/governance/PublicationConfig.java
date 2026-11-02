@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import static ctu.project.DuriCare.knowledge.governance.PublicationDtos.*;
 
-/** Foundation only: reject every worker/reader/activation opt-in until separately implemented. */
+/** Worker opt-in needs an authenticated bridge and explicit adapters; retrieval/activation remain gated. */
 @Component
 public class PublicationConfig implements InitializingBean {
     private final boolean api, worker, activation, reader;
@@ -24,10 +24,12 @@ public class PublicationConfig implements InitializingBean {
         this.model=model; this.revision=revision; this.dimension=dimension; this.collection=collection; this.legacyCollection=legacyCollection;
     }
     @Override public void afterPropertiesSet() {
-        if (worker || activation || reader) throw new IllegalStateException("PUBLICATION_FOUNDATION_ONLY: worker/activation/reader unavailable");
+        if (activation || reader) throw new IllegalStateException("PUBLICATION_GATE_UNAVAILABLE: activation/reader unavailable");
+        if (worker && !api) throw new IllegalStateException("PUBLICATION_WORKER_REQUIRES_API");
         if (api) fingerprint();
     }
     public void requireApi() { if (!api) throw new PublicationException(503,"publication_disabled"); }
+    public boolean activationRequested() {return activation;}
     public Fingerprint fingerprint() {
         if (model.isBlank() || revision.isBlank() || model.length()>200 || revision.length()>200 || dimension<1 || dimension>65536
                 || collection.isBlank() || collection.length()>200 || collection.equals(legacyCollection))

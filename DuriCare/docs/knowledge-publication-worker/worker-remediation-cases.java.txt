@@ -1,0 +1,83 @@
+    @Test void twoExpiredLeasesOnOneSourceMustRecoverIndependently() throws Exception {
+        var first=queued();var old=claim(first);assertThat(old).isNotNull();
+        var revoked=expect("POST",pub(first)+"/revoke",mutation(1),adminToken,200);
+        var cleanup=claim(revoked);assertThat(cleanup).isNotNull();
+        var revision=expect("GET","/api/knowledge/revisions/"+first.path("publication").path("revisionId").asText(),null,adminToken,200);
+        var second=expect("POST",pubSource(revision),publishBody(revision,2),adminToken,202);var index=claim(second);
+        assertThat(index).isNotNull();assertThat(index.sourceId()).isEqualTo(cleanup.sourceId());
+        age(cleanup.jobId(),cleanup.runId(),true,false);age(index.jobId(),index.runId(),true,false);
+        assertThat(workerStore.renew(cleanup)).isFalse();assertThat(workerStore.progress(index,"EMBED")).isFalse();
+        assertThat(workerStore.complete(index,Map.of())).isFalse();
+        assertThat(workerStore.expireLeases()).isGreaterThanOrEqualTo(2);
+        for(var l:List.of(cleanup,index)) {
+            assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("RETRY_WAIT");
+            assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("EXPIRED");
+            assertThat(value("knowledge_publication_job","fence",l.jobId())).isEqualTo(Long.toString(l.fence()+1));
+            assertThat(workerStore.renew(l)).isFalse();assertThat(workerStore.complete(l,Map.of())).isFalse();
+        }
+        age(cleanup.jobId(),null,false,false);age(index.jobId(),null,false,false);
+        var recoveredCleanup=claim(revoked);var recoveredIndex=claim(second);
+        assertThat(recoveredCleanup.runId()).isNotEqualTo(cleanup.runId());assertThat(recoveredIndex.runId()).isNotEqualTo(index.runId());
+        run(recoveredCleanup,new Provider());run(recoveredIndex,new Provider());
+        assertThat(value("knowledge_publication_job","status",cleanup.jobId())).isEqualTo("SUCCEEDED");
+        assertThat(value("knowledge_publication_job","status",index.jobId())).isEqualTo("WAITING_GATE");
+    }
+    @Test void coherenceStillRejectsRunLeaseMismatchWithoutChangingTheLiveClaim() throws Exception {
+        var q=queued();var l=claim(q);
+        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=last_lease_until+interval '1 second' WHERE id=?",l.runId()))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class).hasMessageContaining("Incoherent live run");
+        assertThat(workerStore.renew(l)).isTrue();run(l,new Provider());
+        assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");
+    }
+    List<PublicationWork.Lease> terminalOrphans(JsonNode original,int count) throws Exception {
+        var result=new ArrayList<PublicationWork.Lease>();var current=original;
+        for(int i=0;i<count;i++) {
+            var l=claim(current);assertThat(l).isNotNull();assertThat(workerStore.fail(l,"MANIFEST_MISMATCH",true)).isTrue();
+            age(l.jobId(),l.runId(),false,true);result.add(l);
+            if(i+1<count)current=expect("POST",pub(original)+"/retry",mutation(i+1),adminToken,202);
+        }
+        return result;
+    }
+    PublicationWork.Lease claimOrphanCleanup(UUID publication) {
+        var id=jdbc.queryForObject("SELECT id FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP' AND status='QUEUED'",UUID.class,publication);
+        var l=workerStore.claim(id,UUID.randomUUID());assertThat(l).isNotNull();return l;
+    }
+    @Test void orphanTraversalCovers101NamespacesAndOtherPublicationThenRevisitsLateWrites() throws Exception {
+        var q=queued();var orphans=terminalOrphans(q,101);var neighbor=queued();terminalOrphans(neighbor,1);
+        var provider=new Provider();var visited=new LinkedHashSet<UUID>();
+        for(int i=0;i<101;i++) {
+            assertThat(workerStore.reconcileOrphans()).isBetween(1,100);
+            var cleanup=claimOrphanCleanup(publication(q));assertThat(cleanup.cleanupRuns()).hasSize(1);
+            UUID target=cleanup.cleanupRuns().get(0);assertThat(visited.add(target)).as("advance before revisiting previously cleaned namespace, cycle %s",i).isTrue();
+            run(cleanup,provider);assertThat(value("knowledge_publication_job","status",cleanup.jobId())).isEqualTo("SUCCEEDED");
+            if(i==0) {
+                // A second publication must get a hint even behind 101 older runs of q.
+                var other=claimOrphanCleanup(publication(neighbor));run(other,provider);
+                assertThat(other.publicationId()).isNotEqualTo(cleanup.publicationId());
+                // Simulate a stale external response after the first successful deletion.
+                var old=orphans.stream().filter(l->l.runId().equals(target)).findFirst().orElseThrow();
+                var point=PublicationWorkerVerification.point(old,PublicationWorkerVerification.chunks(old).get(0),new float[]{1,0,0});
+                provider.upsert(old.publicationId(),old.runId(),List.of(point));
+            }
+        }
+        assertThat(visited).containsExactlyInAnyOrderElementsOf(orphans.stream().map(PublicationWork.Lease::runId).toList());
+        UUID oldest=visited.iterator().next();assertThat(provider.namespaces).containsKey(oldest);
+        assertThat(workerStore.reconcileOrphans()).isBetween(1,100);
+        var revisit=claimOrphanCleanup(publication(q));assertThat(revisit.cleanupRuns()).containsExactly(oldest);run(revisit,provider);
+        assertThat(provider.namespaces).doesNotContainKey(oldest);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')",Long.class,publication(q))).isZero();
+    }
+    @Autowired org.springframework.transaction.PlatformTransactionManager workerTransactions;
+    @Autowired PublicationRepository workerRepository;
+    @Test void orphanRotationSurvivesStoreRestartAndFailedCleanupAttempts() throws Exception {
+        var q=queued();terminalOrphans(q,2);var provider=new Provider();
+        assertThat(workerStore.reconcileOrphans()).isBetween(1,100);var first=claimOrphanCleanup(publication(q));
+        assertThat(workerStore.fail(first,"CLEANUP_FAILED",true)).isTrue();
+        // No in-memory cursor: a freshly constructed store uses the same immutable PG history.
+        var restarted=new PublicationWorkerStore(workerRepository,new PublicationSchema(jdbc,SCHEMA,false),activationGate,apiConfig,workerTransactions);
+        assertThat(restarted.reconcileOrphans()).isBetween(1,100);var next=claimOrphanCleanup(publication(q));
+        assertThat(next.cleanupRuns()).isNotEqualTo(first.cleanupRuns());run(next,provider);
+        assertThat(restarted.reconcileOrphans()).isBetween(1,100);var revisit=claimOrphanCleanup(publication(q));
+        assertThat(revisit.cleanupRuns()).isEqualTo(first.cleanupRuns());run(revisit,provider);
+        assertThat(value("knowledge_publication_job","status",first.jobId())).isEqualTo("FAILED");
+    }

@@ -1,0 +1,36 @@
+ -- Expired siblings remain structurally coherent until independently recovered.
+ -- Mutation guards and deferred proof checks below still enforce live lease time.
+ IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id
+  WHERE p.source_id=s AND j.status='RUNNING' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run r
+   WHERE r.id=j.current_run_id AND r.job_id=j.id AND r.publication_id=j.publication_id AND r.fence=j.fence
+    AND r.status IN ('RUNNING','VERIFIED') AND r.last_lease_until=j.lease_until))
+  THEN RAISE EXCEPTION 'Incoherent live run' USING ERRCODE='23514'; END IF;
+ IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run r JOIN __SCHEMA__.knowledge_publication_job j ON j.id=r.job_id
+  JOIN __SCHEMA__.knowledge_publication p ON p.id=r.publication_id WHERE p.source_id=s AND
+   ((r.status IN ('VERIFIED','SUCCEEDED') AND NOT __SCHEMA__.kp_receipt_valid(r.id))
+    OR (r.status='RUNNING' AND (j.status<>'RUNNING' OR j.current_run_id<>r.id OR j.fence<>r.fence))
+    OR NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_event e WHERE e.run_id=r.id AND e.job_id=j.id AND e.action='CLAIMED' AND e.actor_kind='WORKER')))
+  THEN RAISE EXCEPTION 'Incoherent run proof or claim event' USING ERRCODE='23514'; END IF;
+ IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id
+  WHERE p.source_id=s AND j.status='WAITING_GATE' AND (j.kind<>'INDEX' OR NOT EXISTS(
+   SELECT FROM __SCHEMA__.knowledge_publication_run r WHERE r.job_id=j.id AND r.fence=j.fence AND r.status='VERIFIED' AND __SCHEMA__.kp_receipt_valid(r.id))))
+  THEN RAISE EXCEPTION 'Waiting job lacks proof' USING ERRCODE='23514'; END IF;
+ IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id
+  WHERE p.source_id=s AND j.status='SUCCEEDED' AND NOT EXISTS(
+   SELECT FROM __SCHEMA__.knowledge_publication_run r WHERE r.job_id=j.id AND r.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(r.id)
+    AND EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_event e WHERE e.run_id=r.id AND e.job_id=j.id AND e.action=(CASE WHEN j.kind='INDEX' THEN 'ACTIVATED' ELSE 'CLEANUP_SUCCEEDED' END))))
+  THEN RAISE EXCEPTION 'Job success lacks proof/event' USING ERRCODE='23514'; END IF;
+ IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication p WHERE p.source_id=s AND p.status='ACTIVE' AND
+   (p.id IS DISTINCT FROM h.active_publication_id OR NOT __SCHEMA__.kp_snapshot_valid(p.id) OR NOT EXISTS(
+    SELECT FROM __SCHEMA__.knowledge_publication_run r JOIN __SCHEMA__.knowledge_publication_job j ON j.id=r.job_id
+    WHERE r.id=p.accepted_run_id AND r.publication_id=p.id AND r.status='SUCCEEDED' AND j.kind='INDEX' AND j.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(r.id))))
+  THEN RAISE EXCEPTION 'Active publication lacks exact proof' USING ERRCODE='23514'; END IF;
+ IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id
+  WHERE p.source_id=s AND j.kind='CLEANUP' AND j.status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE') AND
+   (j.cleanup_target->>'publicationId' IS DISTINCT FROM p.id::text OR
+    (j.cleanup_target->'indexRunIds'='null'::jsonb AND p.status NOT IN ('SUPERSEDED','REVOKED'))))
+  THEN RAISE EXCEPTION 'Unsafe cleanup target' USING ERRCODE='23514'; END IF;
+ IF TG_TABLE_NAME='knowledge_publication_run' THEN
+  IF TG_OP='UPDATE' AND NEW.status IN ('VERIFIED','SUCCEEDED') AND OLD.status IN ('RUNNING','VERIFIED') AND NEW.last_lease_until<=clock_timestamp()
+   THEN RAISE EXCEPTION 'Proof lease expired before commit' USING ERRCODE='23514'; END IF;
+ END IF;
