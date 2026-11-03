@@ -57,10 +57,10 @@ class PublicationIntegrationTest {
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) throws Exception {
         GovernanceHttpFixture.createModel(SCHEMA);
-        try (var db=TestDatabaseGuard.connection(); var statement=db.createStatement()) {
+        try (var db = TestDatabaseGuard.connection(); var statement = db.createStatement()) {
             // Existing fixture explicitly creates ORM schema. Remove only the NEW
             // empty mappings here so this test exercises our explicit expansion.
-            statement.execute("DROP TABLE "+SCHEMA+".knowledge_publication_event,"+SCHEMA+".knowledge_publication_run,"+SCHEMA+".knowledge_publication_job,"+SCHEMA+".knowledge_publication,"+SCHEMA+".knowledge_publication_head CASCADE");
+            statement.execute("DROP TABLE " + SCHEMA + ".knowledge_publication_event," + SCHEMA + ".knowledge_publication_run," + SCHEMA + ".knowledge_publication_job," + SCHEMA + ".knowledge_publication," + SCHEMA + ".knowledge_publication_head CASCADE");
             statement.execute(sql("knowledge-publication-foundation.sql"));
         }
         registry.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
@@ -219,161 +219,345 @@ class PublicationIntegrationTest {
         return "/api/knowledge/reviews/" + a.path("id").asText();
     }
 
-    @MockitoSpyBean PublicationRepository publicationWrites;
-    @MockitoSpyBean PublicationConfig apiConfig;
-    JsonNode approved() throws Exception { return approved(create()); }
-    JsonNode approved(JsonNode created) throws Exception {
-        var a=assign(submit(created),bProfile);var r=a.path("revision");
-        var decision=Map.of("version",r.path("version").asLong(),"assignmentVersion",a.path("version").asLong(),"outcome","APPROVED","reason","TEST professional fixture only","assessedTier","C","tierRationale","TEST synthetic rationale","conflictOfInterestDeclared",false,"checkedSource",true,"checkedFaithfulness",true,"checkedApplicability",true);
-        expect("POST",review(a)+"/decision",decision,bToken,200);
-        return expect("GET","/api/knowledge/revisions/"+r.path("id").asText(),null,adminToken,200);
-    }
-    String pubSource(JsonNode r) { return "/api/admin/knowledge/sources/"+r.path("sourceId").asText()+"/publications"; }
-    ObjectNode publishBody(JsonNode r,long version) {
-        var b=JSON.createObjectNode();b.put("requestId",UUID.randomUUID().toString());b.put("version",version);b.put("revisionId",r.path("id").asText());b.put("revisionVersion",r.path("version").asLong());b.put("reason","TEST publish");b.put("disclosureConfirmed",true);return b;
-    }
-    String pub(JsonNode result) { return "/api/admin/knowledge/publications/"+result.path("publication").path("id").asText(); }
-    ObjectNode mutation(long version) { var b=JSON.createObjectNode();b.put("requestId",UUID.randomUUID().toString());b.put("version",version);b.put("reason","TEST administrator reason");return b; }
-    long scopedCount(String table,String column,String id) { return jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+"."+table+" WHERE "+column+"=?::uuid",Long.class,id); }
+    @MockitoSpyBean
+    PublicationRepository publicationWrites;
+    @MockitoSpyBean
+    PublicationConfig apiConfig;
 
-    @Test void approvedPublishReceiptProjectionAndRevokePreserveProfessionalHistory() throws Exception {
-        var r=approved();String rid=r.path("id").asText();long oldDecisions=count("knowledge_review_decision"),oldAudit=count("knowledge_audit_event");
-        var body=publishBody(r,0);var result=expect("POST",pubSource(r),body,adminToken,202);
+    JsonNode approved() throws Exception {
+        return approved(create());
+    }
+
+    JsonNode approved(JsonNode created) throws Exception {
+        var a = assign(submit(created), bProfile);
+        var r = a.path("revision");
+        var decision = Map.of("version", r.path("version").asLong(), "assignmentVersion", a.path("version").asLong(), "outcome", "APPROVED", "reason", "TEST professional fixture only", "assessedTier", "C", "tierRationale", "TEST synthetic rationale", "conflictOfInterestDeclared", false, "checkedSource", true, "checkedFaithfulness", true, "checkedApplicability", true);
+        expect("POST", review(a) + "/decision", decision, bToken, 200);
+        return expect("GET", "/api/knowledge/revisions/" + r.path("id").asText(), null, adminToken, 200);
+    }
+
+    String pubSource(JsonNode r) {
+        return "/api/admin/knowledge/sources/" + r.path("sourceId").asText() + "/publications";
+    }
+
+    ObjectNode publishBody(JsonNode r, long version) {
+        var b = JSON.createObjectNode();
+        b.put("requestId", UUID.randomUUID().toString());
+        b.put("version", version);
+        b.put("revisionId", r.path("id").asText());
+        b.put("revisionVersion", r.path("version").asLong());
+        b.put("reason", "TEST publish");
+        b.put("disclosureConfirmed", true);
+        return b;
+    }
+
+    String pub(JsonNode result) {
+        return "/api/admin/knowledge/publications/" + result.path("publication").path("id").asText();
+    }
+
+    ObjectNode mutation(long version) {
+        var b = JSON.createObjectNode();
+        b.put("requestId", UUID.randomUUID().toString());
+        b.put("version", version);
+        b.put("reason", "TEST administrator reason");
+        return b;
+    }
+
+    long scopedCount(String table, String column, String id) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + "." + table + " WHERE " + column + "=?::uuid", Long.class, id);
+    }
+
+    @Test
+    void approvedPublishReceiptProjectionAndRevokePreserveProfessionalHistory() throws Exception {
+        var r = approved();
+        String rid = r.path("id").asText();
+        long oldDecisions = count("knowledge_review_decision"), oldAudit = count("knowledge_audit_event");
+        var body = publishBody(r, 0);
+        var result = expect("POST", pubSource(r), body, adminToken, 202);
         assertThat(result.path("publication").path("status").asText()).isEqualTo("PENDING");
         assertThat(result.path("job").path("status").asText()).isEqualTo("QUEUED");
-        var detail=expect("GET",pub(result),null,adminToken,200);
-        assertThat(detail.path("acceptedIndexRunId").isNull()).isTrue();assertThat(detail.path("manifest").toString()).doesNotContain("originalExcerpt","evidenceReference","authors","reviewerUserId","rationale");
-        var replay=expect("POST",pubSource(r),body,adminToken,202);assertThat(replay.path("replayed").asBoolean()).isTrue();assertThat(replay.path("publication")).isEqualTo(result.path("publication"));
-        expect("POST",pubSource(r),body.deepCopy().put("reason","TEST changed"),adminToken,409);
-        var revoke=mutation(1);var revoked=expect("POST",pub(result)+"/revoke",revoke,adminToken,200);
-        assertThat(revoked.path("publication").path("status").asText()).isEqualTo("REVOKED");assertThat(revoked.path("head").path("pendingPublicationId").isNull()).isTrue();assertThat(revoked.path("job").isNull()).isTrue();
-        var lateReplay=expect("POST",pubSource(r),body,adminToken,202);assertThat(lateReplay.path("publication").path("status").asText()).isEqualTo("PENDING");
-        expect("POST",pub(result)+"/revoke",mutation(2),adminToken,409);
-        var events=expect("GET",pub(result)+"/events",null,adminToken,200);assertThat(events.path("totalElements").asLong()).isEqualTo(2);
-        var operation=expect("GET","/api/admin/knowledge/publication-operations/"+body.path("requestId").asText(),null,adminToken,200);assertThat(operation.path("response").path("replayed").asBoolean()).isFalse();
-        assertThat(count("knowledge_review_decision")).isEqualTo(oldDecisions);assertThat(count("knowledge_audit_event")).isEqualTo(oldAudit);assertThat(scopedCount("knowledge_publication","revision_id",rid)).isEqualTo(1);
-        var again=expect("POST",pubSource(r),publishBody(r,2),adminToken,202);assertThat(again.path("publication").path("generation").asLong()).isEqualTo(2);
-        verifyNoInteractions(chat,vectorStore,qdrant,notifications);
+        var detail = expect("GET", pub(result), null, adminToken, 200);
+        assertThat(detail.path("acceptedIndexRunId").isNull()).isTrue();
+        assertThat(detail.path("manifest").toString()).doesNotContain("originalExcerpt", "evidenceReference", "authors", "reviewerUserId", "rationale");
+        var replay = expect("POST", pubSource(r), body, adminToken, 202);
+        assertThat(replay.path("replayed").asBoolean()).isTrue();
+        assertThat(replay.path("publication")).isEqualTo(result.path("publication"));
+        expect("POST", pubSource(r), body.deepCopy().put("reason", "TEST changed"), adminToken, 409);
+        var revoke = mutation(1);
+        var revoked = expect("POST", pub(result) + "/revoke", revoke, adminToken, 200);
+        assertThat(revoked.path("publication").path("status").asText()).isEqualTo("REVOKED");
+        assertThat(revoked.path("head").path("pendingPublicationId").isNull()).isTrue();
+        assertThat(revoked.path("job").isNull()).isTrue();
+        var lateReplay = expect("POST", pubSource(r), body, adminToken, 202);
+        assertThat(lateReplay.path("publication").path("status").asText()).isEqualTo("PENDING");
+        expect("POST", pub(result) + "/revoke", mutation(2), adminToken, 409);
+        var events = expect("GET", pub(result) + "/events", null, adminToken, 200);
+        assertThat(events.path("totalElements").asLong()).isEqualTo(2);
+        var operation = expect("GET", "/api/admin/knowledge/publication-operations/" + body.path("requestId").asText(), null, adminToken, 200);
+        assertThat(operation.path("response").path("replayed").asBoolean()).isFalse();
+        assertThat(count("knowledge_review_decision")).isEqualTo(oldDecisions);
+        assertThat(count("knowledge_audit_event")).isEqualTo(oldAudit);
+        assertThat(scopedCount("knowledge_publication", "revision_id", rid)).isEqualTo(1);
+        var again = expect("POST", pubSource(r), publishBody(r, 2), adminToken, 202);
+        assertThat(again.path("publication").path("generation").asLong()).isEqualTo(2);
+        verifyNoInteractions(chat, vectorStore, qdrant, notifications);
     }
-    @Test void allNewRoutesDenyAnonymousExpertOwnerBeforeInvalidBodyOrResource() throws Exception {
-        String id=UUID.randomUUID().toString();var routes=List.of(new String[]{"GET","sources/"+id+"/publication-head"},new String[]{"POST","sources/"+id+"/publications"},new String[]{"GET","publications"},new String[]{"GET","publications/"+id},new String[]{"POST","publications/"+id+"/retry"},new String[]{"POST","publications/"+id+"/revoke"},new String[]{"GET","publications/"+id+"/jobs"},new String[]{"GET","publication-jobs/"+id},new String[]{"POST","publication-jobs/"+id+"/retry-cleanup"},new String[]{"GET","publications/"+id+"/events"},new String[]{"GET","publication-operations/"+id});
-        for(var route:routes) { String path="/api/admin/knowledge/"+route[1];Object body=route[0].equals("POST")?Map.of():null;expect(route[0],path,body,null,401);expect(route[0],path,body,ownerToken,403);expect(route[0],path,body,aToken,403); }
-        expect("GET","/api/admin/knowledge/publications/"+id,null,adminToken,404);
-        expect("GET","/api/admin/knowledge/publication-operations/"+id,null,adminToken,404);
+
+    @Test
+    void allNewRoutesDenyAnonymousExpertOwnerBeforeInvalidBodyOrResource() throws Exception {
+        String id = UUID.randomUUID().toString();
+        var routes = List.of(new String[]{"GET", "sources/" + id + "/publication-head"}, new String[]{"POST", "sources/" + id + "/publications"}, new String[]{"GET", "publications"}, new String[]{"GET", "publications/" + id}, new String[]{"POST", "publications/" + id + "/retry"}, new String[]{"POST", "publications/" + id + "/revoke"}, new String[]{"GET", "publications/" + id + "/jobs"}, new String[]{"GET", "publication-jobs/" + id}, new String[]{"POST", "publication-jobs/" + id + "/retry-cleanup"}, new String[]{"GET", "publications/" + id + "/events"}, new String[]{"GET", "publication-operations/" + id});
+        for (var route : routes) {
+            String path = "/api/admin/knowledge/" + route[1];
+            Object body = route[0].equals("POST") ? Map.of() : null;
+            expect(route[0], path, body, null, 401);
+            expect(route[0], path, body, ownerToken, 403);
+            expect(route[0], path, body, aToken, 403);
+        }
+        expect("GET", "/api/admin/knowledge/publications/" + id, null, adminToken, 404);
+        expect("GET", "/api/admin/knowledge/publication-operations/" + id, null, adminToken, 404);
     }
-    @Test void strictBodiesQueriesVersionsAndPaginationNeverCreateJobs() throws Exception {
-        var r=approved();long jobs=count("knowledge_publication_job");var valid=publishBody(r,0);
-        var invalid=new ArrayList<ObjectNode>();invalid.add(valid.deepCopy().put("actorUserId",admin.getId()));invalid.add(valid.deepCopy().put("version","0"));invalid.add(valid.deepCopy().put("version",-1));invalid.add(valid.deepCopy().put("version",0.0));invalid.add(valid.deepCopy().put("disclosureConfirmed",false));invalid.add(valid.deepCopy().putNull("reason"));invalid.add(valid.deepCopy().put("reason"," "));invalid.add(valid.deepCopy().put("reason","x".repeat(4001)));
-        var missing=valid.deepCopy();missing.remove("requestId");invalid.add(missing);
-        for(var body:invalid) expect("POST",pubSource(r),body,adminToken,400);
-        expect("POST",pubSource(r),valid.deepCopy().put("reason","x".repeat(17000)),adminToken,413);
-        expect("GET","/api/admin/knowledge/publications?page=-1",null,adminToken,400);expect("GET","/api/admin/knowledge/publications?size=101",null,adminToken,400);expect("GET","/api/admin/knowledge/publications?size=1&size=2",null,adminToken,400);expect("GET","/api/admin/knowledge/publications?status=APPROVED",null,adminToken,400);expect("GET","/api/admin/knowledge/publications?actorUserId=1",null,adminToken,400);
+
+    @Test
+    void strictBodiesQueriesVersionsAndPaginationNeverCreateJobs() throws Exception {
+        var r = approved();
+        long jobs = count("knowledge_publication_job");
+        var valid = publishBody(r, 0);
+        var invalid = new ArrayList<ObjectNode>();
+        invalid.add(valid.deepCopy().put("actorUserId", admin.getId()));
+        invalid.add(valid.deepCopy().put("version", "0"));
+        invalid.add(valid.deepCopy().put("version", -1));
+        invalid.add(valid.deepCopy().put("version", 0.0));
+        invalid.add(valid.deepCopy().put("disclosureConfirmed", false));
+        invalid.add(valid.deepCopy().putNull("reason"));
+        invalid.add(valid.deepCopy().put("reason", " "));
+        invalid.add(valid.deepCopy().put("reason", "x".repeat(4001)));
+        var missing = valid.deepCopy();
+        missing.remove("requestId");
+        invalid.add(missing);
+        for (var body : invalid) expect("POST", pubSource(r), body, adminToken, 400);
+        expect("POST", pubSource(r), valid.deepCopy().put("reason", "x".repeat(17000)), adminToken, 413);
+        expect("GET", "/api/admin/knowledge/publications?page=-1", null, adminToken, 400);
+        expect("GET", "/api/admin/knowledge/publications?size=101", null, adminToken, 400);
+        expect("GET", "/api/admin/knowledge/publications?size=1&size=2", null, adminToken, 400);
+        expect("GET", "/api/admin/knowledge/publications?status=APPROVED", null, adminToken, 400);
+        expect("GET", "/api/admin/knowledge/publications?actorUserId=1", null, adminToken, 400);
         assertThat(count("knowledge_publication_job")).isEqualTo(jobs);
     }
-    @Test void concurrentIdenticalRequestReplaysOneCommitAndDifferentKeysConflict() throws Exception {
-        var r=approved();var body=publishBody(r,0);var pool=Executors.newFixedThreadPool(2);var gate=new CountDownLatch(1);
+
+    @Test
+    void concurrentIdenticalRequestReplaysOneCommitAndDifferentKeysConflict() throws Exception {
+        var r = approved();
+        var body = publishBody(r, 0);
+        var pool = Executors.newFixedThreadPool(2);
+        var gate = new CountDownLatch(1);
         try {
-            var a=pool.submit(()->{gate.await();return request("POST",pubSource(r),body,adminToken);});var b=pool.submit(()->{gate.await();return request("POST",pubSource(r),body,adminToken);});gate.countDown();
-            var first=a.get(30,TimeUnit.SECONDS);var second=b.get(30,TimeUnit.SECONDS);assertThat(first.statusCode()).isEqualTo(202);assertThat(second.statusCode()).isEqualTo(202);
+            var a = pool.submit(() -> {
+                gate.await();
+                return request("POST", pubSource(r), body, adminToken);
+            });
+            var b = pool.submit(() -> {
+                gate.await();
+                return request("POST", pubSource(r), body, adminToken);
+            });
+            gate.countDown();
+            var first = a.get(30, TimeUnit.SECONDS);
+            var second = b.get(30, TimeUnit.SECONDS);
+            assertThat(first.statusCode()).isEqualTo(202);
+            assertThat(second.statusCode()).isEqualTo(202);
             assertThat(JSON.readTree(first.body()).path("publication").path("id")).isEqualTo(JSON.readTree(second.body()).path("publication").path("id"));
-            assertThat(scopedCount("knowledge_publication","revision_id",r.path("id").asText())).isEqualTo(1);
-            expect("POST",pubSource(r),publishBody(r,0),adminToken,409);
-        } finally {pool.shutdownNow();}
+            assertThat(scopedCount("knowledge_publication", "revision_id", r.path("id").asText())).isEqualTo(1);
+            expect("POST", pubSource(r), publishBody(r, 0), adminToken, 409);
+        } finally {
+            pool.shutdownNow();
+        }
     }
-    @Test void competingNewKeysOneWinsWithExactlyOneHeadIncrement() throws Exception {
-        var r=approved();var first=publishBody(r,0);var second=publishBody(r,0);var pool=Executors.newFixedThreadPool(2);var gate=new CountDownLatch(1);
-        try {var a=pool.submit(()->{gate.await();return request("POST",pubSource(r),first,adminToken).statusCode();});var b=pool.submit(()->{gate.await();return request("POST",pubSource(r),second,adminToken).statusCode();});gate.countDown();assertThat(List.of(a.get(30,TimeUnit.SECONDS),b.get(30,TimeUnit.SECONDS))).containsExactlyInAnyOrder(202,409);}
-        finally {pool.shutdownNow();}
-        var head=expect("GET","/api/admin/knowledge/sources/"+r.path("sourceId").asText()+"/publication-head",null,adminToken,200);assertThat(head.path("version").asLong()).isEqualTo(1);
+
+    @Test
+    void competingNewKeysOneWinsWithExactlyOneHeadIncrement() throws Exception {
+        var r = approved();
+        var first = publishBody(r, 0);
+        var second = publishBody(r, 0);
+        var pool = Executors.newFixedThreadPool(2);
+        var gate = new CountDownLatch(1);
+        try {
+            var a = pool.submit(() -> {
+                gate.await();
+                return request("POST", pubSource(r), first, adminToken).statusCode();
+            });
+            var b = pool.submit(() -> {
+                gate.await();
+                return request("POST", pubSource(r), second, adminToken).statusCode();
+            });
+            gate.countDown();
+            assertThat(List.of(a.get(30, TimeUnit.SECONDS), b.get(30, TimeUnit.SECONDS))).containsExactlyInAnyOrder(202, 409);
+        } finally {
+            pool.shutdownNow();
+        }
+        var head = expect("GET", "/api/admin/knowledge/sources/" + r.path("sourceId").asText() + "/publication-head", null, adminToken, 200);
+        assertThat(head.path("version").asLong()).isEqualTo(1);
     }
-    @Test void unknownAuditTriggerBlocksBeforeAnyWrites() throws Exception {
-        var r=approved();String id=r.path("sourceId").asText();
-        jdbc.execute("CREATE FUNCTION "+SCHEMA+".test_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'TEST injected audit failure'; END $$");
-        jdbc.execute("CREATE TRIGGER test_fail_audit BEFORE INSERT ON "+SCHEMA+".knowledge_publication_event FOR EACH ROW EXECUTE FUNCTION "+SCHEMA+".test_fail_audit()");
+
+    @Test
+    void unknownAuditTriggerBlocksBeforeAnyWrites() throws Exception {
+        var r = approved();
+        String id = r.path("sourceId").asText();
+        jdbc.execute("CREATE FUNCTION " + SCHEMA + ".test_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'TEST injected audit failure'; END $$");
+        jdbc.execute("CREATE TRIGGER test_fail_audit BEFORE INSERT ON " + SCHEMA + ".knowledge_publication_event FOR EACH ROW EXECUTE FUNCTION " + SCHEMA + ".test_fail_audit()");
         // Catalog guard correctly blocks this unknown trigger before writes.
-        expect("POST",pubSource(r),publishBody(r,0),adminToken,503);
-        jdbc.execute("DROP TRIGGER test_fail_audit ON "+SCHEMA+".knowledge_publication_event");
-        jdbc.execute("DROP FUNCTION "+SCHEMA+".test_fail_audit()");
-        assertThat(scopedCount("knowledge_publication","source_id",id)).isZero();assertThat(scopedCount("knowledge_publication_head","source_id",id)).isZero();
+        expect("POST", pubSource(r), publishBody(r, 0), adminToken, 503);
+        jdbc.execute("DROP TRIGGER test_fail_audit ON " + SCHEMA + ".knowledge_publication_event");
+        jdbc.execute("DROP FUNCTION " + SCHEMA + ".test_fail_audit()");
+        assertThat(scopedCount("knowledge_publication", "source_id", id)).isZero();
+        assertThat(scopedCount("knowledge_publication_head", "source_id", id)).isZero();
     }
-    @Test void auditWriteFailureRollsBackHeadJobPublicationAndReceiptInSameTransaction() throws Exception {
-        var r=approved();var body=publishBody(r,0);String source=r.path("sourceId").asText();
-        doThrow(new org.springframework.dao.DataIntegrityViolationException("TEST injected audit write failure")).when(publicationWrites).event(any(),anyLong(),anyString(),nullable(String.class),anyString(),anyInt(),anyString());
-        expect("POST",pubSource(r),body,adminToken,500);
-        assertThat(scopedCount("knowledge_publication","source_id",source)).isZero();assertThat(scopedCount("knowledge_publication_head","source_id",source)).isZero();assertThat(scopedCount("knowledge_publication_event","source_id",source)).isZero();
-        expect("GET","/api/admin/knowledge/publication-operations/"+body.path("requestId").asText(),null,adminToken,404);
+
+    @Test
+    void auditWriteFailureRollsBackHeadJobPublicationAndReceiptInSameTransaction() throws Exception {
+        var r = approved();
+        var body = publishBody(r, 0);
+        String source = r.path("sourceId").asText();
+        doThrow(new org.springframework.dao.DataIntegrityViolationException("TEST injected audit write failure")).when(publicationWrites).event(any(), anyLong(), anyString(), nullable(String.class), anyString(), anyInt(), anyString());
+        expect("POST", pubSource(r), body, adminToken, 500);
+        assertThat(scopedCount("knowledge_publication", "source_id", source)).isZero();
+        assertThat(scopedCount("knowledge_publication_head", "source_id", source)).isZero();
+        assertThat(scopedCount("knowledge_publication_event", "source_id", source)).isZero();
+        expect("GET", "/api/admin/knowledge/publication-operations/" + body.path("requestId").asText(), null, adminToken, 404);
     }
-    @Test void noActivationRunsOrHistoryDeletionAndDirectCoherenceGuard() throws Exception {
-        var r=approved();var result=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);String id=result.path("publication").path("id").asText();
-        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication SET status='ACTIVE',activated_at=now() WHERE id=?::uuid",id)).isInstanceOf(org.springframework.dao.DataAccessException.class);
-        assertThatThrownBy(()->jdbc.update("DELETE FROM "+SCHEMA+".knowledge_publication WHERE id=?::uuid",id)).isInstanceOf(org.springframework.dao.DataAccessException.class);
-        assertThatThrownBy(()->jdbc.execute("TRUNCATE "+SCHEMA+".knowledge_publication_event")).isInstanceOf(org.springframework.dao.DataAccessException.class);
-        assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_head SET version=version+1,updated_at=now() WHERE source_id=?::uuid",r.path("sourceId").asText())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+
+    @Test
+    void noActivationRunsOrHistoryDeletionAndDirectCoherenceGuard() throws Exception {
+        var r = approved();
+        var result = expect("POST", pubSource(r), publishBody(r, 0), adminToken, 202);
+        String id = result.path("publication").path("id").asText();
+        assertThatThrownBy(() -> jdbc.update("UPDATE " + SCHEMA + ".knowledge_publication SET status='ACTIVE',activated_at=now() WHERE id=?::uuid", id)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(() -> jdbc.update("DELETE FROM " + SCHEMA + ".knowledge_publication WHERE id=?::uuid", id)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(() -> jdbc.execute("TRUNCATE " + SCHEMA + ".knowledge_publication_event")).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThatThrownBy(() -> jdbc.update("UPDATE " + SCHEMA + ".knowledge_publication_head SET version=version+1,updated_at=now() WHERE source_id=?::uuid", r.path("sourceId").asText())).isInstanceOf(org.springframework.dao.DataAccessException.class);
         assertThat(count("knowledge_publication_run")).isZero();
-        expect("POST",pub(result)+"/retry",mutation(1),adminToken,409);
-        expect("POST","/api/admin/knowledge/publication-jobs/"+result.path("job").path("id").asText()+"/retry-cleanup",mutation(1),adminToken,409);
-        verifyNoInteractions(chat,vectorStore,qdrant,notifications);
+        expect("POST", pub(result) + "/retry", mutation(1), adminToken, 409);
+        expect("POST", "/api/admin/knowledge/publication-jobs/" + result.path("job").path("id").asText() + "/retry-cleanup", mutation(1), adminToken, 409);
+        verifyNoInteractions(chat, vectorStore, qdrant, notifications);
     }
-    @Test void unsupportedRevisionAndVirtualHeadReadDoNotWrite() throws Exception {
-        var c=create();var r=c.path("revision");String source=c.path("source").path("id").asText();
-        var head=expect("GET","/api/admin/knowledge/sources/"+source+"/publication-head",null,adminToken,200);assertThat(head.path("version").asLong()).isZero();assertThat(scopedCount("knowledge_publication_head","source_id",source)).isZero();
-        expect("POST",pubSource(r),publishBody(r,0),adminToken,400);assertThat(scopedCount("knowledge_publication","source_id",source)).isZero();
+
+    @Test
+    void unsupportedRevisionAndVirtualHeadReadDoNotWrite() throws Exception {
+        var c = create();
+        var r = c.path("revision");
+        String source = c.path("source").path("id").asText();
+        var head = expect("GET", "/api/admin/knowledge/sources/" + source + "/publication-head", null, adminToken, 200);
+        assertThat(head.path("version").asLong()).isZero();
+        assertThat(scopedCount("knowledge_publication_head", "source_id", source)).isZero();
+        expect("POST", pubSource(r), publishBody(r, 0), adminToken, 400);
+        assertThat(scopedCount("knowledge_publication", "source_id", source)).isZero();
     }
-    @Test void reviewerSuspensionDoesNotRewriteApprovedSnapshotOrBlockPublication() throws Exception {
-        var r=approved();transition(bProfile,"suspend");var result=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);assertThat(result.path("publication").path("assessedTier").asText()).isEqualTo("C");
+
+    @Test
+    void reviewerSuspensionDoesNotRewriteApprovedSnapshotOrBlockPublication() throws Exception {
+        var r = approved();
+        transition(bProfile, "suspend");
+        var result = expect("POST", pubSource(r), publishBody(r, 0), adminToken, 202);
+        assertThat(result.path("publication").path("assessedTier").asText()).isEqualTo("C");
     }
-    @Test void listDetailJobEventsScopeAndForeignReceiptVisibility() throws Exception {
-        var r=approved();var body=publishBody(r,0);var result=expect("POST",pubSource(r),body,adminToken,202);String id=result.path("publication").path("id").asText();
-        var list=expect("GET","/api/admin/knowledge/publications?sourceId="+r.path("sourceId").asText()+"&size=1",null,adminToken,200);assertThat(list.path("totalElements").asLong()).isEqualTo(1);assertThat(list.path("content").get(0).path("id").asText()).isEqualTo(id);
-        var jobs=expect("GET",pub(result)+"/jobs?kind=INDEX&status=QUEUED",null,adminToken,200);assertThat(jobs.path("totalElements").asLong()).isEqualTo(1);
-        var job=expect("GET","/api/admin/knowledge/publication-jobs/"+result.path("job").path("id").asText()+"?runPage=0&runSize=1",null,adminToken,200);assertThat(job.path("runs").path("totalElements").asLong()).isZero();assertThat(job.toString()).doesNotContain("leaseOwner","password","token");
-        String other=jwt.generateAccessToken(account(Role.ADMIN,null));expect("GET","/api/admin/knowledge/publication-operations/"+body.path("requestId").asText(),null,other,404);
-        var response=request("GET",pub(result),null,adminToken);assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+
+    @Test
+    void listDetailJobEventsScopeAndForeignReceiptVisibility() throws Exception {
+        var r = approved();
+        var body = publishBody(r, 0);
+        var result = expect("POST", pubSource(r), body, adminToken, 202);
+        String id = result.path("publication").path("id").asText();
+        var list = expect("GET", "/api/admin/knowledge/publications?sourceId=" + r.path("sourceId").asText() + "&size=1", null, adminToken, 200);
+        assertThat(list.path("totalElements").asLong()).isEqualTo(1);
+        assertThat(list.path("content").get(0).path("id").asText()).isEqualTo(id);
+        var jobs = expect("GET", pub(result) + "/jobs?kind=INDEX&status=QUEUED", null, adminToken, 200);
+        assertThat(jobs.path("totalElements").asLong()).isEqualTo(1);
+        var job = expect("GET", "/api/admin/knowledge/publication-jobs/" + result.path("job").path("id").asText() + "?runPage=0&runSize=1", null, adminToken, 200);
+        assertThat(job.path("runs").path("totalElements").asLong()).isZero();
+        assertThat(job.toString()).doesNotContain("leaseOwner", "password", "token");
+        String other = jwt.generateAccessToken(account(Role.ADMIN, null));
+        expect("GET", "/api/admin/knowledge/publication-operations/" + body.path("requestId").asText(), null, other, 404);
+        var response = request("GET", pub(result), null, adminToken);
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
     }
-    @Test void failedIndexFixtureRetriesNewJobWithoutChangingManifestAndReplays() throws Exception {
-        var r=approved();var result=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);String job=result.path("job").path("id").asText();String id=result.path("publication").path("id").asText();
+
+    @Test
+    void failedIndexFixtureRetriesNewJobWithoutChangingManifestAndReplays() throws Exception {
+        var r = approved();
+        var result = expect("POST", pubSource(r), publishBody(r, 0), adminToken, 202);
+        String job = result.path("job").path("id").asText();
+        String id = result.path("publication").path("id").asText();
         // Explicit synthetic FUTURE-worker history fixture. Package A itself cannot
         // execute worker transitions. Restore the exact guard before any API call.
-        jdbc.execute("ALTER TABLE "+SCHEMA+".knowledge_publication_job DISABLE TRIGGER kp_guard");
-        try { jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_job SET status='FAILED',error_code='MANIFEST_MISMATCH',created_at=created_at-interval '1 second' WHERE id=?::uuid",job); }
-        finally { jdbc.execute("ALTER TABLE "+SCHEMA+".knowledge_publication_job ENABLE TRIGGER kp_guard"); }
-        var body=mutation(1);var retried=expect("POST",pub(result)+"/retry",body,adminToken,202);
-        assertThat(retried.path("job").path("id").asText()).isNotEqualTo(job);assertThat(retried.path("publication").path("id").asText()).isEqualTo(id);assertThat(retried.path("publication").path("manifestHash")).isEqualTo(result.path("publication").path("manifestHash"));
-        assertThat(scopedCount("knowledge_publication_job","publication_id",id)).isEqualTo(2);
-        assertThat(expect("POST",pub(result)+"/retry",body,adminToken,202).path("replayed").asBoolean()).isTrue();
-        assertThat(expect("POST",pub(result)+"/retry",mutation(2),adminToken,409).path("code").asText()).isEqualTo("invalid_state");
-        verifyNoInteractions(chat,vectorStore,qdrant,notifications);
-    }
-    @Test void failedCleanupFixtureRetriesOnlyCleanupAndPreservesRevoke() throws Exception {
-        var r=approved();var result=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);expect("POST",pub(result)+"/revoke",mutation(1),adminToken,200);
-        String id=result.path("publication").path("id").asText(),job=UUID.randomUUID().toString();
-        jdbc.execute("ALTER TABLE "+SCHEMA+".knowledge_publication_job DISABLE TRIGGER kp_guard");
-        try {jdbc.update("INSERT INTO "+SCHEMA+".knowledge_publication_job(id,publication_id,kind,status,created_at,updated_at,cleanup_target,error_code) VALUES (?::uuid,?::uuid,'CLEANUP','FAILED',now()-interval '1 second',now(),?::jsonb,'CLEANUP_FAILED')",job,id,"{\"publicationId\":\""+id+"\",\"indexRunIds\":null}");}
-        finally {jdbc.execute("ALTER TABLE "+SCHEMA+".knowledge_publication_job ENABLE TRIGGER kp_guard");}
-        var retried=expect("POST","/api/admin/knowledge/publication-jobs/"+job+"/retry-cleanup",mutation(2),adminToken,202);
-        assertThat(retried.path("job").path("kind").asText()).isEqualTo("CLEANUP");assertThat(retried.path("publication").path("status").asText()).isEqualTo("REVOKED");assertThat(retried.path("head").path("pendingPublicationId").isNull()).isTrue();assertThat(count("knowledge_publication_run")).isZero();
-    }
-    @Test void duplicateJsonKeysTrailingDocumentsAndUtf16OverflowAreRejected() throws Exception {
-        var r=approved();String valid=JSON.writeValueAsString(publishBody(r,0));
-        for(String body:List.of(valid.substring(0,valid.length()-1)+",\"version\":0}",valid+" {}",JSON.writeValueAsString(publishBody(r,0).put("reason","😀".repeat(2001))))) {
-            var req=HttpRequest.newBuilder(URI.create("http://localhost:"+port+pubSource(r))).timeout(Duration.ofSeconds(30)).header("Authorization","Bearer "+adminToken).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
-            var response=http.send(req,HttpResponse.BodyHandlers.ofString());assertThat(response.statusCode()).isEqualTo(400);
+        jdbc.execute("ALTER TABLE " + SCHEMA + ".knowledge_publication_job DISABLE TRIGGER kp_guard");
+        try {
+            jdbc.update("UPDATE " + SCHEMA + ".knowledge_publication_job SET status='FAILED',error_code='MANIFEST_MISMATCH',created_at=created_at-interval '1 second' WHERE id=?::uuid", job);
+        } finally {
+            jdbc.execute("ALTER TABLE " + SCHEMA + ".knowledge_publication_job ENABLE TRIGGER kp_guard");
         }
-        assertThat(scopedCount("knowledge_publication","revision_id",r.path("id").asText())).isZero();
+        var body = mutation(1);
+        var retried = expect("POST", pub(result) + "/retry", body, adminToken, 202);
+        assertThat(retried.path("job").path("id").asText()).isNotEqualTo(job);
+        assertThat(retried.path("publication").path("id").asText()).isEqualTo(id);
+        assertThat(retried.path("publication").path("manifestHash")).isEqualTo(result.path("publication").path("manifestHash"));
+        assertThat(scopedCount("knowledge_publication_job", "publication_id", id)).isEqualTo(2);
+        assertThat(expect("POST", pub(result) + "/retry", body, adminToken, 202).path("replayed").asBoolean()).isTrue();
+        assertThat(expect("POST", pub(result) + "/retry", mutation(2), adminToken, 409).path("code").asText()).isEqualTo("invalid_state");
+        verifyNoInteractions(chat, vectorStore, qdrant, notifications);
     }
-    @Test void disabledApiRejectsBeforeEmptyBodyOrInvalidPathAndQueryBindingAfterRoleCheck() throws Exception {
-        doThrow(new PublicationException(503,"publication_disabled")).when(apiConfig).requireApi();
-        String path="/api/admin/knowledge/sources/not-a-uuid/publications?unexpected=1";
-        expect("POST",path,null,null,401);expect("POST",path,null,aToken,403);
-        var response=expect("POST",path,null,adminToken,503);assertThat(response.path("code").asText()).isEqualTo("publication_disabled");
-        expect("GET","/api/admin/knowledge/publications?page=bad",null,adminToken,503);
+
+    @Test
+    void failedCleanupFixtureRetriesOnlyCleanupAndPreservesRevoke() throws Exception {
+        var r = approved();
+        var result = expect("POST", pubSource(r), publishBody(r, 0), adminToken, 202);
+        expect("POST", pub(result) + "/revoke", mutation(1), adminToken, 200);
+        String id = result.path("publication").path("id").asText(), job = UUID.randomUUID().toString();
+        jdbc.execute("ALTER TABLE " + SCHEMA + ".knowledge_publication_job DISABLE TRIGGER kp_guard");
+        try {
+            jdbc.update("INSERT INTO " + SCHEMA + ".knowledge_publication_job(id,publication_id,kind,status,created_at,updated_at,cleanup_target,error_code) VALUES (?::uuid,?::uuid,'CLEANUP','FAILED',now()-interval '1 second',now(),?::jsonb,'CLEANUP_FAILED')", job, id, "{\"publicationId\":\"" + id + "\",\"indexRunIds\":null}");
+        } finally {
+            jdbc.execute("ALTER TABLE " + SCHEMA + ".knowledge_publication_job ENABLE TRIGGER kp_guard");
+        }
+        var retried = expect("POST", "/api/admin/knowledge/publication-jobs/" + job + "/retry-cleanup", mutation(2), adminToken, 202);
+        assertThat(retried.path("job").path("kind").asText()).isEqualTo("CLEANUP");
+        assertThat(retried.path("publication").path("status").asText()).isEqualTo("REVOKED");
+        assertThat(retried.path("head").path("pendingPublicationId").isNull()).isTrue();
+        assertThat(count("knowledge_publication_run")).isZero();
     }
-    @Test void projectionWireUrlMustMatchFrozenSchemaWithoutRewritingApprovedMetadata() throws Exception {
-        var input=body();((ObjectNode)input.path("metadata")).put("sourceUrl","HTTPS://example.invalid/TEST");
-        var r=approved(expect("POST","/api/knowledge/sources",input,aToken,201));
-        var error=expect("POST",pubSource(r),publishBody(r,0),adminToken,400);assertThat(error.path("code").asText()).isEqualTo("publication_ineligible");
-        var preserved=expect("GET","/api/knowledge/revisions/"+r.path("id").asText(),null,adminToken,200);assertThat(preserved.path("status").asText()).isEqualTo("APPROVED");assertThat(preserved.path("metadata").path("sourceUrl").asText()).isEqualTo("HTTPS://example.invalid/TEST");
-        assertThat(scopedCount("knowledge_publication","revision_id",r.path("id").asText())).isZero();
+
+    @Test
+    void duplicateJsonKeysTrailingDocumentsAndUtf16OverflowAreRejected() throws Exception {
+        var r = approved();
+        String valid = JSON.writeValueAsString(publishBody(r, 0));
+        for (String body : List.of(valid.substring(0, valid.length() - 1) + ",\"version\":0}", valid + " {}", JSON.writeValueAsString(publishBody(r, 0).put("reason", "😀".repeat(2001))))) {
+            var req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + pubSource(r))).timeout(Duration.ofSeconds(30)).header("Authorization", "Bearer " + adminToken).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            var response = http.send(req, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(400);
+        }
+        assertThat(scopedCount("knowledge_publication", "revision_id", r.path("id").asText())).isZero();
+    }
+
+    @Test
+    void disabledApiRejectsBeforeEmptyBodyOrInvalidPathAndQueryBindingAfterRoleCheck() throws Exception {
+        doThrow(new PublicationException(503, "publication_disabled")).when(apiConfig).requireApi();
+        String path = "/api/admin/knowledge/sources/not-a-uuid/publications?unexpected=1";
+        expect("POST", path, null, null, 401);
+        expect("POST", path, null, aToken, 403);
+        var response = expect("POST", path, null, adminToken, 503);
+        assertThat(response.path("code").asText()).isEqualTo("publication_disabled");
+        expect("GET", "/api/admin/knowledge/publications?page=bad", null, adminToken, 503);
+    }
+
+    @Test
+    void projectionWireUrlMustMatchFrozenSchemaWithoutRewritingApprovedMetadata() throws Exception {
+        var input = body();
+        ((ObjectNode) input.path("metadata")).put("sourceUrl", "HTTPS://example.invalid/TEST");
+        var r = approved(expect("POST", "/api/knowledge/sources", input, aToken, 201));
+        var error = expect("POST", pubSource(r), publishBody(r, 0), adminToken, 400);
+        assertThat(error.path("code").asText()).isEqualTo("publication_ineligible");
+        var preserved = expect("GET", "/api/knowledge/revisions/" + r.path("id").asText(), null, adminToken, 200);
+        assertThat(preserved.path("status").asText()).isEqualTo("APPROVED");
+        assertThat(preserved.path("metadata").path("sourceUrl").asText()).isEqualTo("HTTPS://example.invalid/TEST");
+        assertThat(scopedCount("knowledge_publication", "revision_id", r.path("id").asText())).isZero();
     }
 
     @AfterAll

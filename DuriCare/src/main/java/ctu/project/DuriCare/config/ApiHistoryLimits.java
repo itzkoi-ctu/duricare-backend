@@ -4,7 +4,9 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** Response caps; defaults and environment bindings live in application.yml. */
+/**
+ * Response caps; defaults and environment bindings live in application.yml.
+ */
 @Component
 @Getter
 public class ApiHistoryLimits {

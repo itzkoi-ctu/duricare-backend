@@ -227,19 +227,24 @@ class KnowledgeReviewIntegrationTest {
 
     @Test
     void K18_invalidCandidatesHaveSameGenericErrorAndNoAssignment() throws Exception {
-        var c=create();var r=submit(c);var suspended=expert(true);transition(suspended,"suspend");var disabled=expert(true);
-        jdbc.update("UPDATE "+SCHEMA+".app_user SET enabled=false WHERE id=?",disabled.path("userId").asLong());
-        var invalid=List.of(aProfile.path("userId").asLong(),pendingProfile.path("userId").asLong(),admin.getId(),Long.MAX_VALUE,suspended.path("userId").asLong(),disabled.path("userId").asLong());
-        for(long id:invalid) {
-            var error=expect("POST",adminRevision(r)+"/assign",Map.of("version",r.path("version").asLong(),"reviewerUserId",id,"reason","TEST"),adminToken,400);
-            assertThat(error.path("code").asText()).isEqualTo("invalid_reviewer");assertThat(error.toString()).doesNotContain("email","password","SUSPENDED");
+        var c = create();
+        var r = submit(c);
+        var suspended = expert(true);
+        transition(suspended, "suspend");
+        var disabled = expert(true);
+        jdbc.update("UPDATE " + SCHEMA + ".app_user SET enabled=false WHERE id=?", disabled.path("userId").asLong());
+        var invalid = List.of(aProfile.path("userId").asLong(), pendingProfile.path("userId").asLong(), admin.getId(), Long.MAX_VALUE, suspended.path("userId").asLong(), disabled.path("userId").asLong());
+        for (long id : invalid) {
+            var error = expect("POST", adminRevision(r) + "/assign", Map.of("version", r.path("version").asLong(), "reviewerUserId", id, "reason", "TEST"), adminToken, 400);
+            assertThat(error.path("code").asText()).isEqualTo("invalid_reviewer");
+            assertThat(error.toString()).doesNotContain("email", "password", "SUSPENDED");
         }
-        var candidates=expect("GET",adminRevision(r)+"/reviewer-candidates?size=100",null,adminToken,200);
-        assertThat(candidates.toString()).doesNotContain("email","passwordHash");
-        for(var x:candidates.path("content")) assertThat(invalid).doesNotContain(x.path("userId").asLong());
-        long expected=jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".expert_profile p JOIN "+SCHEMA+".app_user u ON u.id=p.user_id WHERE u.enabled AND u.role='EXPERT' AND u.farm_id IS NULL AND p.verification_status='VERIFIED' AND u.id<>?",Long.class,aProfile.path("userId").asLong());
+        var candidates = expect("GET", adminRevision(r) + "/reviewer-candidates?size=100", null, adminToken, 200);
+        assertThat(candidates.toString()).doesNotContain("email", "passwordHash");
+        for (var x : candidates.path("content")) assertThat(invalid).doesNotContain(x.path("userId").asLong());
+        long expected = jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".expert_profile p JOIN " + SCHEMA + ".app_user u ON u.id=p.user_id WHERE u.enabled AND u.role='EXPERT' AND u.farm_id IS NULL AND p.verification_status='VERIFIED' AND u.id<>?", Long.class, aProfile.path("userId").asLong());
         assertThat(candidates.path("totalElements").asLong()).isEqualTo(expected);
-        assertThat(expect("GET",revPath(c),null,aToken,200).path("status").asText()).isEqualTo("SUBMITTED");
+        assertThat(expect("GET", revPath(c), null, aToken, 200).path("status").asText()).isEqualTo("SUBMITTED");
     }
 
     @Test

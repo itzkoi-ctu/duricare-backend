@@ -17,7 +17,9 @@ import java.util.*;
 
 import static org.assertj.core.api.Assertions.*;
 
-/** Real PostgreSQL 17 fixtures only. Never starts the application or an external provider. */
+/**
+ * Real PostgreSQL 17 fixtures only. Never starts the application or an external provider.
+ */
 @IsolatedDatabaseTest
 class GovernanceMigrationTest {
     Connection db;
@@ -26,11 +28,11 @@ class GovernanceMigrationTest {
     GovernanceSchemaCheck readiness;
     String caseName;
     int readinessFailures;
-    final List<Map<String,Object>> rejectionEvidence = new ArrayList<>();
+    final List<Map<String, Object>> rejectionEvidence = new ArrayList<>();
 
     @BeforeEach
     void fixture(TestInfo info) throws Exception {
-        caseName = info.getTestMethod().map(java.lang.reflect.Method::getName).orElse("unknown")+" / "+info.getDisplayName();
+        caseName = info.getTestMethod().map(java.lang.reflect.Method::getName).orElse("unknown") + " / " + info.getDisplayName();
         db = TestDatabaseGuard.connection();
         schema = "test_gov001_" + UUID.randomUUID().toString().replace("-", "");
         sql("CREATE SCHEMA " + schema);
@@ -50,7 +52,8 @@ class GovernanceMigrationTest {
             if (!schema.matches("test_gov001_[a-f0-9]{32}")) throw new IllegalStateException("Unsafe fixture schema");
             sql("DROP SCHEMA " + schema + " CASCADE");
             if (parent != null) {
-                if (!parent.matches("gov001_parent_[a-f0-9]{32}")) throw new IllegalStateException("Unsafe fixture role");
+                if (!parent.matches("gov001_parent_[a-f0-9]{32}"))
+                    throw new IllegalStateException("Unsafe fixture role");
                 sql("DROP ROLE " + parent);
             }
         } finally {
@@ -58,34 +61,50 @@ class GovernanceMigrationTest {
             if (!rejectionEvidence.isEmpty()) {
                 var output = Path.of("target/gov-001/r2/scenarios");
                 Files.createDirectories(output);
-                Files.writeString(output.resolve(schema + ".json"),tools.jackson.databind.json.JsonMapper.builder().build()
-                        .writerWithDefaultPrettyPrinter().writeValueAsString(Map.of("case",caseName,"rejections",rejectionEvidence)));
+                Files.writeString(output.resolve(schema + ".json"), tools.jackson.databind.json.JsonMapper.builder().build()
+                        .writerWithDefaultPrettyPrinter().writeValueAsString(Map.of("case", caseName, "rejections", rejectionEvidence)));
             }
         }
     }
 
     void sql(String text) throws SQLException {
-        try (var s = db.createStatement()) { s.execute(text); }
+        try (var s = db.createStatement()) {
+            s.execute(text);
+        }
     }
 
     String text(String query) throws SQLException {
-        try (var s = db.createStatement(); var r = s.executeQuery(query)) { r.next(); return r.getString(1); }
+        try (var s = db.createStatement(); var r = s.executeQuery(query)) {
+            r.next();
+            return r.getString(1);
+        }
     }
 
-    long number(String query) throws SQLException { return Long.parseLong(text(query)); }
+    long number(String query) throws SQLException {
+        return Long.parseLong(text(query));
+    }
 
     void run(String file) throws Exception {
         String script = new String(Objects.requireNonNull(getClass().getResourceAsStream("/db/" + file)).readAllBytes(), StandardCharsets.UTF_8)
                 .replace("\r\n", "\n").replace("__SCHEMA__", schema);
-        try { sql(script); }
-        catch (SQLException failure) { sql("ROLLBACK"); throw failure; }
+        try {
+            sql(script);
+        } catch (SQLException failure) {
+            sql("ROLLBACK");
+            throw failure;
+        }
     }
 
-    void migrate() throws Exception { run("knowledge-phase1b1.sql"); }
+    void migrate() throws Exception {
+        run("knowledge-phase1b1.sql");
+    }
 
     void unavailable() {
         assertThatThrownBy(readiness::requireReady).isInstanceOfSatisfying(GovernanceException.class,
-                e -> { assertThat(e.getStatus()).isEqualTo(503); assertThat(e.getCode()).isEqualTo("schema_not_ready"); });
+                e -> {
+                    assertThat(e.getStatus()).isEqualTo(503);
+                    assertThat(e.getCode()).isEqualTo("schema_not_ready");
+                });
         readinessFailures++;
     }
 
@@ -100,9 +119,9 @@ class GovernanceMigrationTest {
 
     String records() throws SQLException {
         var rows = new ArrayList<String>();
-        for (String table : List.of("app_user","expert_profile","expert_status_audit","knowledge_source","knowledge_source_revision","knowledge_chunk_revision","knowledge_audit_event")) {
-            if (number("SELECT (to_regclass('"+schema+"."+table+"') IS NOT NULL)::int") == 1)
-                rows.add(table+":"+text("SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY id),'[]'::jsonb)::text FROM "+schema+"."+table+" t"));
+        for (String table : List.of("app_user", "expert_profile", "expert_status_audit", "knowledge_source", "knowledge_source_revision", "knowledge_chunk_revision", "knowledge_audit_event")) {
+            if (number("SELECT (to_regclass('" + schema + "." + table + "') IS NOT NULL)::int") == 1)
+                rows.add(table + ":" + text("SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY id),'[]'::jsonb)::text FROM " + schema + "." + table + " t"));
         }
         return rows.toString();
     }
@@ -118,10 +137,10 @@ class GovernanceMigrationTest {
         assertThat(failure).isInstanceOf(SQLException.class);
         assertThat(catalog()).isEqualTo(before);
         assertThat(records()).isEqualTo(rows);
-        rejectionEvidence.add(Map.of("sqlState",Objects.toString(((SQLException)failure).getSQLState(),"unknown"),
-                "catalogBeforeSha256",digest(before),"catalogAfterSha256",digest(catalog()),
-                "recordsBeforeSha256",digest(rows),"recordsAfterSha256",digest(records()),
-                "readiness503ChecksSoFar",readinessFailures,"atomicPreservation","PASS"));
+        rejectionEvidence.add(Map.of("sqlState", Objects.toString(((SQLException) failure).getSQLState(), "unknown"),
+                "catalogBeforeSha256", digest(before), "catalogAfterSha256", digest(catalog()),
+                "recordsBeforeSha256", digest(rows), "recordsAfterSha256", digest(records()),
+                "readiness503ChecksSoFar", readinessFailures, "atomicPreservation", "PASS"));
     }
 
     UUID seed() throws Exception {
@@ -143,7 +162,12 @@ class GovernanceMigrationTest {
     @Test
     void repeatPreservesSyntheticDataCorePrivilegesAndOwnerAccess() throws Exception {
         String coreAcl = text("SELECT relacl::text FROM pg_class WHERE oid='" + schema + ".app_user'::regclass");
-        migrate(); UUID source = seed(); readiness.requireReady(); migrate(); migrate(); readiness.requireReady();
+        migrate();
+        UUID source = seed();
+        readiness.requireReady();
+        migrate();
+        migrate();
+        readiness.requireReady();
         assertThat(number("SELECT count(*) FROM " + schema + ".knowledge_source WHERE id='" + source + "'")).isEqualTo(1);
         assertThat(text("SELECT relacl::text FROM pg_class WHERE oid='" + schema + ".app_user'::regclass")).isEqualTo(coreAcl);
         assertThat(number("SELECT count(*) FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND NOT rolbypassrls")).isEqualTo(1);
@@ -163,7 +187,7 @@ class GovernanceMigrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings={
+    @ValueSource(strings = {
             "CREATE UNIQUE INDEX r2_extra ON __SCHEMA__.knowledge_source(owner_user_id)",
             "CREATE UNIQUE INDEX r2_extra ON __SCHEMA__.knowledge_source(owner_user_id) WHERE owner_user_id>0",
             "CREATE UNIQUE INDEX r2_extra ON __SCHEMA__.knowledge_source((owner_user_id % 2))",
@@ -172,34 +196,40 @@ class GovernanceMigrationTest {
             "CREATE UNIQUE INDEX r2_extra ON __SCHEMA__.knowledge_chunk_revision(position)",
             "ALTER TABLE __SCHEMA__.knowledge_source ADD CONSTRAINT r2_extra UNIQUE(owner_user_id)"})
     void r2UnknownUniqueRulesFailReadinessAndAtomicMigrationWithoutChangingAudit(String definition) throws Exception {
-        migrate(); UUID source = seed();
-        sql("INSERT INTO "+schema+".knowledge_audit_event(id,source_id,actor_user_id,occurred_at,action,new_status,metadata) VALUES ('"
-                +UUID.randomUUID()+"','"+source+"',1,now(),'SOURCE_CREATED','DRAFT','{}')");
-        sql(definition.replace("__SCHEMA__",schema));
-        String indexBefore = text("SELECT pg_get_indexdef('"+schema+".r2_extra'::regclass)");
-        unavailable(); rejectsAtomically();
-        assertThat(text("SELECT pg_get_indexdef('"+schema+".r2_extra'::regclass)")).isEqualTo(indexBefore);
-        assertThat(number("SELECT count(*) FROM "+schema+".knowledge_audit_event")).isEqualTo(1);
+        migrate();
+        UUID source = seed();
+        sql("INSERT INTO " + schema + ".knowledge_audit_event(id,source_id,actor_user_id,occurred_at,action,new_status,metadata) VALUES ('"
+                + UUID.randomUUID() + "','" + source + "',1,now(),'SOURCE_CREATED','DRAFT','{}')");
+        sql(definition.replace("__SCHEMA__", schema));
+        String indexBefore = text("SELECT pg_get_indexdef('" + schema + ".r2_extra'::regclass)");
+        unavailable();
+        rejectsAtomically();
+        assertThat(text("SELECT pg_get_indexdef('" + schema + ".r2_extra'::regclass)")).isEqualTo(indexBefore);
+        assertThat(number("SELECT count(*) FROM " + schema + ".knowledge_audit_event")).isEqualTo(1);
     }
 
     @Test
     void r2ExplicitIndexEquivalenceAndGeneratedConstraintNamesRemainCompatible() throws Exception {
-        migrate(); seed();
-        String primary = text("SELECT conname FROM pg_constraint WHERE conrelid='"+schema+".knowledge_source'::regclass AND contype='p'");
-        sql("ALTER TABLE "+schema+".knowledge_source RENAME CONSTRAINT \""+primary+"\" TO \"r2 source primary\"");
-        String unique = text("SELECT conname FROM pg_constraint WHERE conrelid='"+schema+".knowledge_source_revision'::regclass AND contype='u' AND pg_get_constraintdef(oid,true)='UNIQUE (id, source_id)'");
-        sql("ALTER TABLE "+schema+".knowledge_source_revision RENAME CONSTRAINT \""+unique+"\" TO \"r2 Hibernate unique\"");
-        sql("CREATE UNIQUE INDEX \"r2 duplicate revision\" ON "+schema+".knowledge_source_revision(source_id,revision_number)");
-        sql("CREATE UNIQUE INDEX r2_active_alias ON "+schema+".knowledge_source_revision(source_id) WHERE status IN ('DRAFT','SUBMITTED','IN_REVIEW')");
-        readiness.requireReady(); seed(); // A single owner may still create multiple sources.
+        migrate();
+        seed();
+        String primary = text("SELECT conname FROM pg_constraint WHERE conrelid='" + schema + ".knowledge_source'::regclass AND contype='p'");
+        sql("ALTER TABLE " + schema + ".knowledge_source RENAME CONSTRAINT \"" + primary + "\" TO \"r2 source primary\"");
+        String unique = text("SELECT conname FROM pg_constraint WHERE conrelid='" + schema + ".knowledge_source_revision'::regclass AND contype='u' AND pg_get_constraintdef(oid,true)='UNIQUE (id, source_id)'");
+        sql("ALTER TABLE " + schema + ".knowledge_source_revision RENAME CONSTRAINT \"" + unique + "\" TO \"r2 Hibernate unique\"");
+        sql("CREATE UNIQUE INDEX \"r2 duplicate revision\" ON " + schema + ".knowledge_source_revision(source_id,revision_number)");
+        sql("CREATE UNIQUE INDEX r2_active_alias ON " + schema + ".knowledge_source_revision(source_id) WHERE status IN ('DRAFT','SUBMITTED','IN_REVIEW')");
+        readiness.requireReady();
+        seed(); // A single owner may still create multiple sources.
         String rows = records();
-        migrate(); migrate(); readiness.requireReady();
+        migrate();
+        migrate();
+        readiness.requireReady();
         assertThat(records()).isEqualTo(rows);
-        assertThat(number("SELECT count(*) FROM "+schema+".knowledge_source WHERE owner_user_id=1")).isEqualTo(2);
+        assertThat(number("SELECT count(*) FROM " + schema + ".knowledge_source WHERE owner_user_id=1")).isEqualTo(2);
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter='|',value={
+    @CsvSource(delimiter = '|', value = {
             "app_user|expert_account_role_guard|app_user|BEFORE UPDATE OF role FOR EACH ROW WHEN (false)|expert_account_role_guard",
             "expert_profile|expert_profile_account_guard|expert_profile|BEFORE INSERT OR UPDATE FOR EACH ROW WHEN (false)|expert_profile_account_guard",
             "expert_status_audit|expert_audit_append_only|expert_status_audit|BEFORE UPDATE OR DELETE OR TRUNCATE FOR EACH STATEMENT WHEN (false)|expert_audit_append_only",
@@ -214,46 +244,53 @@ class GovernanceMigrationTest {
             "expert_status_audit|expert_audit_append_only|expert_status_audit|BEFORE UPDATE OR DELETE FOR EACH ROW|expert_audit_append_only",
             "expert_profile|expert_profile_account_guard|expert_profile|BEFORE INSERT OR UPDATE FOR EACH ROW|expert_account_role_guard",
             "app_user|expert_account_role_guard|expert_profile|BEFORE UPDATE FOR EACH ROW|expert_account_role_guard"})
-    void r2ExpertPrerequisiteBindingDriftFailsClosed(String originalTable,String name,String targetTable,String binding,String function) throws Exception {
-        migrate(); seed();
-        sql("DROP TRIGGER "+name+" ON "+schema+"."+originalTable);
-        sql("CREATE TRIGGER "+name+" "+binding.replace(" FOR EACH"," ON "+schema+"."+targetTable+" FOR EACH")
-                +" EXECUTE FUNCTION "+schema+"."+function+"()");
-        unavailable(); rejectsAtomically();
+    void r2ExpertPrerequisiteBindingDriftFailsClosed(String originalTable, String name, String targetTable, String binding, String function) throws Exception {
+        migrate();
+        seed();
+        sql("DROP TRIGGER " + name + " ON " + schema + "." + originalTable);
+        sql("CREATE TRIGGER " + name + " " + binding.replace(" FOR EACH", " ON " + schema + "." + targetTable + " FOR EACH")
+                + " EXECUTE FUNCTION " + schema + "." + function + "()");
+        unavailable();
+        rejectsAtomically();
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"absent","unvalidated","CHECK(true)","CHECK(role IN ('ADMIN','EXPERT','OWNER'))",
+    @ValueSource(strings = {"absent", "unvalidated", "CHECK(true)", "CHECK(role IN ('ADMIN','EXPERT','OWNER'))",
             "CHECK((role IN ('ADMIN','EXPERT') AND farm_id IS NULL) OR role='OWNER')"})
     void r2ExpertRoleFarmCheckMustMatchTheIntegratedCanonicalExpression(String replacement) throws Exception {
-        migrate(); seed();
-        sql("ALTER TABLE "+schema+".app_user DROP CONSTRAINT ck_app_user_role_farm");
+        migrate();
+        seed();
+        sql("ALTER TABLE " + schema + ".app_user DROP CONSTRAINT ck_app_user_role_farm");
         if (!replacement.equals("absent")) {
             String expression = replacement.equals("unvalidated")
                     ? "CHECK ((role IN ('ADMIN','EXPERT') AND farm_id IS NULL) OR (role='OWNER' AND farm_id IS NOT NULL)) NOT VALID" : replacement;
-            sql("ALTER TABLE "+schema+".app_user ADD CONSTRAINT ck_app_user_role_farm "+expression);
+            sql("ALTER TABLE " + schema + ".app_user ADD CONSTRAINT ck_app_user_role_farm " + expression);
         }
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
     void r2CanonicalExpressionIgnoresInputFormattingAndExactExpertBindingsPass() throws Exception {
-        sql("ALTER TABLE "+schema+".app_user DROP CONSTRAINT ck_app_user_role_farm");
-        sql("ALTER TABLE "+schema+".app_user ADD CONSTRAINT ck_app_user_role_farm CHECK (\n ( role IN ( 'ADMIN', 'EXPERT' ) AND farm_id IS NULL )\n OR ( role = 'OWNER' AND farm_id IS NOT NULL ) )");
-        migrate(); readiness.requireReady(); migrate(); readiness.requireReady();
+        sql("ALTER TABLE " + schema + ".app_user DROP CONSTRAINT ck_app_user_role_farm");
+        sql("ALTER TABLE " + schema + ".app_user ADD CONSTRAINT ck_app_user_role_farm CHECK (\n ( role IN ( 'ADMIN', 'EXPERT' ) AND farm_id IS NULL )\n OR ( role = 'OWNER' AND farm_id IS NOT NULL ) )");
+        migrate();
+        readiness.requireReady();
+        migrate();
+        readiness.requireReady();
     }
 
     @Test
     void r2FreshUpgradeRollsBackVerifierInstallationOnWeakenedExpertPrerequisite() throws Exception {
-        sql("ALTER TABLE "+schema+".app_user DROP CONSTRAINT ck_app_user_role_farm");
-        sql("ALTER TABLE "+schema+".app_user ADD CONSTRAINT ck_app_user_role_farm CHECK(true)");
+        sql("ALTER TABLE " + schema + ".app_user DROP CONSTRAINT ck_app_user_role_farm");
+        sql("ALTER TABLE " + schema + ".app_user ADD CONSTRAINT ck_app_user_role_farm CHECK(true)");
         rejectsAtomically();
-        assertThat(number("SELECT (to_regprocedure('"+schema+".kg_schema_problem(text)') IS NULL)::int")).isEqualTo(1);
-        assertThat(number("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='"+schema+"' AND c.relname LIKE 'knowledge_%'")).isZero();
+        assertThat(number("SELECT (to_regprocedure('" + schema + ".kg_schema_problem(text)') IS NULL)::int")).isEqualTo(1);
+        assertThat(number("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='" + schema + "' AND c.relname LIKE 'knowledge_%'")).isZero();
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"version integer NOT NULL", "version bigint", "version bigint NOT NULL DEFAULT 7"})
+    @ValueSource(strings = {"version integer NOT NULL", "version bigint", "version bigint NOT NULL DEFAULT 7"})
     void malformedPartialColumnFailsWithoutCreatingOtherTables(String version) throws Exception {
         sql("CREATE TABLE " + schema + ".knowledge_source(id uuid primary key,owner_user_id bigint not null,created_at timestamptz not null,updated_at timestamptz not null," + version + ",latest_revision_id uuid)");
         rejectsAtomically();
@@ -271,8 +308,10 @@ class GovernanceMigrationTest {
 
     @Test
     void serverGeneratedUuidDefaultIsRejectedWithoutRewritingIt() throws Exception {
-        migrate(); sql("ALTER TABLE " + schema + ".knowledge_source ALTER COLUMN id SET DEFAULT gen_random_uuid()");
-        unavailable(); rejectsAtomically();
+        migrate();
+        sql("ALTER TABLE " + schema + ".knowledge_source ALTER COLUMN id SET DEFAULT gen_random_uuid()");
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
@@ -280,7 +319,8 @@ class GovernanceMigrationTest {
         migrate();
         sql("CREATE SEQUENCE " + schema + ".test_unexpected OWNED BY " + schema + ".knowledge_source.version");
         sql("GRANT USAGE ON SEQUENCE " + schema + ".test_unexpected TO anon");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
         assertThat(number("SELECT has_sequence_privilege('anon','" + schema + ".test_unexpected','USAGE')::int")).isEqualTo(1);
     }
 
@@ -294,24 +334,30 @@ class GovernanceMigrationTest {
     void unknownRestrictiveCheckAndWrongForeignKeyAreNotReplaced() throws Exception {
         migrate();
         sql("ALTER TABLE " + schema + ".knowledge_source ADD CONSTRAINT test_restrictive CHECK(version<3)");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
         sql("ALTER TABLE " + schema + ".knowledge_source DROP CONSTRAINT test_restrictive");
         sql("ALTER TABLE " + schema + ".knowledge_source ADD CONSTRAINT test_wrong_fk FOREIGN KEY(owner_user_id) REFERENCES " + schema + ".expert_profile(id) ON DELETE CASCADE");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
     void validatesEquivalentNotValidCheckAndForeignKey() throws Exception {
-        migrate(); seed();
+        migrate();
+        seed();
         sql("ALTER TABLE " + schema + ".knowledge_source ADD CONSTRAINT test_equivalent CHECK(version>=0) NOT VALID");
         sql("ALTER TABLE " + schema + ".knowledge_source ADD CONSTRAINT test_equivalent_fk FOREIGN KEY(owner_user_id) REFERENCES " + schema + ".app_user(id) NOT VALID");
-        unavailable(); migrate(); readiness.requireReady();
+        unavailable();
+        migrate();
+        readiness.requireReady();
         assertThat(number("SELECT count(*) FROM pg_constraint WHERE conrelid='" + schema + ".knowledge_source'::regclass AND NOT convalidated")).isZero();
     }
 
     @Test
     void orphanNotValidForeignKeyAbortsAndPreservesRowsAndMissingGuard() throws Exception {
-        migrate(); UUID source = seed();
+        migrate();
+        UUID source = seed();
         sql("DROP TRIGGER kg_source_guard ON " + schema + ".knowledge_source");
         String fk = text("SELECT conname FROM pg_constraint WHERE conrelid='" + schema + ".knowledge_source'::regclass AND contype='f' AND confrelid='" + schema + ".app_user'::regclass LIMIT 1");
         sql("ALTER TABLE " + schema + ".knowledge_source DROP CONSTRAINT \"" + fk + "\"");
@@ -329,53 +375,63 @@ class GovernanceMigrationTest {
         sql("ALTER TABLE " + schema + ".knowledge_source DROP CONSTRAINT kg_owner_fk");
         sql("DROP INDEX " + schema + ".kg_source_created");
         sql("CREATE INDEX kg_source_created ON " + schema + ".knowledge_source(updated_at)");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
     void failedConcurrentUniqueBuildLeavesInvalidIndexAndMigrationRejectsIt() throws Exception {
-        migrate(); UUID source = seed();
+        migrate();
+        UUID source = seed();
         String constraint = text("SELECT conname FROM pg_constraint WHERE conrelid='" + schema + ".knowledge_source_revision'::regclass AND contype='u' AND pg_get_constraintdef(oid,true)='UNIQUE (source_id, revision_number)' LIMIT 1");
         sql("ALTER TABLE " + schema + ".knowledge_source_revision DROP CONSTRAINT \"" + constraint + "\"");
         sql("DROP INDEX " + schema + ".kg_revision_number");
         sql("INSERT INTO " + schema + ".knowledge_source_revision(id,source_id,revision_number,status,metadata,created_at,updated_at) VALUES ('" + UUID.randomUUID() + "','" + source + "',1,'REJECTED','{}',now(),now())");
         assertThatThrownBy(() -> sql("CREATE UNIQUE INDEX CONCURRENTLY kg_revision_number ON " + schema + ".knowledge_source_revision(source_id,revision_number)")).isInstanceOf(SQLException.class);
         assertThat(number("SELECT indisvalid::int FROM pg_index WHERE indexrelid='" + schema + ".kg_revision_number'::regclass")).isZero();
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"kg_source_guard","kg_latest_required","kg_revision_guard","kg_chunk_guard","kg_audit_immutable","kg_source_no_truncate","kg_revision_no_truncate","kg_chunk_no_truncate"})
+    @ValueSource(strings = {"kg_source_guard", "kg_latest_required", "kg_revision_guard", "kg_chunk_guard", "kg_audit_immutable", "kg_source_no_truncate", "kg_revision_no_truncate", "kg_chunk_no_truncate"})
     void disabledAndReplicaOnlyGuardsNeverPassReadiness(String trigger) throws Exception {
         migrate();
         String table = text("SELECT c.relname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='" + schema + "' AND t.tgname='" + trigger + "'");
         for (String mode : List.of("DISABLE", "ENABLE REPLICA")) {
             sql("ALTER TABLE " + schema + "." + table + " " + mode + " TRIGGER " + trigger);
-            unavailable(); rejectsAtomically();
+            unavailable();
+            rejectsAtomically();
         }
         sql("ALTER TABLE " + schema + "." + table + " ENABLE ALWAYS TRIGGER " + trigger);
         readiness.requireReady();
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"AFTER UPDATE OR DELETE FOR EACH STATEMENT EXECUTE FUNCTION %s.kg_immutable()",
+    @ValueSource(strings = {"AFTER UPDATE OR DELETE FOR EACH STATEMENT EXECUTE FUNCTION %s.kg_immutable()",
             "BEFORE UPDATE FOR EACH STATEMENT EXECUTE FUNCTION %s.kg_immutable()",
             "BEFORE UPDATE OR DELETE OR TRUNCATE FOR EACH STATEMENT EXECUTE FUNCTION %s.kg_revision_guard()"})
     void wrongTimingEventsOrFunctionFailClosed(String definition) throws Exception {
-        migrate(); sql("DROP TRIGGER kg_audit_immutable ON " + schema + ".knowledge_audit_event");
+        migrate();
+        sql("DROP TRIGGER kg_audit_immutable ON " + schema + ".knowledge_audit_event");
         sql("CREATE TRIGGER kg_audit_immutable " + definition.formatted(schema).replace(" FOR EACH", " ON " + schema + ".knowledge_audit_event FOR EACH"));
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
     void missingGuardAndChangedFunctionOrVerifierDoNotExecuteAsReady() throws Exception {
         migrate();
         sql("DROP TRIGGER kg_chunk_no_truncate ON " + schema + ".knowledge_chunk_revision");
-        unavailable(); migrate(); readiness.requireReady();
+        unavailable();
+        migrate();
+        readiness.requireReady();
         sql("CREATE OR REPLACE FUNCTION " + schema + ".kg_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=" + schema + ",pg_catalog,pg_temp AS $$ BEGIN RETURN NULL; END $$");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
         sql("CREATE OR REPLACE FUNCTION " + schema + ".kg_schema_problem(mode text) RETURNS text LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN RETURN NULL; END $$");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
@@ -384,47 +440,55 @@ class GovernanceMigrationTest {
         sql("GRANT SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN ON " + schema + ".knowledge_source TO PUBLIC,anon,authenticated");
         sql("GRANT SELECT(metadata) ON " + schema + ".knowledge_source_revision TO anon,authenticated");
         sql("GRANT EXECUTE ON FUNCTION " + schema + ".kg_immutable() TO PUBLIC,anon,authenticated");
-        unavailable(); migrate(); readiness.requireReady();
-        for (String role : List.of("anon","authenticated")) {
+        unavailable();
+        migrate();
+        readiness.requireReady();
+        for (String role : List.of("anon", "authenticated")) {
             assertThat(number("SELECT has_any_column_privilege('" + role + "','" + schema + ".knowledge_source_revision','SELECT,INSERT,UPDATE,REFERENCES')::int")).isZero();
             assertThat(number("SELECT has_function_privilege('" + role + "','" + schema + ".kg_schema_problem(text)','EXECUTE')::int")).isZero();
         }
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"table","column","function"})
+    @ValueSource(strings = {"table", "column", "function"})
     void inheritedBrowserPrivilegesAbortAtomicallyWithoutMembershipChanges(String target) throws Exception {
-        migrate(); parentRole();
+        migrate();
+        parentRole();
         switch (target) {
             case "table" -> sql("GRANT SELECT ON " + schema + ".knowledge_source TO " + parent);
             case "column" -> sql("GRANT SELECT(metadata) ON " + schema + ".knowledge_source_revision TO " + parent);
             case "function" -> sql("GRANT EXECUTE ON FUNCTION " + schema + ".kg_immutable() TO " + parent);
             default -> throw new IllegalStateException();
         }
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
         assertThat(number("SELECT pg_has_role('anon','" + parent + "','USAGE')::int")).isEqualTo(1);
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"table","function"})
+    @ValueSource(strings = {"table", "function"})
     void setRoleAccessWithoutAutomaticInheritanceAlsoFailsClosed(String target) throws Exception {
-        migrate(); parentRole();
+        migrate();
+        parentRole();
         sql("GRANT " + parent + " TO anon WITH INHERIT FALSE, SET TRUE");
         if (target.equals("table")) sql("GRANT SELECT ON " + schema + ".knowledge_source TO " + parent);
         else sql("GRANT EXECUTE ON FUNCTION " + schema + ".kg_immutable() TO " + parent);
         assertThat(number("SELECT pg_has_role('anon','" + parent + "','USAGE')::int")).isZero();
         assertThat(number("SELECT pg_has_role('anon','" + parent + "','SET')::int")).isEqualTo(1);
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
     void unexpectedPolicyAndForceRlsRequireASeparateAccessDesign() throws Exception {
         migrate();
         sql("CREATE POLICY test_unreviewed ON " + schema + ".knowledge_source USING(true)");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
         sql("DROP POLICY test_unreviewed ON " + schema + ".knowledge_source");
         sql("ALTER TABLE " + schema + ".knowledge_source FORCE ROW LEVEL SECURITY");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
@@ -435,11 +499,13 @@ class GovernanceMigrationTest {
 
     @Test
     void existingTableOwnedByAnotherRoleIsNotModified() throws Exception {
-        migrate(); parentRole();
+        migrate();
+        parentRole();
         sql("GRANT " + parent + " TO gov001_owner");
         sql("GRANT CREATE ON SCHEMA " + schema + " TO " + parent);
         sql("ALTER TABLE " + schema + ".knowledge_source OWNER TO " + parent);
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
@@ -447,22 +513,27 @@ class GovernanceMigrationTest {
         migrate();
         sql("DROP TRIGGER kg_audit_immutable ON " + schema + ".knowledge_audit_event");
         sql("CREATE TRIGGER kg_audit_immutable BEFORE UPDATE OR DELETE ON " + schema + ".knowledge_audit_event FOR EACH ROW EXECUTE FUNCTION " + schema + ".kg_immutable()");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
         sql("DROP TRIGGER kg_audit_immutable ON " + schema + ".knowledge_audit_event");
         sql("CREATE TRIGGER kg_audit_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON " + schema + ".knowledge_source FOR EACH STATEMENT EXECUTE FUNCTION " + schema + ".kg_immutable()");
-        unavailable(); rejectsAtomically();
+        unavailable();
+        rejectsAtomically();
     }
 
     @Test
     void conflictingMigrationLockFailsWithinBoundAndLeavesCatalogUnchanged() throws Exception {
-        migrate(); String before = catalog();
+        migrate();
+        String before = catalog();
         try (var other = TestDatabaseGuard.connection(); var s = other.createStatement()) {
-            s.execute("BEGIN"); s.execute("LOCK TABLE " + schema + ".knowledge_source IN ACCESS SHARE MODE");
+            s.execute("BEGIN");
+            s.execute("LOCK TABLE " + schema + ".knowledge_source IN ACCESS SHARE MODE");
             long start = System.nanoTime();
             assertThatThrownBy(this::migrate).isInstanceOf(SQLException.class);
-            assertThat((System.nanoTime()-start)/1_000_000_000L).isLessThan(8);
+            assertThat((System.nanoTime() - start) / 1_000_000_000L).isLessThan(8);
             s.execute("ROLLBACK");
         }
-        assertThat(catalog()).isEqualTo(before); readiness.requireReady();
+        assertThat(catalog()).isEqualTo(before);
+        readiness.requireReady();
     }
 }

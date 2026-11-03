@@ -30,15 +30,27 @@ public class SensorIngestService implements ISensorIngestService {
     private final SensorReadingRepository sensorReadingRepository;
     private final HardAlertRuleEngine hardAlertRuleEngine;
     private final ctu.project.DuriCare.device.mqtt.MqttIdentityAdapter identity;
-    public SensorIngestService(ZoneRepository zones,SensorRepository sensors,SensorReadingRepository readings,HardAlertRuleEngine alerts){this(zones,sensors,readings,alerts,null);}
+
+    public SensorIngestService(ZoneRepository zones, SensorRepository sensors, SensorReadingRepository readings, HardAlertRuleEngine alerts) {
+        this(zones, sensors, readings, alerts, null);
+    }
+
     @Autowired
-    public SensorIngestService(ZoneRepository zones,SensorRepository sensors,SensorReadingRepository readings,HardAlertRuleEngine alerts,ctu.project.DuriCare.device.mqtt.MqttIdentityAdapter identity){this.zoneRepository=zones;this.sensorRepository=sensors;this.sensorReadingRepository=readings;this.hardAlertRuleEngine=alerts;this.identity=identity;}
+    public SensorIngestService(ZoneRepository zones, SensorRepository sensors, SensorReadingRepository readings, HardAlertRuleEngine alerts, ctu.project.DuriCare.device.mqtt.MqttIdentityAdapter identity) {
+        this.zoneRepository = zones;
+        this.sensorRepository = sensors;
+        this.sensorReadingRepository = readings;
+        this.hardAlertRuleEngine = alerts;
+        this.identity = identity;
+    }
 
     @Override
-    public void process(SensorRequest payload) { process(payload,null); }
+    public void process(SensorRequest payload) {
+        process(payload, null);
+    }
 
     @Override
-    public void process(SensorRequest payload,String topic) {
+    public void process(SensorRequest payload, String topic) {
         Optional<Zone> zone = zoneRepository.findByCode(payload.getZone());
         if (zone.isEmpty()) {
             log.warn("Zone is not registered: {}", payload.getZone());
@@ -46,14 +58,14 @@ public class SensorIngestService implements ISensorIngestService {
         }
 
         String zoneCode = zone.get().getCode();
-        ingestOne(zoneCode, SensorType.TEMPERATURE, payload.getTemperature(),topic);
-        ingestOne(zoneCode, SensorType.HUMIDITY, payload.getHumidity(),topic);
-        ingestOne(zoneCode, SensorType.SOIL_MOISTURE, payload.getSoil_moisture(),topic);
+        ingestOne(zoneCode, SensorType.TEMPERATURE, payload.getTemperature(), topic);
+        ingestOne(zoneCode, SensorType.HUMIDITY, payload.getHumidity(), topic);
+        ingestOne(zoneCode, SensorType.SOIL_MOISTURE, payload.getSoil_moisture(), topic);
 
 
     }
 
-    private void ingestOne(String zoneCode, SensorType type, Double value,String topic) {
+    private void ingestOne(String zoneCode, SensorType type, Double value, String topic) {
         if (value == null) return;
         Optional<Sensor> sensorOpt = sensorRepository.findByZoneCodeAndType(zoneCode, type);
         if (sensorOpt.isEmpty()) {
@@ -63,10 +75,13 @@ public class SensorIngestService implements ISensorIngestService {
 
         Sensor sensor = sensorOpt.get();
 
-        Instant received=Instant.now();
-        if(identity!=null){
-            var acquired=identity.ingest(topic,sensor,value,received);
-            if(acquired.isPresent()){hardAlertRuleEngine.check(sensor,acquired.get());return;}
+        Instant received = Instant.now();
+        if (identity != null) {
+            var acquired = identity.ingest(topic, sensor, value, received);
+            if (acquired.isPresent()) {
+                hardAlertRuleEngine.check(sensor, acquired.get());
+                return;
+            }
         }
         SensorReading reading = new SensorReading();
         reading.setSensor(sensor);

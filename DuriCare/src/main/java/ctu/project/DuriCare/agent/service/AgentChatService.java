@@ -13,6 +13,9 @@ import java.util.function.Function;
 
 import ctu.project.DuriCare.agent.knowledge.CitationEvidence;
 import ctu.project.DuriCare.agent.knowledge.KnowledgeHit;
+import ctu.project.DuriCare.agent.knowledge.GovernedEvidence;
+import ctu.project.DuriCare.knowledge.governance.GovernedGateService;
+import ctu.project.DuriCare.knowledge.governance.GovernedRetrievalRuntime;
 
 @Service
 @Slf4j
@@ -22,20 +25,51 @@ public class AgentChatService {
     private final String geminiModel;
     private final String deepseekModel;
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
+    private final GovernedGateService gates;
+    private final GovernedRetrievalRuntime governedRuntime;
 
     public AgentChatService(@Qualifier("chatClient") ChatClient gemini,
                             @Qualifier("deepSeekChatClient") ChatClient deepseek,
                             @Value("${spring.ai.google.genai.chat.model}") String geminiModel,
                             @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
                             ctu.project.DuriCare.auth.CurrentUserContext currentUser) {
+        this(gemini, deepseek, geminiModel, deepseekModel, currentUser, null, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AgentChatService(@Qualifier("chatClient") ChatClient gemini, @Qualifier("deepSeekChatClient") ChatClient deepseek,
+                            @Value("${spring.ai.google.genai.chat.model}") String geminiModel, @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
+                            ctu.project.DuriCare.auth.CurrentUserContext currentUser, GovernedGateService gates, GovernedRetrievalRuntime governedRuntime) {
         this.gemini = gemini;
         this.deepseek = deepseek;
         this.geminiModel = geminiModel;
         this.deepseekModel = deepseekModel;
         this.currentUser = currentUser;
+        this.gates = gates;
+        this.governedRuntime = governedRuntime;
     }
 
-    public record Result<T>(T value, String modelUsed) {
+    public record Result<T>(T value, String modelUsed, GovernedEvidence evidence) {
+        public Result(T value, String modelUsed) {
+            this(value, modelUsed, null);
+        }
+    }
+
+    public boolean governedEnabled() {
+        return governedRuntime != null && governedRuntime.enabled();
+    }
+
+    public <T> T admit(Result<?> result, java.util.function.Function<String, T> persistence) {
+        return !governedEnabled() && result.evidence() == null ? persistence.apply(null) : gates.admit(result.evidence(), persistence);
+    }
+
+    private void beforeDispatch(GovernedEvidence e) {
+        try {
+            if (e != null && e.used() && gates.acceptSelected(e.selected()).size() != e.selected().size()) e.reject();
+        } catch (RuntimeException unavailable) {
+            if (e != null) e.discard();
+            throw new GovernedEvidence.Rejected();
+        }
     }
 
     public Result<String> ask(String question) {
@@ -46,9 +80,11 @@ public class AgentChatService {
                               String context, ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder recorder) {
         var identity = currentUser.getCurrentUser();
         var evidence = new CitationEvidence();
+        var governed = governedEnabled() ? new GovernedEvidence() : null;
         var toolContext = new java.util.HashMap<String, Object>();
         toolContext.put(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity);
         toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
+        if (governed != null) toolContext.put(GovernedEvidence.CONTEXT_KEY, governed);
         if (recorder != null)
             toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, recorder);
         // Build one immutable history snapshot outside execute, replayed identically on Gemini 429.
@@ -56,20 +92,35 @@ public class AgentChatService {
         instructions.addAll(history);
         instructions.add(new org.springframework.ai.chat.messages.UserMessage(question));
         var snapshot = java.util.List.copyOf(instructions);
-        var result = execute(client -> {
-            log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
-            var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
-                    .toolContext(toolContext).messages(snapshot);
-            if (context != null) request.system(system -> system.text(
-                            ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n{conversationContext}")
-                    .param("conversationContext", context));
-            ChatResponse response = request.call().chatResponse();
-            return new ResponseEntity<>(response, response.getResult().getOutput().getText());
-        });
+        Result<String> result;
+        try {
+            result = execute(client -> {
+                beforeDispatch(governed);
+                log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
+                var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
+                        .toolContext(toolContext).messages(snapshot);
+                if (context != null) request.system(system -> system.text(
+                                ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n{conversationContext}")
+                        .param("conversationContext", context));
+                ChatResponse response = request.call().chatResponse();
+                return new ResponseEntity<>(response, response.getResult().getOutput().getText());
+            });
+        } catch (GovernedEvidence.Rejected rejected) {
+            governed.discard();
+            return new Result<>(GovernedEvidence.REFUSAL, "governed-gate", governed);
+        }
         evidence.check(result.value(), result.modelUsed());
         if (evidence.hasNoKnowledge()) {
             log.warn("Agent grounding guard path=ask modelUsed={} reason=no_knowledge_hits", result.modelUsed());
             return new Result<>(CitationEvidence.NO_KNOWLEDGE, result.modelUsed());
+        }
+        if (governed != null) {
+            try {
+                return new Result<>(gates.admitAnswer(governed, result.value()), result.modelUsed(), governed);
+            } catch (GovernedEvidence.Rejected rejected) {
+                governed.discard();
+                return new Result<>(GovernedEvidence.REFUSAL, result.modelUsed(), governed);
+            }
         }
         return result;
     }
@@ -81,18 +132,41 @@ public class AgentChatService {
     public Result<AgenticAssessment> assess(String prompt, java.util.List<KnowledgeHit> preloaded) {
         var identity = currentUser.getCurrentUser();
         var evidence = new CitationEvidence();
+        var governed = governedEnabled() ? new GovernedEvidence() : null;
+        if (governed != null && preloaded != null) governed.accept(preloaded);
         if (preloaded != null) evidence.record(preloaded);
-        var result = execute(client -> {
-            log.info("Agent call path=scheduler chatClientIdentity={}", System.identityHashCode(client));
-            return client.prompt().advisors(a -> a.param("duricare.path", "scheduler"))
-                    .toolContext(java.util.Map.of(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity,
-                            CitationEvidence.CONTEXT_KEY, evidence))
-                    .user(prompt).call().responseEntity(AgenticAssessment.class);
-        });
+        var toolContext = new java.util.HashMap<String, Object>();
+        toolContext.put(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity);
+        toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
+        if (governed != null) toolContext.put(GovernedEvidence.CONTEXT_KEY, governed);
+        Result<AgenticAssessment> result;
+        try {
+            result = execute(client -> {
+                beforeDispatch(governed);
+                log.info("Agent call path=scheduler chatClientIdentity={}", System.identityHashCode(client));
+                return client.prompt().advisors(a -> a.param("duricare.path", "scheduler"))
+                        .toolContext(toolContext)
+                        .user(prompt).call().responseEntity(AgenticAssessment.class);
+            });
+        } catch (GovernedEvidence.Rejected rejected) {
+            governed.discard();
+            return new Result<>(new AgenticAssessment(false, null, GovernedEvidence.REFUSAL), "governed-gate", governed);
+        }
         if (result.value() != null) evidence.check(result.value().explanation(), result.modelUsed());
         if (evidence.hasNoKnowledge()) {
             log.warn("Agent grounding guard path=scheduler modelUsed={} reason=no_knowledge_hits", result.modelUsed());
             return new Result<>(new AgenticAssessment(false, null, CitationEvidence.NO_KNOWLEDGE), result.modelUsed());
+        }
+        if (governed != null && result.value() != null) {
+            try {
+                var a = result.value();
+                // Keep the validated model explanation separate from scheduler display
+                // citations. Final persistence still rechecks this same collector at B.
+                return new Result<>(gates.admit(governed, bundle -> a), result.modelUsed(), governed);
+            } catch (GovernedEvidence.Rejected rejected) {
+                governed.discard();
+                return new Result<>(new AgenticAssessment(false, null, GovernedEvidence.REFUSAL), result.modelUsed(), governed);
+            }
         }
         return result;
     }

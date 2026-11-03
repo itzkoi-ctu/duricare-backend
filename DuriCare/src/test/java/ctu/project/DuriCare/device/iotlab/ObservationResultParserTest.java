@@ -28,6 +28,7 @@ class ObservationResultParserTest {
         assertThat(matchesUnit("mg/kg", "g/kg")).isFalse();
         assertThat(matchesUnit("µS/cm", "mS/cm")).isFalse();
     }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {"26.4 °C|26.4|°C", "89.9 %RH|89.9|%RH", "0.347578 kPa|0.347578|kPa",
             "100.6 KPa|100.6|KPa", "0 mm/minute|0|mm/minute", "0.8 m/s|0.8|m/s", "4.191 V|4.191|V"})

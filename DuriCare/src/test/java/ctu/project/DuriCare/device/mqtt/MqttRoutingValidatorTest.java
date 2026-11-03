@@ -14,12 +14,14 @@ import static org.assertj.core.api.Assertions.*;
 class MqttRoutingValidatorTest {
     final MqttRoutingValidator routing = new MqttRoutingValidator("durian/+/sensors");
 
-    @Test void defaultFirmwareTopicsAndUnicodeZoneRemainCompatible() {
+    @Test
+    void defaultFirmwareTopicsAndUnicodeZoneRemainCompatible() {
         for (String zone : new String[]{"ZONE-MQTT-01", "ZONE-MQTT-02", "ZONE-Đất-01"})
             assertThat(routing.rejection("durian/" + zone + "/sensors", zone)).isNull();
     }
 
-    @Test void exactTopicAndConfiguredLiteralNamespaceAndSuffixAreHonored() {
+    @Test
+    void exactTopicAndConfiguredLiteralNamespaceAndSuffixAreHonored() {
         var exact = new MqttRoutingValidator("durian/ZONE-MQTT-01/sensors");
         assertThat(exact.rejection("durian/ZONE-MQTT-01/sensors", "ZONE-MQTT-01")).isNull();
         assertThat(exact.rejection("durian/ZONE-MQTT-02/sensors", "ZONE-MQTT-02"))
@@ -30,7 +32,8 @@ class MqttRoutingValidatorTest {
                 .isEqualTo(MqttRoutingValidator.Rejection.TOPIC_OUTSIDE_FILTER);
     }
 
-    @Test void springBindsTheSameMqttTopicFilterPropertyUsedForSubscription() {
+    @Test
+    void springBindsTheSameMqttTopicFilterPropertyUsedForSubscription() {
         try (var context = new AnnotationConfigApplicationContext()) {
             context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("TEST-routing",
                     Map.of("mqtt.topic-filter", "orchard/+/telemetry")));
@@ -44,7 +47,8 @@ class MqttRoutingValidatorTest {
         }
     }
 
-    @ParameterizedTest @NullAndEmptySource
+    @ParameterizedTest
+    @NullAndEmptySource
     @ValueSource(strings = {"durian", "durian/ZONE-MQTT-01", "durian//sensors", "durian/ /sensors",
             "/ZONE-MQTT-01/sensors", "durian/ZONE-MQTT-01/", "durian/ZONE-MQTT-01/sensors/extra",
             "durian/+/sensors", "durian/#/sensors", "durian/ZONE\n01/sensors"})
@@ -53,27 +57,31 @@ class MqttRoutingValidatorTest {
                 .isEqualTo(MqttRoutingValidator.Rejection.MALFORMED_TOPIC);
     }
 
-    @ParameterizedTest @NullAndEmptySource
+    @ParameterizedTest
+    @NullAndEmptySource
     @ValueSource(strings = {" ", "\t", "ZONE/02", "ZONE+02", "ZONE#02", "ZONE\n02"})
     void invalidPayloadZoneIsRejected(String zone) {
         assertThat(routing.rejection("durian/ZONE-MQTT-01/sensors", zone))
                 .isEqualTo(MqttRoutingValidator.Rejection.INVALID_PAYLOAD_ZONE);
     }
 
-    @Test void zoneComparisonIsExactWithoutTrimmingOrCaseAliasing() {
+    @Test
+    void zoneComparisonIsExactWithoutTrimmingOrCaseAliasing() {
         for (String zone : new String[]{"ZONE-MQTT-02", "zone-mqtt-01", " ZONE-MQTT-01"})
             assertThat(routing.rejection("durian/ZONE-MQTT-01/sensors", zone))
                     .isEqualTo(MqttRoutingValidator.Rejection.TOPIC_ZONE_MISMATCH);
     }
 
-    @Test void nulUnpairedSurrogateAndOverlongWireTopicAreRejected() {
+    @Test
+    void nulUnpairedSurrogateAndOverlongWireTopicAreRejected() {
         for (String topic : new String[]{"durian/ZONE\0/sensors", "durian/ZONE\uD800/sensors",
                 "durian/" + "x".repeat(65536) + "/sensors"})
             assertThat(routing.rejection(topic, "ZONE-MQTT-01"))
                     .isEqualTo(MqttRoutingValidator.Rejection.MALFORMED_TOPIC);
     }
 
-    @ParameterizedTest @NullAndEmptySource
+    @ParameterizedTest
+    @NullAndEmptySource
     @ValueSource(strings = {"durian/#", "durian/+/+", "+/+/sensors", "durian/+/sensors/#",
             "durian/ZONE+/sensors", "durian//sensors", "durian/ /sensors", "durian/+/sensors\n"})
     void ambiguousOrInvalidSubscriptionIsAnExplicitContractError(String filter) {

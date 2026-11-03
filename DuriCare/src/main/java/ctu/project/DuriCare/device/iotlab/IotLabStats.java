@@ -12,7 +12,8 @@ public class IotLabStats {
     long fetchNanos, dbCheckNanos, dbInsertNanos;
     private final Map<String, IotLabStats> streams = new LinkedHashMap<>();
 
-    public record StreamSnapshot(long fetched, long inserted, long duplicates, long skipped) {}
+    public record StreamSnapshot(long fetched, long inserted, long duplicates, long skipped) {
+    }
 
     public record Snapshot(long fetched, long inserted, long duplicates, long skippedUnit,
                            long skippedNonNumeric, long skippedMalformed, long skippedUnmapped, long pages,

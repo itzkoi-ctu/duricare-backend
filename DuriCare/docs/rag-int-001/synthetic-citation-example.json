@@ -1,0 +1,19 @@
+{
+  "origin": "frozen-candidate\\runs\\20261102-173047-Regression\\rag-int-001\\consumers\\http-evidence.json",
+  "environment": "Disposable PG and mocked model/vector, synthetic source only",
+  "response": {
+    "answer": "TEST fallback grounded answer\n\nCăn cứ đã xác minh:\n- TEST — Nguồn tổng hợp | bản 1 | đoạn 5c173ca7-df1f-4476-bd31-f512a07d9bbd | TEST section 1 | tầng C | publication d2a44de3-641b-4660-9789-eed845076092 | source 1c927192-3911-4d62-82a7-af2f61abd1f2 | revision e2625253-323d-4f29-a605-349d6deafc11",
+    "modelUsed": "deepseek/TEST-fixed-model",
+    "conversationId": "422d7668-2269-4179-9fb0-312877765de7",
+    "toolsUsed": [
+      {
+        "name": "searchKnowledge",
+        "arguments": {
+          "query": "TEST governed guidance"
+        },
+        "outcome": "OK"
+      }
+    ]
+  },
+  "notEvidenceOf": "Real provider, scientific accuracy, production publication or delivery acceptance"
+}

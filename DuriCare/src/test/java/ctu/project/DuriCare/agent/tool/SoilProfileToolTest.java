@@ -2,6 +2,7 @@ package ctu.project.DuriCare.agent.tool;
 
 import java.time.*;
 import java.util.*;
+
 import ctu.project.DuriCare.auth.*;
 import ctu.project.DuriCare.agent.config.AuthorizedToolCallback;
 import ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder;
@@ -13,6 +14,7 @@ import ctu.project.DuriCare.device.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.support.ToolCallbacks;
+
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -26,9 +28,20 @@ class SoilProfileToolTest {
         var rows = mock(SensorReadingRepository.class);
         Instant now = Instant.parse("2026-10-17T06:00:00Z");
         var service = new SoilProfileService(users, rows, new ThresholdPolicy(), Clock.fixed(now, ZoneOffset.UTC));
-        var sensor = new Sensor(); sensor.setId(1L); sensor.setType(SensorType.SOIL_PH); sensor.setUnit("NONE");
-        var a = new SensorReading(); a.setSensor(sensor); a.setValue(7.0); a.setRecordAt(now.minusSeconds(60)); a.setSource("IOTLAB");
-        var b = new SensorReading(); b.setSensor(sensor); b.setValue(9.0); b.setRecordAt(now); b.setSource("IOTLAB");
+        var sensor = new Sensor();
+        sensor.setId(1L);
+        sensor.setType(SensorType.SOIL_PH);
+        sensor.setUnit("NONE");
+        var a = new SensorReading();
+        a.setSensor(sensor);
+        a.setValue(7.0);
+        a.setRecordAt(now.minusSeconds(60));
+        a.setSource("IOTLAB");
+        var b = new SensorReading();
+        b.setSensor(sensor);
+        b.setValue(9.0);
+        b.setRecordAt(now);
+        b.setSource("IOTLAB");
         when(rows.findLatestForZoneTypes("OWN", SoilProfileService.TYPES)).thenReturn(List.of(b));
         when(rows.findHistoryForZoneTypes("OWN", SoilProfileService.TYPES, now.minus(Duration.ofDays(7)), now)).thenReturn(List.of(a, b));
         var recorder = new ToolInvocationRecorder("TEST-soil");

@@ -3,13 +3,21 @@ package ctu.project.DuriCare.device.source;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.Instant;
+
 import ctu.project.DuriCare.device.enums.SensorType;
 
-/** Identity is append-only once referenced; explicit SQL installs database guards. */
-@Entity @Table(name = "source_assignment") @Getter @Setter
+/**
+ * Identity is append-only once referenced; explicit SQL installs database guards.
+ */
+@Entity
+@Table(name = "source_assignment")
+@Getter
+@Setter
 public class SourceAssignment {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "source_stream_id", nullable = false)
     private Long sourceStreamId;

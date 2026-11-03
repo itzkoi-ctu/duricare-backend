@@ -1,0 +1,76 @@
+    @Autowired GovernedKnowledgeRepository governedRows;
+    @Autowired GovernedGateService gates;
+    List<ctu.project.DuriCare.agent.knowledge.KnowledgeHit> activeHits(JsonNode q) {
+        openTestGate();var l=claim(q);var provider=new Provider();run(l,provider);
+        return governedRows.validate(provider.namespaces.get(l.runId()).stream().map(p->new GovernedKnowledgeRepository.Candidate(p.id(),.9,p.payload())).toList(),null,null);
+    }
+    @Test void pgAuthorityAcceptsOnlyExactActiveRunPayloadAndReference() throws Exception {
+        var q=queued();var l=claim(q);var provider=new Provider();openTestGate();run(l,provider);
+        var point=provider.namespaces.get(l.runId()).get(0);var candidate=new GovernedKnowledgeRepository.Candidate(point.id(),.9,point.payload());
+        var hits=governedRows.validate(List.of(candidate),null,null);assertThat(hits).hasSize(1);
+        assertThat(hits.get(0).content()).isEqualTo("TEST content");assertThat(hits.get(0).id()).startsWith("G:");
+        for(String fault:List.of("content","contentHash","indexRunId","sourceId","generation","private")) {
+            var payload=new LinkedHashMap<>(point.payload());payload.put(fault,fault.equals("generation")?99L:"TEST forged");
+            assertThat(governedRows.validate(List.of(new GovernedKnowledgeRepository.Candidate(point.id(),.9,payload)),null,null)).isEmpty();
+        }
+        assertThat(governedRows.validate(List.of(new GovernedKnowledgeRepository.Candidate(point.id(),Double.NaN,point.payload())),null,null)).isEmpty();
+        expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);
+        assertThat(governedRows.validate(List.of(candidate),null,null)).isEmpty();assertThat(governedRows.eligible(hits.stream().map(ctu.project.DuriCare.agent.knowledge.KnowledgeHit::provenance).toList())).isFalse();
+    }
+    @Test void revokeBeforeAExcludesWhileRevokeBetweenAAndBRejectsWholePersistence() throws Exception {
+        var q=queued();var hits=activeHits(q);var accepted=gates.acceptSelected(hits);assertThat(accepted).hasSize(1);
+        var collector=new ctu.project.DuriCare.agent.knowledge.GovernedEvidence();collector.accept(accepted);
+        expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);
+        assertThat(gates.acceptSelected(hits)).isEmpty();var writes=new java.util.concurrent.atomic.AtomicInteger();
+        assertThatThrownBy(()->gates.admit(collector,bundle->{writes.incrementAndGet();return "TEST generated answer must disappear";})).isInstanceOf(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected.class);
+        assertThat(writes).hasValue(0);
+    }
+    @Test void bPersistenceFailureRollsBackAndAdmittedBundleSurvivesLaterRevoke() throws Exception {
+        var q=queued();var hits=gates.acceptSelected(activeHits(q));var collector=new ctu.project.DuriCare.agent.knowledge.GovernedEvidence();collector.accept(hits);
+        jdbc.execute("CREATE TABLE "+SCHEMA+".test_output(id int PRIMARY KEY,evidence jsonb)");
+        try {
+            assertThatThrownBy(()->gates.admit(collector,bundle->{jdbc.update("INSERT INTO "+SCHEMA+".test_output VALUES(1,?::jsonb)",bundle);throw new IllegalStateException("TEST injected persistence failure");})).isInstanceOf(IllegalStateException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".test_output",Long.class)).isZero();
+            gates.admit(collector,bundle->{jdbc.update("INSERT INTO "+SCHEMA+".test_output VALUES(1,?::jsonb)",bundle);return true;});
+            String before=jdbc.queryForObject("SELECT evidence::text FROM "+SCHEMA+".test_output",String.class);
+            expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);
+            assertThat(jdbc.queryForObject("SELECT evidence::text FROM "+SCHEMA+".test_output",String.class)).isEqualTo(before);
+            assertThat(before).contains("DURI-GOV-GATE-1").doesNotContain("TEST content","evidenceReference","reviewerUserId");
+        }finally{jdbc.execute("DROP TABLE "+SCHEMA+".test_output");}
+    }
+    @Test void sourceShareLockSerializesRevokeWithBAndReleasesBeforeExternalDelivery() throws Exception {
+        var q=queued();var hits=gates.acceptSelected(activeHits(q));var c=new ctu.project.DuriCare.agent.knowledge.GovernedEvidence();c.accept(hits);
+        var inside=new CountDownLatch(1);var release=new CountDownLatch(1);var attempted=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
+        try {
+            var b=pool.submit(()->gates.admit(c,bundle->{inside.countDown();try{if(!release.await(15,TimeUnit.SECONDS))throw new IllegalStateException("TEST barrier timeout");}catch(InterruptedException e){throw new RuntimeException(e);}return bundle;}));
+            assertThat(inside.await(10,TimeUnit.SECONDS)).isTrue();
+            var revoke=pool.submit(()->{attempted.countDown();return expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);});
+            assertThat(attempted.await(5,TimeUnit.SECONDS)).isTrue();
+            // Independent read-only PG lock observation is the race assertion, not sleep.
+            boolean blocked=false;long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(8);
+            while(System.nanoTime()<deadline && !blocked)blocked=jdbc.queryForObject("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND pid<>pg_backend_pid())",Boolean.class);
+            assertThat(blocked).isTrue();assertThat(revoke.isDone()).isFalse();release.countDown();assertThat(b.get(10,TimeUnit.SECONDS)).contains("DURI-GOV-GATE-1");revoke.get(10,TimeUnit.SECONDS);
+            assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+        }finally{release.countDown();pool.shutdownNow();}
+    }
+    @Test void batchEligibilityKeepsExactStageOrNullAndExactTopic()throws Exception {
+        var input=body();var first=(ObjectNode)input.path("chunks").get(0);first.put("topic","IRRIGATION").put("stage","RA_HOA");
+        var second=first.deepCopy();second.put("title","TEST null stage").putNull("stage");
+        var third=first.deepCopy();third.put("title","TEST other stage").put("stage","XIET_NUOC");
+        var fourth=first.deepCopy();fourth.put("title","TEST other topic").put("topic","FERTILIZATION");
+        ((ArrayNode)input.path("chunks")).add(second).add(third).add(fourth);
+        var r=approved(expect("POST","/api/knowledge/sources",input,aToken,201));var q=expect("POST",pubSource(r),publishBody(r,0),adminToken,202);
+        openTestGate();var l=claim(q);var p=new Provider();run(l,p);var points=p.namespaces.get(l.runId()).stream().map(v->new GovernedKnowledgeRepository.Candidate(v.id(),.9,v.payload())).toList();
+        assertThat(governedRows.validate(points,ctu.project.DuriCare.device.enums.GrowthStage.RA_HOA,ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.IRRIGATION)).hasSize(2);
+        assertThat(governedRows.validate(points,null,ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.IRRIGATION)).hasSize(3);
+        assertThat(governedRows.validate(points,null,ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic.GENERAL)).isEmpty();
+    }
+    @Test void replacementBetweenAAndBInvalidatesOldSnapshotAndAcceptsOnlyNewRun()throws Exception {
+        var firstRevision=approved();var first=expect("POST",pubSource(firstRevision),publishBody(firstRevision,0),adminToken,202);
+        var old=gates.acceptSelected(activeHits(first));var collector=new ctu.project.DuriCare.agent.knowledge.GovernedEvidence();collector.accept(old);
+        var draft=expect("POST","/api/knowledge/sources/"+firstRevision.path("sourceId").asText()+"/revisions",Map.of("baseRevisionId",firstRevision.path("id").asText(),"baseVersion",firstRevision.path("version").asLong()),aToken,201);
+        var created=JSON.createObjectNode();created.set("revision",draft);var nextRevision=approved(created);var next=expect("POST",pubSource(nextRevision),publishBody(nextRevision,2),adminToken,202);
+        var fresh=gates.acceptSelected(activeHits(next));assertThat(fresh).hasSize(1);assertThat(value("knowledge_publication","status",publication(first))).isEqualTo("SUPERSEDED");
+        assertThat(gates.acceptSelected(old)).isEmpty();var writes=new java.util.concurrent.atomic.AtomicInteger();assertThatThrownBy(()->gates.admit(collector,b->{writes.incrementAndGet();return true;})).isInstanceOf(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected.class);assertThat(writes).hasValue(0);
+        var nextCollector=new ctu.project.DuriCare.agent.knowledge.GovernedEvidence();nextCollector.accept(fresh);String admitted=gates.admit(nextCollector,b->b);assertThat(admitted).contains(publication(next).toString()).doesNotContain(publication(first).toString());
+    }

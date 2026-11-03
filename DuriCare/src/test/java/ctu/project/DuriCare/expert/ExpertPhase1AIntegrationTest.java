@@ -52,7 +52,7 @@ class ExpertPhase1AIntegrationTest {
 
     static String upgrade() throws Exception {
         return new String(Objects.requireNonNull(ExpertPhase1AIntegrationTest.class.getResourceAsStream("/db/expert-phase1a.sql")).readAllBytes(),
-                java.nio.charset.StandardCharsets.UTF_8).replace("\r\n","\n").replace("__SCHEMA__", SCHEMA);
+                java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n").replace("__SCHEMA__", SCHEMA);
     }
 
     @DynamicPropertySource
@@ -64,7 +64,7 @@ class ExpertPhase1AIntegrationTest {
             s.execute(upgrade());
             s.execute(upgrade()); // Explicit upgrade must be repeatable.
         }
-        ctu.project.DuriCare.testing.HistoricalJpaFixture.model(SCHEMA,false);
+        ctu.project.DuriCare.testing.HistoricalJpaFixture.model(SCHEMA, false);
         registry.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }

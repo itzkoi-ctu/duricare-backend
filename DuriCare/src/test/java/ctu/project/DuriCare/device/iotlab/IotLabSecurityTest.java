@@ -35,10 +35,17 @@ class IotLabSecurityTest {
         UserRepository users() {
             return mock(UserRepository.class);
         }
+
         @Bean
-        IIotLabRunLogService runLog() { return mock(IIotLabRunLogService.class); }
+        IIotLabRunLogService runLog() {
+            return mock(IIotLabRunLogService.class);
+        }
+
         @Bean
-        java.time.Clock iotLabClock() { return java.time.Clock.fixed(IotLabTestSupport.NOW, java.time.ZoneOffset.UTC); }
+        java.time.Clock iotLabClock() {
+            return java.time.Clock.fixed(IotLabTestSupport.NOW, java.time.ZoneOffset.UTC);
+        }
+
         @Bean
         IIotLabMappingService mappings() {
             return mock(IIotLabMappingService.class);

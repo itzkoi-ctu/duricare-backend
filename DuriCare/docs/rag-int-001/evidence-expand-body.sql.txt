@@ -1,0 +1,23 @@
+DO $evidence$
+DECLARE t text; owner_id oid; b record; table_id oid;
+BEGIN
+ FOR t IN SELECT unnest(ARRAY['agent_message','alert']) LOOP
+  table_id:=to_regclass(format('%I.%I','__SCHEMA__',t));
+  SELECT relowner INTO owner_id FROM pg_class WHERE oid=table_id;
+  IF owner_id IS DISTINCT FROM current_user::regrole::oid THEN RAISE EXCEPTION 'Evidence owner mismatch'; END IF;
+  IF EXISTS(SELECT FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) acl WHERE c.oid=table_id AND acl.grantee=0)
+   OR EXISTS(SELECT FROM pg_attribute a CROSS JOIN LATERAL aclexplode(a.attacl) acl WHERE a.attrelid=table_id AND acl.grantee=0)
+   THEN RAISE EXCEPTION 'Evidence PUBLIC privilege'; END IF;
+  FOR b IN SELECT r.oid,r.rolsuper FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') OR EXISTS(SELECT FROM pg_roles browser WHERE browser.rolname IN ('anon','authenticated') AND pg_has_role(browser.oid,r.oid,'MEMBER')) LOOP
+   IF b.rolsuper OR has_table_privilege(b.oid,table_id,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+    OR has_any_column_privilege(b.oid,table_id,'SELECT,INSERT,UPDATE,REFERENCES')
+    OR (current_setting('server_version_num')::int>=170000 AND has_table_privilege(b.oid,table_id,'MAINTAIN'))
+    THEN RAISE EXCEPTION 'Evidence browser/parent privilege'; END IF;
+  END LOOP;
+  IF EXISTS(SELECT FROM pg_attribute WHERE attrelid=table_id AND attname='knowledge_evidence' AND NOT attisdropped) THEN
+   IF NOT EXISTS(SELECT FROM pg_attribute WHERE attrelid=table_id AND attname='knowledge_evidence' AND atttypid='jsonb'::regtype AND NOT attnotnull AND NOT atthasdef)
+    THEN RAISE EXCEPTION 'Evidence column drift'; END IF;
+  ELSE EXECUTE format('ALTER TABLE %I.%I ADD COLUMN knowledge_evidence jsonb','__SCHEMA__',t);
+  END IF;
+ END LOOP;
+END $evidence$;

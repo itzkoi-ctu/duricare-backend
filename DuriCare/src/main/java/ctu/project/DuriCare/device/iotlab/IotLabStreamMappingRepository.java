@@ -14,8 +14,10 @@ public interface IotLabStreamMappingRepository extends JpaRepository<IotLabStrea
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     java.util.Optional<IotLabStreamMapping> findBySourceStreamId(Long sourceStreamId);
+
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @org.springframework.data.jpa.repository.Query("select m from IotLabStreamMapping m where m.id=:id")
     java.util.Optional<IotLabStreamMapping> lock(Long id);
+
     boolean existsByStreamIdAndIdNot(Long streamId, Long id);
 }

@@ -2,6 +2,7 @@ package ctu.project.DuriCare.agent.knowledge;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,15 +13,20 @@ import io.qdrant.client.grpc.Common;
 import io.qdrant.client.grpc.Points;
 import lombok.RequiredArgsConstructor;
 
-/** Spring AI 2.0.1's Qdrant filter converter does not implement ISNULL; use native server filtering. */
+/**
+ * Spring AI 2.0.1's Qdrant filter converter does not implement ISNULL; use native server filtering.
+ */
 @Component
 @RequiredArgsConstructor
 public class QdrantKnowledgeCandidates {
     private final QdrantClient client;
     // Same Gemini embedding bean as the existing VectorStore; never use DeepSeek for embeddings.
     private final EmbeddingModel embeddingModel;
-    @Value("${spring.ai.vectorstore.qdrant.collection-name}") private String collection;
-    @Value("${spring.ai.vectorstore.qdrant.content-field-name:doc_content}") private String contentField;
+    @Value("${spring.ai.vectorstore.qdrant.collection-name}")
+    private String collection;
+    @Value("${spring.ai.vectorstore.qdrant.content-field-name:doc_content}")
+    private String contentField;
+
     public static Common.Filter filter(GrowthStage stage, KnowledgeEntry.Topic topic) {
         var filter = Common.Filter.newBuilder();
         if (stage != null) filter.addMust(ConditionFactory.filter(Common.Filter.newBuilder()
@@ -29,6 +35,7 @@ public class QdrantKnowledgeCandidates {
         if (topic != null) filter.addMust(ConditionFactory.matchKeyword("topic", topic.name()));
         return filter.build();
     }
+
     public List<Document> fetch(String query, GrowthStage stage, KnowledgeEntry.Topic topic, int limit) {
         float[] vector = embeddingModel.embed(query);
         var request = Points.SearchPoints.newBuilder().setCollectionName(collection).setLimit(limit)
@@ -50,6 +57,8 @@ public class QdrantKnowledgeCandidates {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted during knowledge retrieval", exception);
-        } catch (Exception exception) { throw new IllegalStateException("Knowledge retrieval failed", exception); }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Knowledge retrieval failed", exception);
+        }
     }
 }

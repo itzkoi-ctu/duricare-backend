@@ -28,6 +28,7 @@ class IotLabIngestServiceTest {
         verify(writer).insert(sensor, "TEST-n", 155, NOW);
         verify(writer, never()).insert(eq(sensor), eq("TEST-wrong"), anyDouble(), any());
     }
+
     final SensorReadingRepository readings = mock(SensorReadingRepository.class);
     final SensorRepository sensors = mock(SensorRepository.class);
     final IotLabReadingWriter writer = mock(IotLabReadingWriter.class);

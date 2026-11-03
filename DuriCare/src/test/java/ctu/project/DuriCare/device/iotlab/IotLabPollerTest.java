@@ -54,7 +54,8 @@ class IotLabPollerTest {
 
     @Test
     void incompleteWindowCannotEvaluateEvenItsFreshSavedReading() {
-        p.setMaxPagesPerRun(1); p.setPageSize(1);
+        p.setMaxPagesPerRun(1);
+        p.setPageSize(1);
         when(client.fetchObservations(anyList(), any(), any(), anyInt(), anyInt()))
                 .thenReturn(new Page(2, List.of(row("TEST-newest", "35 °C", NOW.minusSeconds(10))), null));
         when(ingest.ingest(any(), any())).thenReturn(new IotLabIngestService.Result(new IotLabStats(), NOW.minusSeconds(10), "TEST-newest"));
@@ -337,7 +338,8 @@ class IotLabPollerTest {
     void emptyWindowLogsOneWarnIncrementsEmptyRunsAndIsNotHealthy() {
         var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(IotLabPoller.class);
         var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
-        appender.start(); logger.addAppender(appender);
+        appender.start();
+        logger.addAppender(appender);
         try {
             states.get(104L).setObservedCadenceMillis(Duration.ofMinutes(17).toMillis());
             empty();
@@ -348,7 +350,10 @@ class IotLabPollerTest {
             assertThat(mapping.getPendingFrom()).isNotNull();
             assertThat(appender.list.stream().filter(e -> e.getLevel() == ch.qos.logback.classic.Level.WARN
                     && e.getFormattedMessage().contains("empty window"))).hasSize(1);
-        } finally { logger.detachAppender(appender); appender.stop(); }
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
     }
 
     @Test
@@ -370,8 +375,10 @@ class IotLabPollerTest {
         var b = new Observation("105", "TEST-b", "bad", NOW.minusSeconds(20).toString());
         var unknown = new Observation(null, "TEST-u", "1", NOW.minusSeconds(10).toString());
         when(client.fetchObservations(anyList(), any(), any(), anyInt(), anyInt())).thenReturn(new Page(3, List.of(a, b, unknown), null));
-        var first = new IotLabStats(); first.inserted = 1;
-        var second = new IotLabStats(); second.skippedNonNumeric = 1;
+        var first = new IotLabStats();
+        first.inserted = 1;
+        var second = new IotLabStats();
+        second.skippedNonNumeric = 1;
         when(ingest.ingest(eq(mapping), any())).thenReturn(new IotLabIngestService.Result(first, NOW.minusSeconds(10)));
         when(ingest.ingest(eq(other), any())).thenReturn(new IotLabIngestService.Result(second, null));
         assertSums(poller.synchronize(1).statistics());

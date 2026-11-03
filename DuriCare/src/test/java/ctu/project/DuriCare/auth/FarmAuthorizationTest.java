@@ -48,6 +48,7 @@ class FarmAuthorizationTest {
             verify(readings).getReadings("OWN", type, null, null);
         }
     }
+
     @Configuration
     @EnableWebSecurity
     @EnableWebMvc
@@ -61,6 +62,7 @@ class FarmAuthorizationTest {
         UserRepository users() {
             return mock(UserRepository.class);
         }
+
         @Bean
         ZoneRepository zones() {
             return mock(ZoneRepository.class);

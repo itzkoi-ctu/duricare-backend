@@ -3,20 +3,30 @@ package ctu.project.DuriCare.testing;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+
 import java.util.Map;
 
-/** Test-only historical model construction, before the application starts in validate mode.
+/**
+ * Test-only historical model construction, before the application starts in validate mode.
  * No Spring flag/mock can enable production automatic DDL. Never reads the normal datasource.
  */
 public final class HistoricalJpaFixture {
-    private HistoricalJpaFixture() {}
-    public static void model(String schema,boolean create) {
+    private HistoricalJpaFixture() {
+    }
+
+    public static void model(String schema, boolean create) {
         TestDatabaseGuard.validateConfigured();
-        if (!schema.matches("test_(?:be001_hibernate|gov001_hibernate|expert|knowledge|iotlab)_[a-f0-9]{32}")) throw new IllegalArgumentException("Unsafe historical fixture schema");
-        var factory=new LocalContainerEntityManagerFactoryBean();
-        factory.setDataSource(new DriverManagerDataSource(System.getenv("IOTLAB_TEST_DB_URL"),System.getenv("IOTLAB_TEST_DB_USERNAME"),System.getenv("IOTLAB_TEST_DB_PASSWORD")));
-        factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());factory.setPackagesToScan("ctu.project.DuriCare");
-        factory.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto",create?"create":"update","hibernate.default_schema",schema,"hibernate.physical_naming_strategy","org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy"));
-        try {factory.afterPropertiesSet();} finally {factory.destroy();}
+        if (!schema.matches("test_(?:be001_hibernate|gov001_hibernate|expert|knowledge|iotlab)_[a-f0-9]{32}"))
+            throw new IllegalArgumentException("Unsafe historical fixture schema");
+        var factory = new LocalContainerEntityManagerFactoryBean();
+        factory.setDataSource(new DriverManagerDataSource(System.getenv("IOTLAB_TEST_DB_URL"), System.getenv("IOTLAB_TEST_DB_USERNAME"), System.getenv("IOTLAB_TEST_DB_PASSWORD")));
+        factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        factory.setPackagesToScan("ctu.project.DuriCare");
+        factory.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", create ? "create" : "update", "hibernate.default_schema", schema, "hibernate.physical_naming_strategy", "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy"));
+        try {
+            factory.afterPropertiesSet();
+        } finally {
+            factory.destroy();
+        }
     }
 }

@@ -14,7 +14,9 @@ import org.springframework.web.servlet.HandlerMapping;
 
 import java.util.Map;
 
-/** Safe conversion errors for the two parameterized history methods only. */
+/**
+ * Safe conversion errors for the two parameterized history methods only.
+ */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = {SensorReadingController.class, AgentTestController.class})
 public class HistoryParameterAdvice {
@@ -24,9 +26,9 @@ public class HistoryParameterAdvice {
         Object handler = request.getAttribute(HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE);
         if (!(handler instanceof HandlerMethod method)
                 || !(method.getMethod().getDeclaringClass() == SensorReadingController.class
-                        && method.getMethod().getName().equals("getReadings")
-                    || method.getMethod().getDeclaringClass() == AgentTestController.class
-                        && method.getMethod().getName().equals("messages"))) {
+                && method.getMethod().getName().equals("getReadings")
+                || method.getMethod().getDeclaringClass() == AgentTestController.class
+                && method.getMethod().getName().equals("messages"))) {
             throw exception;
         }
         String message = switch (exception.getName()) {

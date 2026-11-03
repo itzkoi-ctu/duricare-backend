@@ -17,7 +17,9 @@ import static ctu.project.DuriCare.device.iotlab.IotLabTestSupport.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/** Real poller/ingest/writer/alert-routing code, with in-memory repository doubles and a mocked provider. */
+/**
+ * Real poller/ingest/writer/alert-routing code, with in-memory repository doubles and a mocked provider.
+ */
 class IotLabMultiStationRoutingTest {
     final IotLabProperties properties = properties("http://TEST.invalid");
     final MutableClock clock = new MutableClock();
@@ -40,7 +42,8 @@ class IotLabMultiStationRoutingTest {
     final IotLabPoller poller = new IotLabPoller(properties, client, ingest, mappings, gate, clock, progress,
             runLog, new IotLabAlertService(properties, readings, hard, clock));
 
-    @BeforeEach void setup() {
+    @BeforeEach
+    void setup() {
         properties.setEvaluateAlerts(true);
         var a = Zone.builder().id(101L).code("ZONE-IOT-01").farm(Farm.builder().id(11L).build()).build();
         var b = Zone.builder().id(202L).code("ZONE-IOT-02").farm(Farm.builder().id(22L).build()).build();
@@ -62,12 +65,15 @@ class IotLabMultiStationRoutingTest {
             SensorReading row = call.getArgument(0);
             String key = row.getSource() + ":" + row.getExternalId();
             if (stored.containsKey(key)) throw new DataIntegrityViolationException("TEST-duplicate");
-            row.setId(nextReadingId++); stored.put(key, row); return row;
+            row.setId(nextReadingId++);
+            stored.put(key, row);
+            return row;
         });
         when(client.fetchObservations(anyList(), any(), any(), anyInt(), anyInt())).thenAnswer(call -> {
             List<Long> streams = call.getArgument(0);
             assertThat(streams).hasSize(1); // The current provider's per-stream pagination contract.
-            long stream = streams.get(0); requestedStreams.add(stream);
+            long stream = streams.get(0);
+            requestedStreams.add(stream);
             Instant from = call.getArgument(1), to = call.getArgument(2);
             int top = call.getArgument(3), skip = call.getArgument(4);
             var rows = providerRows.get(stream).stream().filter(r -> {
@@ -79,10 +85,18 @@ class IotLabMultiStationRoutingTest {
     }
 
     void add(long stream, long station, Zone zone, SensorType type, long sensorId) {
-        var m = mapping(stream); m.setStationId(station); m.setZone(zone); m.setSensorType(type);
-        m.setExpectedSensorId(7000 + stream); m.setExpectedUnit(type == SensorType.TEMPERATURE ? "C" : "%");
+        var m = mapping(stream);
+        m.setStationId(station);
+        m.setZone(zone);
+        m.setSensorType(type);
+        m.setExpectedSensorId(7000 + stream);
+        m.setExpectedUnit(type == SensorType.TEMPERATURE ? "C" : "%");
         configured.add(m);
-        var sensor = new Sensor(); sensor.setId(sensorId); sensor.setZone(zone); sensor.setType(type); sensor.setUnit(m.getExpectedUnit());
+        var sensor = new Sensor();
+        sensor.setId(sensorId);
+        sensor.setZone(zone);
+        sensor.setType(type);
+        sensor.setUnit(m.getExpectedUnit());
         localSensors.put(sensorId, sensor);
         providerRows.put(stream, List.of(observation(m, "TEST-" + stream, NOW.minusSeconds(stream % 100 + 20))));
     }
@@ -99,7 +113,8 @@ class IotLabMultiStationRoutingTest {
         return result;
     }
 
-    @Test void twoStationsRouteFourStreamsToTheirOwnSensorsFarmsAndHardAlertContextsAndReplayIsIdempotent() {
+    @Test
+    void twoStationsRouteFourStreamsToTheirOwnSensorsFarmsAndHardAlertContextsAndReplayIsIdempotent() {
         var first = poller.synchronize(1);
         assertThat(first.outcome()).isEqualTo("COMPLETED");
         assertThat(first.statistics().inserted()).isEqualTo(4);
@@ -120,8 +135,10 @@ class IotLabMultiStationRoutingTest {
         verify(readings, times(4)).saveAndFlush(any());
     }
 
-    @Test void oneStreamFailurePreservesItsCheckpointAndDoesNotCorruptTheOtherStationOrSiblingStream() {
-        var failed = configured.get(0); Instant checkpoint = NOW.minusSeconds(3600);
+    @Test
+    void oneStreamFailurePreservesItsCheckpointAndDoesNotCorruptTheOtherStationOrSiblingStream() {
+        var failed = configured.get(0);
+        Instant checkpoint = NOW.minusSeconds(3600);
         failed.setLastResultTime(checkpoint);
         when(client.fetchObservations(eq(List.of(failed.getStreamId())), any(), any(), anyInt(), anyInt()))
                 .thenThrow(new IotLabException("REQUEST_TIMEOUT"));
@@ -132,15 +149,19 @@ class IotLabMultiStationRoutingTest {
         assertThat(states.get(failed.getId()).getConsecutiveFailures()).isEqualTo(1);
         for (var healthy : configured.subList(1, 4)) {
             assertThat(healthy.getLastResultTime()).isNotNull();
-            assertThat(healthy.getLastError()).isNull(); assertThat(healthy.getPendingFrom()).isNull();
+            assertThat(healthy.getLastError()).isNull();
+            assertThat(healthy.getPendingFrom()).isNull();
             assertThat(states.get(healthy.getId()).getConsecutiveFailures()).isZero();
         }
         assertThat(stored).hasSize(3);
     }
 
-    @Test void disablingOneMappingStopsOnlyItsAcquisitionAndPreservesEveryHistoricalDestination() {
-        poller.synchronize(1); var before = historySnapshot();
-        var disabled = configured.get(0); disabled.setEnabled(false);
+    @Test
+    void disablingOneMappingStopsOnlyItsAcquisitionAndPreservesEveryHistoricalDestination() {
+        poller.synchronize(1);
+        var before = historySnapshot();
+        var disabled = configured.get(0);
+        disabled.setEnabled(false);
         providerRows.put(disabled.getStreamId(), List.of(observation(disabled, "TEST-disabled-new", NOW)));
         var active = configured.get(2);
         providerRows.put(active.getStreamId(), List.of(observation(active, "TEST-active-new", NOW)));
@@ -153,7 +174,8 @@ class IotLabMultiStationRoutingTest {
         assertThat(stored.get("IOTLAB:TEST-active-new").getSensor().getZone()).isSameAs(active.getZone());
     }
 
-    @Test void singlePageBudgetRotatesAcrossEveryActiveStreamWithoutChangingUnattemptedCheckpoint() {
+    @Test
+    void singlePageBudgetRotatesAcrossEveryActiveStreamWithoutChangingUnattemptedCheckpoint() {
         properties.setMaxPagesPerRun(1);
         for (int run = 0; run < 4; run++) {
             poller.synchronize(1);
@@ -167,19 +189,24 @@ class IotLabMultiStationRoutingTest {
         assertThat(stored).hasSize(4);
     }
 
-    @Test void globalExternalIdDedupDoesNotMoveAnExistingObservationToAnotherStationOrZone() {
-        var a = configured.get(0); var b = configured.get(2);
+    @Test
+    void globalExternalIdDedupDoesNotMoveAnExistingObservationToAnotherStationOrZone() {
+        var a = configured.get(0);
+        var b = configured.get(2);
         ingest.ingest(a, List.of(observation(a, "TEST-shared-external-id", NOW.minusSeconds(10))));
         var before = historySnapshot();
         var duplicate = ingest.ingest(b, List.of(observation(b, "TEST-shared-external-id", NOW)));
-        assertThat(duplicate.stats().duplicates).isEqualTo(1); assertThat(duplicate.stats().inserted).isZero();
+        assertThat(duplicate.stats().duplicates).isEqualTo(1);
+        assertThat(duplicate.stats().inserted).isZero();
         new IotLabAlertService(properties, readings, hard, clock).evaluate(b, duplicate.newestSavedExternalId());
         verifyNoInteractions(hard);
         assertThat(historySnapshot()).isEqualTo(before);
     }
 
-    @Test void reassignmentRoutesOnlyNewIdsAndNeverRewritesPriorHistory() {
-        var a = configured.get(0); ingest.ingest(a, providerRows.get(a.getStreamId()));
+    @Test
+    void reassignmentRoutesOnlyNewIdsAndNeverRewritesPriorHistory() {
+        var a = configured.get(0);
+        ingest.ingest(a, providerRows.get(a.getStreamId()));
         var before = historySnapshot();
         a.setZone(configured.get(2).getZone());
         ingest.ingest(a, List.of(providerRows.get(a.getStreamId()).get(0), observation(a, "TEST-after-reassignment", NOW)));
@@ -196,20 +223,24 @@ class IotLabMultiStationRoutingTest {
                 progress, properties, clock, mock(UserRepository.class), runLog);
     }
 
-    @Test void explicitMetadataValidationKeepsEachStationsStreamAndExpectedSensorIdentitySeparate() {
+    @Test
+    void explicitMetadataValidationKeepsEachStationsStreamAndExpectedSensorIdentitySeparate() {
         for (long station : List.of(1001L, 2002L))
             when(client.fetchStation(station)).thenReturn(configured.stream().filter(m -> m.getStationId() == station)
                     .map(m -> new IotLabClient.StationStream(m.getStreamId(), m.getExpectedSensorId())).toList());
         var result = mappingService().validate();
         assertThat(result).hasSize(4).allSatisfy(v -> {
-            assertThat(v.outcome()).isEqualTo("MATCH"); assertThat(v.actualSensorId()).isEqualTo(v.expectedSensorId());
+            assertThat(v.outcome()).isEqualTo("MATCH");
+            assertThat(v.actualSensorId()).isEqualTo(v.expectedSensorId());
             assertThat(v.stationId()).isEqualTo(v.streamId() < 2000 ? 1001L : 2002L);
         });
-        verify(client, times(1)).fetchStation(1001); verify(client, times(1)).fetchStation(2002);
+        verify(client, times(1)).fetchStation(1001);
+        verify(client, times(1)).fetchStation(2002);
         verify(mappings, never()).saveAndFlush(any());
     }
 
-    @Test void sameStreamCannotBeConfiguredWithAConflictingStationAndDestination() {
+    @Test
+    void sameStreamCannotBeConfiguredWithAConflictingStationAndDestination() {
         when(mappings.existsByStreamIdAndIdNot(1101L, -1L)).thenReturn(true);
         var request = new IotLabMappingService.MappingRequest(null, 1101L, 2002L, 202L,
                 SensorType.TEMPERATURE, 8101L, "C", true);

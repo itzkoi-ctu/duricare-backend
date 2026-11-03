@@ -2,6 +2,7 @@ package ctu.project.DuriCare.agent.knowledge;
 
 import java.io.InputStream;
 import java.util.*;
+
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class KnowledgeLoader {
     private final ObjectMapper mapper;
+
     public List<KnowledgeEntry> load() {
         try (var stream = new ClassPathResource("knowledge/knowledge-base.json").getInputStream()) {
             return load(stream);
@@ -20,10 +22,12 @@ public class KnowledgeLoader {
             throw new IllegalStateException("Cannot read knowledge/knowledge-base.json", exception);
         }
     }
+
     public List<KnowledgeEntry> load(InputStream stream) {
         KnowledgeEntry[] entries;
-        try { entries = mapper.readValue(stream, KnowledgeEntry[].class); }
-        catch (RuntimeException exception) {
+        try {
+            entries = mapper.readValue(stream, KnowledgeEntry[].class);
+        } catch (RuntimeException exception) {
             throw new IllegalStateException("Invalid knowledge schema (check topic, stage and tier): " + exception.getMessage(), exception);
         }
         if (entries == null || entries.length == 0) throw new IllegalStateException("Knowledge base must not be empty");

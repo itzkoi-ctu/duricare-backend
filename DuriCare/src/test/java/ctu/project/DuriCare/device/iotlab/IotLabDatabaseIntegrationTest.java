@@ -51,10 +51,14 @@ class IotLabDatabaseIntegrationTest {
     // Explicit historical schema fixture only, guarded by IsolatedDatabaseTest.
     @Test
     void extendedMappingCreatesSensorsOnceAndExportsChemistryWithRealScopedQueriesAndUpgradedChecks() throws Exception {
-        progress.deleteAll(); mappings.deleteAll();
+        progress.deleteAll();
+        mappings.deleteAll();
         var admin = accounts.findByEmail("test-admin@example.invalid").orElseGet(() -> {
-            var u = new User(); u.setEmail("test-admin@example.invalid"); u.setRole(Role.ADMIN);
-            u.setPasswordHash("TEST-not-a-login-hash"); return accounts.saveAndFlush(u);
+            var u = new User();
+            u.setEmail("test-admin@example.invalid");
+            u.setRole(Role.ADMIN);
+            u.setPasswordHash("TEST-not-a-login-hash");
+            return accounts.saveAndFlush(u);
         });
         for (var type : SensorType.values()) {
             if (!type.isMappingCreated()) continue;
@@ -65,17 +69,23 @@ class IotLabDatabaseIntegrationTest {
                     "expectedSensorId", stream, "expectedUnit", unit, "enabled", true);
             var created = request("PUT", "/api/admin/iotlab/mappings", JSON.writeValueAsString(body), Role.ADMIN);
             assertThat(created.statusCode()).as(created.body()).isEqualTo(200);
-            var update = new HashMap<String,Object>(body); update.put("id", JSON.readTree(created.body()).path("id").asLong());
+            var update = new HashMap<String, Object>(body);
+            update.put("id", JSON.readTree(created.body()).path("id").asLong());
             assertThat(request("PUT", "/api/admin/iotlab/mappings", JSON.writeValueAsString(update), Role.ADMIN).statusCode()).isEqualTo(200);
             assertThat(jdbc.queryForObject("select count(*) from " + SCHEMA + ".sensor where zone_id=? and type=?",
                     Long.class, zone.getId(), type.name())).isEqualTo(1);
             var newSensor = sensors.findByZoneCodeAndType(zone.getCode(), type).orElseThrow();
             assertThat(newSensor.getUnit()).isEqualTo(unit);
-            var row = new SensorReading(); row.setSensor(newSensor); row.setValue(type == SensorType.SOIL_PH ? 9.0 : 122.5);
-            row.setRecordAt(Instant.now().minusSeconds(5)); row.setSource("IOTLAB"); row.setExternalId("TEST-S1-"+UUID.randomUUID());
+            var row = new SensorReading();
+            row.setSensor(newSensor);
+            row.setValue(type == SensorType.SOIL_PH ? 9.0 : 122.5);
+            row.setRecordAt(Instant.now().minusSeconds(5));
+            row.setSource("IOTLAB");
+            row.setExternalId("TEST-S1-" + UUID.randomUUID());
             readings.saveAndFlush(row);
-            var exported = request("GET", "/api/zones/" + zone.getCode()+"/sensors/"+type+"/readings", null, Role.ADMIN);
-            assertThat(exported.statusCode()).isEqualTo(200); assertThat(exported.body()).contains("IOTLAB");
+            var exported = request("GET", "/api/zones/" + zone.getCode() + "/sensors/" + type + "/readings", null, Role.ADMIN);
+            assertThat(exported.statusCode()).isEqualTo(200);
+            assertThat(exported.body()).contains("IOTLAB");
         }
         try (var scope = users.withIdentity(new CurrentUserContext.Identity(admin.getEmail(), Role.ADMIN, null, false))) {
             var response = overview.getOverview(farmId, null).zones().get(0);
@@ -89,6 +99,7 @@ class IotLabDatabaseIntegrationTest {
         jdbc.execute(sqlText.replace("__SCHEMA__", SCHEMA));
         assertThat(sensors.findByZoneCodeAndType(zone.getCode(), SensorType.TEMPERATURE)).isPresent();
     }
+
     static final String SCHEMA = "test_iotlab_" + UUID.randomUUID().toString().replace("-", "");
     static Server remote;
     static volatile List<IotLabClient.Observation> remoteRows = List.of();
@@ -108,7 +119,7 @@ class IotLabDatabaseIntegrationTest {
             db.createStatement().execute("INSERT INTO " + SCHEMA + ".sensor(type,unit,zone_id) VALUES ('TEMPERATURE','°C',1)");
             db.createStatement().execute("INSERT INTO " + SCHEMA + ".sensor_reading(record_at,value,sensor_id) VALUES ('2026-10-11T11:15:48.888Z',17.5,1)");
         }
-        ctu.project.DuriCare.testing.HistoricalJpaFixture.model(SCHEMA,false);
+        ctu.project.DuriCare.testing.HistoricalJpaFixture.model(SCHEMA, false);
         registry.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
         remote = new Server();
         remote.route("/token", e -> respond(e, 200, "{\"access_token\":\"TEST-db-token\",\"expires_in\":1800}"));
@@ -285,13 +296,25 @@ class IotLabDatabaseIntegrationTest {
     void overviewCadenceUsesStoredSlowestMappingAndScopesToFarmIncludingDisabledMappings() {
         mappings.deleteAll();
         var first = mappings.saveAndFlush(mapped());
-        var second = mapped(); second.setStreamId(105L); second.setEnabled(false); second = mappings.saveAndFlush(second);
-        var p1 = IotLabMappingProgress.fresh(first.getId()); p1.setObservedCadenceMillis(1015598L); progress.saveAndFlush(p1);
-        var p2 = IotLabMappingProgress.fresh(second.getId()); p2.setObservedCadenceMillis(1056462L); progress.saveAndFlush(p2);
+        var second = mapped();
+        second.setStreamId(105L);
+        second.setEnabled(false);
+        second = mappings.saveAndFlush(second);
+        var p1 = IotLabMappingProgress.fresh(first.getId());
+        p1.setObservedCadenceMillis(1015598L);
+        progress.saveAndFlush(p1);
+        var p2 = IotLabMappingProgress.fresh(second.getId());
+        p2.setObservedCadenceMillis(1056462L);
+        progress.saveAndFlush(p2);
         var foreignFarm = farms.saveAndFlush(Farm.builder().name("TEST-DISPLAY-FOREIGN").build());
         var foreignZone = zones.saveAndFlush(Zone.builder().code("TEST-DISPLAY-FOREIGN-" + UUID.randomUUID()).farm(foreignFarm).build());
-        var foreign = mapped(); foreign.setStreamId(95L); foreign.setZone(foreignZone); foreign = mappings.saveAndFlush(foreign);
-        var p3 = IotLabMappingProgress.fresh(foreign.getId()); p3.setObservedCadenceMillis(9999999L); progress.saveAndFlush(p3);
+        var foreign = mapped();
+        foreign.setStreamId(95L);
+        foreign.setZone(foreignZone);
+        foreign = mappings.saveAndFlush(foreign);
+        var p3 = IotLabMappingProgress.fresh(foreign.getId());
+        p3.setObservedCadenceMillis(9999999L);
+        progress.saveAndFlush(p3);
         var values = progress.findObservedCadencesForFarm(farmId);
         assertThat(values).hasSize(1);
         assertThat(values.get(0).getZoneId()).isEqualTo(zone.getId());
@@ -323,18 +346,23 @@ class IotLabDatabaseIntegrationTest {
     @Test
     void healthNotifiedStateSurvivesDatabaseReloadAndRecovery() {
         var stored = mappings.saveAndFlush(mapped());
-        stored.setLastResultTime(Instant.now().minus(Duration.ofHours(3))); stored = mappings.saveAndFlush(stored);
-        var settings = new IotLabProperties(); settings.setHealthNotify(true);
+        stored.setLastResultTime(Instant.now().minus(Duration.ofHours(3)));
+        stored = mappings.saveAndFlush(stored);
+        var settings = new IotLabProperties();
+        settings.setHealthNotify(true);
         var checker = new IotLabHealthService(settings, mappings, progress, healthStates, notifications, transactions, Clock.systemUTC());
         checker.check();
         var restarted = new IotLabHealthService(settings, mappings, progress, healthStates, notifications, transactions, Clock.systemUTC());
         restarted.check();
         verify(notifications, times(1)).send(contains("state=STALE"));
         assertThat(healthStates.findById(stored.getId()).orElseThrow().isNotified()).isTrue();
-        stored.setLastResultTime(Instant.now()); stored = mappings.saveAndFlush(stored);
-        restarted.check(); restarted.check();
+        stored.setLastResultTime(Instant.now());
+        stored = mappings.saveAndFlush(stored);
+        restarted.check();
+        restarted.check();
         verify(notifications, times(1)).send(contains("RECOVERED"));
-        healthStates.deleteById(stored.getId()); mappings.delete(stored);
+        healthStates.deleteById(stored.getId());
+        mappings.delete(stored);
     }
 
     @Test
@@ -427,7 +455,10 @@ class IotLabDatabaseIntegrationTest {
 
     @Test
     void overviewSensorDataHistoryAndHourlyAggregatesIncludeIoTValuesAndRetainMqtt() {
-        var legacy = new SensorReading(); legacy.setSensor(sensor); legacy.setValue(27.0); legacy.setRecordAt(NOW.minusSeconds(60));
+        var legacy = new SensorReading();
+        legacy.setSensor(sensor);
+        legacy.setValue(27.0);
+        legacy.setRecordAt(NOW.minusSeconds(60));
         readings.saveAndFlush(legacy);
         String external = "TEST-visible-" + UUID.randomUUID();
         ingest.ingest(mapped(), List.of(row(external, "29 °C", NOW)));
@@ -449,18 +480,28 @@ class IotLabDatabaseIntegrationTest {
             assertThat(overview.getOverview(farmId, null).zones().get(0).metrics().temperature().recordedAt()).isEqualTo(NOW);
         }
         verifyNoInteractions(notifications, llm);
-        sensor.setType(SensorType.SOIL_MOISTURE); sensor = sensors.saveAndFlush(sensor);
+        sensor.setType(SensorType.SOIL_MOISTURE);
+        sensor = sensors.saveAndFlush(sensor);
         assertThat(readings.findSoilMoistureHourlyAveragesForFarm(farmId, NOW.minusSeconds(100))).extracting(ZoneSoilMoistureTrendProjection::getV).containsExactly(27.0, 29.0);
         assertThat(readings.findSoilMoistureHourlyAveragesSince(NOW.minusSeconds(100))).filteredOn(p -> p.getZoneId().equals(zone.getId())).extracting(ZoneSoilMoistureTrendProjection::getV).containsExactly(27.0, 29.0);
     }
+
     @Test
     void moistureTrendToolAndBacktestUseIoTSoilReadings() {
-        sensor.setType(SensorType.SOIL_MOISTURE); sensor.setUnit("%"); sensor = sensors.saveAndFlush(sensor);
-        var tree = new Tree(); tree.setZone(zone); tree.setGrowthStage(GrowthStage.PHAT_TRIEN_TRAI); trees.saveAndFlush(tree);
-        var mapping = mapped(); mapping.setSensorType(SensorType.SOIL_MOISTURE); mapping.setExpectedUnit("%");
+        sensor.setType(SensorType.SOIL_MOISTURE);
+        sensor.setUnit("%");
+        sensor = sensors.saveAndFlush(sensor);
+        var tree = new Tree();
+        tree.setZone(zone);
+        tree.setGrowthStage(GrowthStage.PHAT_TRIEN_TRAI);
+        trees.saveAndFlush(tree);
+        var mapping = mapped();
+        mapping.setSensorType(SensorType.SOIL_MOISTURE);
+        mapping.setExpectedUnit("%");
         Instant now = Instant.now().minusSeconds(5).truncatedTo(java.time.temporal.ChronoUnit.MILLIS);
         var rows = new ArrayList<IotLabClient.Observation>();
-        for (int i = 0; i < 145; i++) rows.add(row("TEST-soil-" + zone.getId() + "-" + i, (80 - i * .1) + " %", now.minusSeconds((144L - i) * 1056)));
+        for (int i = 0; i < 145; i++)
+            rows.add(row("TEST-soil-" + zone.getId() + "-" + i, (80 - i * .1) + " %", now.minusSeconds((144L - i) * 1056)));
         assertThat(ingest.ingest(mapping, rows).stats().inserted).isEqualTo(145);
         try (var scope = users.withIdentity(new CurrentUserContext.Identity("TEST-admin", Role.ADMIN, null, false))) {
             var output = (ctu.project.DuriCare.device.analytics.MoistureTrendResult) moistureTool.getMoistureTrend(zone.getCode(), 48);
@@ -495,7 +536,8 @@ class IotLabDatabaseIntegrationTest {
         enableAlertMapping();
         Instant now = Instant.now();
         var rows = new ArrayList<IotLabClient.Observation>();
-        for (int i = 0; i < 2000; i++) rows.add(row("TEST-history-" + zone.getId() + "-" + i, "35 °C", now.minusSeconds(216000 - 60L * i)));
+        for (int i = 0; i < 2000; i++)
+            rows.add(row("TEST-history-" + zone.getId() + "-" + i, "35 °C", now.minusSeconds(216000 - 60L * i)));
         var run = alertPoller(now, rows).synchronize(3);
         assertThat(run.statistics().inserted()).isEqualTo(2000);
         assertThat(run.outcome()).isEqualTo("COMPLETED");
@@ -529,9 +571,13 @@ class IotLabDatabaseIntegrationTest {
         var stored = mappings.findByEnabledTrueOrderByStreamIdAsc().get(0);
         ingest.ingest(stored, List.of(row("TEST-resumed-" + zone.getId(), "35 °C", now.minusSeconds(300))));
         stored.setLastResultTime(now.minusSeconds(300));
-        stored.setPendingFrom(now.minusSeconds(180)); stored.setPendingTo(now); stored.setPendingEnd(now);
+        stored.setPendingFrom(now.minusSeconds(180));
+        stored.setPendingTo(now);
+        stored.setPendingEnd(now);
         mappings.saveAndFlush(stored);
-        var state = IotLabMappingProgress.fresh(stored.getId()); state.setObservedCadenceMillis(1015000L); progress.saveAndFlush(state);
+        var state = IotLabMappingProgress.fresh(stored.getId());
+        state.setObservedCadenceMillis(1015000L);
+        progress.saveAndFlush(state);
         assertThat(alertPoller(now, List.of()).synchronize(null).outcome()).isEqualTo("COMPLETED");
         verify(hard, times(1)).check(any(), argThat(r -> r.getValue().equals(35.0)));
         verify(notifications, times(1)).send(anyString());
@@ -539,7 +585,8 @@ class IotLabDatabaseIntegrationTest {
 
     @Test
     void flagFalsePersistsFreshViolationWithoutAnyEvaluation() {
-        enableAlertMapping(); properties.setEvaluateAlerts(false);
+        enableAlertMapping();
+        properties.setEvaluateAlerts(false);
         Instant now = Instant.now();
         var run = alertPoller(now, List.of(row("TEST-flag-off-" + zone.getId(), "35 °C", now.minusSeconds(1)))).synchronize(1);
         assertThat(run.statistics().inserted()).isEqualTo(1);
@@ -548,19 +595,30 @@ class IotLabDatabaseIntegrationTest {
 
     @Test
     void debounceN2NeedsTwoReadingsAndIncludesMixedMqttAndIoTProvenance() {
-        enableAlertMapping(); alertProperties.setMinConsecutiveReadings(2);
+        enableAlertMapping();
+        alertProperties.setMinConsecutiveReadings(2);
         Instant now = Instant.now();
-        var mqtt = new SensorReading(); mqtt.setSensor(sensor); mqtt.setValue(27.0); mqtt.setRecordAt(now.minusSeconds(90));
+        var mqtt = new SensorReading();
+        mqtt.setSensor(sensor);
+        mqtt.setValue(27.0);
+        mqtt.setRecordAt(now.minusSeconds(90));
         readings.saveAndFlush(mqtt);
         alertPoller(now, List.of(row("TEST-first-out-" + zone.getId(), "35 °C", now.minusSeconds(60)))).synchronize(1);
         verifyNoInteractions(notifications);
-        var nextMqtt = new SensorReading(); nextMqtt.setSensor(sensor); nextMqtt.setValue(35.0); nextMqtt.setRecordAt(now.minusSeconds(30));
+        var nextMqtt = new SensorReading();
+        nextMqtt.setSensor(sensor);
+        nextMqtt.setValue(35.0);
+        nextMqtt.setRecordAt(now.minusSeconds(30));
         nextMqtt = readings.saveAndFlush(nextMqtt);
         hard.check(sensor, nextMqtt);
         verify(notifications, times(1)).send(anyString());
         assertThat(alerts.findByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, "TEMPERATURE")).hasSize(1);
-        var recovered = new SensorReading(); recovered.setSensor(sensor); recovered.setValue(27.0); recovered.setRecordAt(now);
-        recovered = readings.saveAndFlush(recovered); hard.check(sensor, recovered);
+        var recovered = new SensorReading();
+        recovered.setSensor(sensor);
+        recovered.setValue(27.0);
+        recovered.setRecordAt(now);
+        recovered = readings.saveAndFlush(recovered);
+        hard.check(sensor, recovered);
         assertThat(alerts.findByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, "TEMPERATURE")).isEmpty();
     }
 
@@ -614,11 +672,15 @@ class IotLabDatabaseIntegrationTest {
 
     @Test
     void persistedBlockedWindowSurvivesReloadAndHttpResetPreservesReadingsAndEnforces401403() throws Exception {
-        progress.deleteAll(); mappings.deleteAll();
+        progress.deleteAll();
+        mappings.deleteAll();
         var mapping = mappings.saveAndFlush(mapped());
         var admin = accounts.findByEmail("test-admin@example.invalid").orElseGet(() -> {
-            var u = new User(); u.setEmail("test-admin@example.invalid"); u.setRole(Role.ADMIN);
-            u.setPasswordHash("TEST-not-a-login-hash"); return accounts.saveAndFlush(u);
+            var u = new User();
+            u.setEmail("test-admin@example.invalid");
+            u.setRole(Role.ADMIN);
+            u.setPasswordHash("TEST-not-a-login-hash");
+            return accounts.saveAndFlush(u);
         });
         var fake = mock(IotLabClient.class);
         Instant now = Instant.now();
@@ -639,10 +701,13 @@ class IotLabDatabaseIntegrationTest {
         var response = request("POST", path, body, Role.ADMIN);
         assertThat(response.statusCode()).isEqualTo(200);
         var loaded = mappings.findById(mapping.getId()).orElseThrow();
-        assertThat(loaded.getPendingFrom()).isNull(); assertThat(loaded.getPendingTo()).isNull(); assertThat(loaded.getPendingEnd()).isNull();
+        assertThat(loaded.getPendingFrom()).isNull();
+        assertThat(loaded.getPendingTo()).isNull();
+        assertThat(loaded.getPendingEnd()).isNull();
         assertThat(loaded.getLastError()).isNull();
         var reset = progress.findById(mapping.getId()).orElseThrow();
-        assertThat(reset.getBlockedSince()).isNull(); assertThat(reset.getConsecutiveFailures()).isZero();
+        assertThat(reset.getBlockedSince()).isNull();
+        assertThat(reset.getConsecutiveFailures()).isZero();
         assertThat(reset.getRestartFrom()).isEqualTo(IotLabTimeWindow.floor(now.minusSeconds(86400)));
         assertThat(readings.count()).isEqualTo(count);
         assertThat(jdbc.queryForObject("select relrowsecurity from pg_class where oid=?::regclass", Boolean.class,

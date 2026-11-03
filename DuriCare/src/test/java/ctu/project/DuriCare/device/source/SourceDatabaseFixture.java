@@ -2,17 +2,26 @@ package ctu.project.DuriCare.device.source;
 
 import ctu.project.DuriCare.testing.*;
 import org.junit.jupiter.api.*;
+
 import java.sql.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+
 import static org.assertj.core.api.Assertions.*;
 
-/** Direct, guarded PostgreSQL tests. Every test owns a random schema; no Spring/external service startup. */
+/**
+ * Direct, guarded PostgreSQL tests. Every test owns a random schema; no Spring/external service startup.
+ */
 abstract class SourceDatabaseFixture {
-    Connection db; String schema;
-    @BeforeEach void legacy() throws Exception {
-        db=TestDatabaseGuard.connection();schema="test_iot004_"+UUID.randomUUID().toString().replace("-","");
-        sql("CREATE SCHEMA "+schema);sql("SET search_path TO "+schema+",pg_catalog");
+    Connection db;
+    String schema;
+
+    @BeforeEach
+    void legacy() throws Exception {
+        db = TestDatabaseGuard.connection();
+        schema = "test_iot004_" + UUID.randomUUID().toString().replace("-", "");
+        sql("CREATE SCHEMA " + schema);
+        sql("SET search_path TO " + schema + ",pg_catalog");
         sql("CREATE TABLE farm(id bigint PRIMARY KEY); CREATE TABLE app_user(id bigint PRIMARY KEY); INSERT INTO app_user VALUES(1); INSERT INTO farm VALUES(1),(2)");
         sql("CREATE TABLE zone(id bigint PRIMARY KEY,code varchar(255) NOT NULL UNIQUE,farm_id bigint REFERENCES farm); INSERT INTO zone VALUES(1,'TEST-A',1),(2,'TEST-B',2)");
         sql("CREATE TABLE sensor(id bigint PRIMARY KEY,zone_id bigint REFERENCES zone,type varchar(32),unit varchar(255)); INSERT INTO sensor VALUES(1,1,'TEMPERATURE','C'),(2,2,'TEMPERATURE','C')");
@@ -22,26 +31,65 @@ abstract class SourceDatabaseFixture {
         sql("CREATE TABLE iotlab_health_notification_state(mapping_id bigint PRIMARY KEY); INSERT INTO iotlab_health_notification_state VALUES(1)");
         sql("CREATE TABLE iotlab_run_log(id bigint PRIMARY KEY,started_at timestamptz); CREATE TABLE alert(id bigint PRIMARY KEY); CREATE TABLE agent_message(id bigint PRIMARY KEY)");
     }
-    @AfterEach void cleanup() throws Exception {
-        if(db==null)return;
-        try {sql("ROLLBACK");if(!schema.matches("test_iot004_[a-f0-9]{32}"))throw new IllegalStateException();sql("DROP SCHEMA "+schema+" CASCADE");}finally{db.close();}
+
+    @AfterEach
+    void cleanup() throws Exception {
+        if (db == null) return;
+        try {
+            sql("ROLLBACK");
+            if (!schema.matches("test_iot004_[a-f0-9]{32}")) throw new IllegalStateException();
+            sql("DROP SCHEMA " + schema + " CASCADE");
+        } finally {
+            db.close();
+        }
     }
-    void sql(String s)throws SQLException{try(var st=db.createStatement()){st.execute(s);}}
-    long number(String s)throws SQLException{try(var st=db.createStatement();var rs=st.executeQuery(s)){rs.next();return rs.getLong(1);}}
-    String text(String s)throws SQLException{try(var st=db.createStatement();var rs=st.executeQuery(s)){rs.next();return rs.getString(1);}}
-    void script(String name)throws Exception{
-        String body=new String(Objects.requireNonNull(getClass().getResourceAsStream("/db/"+name)).readAllBytes(),StandardCharsets.UTF_8).replace("__SCHEMA__",schema);
-        try{sql(body);}catch(SQLException e){sql("ROLLBACK");throw e;}
+
+    void sql(String s) throws SQLException {
+        try (var st = db.createStatement()) {
+            st.execute(s);
+        }
     }
-    void expand()throws Exception{script("iot-004-expand.sql");}
-    void registry()throws Exception{
+
+    long number(String s) throws SQLException {
+        try (var st = db.createStatement(); var rs = st.executeQuery(s)) {
+            rs.next();
+            return rs.getLong(1);
+        }
+    }
+
+    String text(String s) throws SQLException {
+        try (var st = db.createStatement(); var rs = st.executeQuery(s)) {
+            rs.next();
+            return rs.getString(1);
+        }
+    }
+
+    void script(String name) throws Exception {
+        String body = new String(Objects.requireNonNull(getClass().getResourceAsStream("/db/" + name)).readAllBytes(), StandardCharsets.UTF_8).replace("__SCHEMA__", schema);
+        try {
+            sql(body);
+        } catch (SQLException e) {
+            sql("ROLLBACK");
+            throw e;
+        }
+    }
+
+    void expand() throws Exception {
+        script("iot-004-expand.sql");
+    }
+
+    void registry() throws Exception {
         sql("INSERT INTO source_provider(id,code,adapter_kind,config_ref,created_at) VALUES(1,'TEST-A','IOTLAB_HTTP','TEST-a','2026-01-01Z'),(2,'TEST-B','IOTLAB_HTTP','TEST-b','2026-01-01Z')");
         sql("INSERT INTO source_node(id,provider_id,kind,external_id,created_at) VALUES(1,1,'STATION','101','2026-01-01Z'),(2,2,'STATION','101','2026-01-01Z')");
         sql("INSERT INTO source_stream(id,provider_id,node_id,external_namespace,external_id,sensor_type,created_at) VALUES(1,1,1,'NODE:1','1001','TEMPERATURE','2026-01-01Z'),(2,2,2,'NODE:2','1001','TEMPERATURE','2026-01-01Z')");
         sql("INSERT INTO source_assignment(id,source_stream_id,version,sensor_id,zone_id,farm_id,sensor_type,effective_from,created_by,reason,expected_unit,expected_external_sensor_id) VALUES(1,1,1,1,1,1,'TEMPERATURE','2026-01-03Z',1,'TEST','C','11'),(2,2,1,2,2,2,'TEMPERATURE','2026-01-03Z',1,'TEST','C','11')");
     }
-    String originals()throws Exception{return text("SELECT md5(string_agg(row(id,sensor_id,value,record_at,source,external_id)::text,',' ORDER BY id)) FROM sensor_reading");}
-    void acquisition(int stream,int assignment,int sensor,String external)throws SQLException{
-        sql("INSERT INTO sensor_reading(sensor_id,value,record_at,source,external_id,identity_version,source_stream_id,source_assignment_id,received_at,accepted_at,receipt_id,time_basis,identity_assurance) VALUES("+sensor+",30,'2026-01-04Z','IOTLAB','"+external+"',1,"+stream+","+assignment+",'2026-01-05Z','2026-01-05Z','"+UUID.randomUUID()+"','PROVIDER_RESULT_TIME','PROVIDER_AUTH')");
+
+    String originals() throws Exception {
+        return text("SELECT md5(string_agg(row(id,sensor_id,value,record_at,source,external_id)::text,',' ORDER BY id)) FROM sensor_reading");
+    }
+
+    void acquisition(int stream, int assignment, int sensor, String external) throws SQLException {
+        sql("INSERT INTO sensor_reading(sensor_id,value,record_at,source,external_id,identity_version,source_stream_id,source_assignment_id,received_at,accepted_at,receipt_id,time_basis,identity_assurance) VALUES(" + sensor + ",30,'2026-01-04Z','IOTLAB','" + external + "',1," + stream + "," + assignment + ",'2026-01-05Z','2026-01-05Z','" + UUID.randomUUID() + "','PROVIDER_RESULT_TIME','PROVIDER_AUTH')");
     }
 }

@@ -4,12 +4,14 @@ import org.eclipse.paho.client.mqttv3.MqttTopic;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** Routing only: broker authentication and per-device publish ACLs remain required. */
+/**
+ * Routing only: broker authentication and per-device publish ACLs remain required.
+ */
 @Component
 public class MqttRoutingValidator {
     private final String topicFilter;
 
-    public enum Rejection { MALFORMED_TOPIC, TOPIC_OUTSIDE_FILTER, INVALID_PAYLOAD_ZONE, TOPIC_ZONE_MISMATCH }
+    public enum Rejection {MALFORMED_TOPIC, TOPIC_OUTSIDE_FILTER, INVALID_PAYLOAD_ZONE, TOPIC_ZONE_MISMATCH}
 
     public MqttRoutingValidator(@Value("${mqtt.topic-filter:durian/+/sensors}") String topicFilter) {
         // The firmware contract is namespace/zone/message-kind. Only the zone may vary.
@@ -27,7 +29,9 @@ public class MqttRoutingValidator {
         this.topicFilter = topicFilter;
     }
 
-    /** Null means accepted. Returned reasons contain no topic, payload or exception text. */
+    /**
+     * Null means accepted. Returned reasons contain no topic, payload or exception text.
+     */
     public Rejection rejection(String topic, String payloadZone) {
         if (topic == null || unsafeCharacters(topic)) return Rejection.MALFORMED_TOPIC;
         try {

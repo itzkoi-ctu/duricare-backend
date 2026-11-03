@@ -2,6 +2,7 @@ package ctu.project.DuriCare.device.service;
 
 import java.time.*;
 import java.util.*;
+
 import ctu.project.DuriCare.auth.CurrentUserContext;
 import ctu.project.DuriCare.device.alert.ThresholdPolicy;
 import ctu.project.DuriCare.device.dto.SoilMetricResponse;
@@ -16,7 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service @RequiredArgsConstructor
+@Service
+@RequiredArgsConstructor
 public class SoilProfileService implements ISoilProfileService {
     public static final List<SensorType> TYPES = List.of(SensorType.SOIL_PH, SensorType.SOIL_EC,
             SensorType.SOIL_N, SensorType.SOIL_P, SensorType.SOIL_K);
@@ -27,12 +29,18 @@ public class SoilProfileService implements ISoilProfileService {
     @Value("${overview.stale-after-minutes:60}")
     private long staleMinutes = 60;
 
-    public record Statistics(long points, Double min, Double max, Double mean) {}
-    public record SoilData(SoilMetricResponse latest, Statistics sevenDays) {}
-    public record Profile(String zoneCode, Instant from, Instant to, SoilData ph, SoilData ec,
-                          SoilData n, SoilData p, SoilData k) {}
+    public record Statistics(long points, Double min, Double max, Double mean) {
+    }
 
-    @Override @Transactional(readOnly = true)
+    public record SoilData(SoilMetricResponse latest, Statistics sevenDays) {
+    }
+
+    public record Profile(String zoneCode, Instant from, Instant to, SoilData ph, SoilData ec,
+                          SoilData n, SoilData p, SoilData k) {
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Profile getSoilProfile(String zoneCode) {
         users.assertZoneAccess(zoneCode);
         Instant now = iotLabClock.instant(), from = now.minus(Duration.ofDays(7));
@@ -64,7 +72,7 @@ public class SoilProfileService implements ISoilProfileService {
 
     // Reuses overview's already farm-scoped batch data; no additional database query.
     static SoilProfileResponse profileForOverview(Map<SensorType, Sensor> sensors, Map<Long, SensorReading> latest,
-            Instant now, long staleMinutes, ThresholdPolicy policy) {
+                                                  Instant now, long staleMinutes, ThresholdPolicy policy) {
         if (sensors.keySet().stream().noneMatch(SensorType::isSoilChemistry)) return null;
         return new SoilProfileResponse(metric(SensorType.SOIL_PH, null, sensors, latest, now, staleMinutes, policy),
                 metric(SensorType.SOIL_EC, "µS/cm", sensors, latest, now, staleMinutes, policy),
@@ -74,13 +82,13 @@ public class SoilProfileService implements ISoilProfileService {
     }
 
     private static SoilMetricResponse metric(SensorType type, String unit, Map<SensorType, Sensor> sensors,
-            Map<Long, SensorReading> latest, Instant now, long staleMinutes, ThresholdPolicy policy) {
+                                             Map<Long, SensorReading> latest, Instant now, long staleMinutes, ThresholdPolicy policy) {
         Sensor sensor = sensors.get(type);
         return metric(sensor, sensor == null ? null : latest.get(sensor.getId()), unit, now, staleMinutes, policy);
     }
 
     private static SoilMetricResponse metric(Sensor sensor, SensorReading reading, String fallbackUnit,
-            Instant now, long staleMinutes, ThresholdPolicy policy) {
+                                             Instant now, long staleMinutes, ThresholdPolicy policy) {
         String unit = sensor != null && sensor.getUnit() != null ? sensor.getUnit() : fallbackUnit;
         if ("NONE".equalsIgnoreCase(unit)) unit = null;
         Instant at = reading == null ? null : reading.getRecordAt();

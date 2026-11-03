@@ -34,14 +34,21 @@ class HardAlertRuleEngineTest {
     @org.junit.jupiter.params.provider.CsvSource({"SOIL_PH,9,15", "SOIL_EC,122.5,-1", "SOIL_N,155,-1",
             "SOIL_P,143,-1", "SOIL_K,381,-1", "BATTERY_VOLTAGE,4.191,61"})
     void chemistryHasNoAgronomicAlertAndSensorFaultIsDeduplicated(SensorType type, double valid, double invalid) {
-        var sensor = new Sensor(); sensor.setId(99L); sensor.setZone(zone); sensor.setType(type);
-        var reading = new SensorReading(); reading.setSensor(sensor); reading.setValue(valid); reading.setRecordAt(Instant.now());
+        var sensor = new Sensor();
+        sensor.setId(99L);
+        sensor.setZone(zone);
+        sensor.setType(type);
+        var reading = new SensorReading();
+        reading.setSensor(sensor);
+        reading.setValue(valid);
+        reading.setRecordAt(Instant.now());
         engine.check(sensor, reading);
         verify(alertRepository, never()).save(any());
         verifyNoInteractions(treeRepository);
         reading.setValue(invalid);
         engine.check(sensor, reading);
-        var open = new Alert(); open.setType("SENSOR_FAULT");
+        var open = new Alert();
+        open.setType("SENSOR_FAULT");
         when(alertRepository.findByZoneIdAndSourceAndTypeAndResolvedFalse(zone.getId(), AlertSource.HARD, "SENSOR_FAULT"))
                 .thenReturn(List.of(open));
         engine.check(sensor, reading);
@@ -62,6 +69,7 @@ class HardAlertRuleEngineTest {
             org.assertj.core.api.Assertions.assertThat(thresholdPolicy.isPlausible(type, Double.NaN)).isFalse();
         }
     }
+
     private final TreeRepository treeRepository = mock(TreeRepository.class);
     private final AlertRepository alertRepository = mock(AlertRepository.class);
     private final NotificationSender notificationSender = mock(NotificationSender.class);
@@ -105,11 +113,20 @@ class HardAlertRuleEngineTest {
         alertProperties.setMinConsecutiveReadings(2);
         for (String source : new String[]{null, "IOTLAB"}) {
             reset(alertRepository, notificationSender);
-            var first = new SensorReading(); first.setId(1L); first.setRecordAt(Instant.parse("2026-10-16T00:00:00Z")); first.setValue(35.0); first.setSource(source);
+            var first = new SensorReading();
+            first.setId(1L);
+            first.setRecordAt(Instant.parse("2026-10-16T00:00:00Z"));
+            first.setValue(35.0);
+            first.setSource(source);
             when(readingRepository.findRecentForSensor(eq(1L), any())).thenReturn(List.of(first));
             engine.check(tempSensor, first);
-            verify(alertRepository, never()).save(any()); verifyNoInteractions(notificationSender);
-            var second = new SensorReading(); second.setId(2L); second.setRecordAt(first.getRecordAt().plusSeconds(1015)); second.setValue(36.0); second.setSource(source);
+            verify(alertRepository, never()).save(any());
+            verifyNoInteractions(notificationSender);
+            var second = new SensorReading();
+            second.setId(2L);
+            second.setRecordAt(first.getRecordAt().plusSeconds(1015));
+            second.setValue(36.0);
+            second.setSource(source);
             when(readingRepository.findRecentForSensor(eq(1L), any())).thenReturn(List.of(second, first));
             engine.check(tempSensor, second);
             verify(alertRepository, times(1)).save(argThat(a -> a.getType().equals("TEMPERATURE")));
@@ -120,8 +137,12 @@ class HardAlertRuleEngineTest {
     @Test
     void n2NormalReadingBreaksStreakAndStillResolvesImmediately() {
         alertProperties.setMinConsecutiveReadings(2);
-        var out = new SensorReading(); out.setId(3L); out.setRecordAt(Instant.now()); out.setValue(35.0);
-        var normal = new SensorReading(); normal.setValue(27.0);
+        var out = new SensorReading();
+        out.setId(3L);
+        out.setRecordAt(Instant.now());
+        out.setValue(35.0);
+        var normal = new SensorReading();
+        normal.setValue(27.0);
         when(readingRepository.findRecentForSensor(any(), any())).thenReturn(List.of(out, normal));
         engine.check(tempSensor, out);
         verify(alertRepository, never()).save(any());
@@ -133,9 +154,12 @@ class HardAlertRuleEngineTest {
 
     @Test
     void n1DefaultPreservesImmediateMqttBehaviorWithoutHistoryQuery() {
-        var reading = new SensorReading(); reading.setValue(35.0);
+        var reading = new SensorReading();
+        reading.setValue(35.0);
         engine.check(tempSensor, reading);
-        verify(alertRepository).save(any()); verify(notificationSender).send(anyString()); verifyNoInteractions(readingRepository);
+        verify(alertRepository).save(any());
+        verify(notificationSender).send(anyString());
+        verifyNoInteractions(readingRepository);
     }
 
     @Test

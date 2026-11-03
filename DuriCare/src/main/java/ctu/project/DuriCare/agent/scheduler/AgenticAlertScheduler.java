@@ -157,15 +157,33 @@ public class AgenticAlertScheduler {
         String metadata = "[modelUsed=" + result.modelUsed() + "] ";
         // Keep deterministic forecast numbers intact even if the model omits or rounds them.
         String computed = preemptive(evidence.trend()) ? trendSummary(evidence.trend()) + " " : "";
-        // Alert.message is limited to 1000 characters; preserve provenance even at the limit.
-        alert.setMessage(metadata + computed + assessment.explanation().substring(0,
-                Math.min(assessment.explanation().length(), 1000 - metadata.length() - computed.length())));
+        String notification;
+        if (result.evidence() == null) {
+            // Preserve the flag-OFF baseline display and notification behavior.
+            alert.setMessage(metadata + computed + assessment.explanation().substring(0,
+                    Math.min(assessment.explanation().length(), 1000 - metadata.length() - computed.length())));
+            notification = "[" + zone.getCode() + "] " + computed + assessment.explanation();
+        } else {
+            var display = GovernedAlertDisplay.render(result.modelUsed(), computed, assessment.explanation(), zone.getCode(), result.evidence());
+            alert.setMessage(display.message());
+            notification = display.notification();
+        }
         alert.setCreatedAt(Instant.now());
         alert.setResolved(false);
-        alertRepository.save(alert);
+        if (result.evidence() == null) alertRepository.save(alert);
+        else try {
+            agentChatService.admit(result, bundle -> {
+                alert.setKnowledgeEvidence(bundle);
+                alertRepository.saveAndFlush(alert);
+                return true;
+            });
+        } catch (ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected rejected) {
+            log.warn("Agentic assessment suppressed zone={} reason=governed_evidence_changed", zone.getCode());
+            return;
+        }
         log.info("Created agentic alert for zone {} severity={}: {}", zone.getCode(), assessment.severity(),
                 assessment.explanation().substring(0, Math.min(160, assessment.explanation().length())));
-        notificationSender.send("[" + zone.getCode() + "] " + computed + assessment.explanation());
+        notificationSender.send(notification);
     }
 
     private boolean preemptive(ctu.project.DuriCare.device.analytics.MoistureTrendResult trend) {

@@ -17,13 +17,25 @@ public class IotLabIngestService implements IIotLabIngestService {
     private final SensorRepository sensors;
     private final IotLabReadingWriter writer;
     private final IotLabAcquisitionBridge acquisition;
-    public IotLabIngestService(SensorReadingRepository readings,SensorRepository sensors,IotLabReadingWriter writer){this(readings,sensors,writer,null);}
+
+    public IotLabIngestService(SensorReadingRepository readings, SensorRepository sensors, IotLabReadingWriter writer) {
+        this(readings, sensors, writer, null);
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
-    public IotLabIngestService(SensorReadingRepository readings,SensorRepository sensors,IotLabReadingWriter writer,IotLabAcquisitionBridge acquisition){this.readings=readings;this.sensors=sensors;this.writer=writer;this.acquisition=acquisition;}
+    public IotLabIngestService(SensorReadingRepository readings, SensorRepository sensors, IotLabReadingWriter writer, IotLabAcquisitionBridge acquisition) {
+        this.readings = readings;
+        this.sensors = sensors;
+        this.writer = writer;
+        this.acquisition = acquisition;
+    }
+
     private final Set<Long> warnedUnits = ConcurrentHashMap.newKeySet();
 
     public record Result(IotLabStats stats, Instant maxResultTime, String newestSavedExternalId) {
-        public Result(IotLabStats stats, Instant maxResultTime) { this(stats, maxResultTime, null); }
+        public Result(IotLabStats stats, Instant maxResultTime) {
+            this(stats, maxResultTime, null);
+        }
     }
 
     private record Candidate(IotLabClient.Observation row, double value, Instant time) {
@@ -81,14 +93,18 @@ public class IotLabIngestService implements IIotLabIngestService {
         for (var candidate : accepted) {
             try {
                 if (acquisition != null && acquisition.active(mapping)) {
-                    var saved=acquisition.write(mapping,sensor,candidate.row().id(),candidate.value(),candidate.time(),ObservationResultParser.parse(candidate.row().result()).unit());
-                    if(saved.inserted())stats.inserted++;else stats.duplicates++;
+                    var saved = acquisition.write(mapping, sensor, candidate.row().id(), candidate.value(), candidate.time(), ObservationResultParser.parse(candidate.row().result()).unit());
+                    if (saved.inserted()) stats.inserted++;
+                    else stats.duplicates++;
                 } else if (exists(candidate.row().id(), stats)) stats.duplicates++;
                 else {
                     try {
                         long insertStarted = System.nanoTime();
-                        try { writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time()); }
-                        finally { stats.dbInsertNanos += System.nanoTime() - insertStarted; }
+                        try {
+                            writer.insert(sensor, candidate.row().id(), candidate.value(), candidate.time());
+                        } finally {
+                            stats.dbInsertNanos += System.nanoTime() - insertStarted;
+                        }
                         stats.inserted++;
                     } catch (DataIntegrityViolationException race) {
                         // Recheck in a fresh transaction; only an actual existing ID is an expected duplicate.
@@ -112,7 +128,10 @@ public class IotLabIngestService implements IIotLabIngestService {
 
     private boolean exists(String externalId, IotLabStats stats) {
         long started = System.nanoTime();
-        try { return readings.existsBySourceAndExternalId("IOTLAB", externalId); }
-        finally { stats.dbCheckNanos += System.nanoTime() - started; }
+        try {
+            return readings.existsBySourceAndExternalId("IOTLAB", externalId);
+        } finally {
+            stats.dbCheckNanos += System.nanoTime() - started;
+        }
     }
 }

@@ -22,16 +22,19 @@ import ctu.project.DuriCare.agent.service.GeminiQuotaGuard;
 public class AgentConfig {
     @Bean
     public ChatClient chatClient(GoogleGenAiChatModel model,
-                                 @Value("${agent.force-gemini-429:false}") boolean force429, DuriCareToolRegistry tools) {
-        return configuredClient(clientBuilder(new GeminiQuotaGuard(model, force429)), tools);
+                                 @Value("${agent.force-gemini-429:false}") boolean force429, DuriCareToolRegistry tools,
+                                 org.springframework.beans.factory.ObjectProvider<GovernedDispatchAdvisor> governed,
+                                 @Value("${knowledge.governed-retrieval.enabled:false}") boolean reader) {
+        return configuredClient(clientBuilder(new GeminiQuotaGuard(model, force429)), tools, reader?governed.getObject():null);
     }
 
     @Bean
     public ChatClient deepSeekChatClient(DeepSeekChatProperties properties,
                                          @Value("${spring.ai.deepseek.api-key}") String apiKey,
-                                         DuriCareToolRegistry tools) {
+                                         DuriCareToolRegistry tools, org.springframework.beans.factory.ObjectProvider<GovernedDispatchAdvisor> governed,
+                                         @Value("${knowledge.governed-retrieval.enabled:false}") boolean reader) {
         var model = deepSeekModel(properties, DeepSeekApi.builder().apiKey(apiKey).build());
-        return configuredClient(clientBuilder(model), tools);
+        return configuredClient(clientBuilder(model), tools, reader?governed.getObject():null);
     }
 
     static DeepSeekChatModel deepSeekModel(DeepSeekChatProperties properties, DeepSeekApi api) {
@@ -52,9 +55,10 @@ public class AgentConfig {
         return ChatClient.builder(model, ObservationRegistry.NOOP, null, null, ToolCallingAdvisor.builder());
     }
 
-    private ChatClient configuredClient(ChatClient.Builder chatClientBuilder, DuriCareToolRegistry tools) {
+    private ChatClient configuredClient(ChatClient.Builder chatClientBuilder, DuriCareToolRegistry tools, GovernedDispatchAdvisor governed) {
+        if(governed!=null)chatClientBuilder.defaultAdvisors(new ToolAuditAdvisor(),governed);
+        else chatClientBuilder.defaultAdvisors(new ToolAuditAdvisor());
         return chatClientBuilder
-                .defaultAdvisors(new ToolAuditAdvisor())
                 .defaultToolCallbacks(tools.getCallbacks())
                 .defaultSystem(AgentSystemPrompt.TEXT)
                 .build();

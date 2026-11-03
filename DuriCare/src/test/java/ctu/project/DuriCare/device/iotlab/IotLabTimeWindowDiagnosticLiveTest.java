@@ -16,17 +16,23 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Read-only, explicit opt-in probe. Reuses the production authentication unchanged. */
+/**
+ * Read-only, explicit opt-in probe. Reuses the production authentication unchanged.
+ */
 @EnabledIfEnvironmentVariable(named = "IOTLAB_LIVE_TEST", matches = "true")
 class IotLabTimeWindowDiagnosticLiveTest {
     record Result(String variant, String startTime, String endTime, int httpStatus, long count, int fetched,
-                  Instant minResultTime, Instant maxResultTime, List<String> ids) {}
+                  Instant minResultTime, Instant maxResultTime, List<String> ids) {
+    }
 
     @Test
     void comparesBatchAndSingleStreamResponseShapeWithoutChangingParser() throws Exception {
-        var p = new IotLabProperties(); p.setEnabled(true);
-        p.setAuthUrl(required("IOTLAB_AUTH_URL")); p.setApiUrl(required("IOTLAB_API_URL"));
-        p.setUsername(required("IOTLAB_USERNAME")); p.setPassword(required("IOTLAB_PASSWORD"));
+        var p = new IotLabProperties();
+        p.setEnabled(true);
+        p.setAuthUrl(required("IOTLAB_AUTH_URL"));
+        p.setApiUrl(required("IOTLAB_API_URL"));
+        p.setUsername(required("IOTLAB_USERNAME"));
+        p.setPassword(required("IOTLAB_PASSWORD"));
         p.setClientId(System.getenv().getOrDefault("IOTLAB_CLIENT_ID", "iotlab"));
         var client = IotLabTestSupport.client(p, Clock.systemUTC());
         Instant from = Instant.parse("2026-10-12T15:42:00.678Z"), to = Instant.parse("2026-10-13T15:42:02.799Z");
@@ -34,15 +40,19 @@ class IotLabTimeWindowDiagnosticLiveTest {
         for (var streams : List.of(List.of(95L, 104L, 105L), List.of(95L), List.of(104L), List.of(105L))) {
             var page = client.fetchObservations(streams, from, to, 90, 0);
             var summary = new LinkedHashMap<String, Object>();
-            summary.put("streamIds", streams); summary.put("startTime", format(from, 3)); summary.put("endTime", format(to, 3));
-            summary.put("count", page.count()); summary.put("sampleRows", page.rows().size());
+            summary.put("streamIds", streams);
+            summary.put("startTime", format(from, 3));
+            summary.put("endTime", format(to, 3));
+            summary.put("count", page.count());
+            summary.put("sampleRows", page.rows().size());
             summary.put("sampleNullId", page.rows().stream().filter(r -> r.id() == null).count());
             summary.put("sampleNullResult", page.rows().stream().filter(r -> r.result() == null).count());
             summary.put("sampleNullTime", page.rows().stream().filter(r -> r.resultTime() == null).count());
             evidence.add(summary);
         }
         String output = JsonMapper.builder().build().writerWithDefaultPrettyPrinter().writeValueAsString(evidence);
-        Path directory = Path.of("verification", "iotlab-phase1a2"); Files.createDirectories(directory);
+        Path directory = Path.of("verification", "iotlab-phase1a2");
+        Files.createDirectories(directory);
         Files.writeString(directory.resolve("batch-shape-diagnostic.json"), output);
         System.out.println("IOTLAB_BATCH_SHAPE_DIAGNOSTIC\n" + output);
     }
@@ -78,9 +88,12 @@ class IotLabTimeWindowDiagnosticLiveTest {
         evidence.put("note", "0 digits truncates subsecond precision; 3/6/9 represent exactly the same instants. Min/max cover every fetched page.");
         var summaries = results.stream().map(r -> {
             var m = new LinkedHashMap<String, Object>();
-            m.put("variant", r.variant()); m.put("startTime", r.startTime()); m.put("endTime", r.endTime());
+            m.put("variant", r.variant());
+            m.put("startTime", r.startTime());
+            m.put("endTime", r.endTime());
             m.put("httpStatus", r.httpStatus());
-            m.put("count", r.count()); m.put("fetched", r.fetched());
+            m.put("count", r.count());
+            m.put("fetched", r.fetched());
             m.put("minResultTime", Objects.toString(r.minResultTime(), null));
             m.put("maxResultTime", Objects.toString(r.maxResultTime(), null));
             return m;

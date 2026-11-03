@@ -4,12 +4,15 @@ import java.net.URI;
 import java.nio.file.*;
 import java.sql.*;
 import java.util.*;
+
 import org.junit.jupiter.api.extension.*;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 
-/** Executes before Spring/JPA or any fixture connection. No fallback to the dev datasource. */
+/**
+ * Executes before Spring/JPA or any fixture connection. No fallback to the dev datasource.
+ */
 public class TestDatabaseGuard implements ExecutionCondition, ApplicationContextInitializer<ConfigurableApplicationContext> {
     @Override
     public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
@@ -28,14 +31,14 @@ public class TestDatabaseGuard implements ExecutionCondition, ApplicationContext
         String configuredDev = context.getEnvironment().getProperty("spring.datasource.url");
         rejectDevUrl(System.getenv("IOTLAB_TEST_DB_URL"), configuredDev);
         TestPropertyValues.of("spring.datasource.url=" + System.getenv("IOTLAB_TEST_DB_URL"),
-                "spring.datasource.username=" + required("IOTLAB_TEST_DB_USERNAME"),
-                "spring.datasource.password=" + required("IOTLAB_TEST_DB_PASSWORD"),
-                "spring.datasource.driver-class-name=org.postgresql.Driver",
-                "admin.seed-enabled=false", "knowledge.ingest-on-startup=false",
-                "agentic-alert.initial-delay-ms=86400000", "refresh-token-cleanup.initial-delay-ms=86400000",
-                "iotlab.health-notify=false", "iotlab.poll-interval-ms=86400000",
-                "iotlab.run-log-prune-initial-delay-ms=86400000",
-                "spring.ai.vectorstore.qdrant.initialize-schema=false")
+                        "spring.datasource.username=" + required("IOTLAB_TEST_DB_USERNAME"),
+                        "spring.datasource.password=" + required("IOTLAB_TEST_DB_PASSWORD"),
+                        "spring.datasource.driver-class-name=org.postgresql.Driver",
+                        "admin.seed-enabled=false", "knowledge.ingest-on-startup=false",
+                        "agentic-alert.initial-delay-ms=86400000", "refresh-token-cleanup.initial-delay-ms=86400000",
+                        "iotlab.health-notify=false", "iotlab.poll-interval-ms=86400000",
+                        "iotlab.run-log-prune-initial-delay-ms=86400000",
+                        "spring.ai.vectorstore.qdrant.initialize-schema=false")
                 .applyTo(context.getEnvironment());
     }
 
@@ -61,11 +64,14 @@ public class TestDatabaseGuard implements ExecutionCondition, ApplicationContext
                     if (line.stripLeading().matches("(?:DB_URL|SPRING_DATASOURCE_URL)\\s*=.*")) {
                         String value = line.substring(line.indexOf('=') + 1).strip();
                         if (value.length() >= 2 && ((value.startsWith("\"") && value.endsWith("\""))
-                                || (value.startsWith("'") && value.endsWith("'")))) value = value.substring(1, value.length() - 1);
+                                || (value.startsWith("'") && value.endsWith("'"))))
+                            value = value.substring(1, value.length() - 1);
                         rejectDevUrl(test, value);
                     }
                 }
-            } catch (java.io.IOException failure) { throw new IllegalStateException("Cannot validate dev datasource exclusion"); }
+            } catch (java.io.IOException failure) {
+                throw new IllegalStateException("Cannot validate dev datasource exclusion");
+            }
         }
     }
 
@@ -82,7 +88,9 @@ public class TestDatabaseGuard implements ExecutionCondition, ApplicationContext
             if (Set.of("localhost", "127.0.0.1", "[::1]").contains(host)) host = "loopback";
             if (uri.getPath() == null || uri.getPath().length() < 2) throw new IllegalArgumentException();
             return host + ":" + (uri.getPort() < 0 ? 5432 : uri.getPort()) + uri.getPath().replaceAll("/+$", "");
-        } catch (RuntimeException failure) { throw new IllegalStateException("Invalid PostgreSQL datasource URL; details redacted"); }
+        } catch (RuntimeException failure) {
+            throw new IllegalStateException("Invalid PostgreSQL datasource URL; details redacted");
+        }
     }
 
     private static String required(String name) {

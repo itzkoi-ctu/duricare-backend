@@ -1,15 +1,20 @@
 package ctu.project.DuriCare.knowledge.governance;
 
 import ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier;
+
 import java.net.URI;
 import java.time.Clock;
 import java.time.Year;
 import java.util.*;
+
 import static ctu.project.DuriCare.knowledge.governance.GovernanceDtos.*;
 
-/** Shared draft/submission/decision validation; never fetches external evidence. */
+/**
+ * Shared draft/submission/decision validation; never fetches external evidence.
+ */
 final class GovernanceValidation {
     private final List<FieldError> errors = new ArrayList<>();
+
     private String text(String value, String field, int max, boolean required) {
         String normalized = value == null ? null : value.strip();
         if (required && (normalized == null || normalized.isEmpty()))
@@ -18,18 +23,22 @@ final class GovernanceValidation {
             errors.add(new FieldError(field, "max_length", "Nội dung vượt giới hạn " + max + " ký tự."));
         return normalized;
     }
+
     private String optional(String value, String field, int max) {
         String normalized = text(value, field, max, false);
         return normalized == null || normalized.isEmpty() ? null : normalized;
     }
+
     static CreateRequest draft(Metadata input, List<Chunk> chunks, Clock clock) {
         var v = new GovernanceValidation();
         if (input == null || chunks == null) throw new GovernanceException(400, "validation",
                 List.of(new FieldError(input == null ? "metadata" : "chunks", "required", "Thiếu dữ liệu bản nháp.")));
         Tier tier = input.proposedTier() == null ? Tier.UNKNOWN : input.proposedTier();
         String rationale = v.optional(input.proposedTierRationale(), "metadata.proposedTierRationale", 4000);
-        if (tier != Tier.UNKNOWN && rationale == null) v.errors.add(new FieldError("metadata.proposedTierRationale", "required", "Vui lòng nêu căn cứ đề xuất tầng."));
-        if (input.sourceType() == null) v.errors.add(new FieldError("metadata.sourceType", "required", "Vui lòng chọn loại nguồn."));
+        if (tier != Tier.UNKNOWN && rationale == null)
+            v.errors.add(new FieldError("metadata.proposedTierRationale", "required", "Vui lòng nêu căn cứ đề xuất tầng."));
+        if (input.sourceType() == null)
+            v.errors.add(new FieldError("metadata.sourceType", "required", "Vui lòng chọn loại nguồn."));
         if (input.year() != null && (input.year() < 1000 || input.year() > Year.now(clock).getValue()))
             v.errors.add(new FieldError("metadata.year", "range", "Năm phải từ 1000 đến năm hiện tại."));
         String url = v.optional(input.sourceUrl(), "metadata.sourceUrl", 2048);
@@ -53,8 +62,12 @@ final class GovernanceValidation {
         for (int i = 0; i < Math.min(chunks.size(), 20); i++) {
             Chunk c = chunks.get(i);
             String p = "chunks[" + i + "].";
-            if (c == null) { v.errors.add(new FieldError("chunks[" + i + "]", "required", "Đoạn kiến thức không hợp lệ.")); continue; }
-            if (c.chunkId() != null && !seen.add(c.chunkId())) v.errors.add(new FieldError(p + "chunkId", "duplicate", "Mã đoạn kiến thức bị trùng."));
+            if (c == null) {
+                v.errors.add(new FieldError("chunks[" + i + "]", "required", "Đoạn kiến thức không hợp lệ."));
+                continue;
+            }
+            if (c.chunkId() != null && !seen.add(c.chunkId()))
+                v.errors.add(new FieldError(p + "chunkId", "duplicate", "Mã đoạn kiến thức bị trùng."));
             if (c.topic() == null) v.errors.add(new FieldError(p + "topic", "required", "Vui lòng chọn chủ đề."));
             result.add(new Chunk(c.chunkId(), v.text(c.title(), p + "title", 200, true), c.topic(), c.stage(),
                     Objects.requireNonNullElse(v.text(c.content(), p + "content", 8000, false), ""),
@@ -66,6 +79,7 @@ final class GovernanceValidation {
         if (!v.errors.isEmpty()) throw new GovernanceException(400, "validation", List.copyOf(v.errors));
         return new CreateRequest(metadata, List.copyOf(result));
     }
+
     static void submission(Metadata metadata, List<Chunk> chunks, Clock clock) {
         var normalized = draft(metadata, chunks, clock);
         metadata = normalized.metadata();

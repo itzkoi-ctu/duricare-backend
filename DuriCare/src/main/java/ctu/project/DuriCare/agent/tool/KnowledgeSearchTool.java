@@ -24,12 +24,16 @@ public class KnowledgeSearchTool {
                                               ToolContext context) {
         log.info("AI tool invoked: searchKnowledge(query={}, stage={}, topic={})", query, stage, topic);
         try {
-            var hits = search.search(query, stage, topic);
+            var collector = context == null ? null : context.getContext().get(GovernedEvidence.CONTEXT_KEY);
+            var hits = collector instanceof GovernedEvidence governed
+                    ? search.search(query, stage, topic, governed) : search.search(query, stage, topic);
             if (context != null && context.getContext().get(CitationEvidence.CONTEXT_KEY) instanceof CitationEvidence evidence)
                 evidence.record(hits);
             log.info("searchKnowledge returned {} results ids={} sources={}", hits.size(),
                     hits.stream().map(KnowledgeHit::id).toList(), hits.stream().map(h -> h.sourceName() == null ? "UNKNOWN" : h.sourceName()).toList());
             return hits;
+        } catch (GovernedEvidence.Rejected rejected) {
+            throw rejected;
         } catch (RuntimeException exception) {
             if (context != null && context.getContext().get(CitationEvidence.CONTEXT_KEY) instanceof CitationEvidence evidence)
                 evidence.record(List.of());

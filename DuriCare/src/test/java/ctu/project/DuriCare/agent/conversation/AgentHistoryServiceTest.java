@@ -25,29 +25,38 @@ class AgentHistoryServiceTest {
             new AgentRateLimiter(10), new ObjectMapper(), new ApiHistoryLimits(30, 2, 2, 2));
     final UUID id = UUID.randomUUID();
 
-    @BeforeEach void setup() {
-        var user = new User(); user.setId(1L); user.setEmail("admin@test.invalid"); user.setRole(Role.ADMIN);
+    @BeforeEach
+    void setup() {
+        var user = new User();
+        user.setId(1L);
+        user.setEmail("admin@test.invalid");
+        user.setRole(Role.ADMIN);
         when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
     }
 
-    @Test void ownedListAtCapIsCompleteAndOrderIsPreservedWithDatabaseLimit() {
-        var first = conversation(); var second = conversation();
+    @Test
+    void ownedListAtCapIsCompleteAndOrderIsPreservedWithDatabaseLimit() {
+        var first = conversation();
+        var second = conversation();
         when(conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(eq(1L), any())).thenReturn(List.of(first, second));
         assertThat(service.list()).extracting(ConversationSummary::id).containsExactly(first.getId(), second.getId());
         verify(conversations).findByUser_IdOrderByUpdatedAtDescIdDesc(eq(1L), argThat(p -> p.getOffset() == 0 && p.getPageSize() == 3));
         verifyNoInteractions(messages, chat);
     }
 
-    @Test void listOverflowFailsBeforeMappingInsteadOfReturningAPartialArray() {
+    @Test
+    void listOverflowFailsBeforeMappingInsteadOfReturningAPartialArray() {
         when(conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(eq(1L), any()))
                 .thenReturn(Arrays.asList(null, null, null));
         assertLimit(() -> service.list(), "Conversation history exceeds 2 conversations.");
         verifyNoInteractions(messages, chat);
     }
 
-    @Test void ownedMessagesAtCapKeepIdChronologyAndExistingDtoFields() {
+    @Test
+    void ownedMessagesAtCapKeepIdChronologyAndExistingDtoFields() {
         when(conversations.findByIdAndUser_Id(id, 1L)).thenReturn(Optional.of(conversation()));
-        var question = message(10, AgentMessage.Role.USER); var answer = message(11, AgentMessage.Role.ASSISTANT);
+        var question = message(10, AgentMessage.Role.USER);
+        var answer = message(11, AgentMessage.Role.ASSISTANT);
         when(messages.findByConversation_IdOrderByIdAsc(eq(id), any())).thenReturn(List.of(question, answer));
         var result = service.messages(id);
         assertThat(result).extracting(MessageResponse::id).containsExactly(10L, 11L);
@@ -58,20 +67,23 @@ class AgentHistoryServiceTest {
         verifyNoInteractions(chat);
     }
 
-    @Test void messageOverflowFailsBeforeParsingStoredContent() {
+    @Test
+    void messageOverflowFailsBeforeParsingStoredContent() {
         when(conversations.findByIdAndUser_Id(id, 1L)).thenReturn(Optional.of(conversation()));
         when(messages.findByConversation_IdOrderByIdAsc(eq(id), any())).thenReturn(Arrays.asList(null, null, null));
         assertLimit(() -> service.messages(id), "Conversation history exceeds 2 messages.");
         verifyNoInteractions(chat);
     }
 
-    @Test void missingOrForeignConversationIs404BeforeReadingAnyMessagesEvenForAdmin() {
+    @Test
+    void missingOrForeignConversationIs404BeforeReadingAnyMessagesEvenForAdmin() {
         assertThatThrownBy(() -> service.messages(id)).isInstanceOf(ResourceNotFoundException.class);
         verify(conversations).findByIdAndUser_Id(id, 1L);
         verifyNoInteractions(messages, chat);
     }
 
-    @Test void emptyOwnedHistoriesRemainEmptyArrays() {
+    @Test
+    void emptyOwnedHistoriesRemainEmptyArrays() {
         when(conversations.findByIdAndUser_Id(id, 1L)).thenReturn(Optional.of(conversation()));
         assertThat(service.list()).isEmpty();
         assertThat(service.messages(id)).isEmpty();
@@ -79,14 +91,23 @@ class AgentHistoryServiceTest {
     }
 
     private AgentConversation conversation() {
-        var c = new AgentConversation(); c.setId(UUID.randomUUID()); c.setTitle("TEST-title");
-        c.setCreatedAt(Instant.parse("2026-10-01T00:00:00Z")); c.setUpdatedAt(c.getCreatedAt());
+        var c = new AgentConversation();
+        c.setId(UUID.randomUUID());
+        c.setTitle("TEST-title");
+        c.setCreatedAt(Instant.parse("2026-10-01T00:00:00Z"));
+        c.setUpdatedAt(c.getCreatedAt());
         return c;
     }
+
     private AgentMessage message(long id, AgentMessage.Role role) {
-        var m = new AgentMessage(); m.setId(id); m.setRole(role); m.setContent("TEST-content");
-        m.setCreatedAt(Instant.parse("2026-10-01T00:00:00Z").plusSeconds(id)); return m;
+        var m = new AgentMessage();
+        m.setId(id);
+        m.setRole(role);
+        m.setContent("TEST-content");
+        m.setCreatedAt(Instant.parse("2026-10-01T00:00:00Z").plusSeconds(id));
+        return m;
     }
+
     private void assertLimit(org.assertj.core.api.ThrowableAssert.ThrowingCallable action, String message) {
         assertThatThrownBy(action).isInstanceOfSatisfying(ResponseStatusException.class, e -> {
             assertThat(e.getStatusCode().value()).isEqualTo(400);
