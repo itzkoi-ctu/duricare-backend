@@ -105,4 +105,27 @@ class PublicationStartupIntegrationTest {
         assertThat(fixture.records()).isEqualTo(rows);
         // This proves the unchanged legacy Governance mapping boundary, not a deployed image/restore rehearsal.
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void enabledApiStartsWhenTargetSchemaIsVisibleWithoutChangingPoolContext(boolean worker) throws Exception {
+        fixture.run("knowledge-publication-foundation.sql");
+        if (worker) fixture.run("knowledge-publication-worker.sql");
+        String catalog = fixture.catalog(), rows = fixture.records();
+        startup("knowledge.publication.api-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
+                "knowledge.publication.embedding-model-revision=TEST-fixed", "knowledge.publication.dimension=3",
+                "spring.datasource.hikari.maximum-pool-size=1", "spring.datasource.hikari.minimum-idle=0",
+                "spring.datasource.hikari.connection-init-sql=SET search_path TO " + fixture.schema + ",public").run(c -> {
+            assertThat(c).hasNotFailed();
+            var jdbc = c.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+            String path = jdbc.queryForObject("SELECT current_setting('search_path')", String.class);
+            assertThat(path).contains(fixture.schema);
+            if (worker) c.getBean(PublicationSchema.class).requireWorkerReady();
+            else c.getBean(PublicationSchema.class).requireReady();
+            assertThat(jdbc.queryForObject("SELECT current_setting('search_path')", String.class)).isEqualTo(path);
+            assertThat(c.getBeansOfType(org.springframework.ai.embedding.EmbeddingModel.class)).isEmpty();
+        });
+        assertThat(fixture.catalog()).isEqualTo(catalog);
+        assertThat(fixture.records()).isEqualTo(rows);
+    }
 }

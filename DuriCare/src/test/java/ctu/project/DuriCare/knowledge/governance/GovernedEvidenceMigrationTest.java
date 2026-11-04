@@ -61,4 +61,19 @@ class GovernedEvidenceMigrationTest {
         assertThatThrownBy(() -> fixture.run("governed-evidence-expand.sql")).isInstanceOf(java.sql.SQLException.class);
         assertThat(fixture.text("SELECT message FROM " + fixture.schema + ".alert WHERE id=22")).isEqualTo("TEST historical alert");
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void directAndTransportExpansionHandleVisibleSchemaAndCrlf(boolean transport) throws Exception {
+        fixture.sql("SET search_path TO " + fixture.schema + ",public");
+        String callerPath = fixture.text("SELECT current_setting('search_path')");
+        String file = transport ? "governed-evidence-expand-apply.sql" : "governed-evidence-expand.sql";
+        String sql = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/db/" + file))
+                .replace("\r\n", "\n").replace("__SCHEMA__", fixture.schema).replace("\n", "\r\n");
+        fixture.sql(sql);
+        fixture.sql(sql);
+        readiness().requireReady();
+        assertThat(fixture.text("SELECT current_setting('search_path')")).isEqualTo(callerPath);
+        assertThat(fixture.text("SELECT content||':'||(knowledge_evidence IS NULL)::text FROM " + fixture.schema + ".agent_message WHERE id=11")).isEqualTo("TEST historical:true");
+    }
 }
