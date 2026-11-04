@@ -1,0 +1,130 @@
+    static class Query implements ctu.project.DuriCare.agent.knowledge.GovernedQueryPort {
+        volatile List<GovernedKnowledgeRepository.Candidate> points=List.of();final java.util.concurrent.atomic.AtomicInteger embeddings=new java.util.concurrent.atomic.AtomicInteger();
+        public PublicationDtos.Fingerprint fingerprint(){return new PublicationDtos.Fingerprint(1,"TEST-model","TEST-fixed",3,"COSINE","duricare_governed_knowledge_v1");}
+        public float[] embed(String query){assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();embeddings.incrementAndGet();return new float[]{1,0,0};}
+        public List<org.springframework.ai.document.Document> legacy(float[] v,ctu.project.DuriCare.device.enums.GrowthStage s,ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic t,int n){assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();return List.of();}
+        public List<GovernedKnowledgeRepository.Candidate> governed(float[] v,ctu.project.DuriCare.device.enums.GrowthStage s,ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Topic t,int n){assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();return points.stream().limit(n).toList();}
+    }
+    @org.springframework.boot.test.context.TestConfiguration(proxyBeanMethods=false)
+    static class QueryConfiguration {@org.springframework.context.annotation.Bean Query query(){return new Query();}}
+    @Autowired Query query;
+    @Autowired GovernedRetrievalRuntime runtime;
+    @Autowired ctu.project.DuriCare.agent.config.DuriCareToolRegistry toolRegistry;
+    @MockitoSpyBean GovernedGateService gates;
+    @MockitoSpyBean GovernedKnowledgeRepository rows;
+    @MockitoSpyBean ctu.project.DuriCare.agent.conversation.AgentMessageRepository messageWrites;
+    @Autowired ctu.project.DuriCare.device.repository.ZoneRepository zoneRows;
+    @Autowired ctu.project.DuriCare.device.repository.TreeRepository treeRows;
+    @Autowired ctu.project.DuriCare.agent.scheduler.AgenticAlertScheduler scheduler;
+    @MockitoBean(name="chatClient") org.springframework.ai.chat.client.ChatClient primaryClient;
+    @MockitoBean(name="deepSeekChatClient") org.springframework.ai.chat.client.ChatClient fallbackClient;
+    org.springframework.ai.chat.model.ChatModel primary,fallback;
+    @BeforeEach void modelPorts() {
+        query.points=List.of();query.embeddings.set(0);primary=mock(org.springframework.ai.chat.model.ChatModel.class);fallback=mock(org.springframework.ai.chat.model.ChatModel.class);
+        when(primary.getOptions()).thenReturn(org.springframework.ai.google.genai.GoogleGenAiChatOptions.builder().build());when(fallback.getOptions()).thenReturn(org.springframework.ai.deepseek.DeepSeekChatOptions.builder().build());
+        var advisor=new ctu.project.DuriCare.agent.config.GovernedDispatchAdvisor(runtime,gates);
+        var g=org.springframework.ai.chat.client.ChatClient.builder(new ctu.project.DuriCare.agent.service.GeminiQuotaGuard(primary,false),io.micrometer.observation.ObservationRegistry.NOOP,null,null,org.springframework.ai.chat.client.advisor.ToolCallingAdvisor.builder()).defaultToolCallbacks(toolRegistry.getCallbacks()).defaultAdvisors(advisor).build();
+        var d=org.springframework.ai.chat.client.ChatClient.builder(fallback,io.micrometer.observation.ObservationRegistry.NOOP,null,null,org.springframework.ai.chat.client.advisor.ToolCallingAdvisor.builder()).defaultToolCallbacks(toolRegistry.getCallbacks()).defaultAdvisors(advisor).build();
+        doAnswer(i->g.prompt()).when(primaryClient).prompt();doAnswer(i->d.prompt()).when(fallbackClient).prompt();
+    }
+    org.springframework.ai.chat.model.ChatResponse modelAnswer(String text) {
+        return new org.springframework.ai.chat.model.ChatResponse(List.of(new org.springframework.ai.chat.model.Generation(new org.springframework.ai.chat.messages.AssistantMessage(text))),org.springframework.ai.chat.metadata.ChatResponseMetadata.builder().model("TEST-fixed-model").build());
+    }
+    org.springframework.ai.chat.model.ChatResponse modelTool() {
+        return new org.springframework.ai.chat.model.ChatResponse(List.of(new org.springframework.ai.chat.model.Generation(org.springframework.ai.chat.messages.AssistantMessage.builder().content("").toolCalls(List.of(new org.springframework.ai.chat.messages.AssistantMessage.ToolCall(UUID.randomUUID().toString(),"function","searchKnowledge","{\"query\":\"TEST governed guidance\"}"))).build())),org.springframework.ai.chat.metadata.ChatResponseMetadata.builder().model("TEST-fixed-model").build());
+    }
+    JsonNode publishForConsumer(boolean irrigation)throws Exception {
+        var input=body();((ObjectNode)input.path("chunks").get(0)).put("topic",irrigation?"IRRIGATION":"GENERAL");
+        input.withObject("metadata").put("authors","TEST-PRIVATE-AUTHOR-CANARY").put("evidenceReference","TEST-PRIVATE-REVIEW-CANARY");
+        var revision=approved(expect("POST","/api/knowledge/sources",input,aToken,201));var q=expect("POST",pubSource(revision),publishBody(revision,0),adminToken,202);
+        openTestGate();var l=claim(q);var provider=new Provider();run(l,provider);
+        assertThat(value("knowledge_publication","status",l.publicationId())).isEqualTo("ACTIVE");
+        query.points=provider.namespaces.get(l.runId()).stream().map(p->new GovernedKnowledgeRepository.Candidate(p.id(),.95,p.payload())).toList();return q;
+    }
+    long messages(UUID conversation){return jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".agent_message WHERE conversation_id=?",Long.class,conversation);}
+    @Test void actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate()throws Exception {
+        var q=publishForConsumer(false);when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenAnswer(new org.mockito.stubbing.Answer<org.springframework.ai.chat.model.ChatResponse>(){int n;public org.springframework.ai.chat.model.ChatResponse answer(org.mockito.invocation.InvocationOnMock i){assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();return n++==0?modelTool():modelAnswer("TEST grounded answer");}});
+        var response=expect("POST","/api/agent/ask",Map.of("question","TEST grounded question"),adminToken,200);assertThat(response.propertyNames()).containsExactlyInAnyOrder("answer","modelUsed","conversationId","toolsUsed");
+        assertThat(response.path("answer").asText()).contains("Căn cứ đã xác minh:","TEST — Nguồn tổng hợp","tầng "+q.path("publication").path("assessedTier").asText(),publication(q).toString()).doesNotContain("TEST-PRIVATE", "http://localhost/api/knowledge","https://");
+        var conversation=UUID.fromString(response.path("conversationId").asText());assertThat(messages(conversation)).isEqualTo(2);
+        String bundle=jdbc.queryForObject("SELECT knowledge_evidence::text FROM "+SCHEMA+".agent_message WHERE conversation_id=? AND role='ASSISTANT'",String.class,conversation);
+        assertThat(JSON.readTree(bundle).path("references").get(0).path("publicationId").asText()).isEqualTo(publication(q).toString());assertThat(bundle).doesNotContain("TEST content","TEST-PRIVATE","authors","prompt","acquisition");
+        assertThat(jdbc.queryForObject("SELECT knowledge_evidence IS NULL FROM "+SCHEMA+".agent_message WHERE conversation_id=? AND role='USER'",Boolean.class,conversation)).isTrue();
+        var history=expect("GET","/api/agent/conversations/"+conversation+"/messages",null,adminToken,200);assertThat(history.toString()).doesNotContain("knowledgeEvidence","knowledge_evidence","TEST-PRIVATE");
+        assertThat(query.embeddings).hasValue(1);var prompts=org.mockito.ArgumentCaptor.forClass(org.springframework.ai.chat.prompt.Prompt.class);verify(primary,times(2)).call(prompts.capture());verify(fallback,never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+        String sent=prompts.getAllValues().get(1).getInstructions().stream().map(m->m instanceof org.springframework.ai.chat.messages.ToolResponseMessage t?t.getResponses().stream().map(org.springframework.ai.chat.messages.ToolResponseMessage.ToolResponse::responseData).collect(java.util.stream.Collectors.joining("\n")):m.getText()).collect(java.util.stream.Collectors.joining("\n"));assertThat(sent).contains("TEST content").doesNotContain("TEST-PRIVATE-AUTHOR-CANARY","TEST-PRIVATE-REVIEW-CANARY");
+    }
+    @Test void revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry()throws Exception {
+        var q=publishForConsumer(false);var calls=new java.util.concurrent.atomic.AtomicInteger();
+        when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenAnswer(i->{assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();if(calls.getAndIncrement()==0)return modelTool();expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);return modelAnswer("TEST GENERATED SECRET MUST DISAPPEAR");});
+        var response=expect("POST","/api/agent/ask",Map.of("question","TEST revoke race"),adminToken,200);
+        assertThat(response.path("answer").asText()).isEqualTo(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.REFUSAL);assertThat(messages(UUID.fromString(response.path("conversationId").asText()))).isZero();assertThat(calls).hasValue(2);verify(fallback,never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }
+    @Test void pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel()throws Exception {
+        publishForConsumer(false);when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(modelTool(),modelAnswer("TEST unverified answer"));
+        doThrow(new org.springframework.dao.DataAccessResourceFailureException("TEST injected PG unavailable at B")).when(rows).eligible(anyCollection());
+        var response=expect("POST","/api/agent/ask",Map.of("question","TEST PG B failure"),adminToken,200);
+        assertThat(response.path("answer").asText()).isEqualTo(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.REFUSAL);assertThat(messages(UUID.fromString(response.path("conversationId").asText()))).isZero();verify(primary,times(2)).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }
+    @Test void assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether()throws Exception {
+        publishForConsumer(false);when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(modelTool(),modelAnswer("TEST atomic answer"));
+        doThrow(new org.springframework.dao.DataIntegrityViolationException("TEST assistant persistence failure")).when(messageWrites).saveAndFlush(any());
+        var response=expect("POST","/api/agent/ask",Map.of("question","TEST atomic output"),adminToken,200);
+        assertThat(response.path("answer").asText()).isEqualTo(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.REFUSAL);assertThat(messages(UUID.fromString(response.path("conversationId").asText()))).isZero();
+    }
+    @Test void fallbackIsGatedAndSharesExactlyTheSameRequestEvidence()throws Exception {
+        publishForConsumer(false);when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenThrow(new com.google.genai.errors.ApiException(429,"RESOURCE_EXHAUSTED","TEST quota"));
+        when(fallback.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(modelTool(),modelAnswer("TEST fallback grounded answer"));
+        var response=expect("POST","/api/agent/ask",Map.of("question","TEST fallback"),adminToken,200);assertThat(response.path("modelUsed").asText()).startsWith("deepseek/");assertThat(response.path("answer").asText()).contains("Căn cứ đã xác minh:");
+        String bundle=jdbc.queryForObject("SELECT knowledge_evidence::text FROM "+SCHEMA+".agent_message WHERE conversation_id=? AND role='ASSISTANT'",String.class,UUID.fromString(response.path("conversationId").asText()));assertThat(JSON.readTree(bundle).path("references")).hasSize(1);
+        assertThat(query.embeddings).hasValue(1);verify(primary).call(any(org.springframework.ai.chat.prompt.Prompt.class));verify(fallback,times(2)).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }
+    @Test void schedulerRevokeAfterModelSuppressesAlertAndNotification()throws Exception {
+        var q=publishForConsumer(true);var farm=farms.saveAndFlush(Farm.builder().name("TEST RAG scheduler").build());
+        var zone=zoneRows.saveAndFlush(ctu.project.DuriCare.device.entity.Zone.builder().farm(farm).code("TEST-RAG-"+UUID.randomUUID()).name("TEST zone").build());
+        var tree=new ctu.project.DuriCare.device.entity.Tree();tree.setZone(zone);tree.setGrowthStage(ctu.project.DuriCare.device.enums.GrowthStage.RA_HOA);treeRows.saveAndFlush(tree);
+        when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenAnswer(i->{assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);return modelAnswer("{\"needsAlert\":true,\"severity\":\"WARNING\",\"explanation\":\"TEST bounded assessment\"}");});
+        scheduler.evaluateZone(zone.getCode());assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".alert WHERE zone_id=?",Long.class,zone.getId())).isZero();verify(notifications,never()).send(anyString());verify(primary,times(1)).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }
+    @Test void schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB()throws Exception {
+        var q=publishForConsumer(true);var farm=farms.saveAndFlush(Farm.builder().name("TEST RAG B2").build());
+        var zone=zoneRows.saveAndFlush(ctu.project.DuriCare.device.entity.Zone.builder().farm(farm).code("TEST-RAG-"+UUID.randomUUID()).name("TEST zone B2").build());
+        var tree=new ctu.project.DuriCare.device.entity.Tree();tree.setZone(zone);tree.setGrowthStage(ctu.project.DuriCare.device.enums.GrowthStage.RA_HOA);treeRows.saveAndFlush(tree);
+        when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(modelAnswer("{\"needsAlert\":true,\"severity\":\"WARNING\",\"explanation\":\"TEST bounded assessment B2\"}"));
+        var admissions=new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(i->{if(admissions.incrementAndGet()==2)expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);return i.callRealMethod();}).when(gates).admit(any(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.class),any(java.util.function.Function.class));
+        scheduler.evaluateZone(zone.getCode());assertThat(admissions).hasValue(2);assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".alert WHERE zone_id=?",Long.class,zone.getId())).isZero();verify(notifications,never()).send(anyString());
+    }
+    @Test void schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery()throws Exception {
+        var q=publishForConsumer(true);var farm=farms.saveAndFlush(Farm.builder().name("TEST RAG after B").build());
+        var zone=zoneRows.saveAndFlush(ctu.project.DuriCare.device.entity.Zone.builder().farm(farm).code("TEST-RAG-"+UUID.randomUUID()).name("TEST zone after B").build());
+        var tree=new ctu.project.DuriCare.device.entity.Tree();tree.setZone(zone);tree.setGrowthStage(ctu.project.DuriCare.device.enums.GrowthStage.RA_HOA);treeRows.saveAndFlush(tree);
+        when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(modelAnswer("{\"needsAlert\":true,\"severity\":\"WARNING\",\"explanation\":\"TEST bounded admitted assessment\"}"));
+        doAnswer(i->{assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".alert WHERE zone_id=? AND knowledge_evidence IS NOT NULL",Long.class,zone.getId())).isEqualTo(1);expect("POST",pub(q)+"/revoke",mutation(2),adminToken,200);return null;}).when(notifications).send(anyString());
+        scheduler.evaluateZone(zone.getCode());String stored=jdbc.queryForObject("SELECT knowledge_evidence::text FROM "+SCHEMA+".alert WHERE zone_id=?",String.class,zone.getId());assertThat(stored).contains(publication(q).toString(),"DURI-GOV-GATE-1").doesNotContain("TEST content","TEST-PRIVATE");assertThat(value("knowledge_publication","status",publication(q))).isEqualTo("REVOKED");verify(notifications,times(1)).send(anyString());
+    }
+
+    @ParameterizedTest @ValueSource(ints={1,3})
+    void schedulerLongAllowedMetadataPersistsBoundedDisplayAndEveryAdmittedReference(int references)throws Exception {
+        var input=body();String title="TEST😀".repeat(50),locator="TEST-"+"x".repeat(495),url="https://example.invalid/";
+        url=url+"x".repeat(2048-url.length());input.withObject("metadata").put("title",title).put("sourceUrl",url);
+        var first=(ObjectNode)input.path("chunks").get(0);first.put("topic","IRRIGATION").put("locator",locator);
+        for(int i=1;i<references;i++){var next=first.deepCopy();next.put("title","TEST chunk "+i);((ArrayNode)input.path("chunks")).add(next);}
+        var revision=approved(expect("POST","/api/knowledge/sources",input,aToken,201));var q=expect("POST",pubSource(revision),publishBody(revision,0),adminToken,202);
+        openTestGate();var l=claim(q);var provider=new Provider();run(l,provider);
+        query.points=provider.namespaces.get(l.runId()).stream().map(p->new GovernedKnowledgeRepository.Candidate(p.id(),.95,p.payload())).toList();
+        var farm=farms.saveAndFlush(Farm.builder().name("TEST bounded citation").build());
+        var zone=zoneRows.saveAndFlush(ctu.project.DuriCare.device.entity.Zone.builder().farm(farm).code("TEST-RAG-"+UUID.randomUUID()).name("TEST budget zone").build());
+        var tree=new ctu.project.DuriCare.device.entity.Tree();tree.setZone(zone);tree.setGrowthStage(ctu.project.DuriCare.device.enums.GrowthStage.RA_HOA);treeRows.saveAndFlush(tree);
+        String explanation="TEST-valid ".repeat(80);assertThat(explanation.length()).isLessThan(900);
+        when(primary.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(modelAnswer(JSON.writeValueAsString(Map.of("needsAlert",true,"severity","WARNING","explanation",explanation))));
+        doAnswer(i->{assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".alert WHERE zone_id=? AND knowledge_evidence IS NOT NULL",Long.class,zone.getId())).isEqualTo(1);return null;}).when(notifications).send(anyString());
+        scheduler.evaluateZone(zone.getCode());
+        var persisted=jdbc.queryForMap("SELECT message,severity,knowledge_evidence::text AS evidence FROM "+SCHEMA+".alert WHERE zone_id=?",zone.getId());
+        String message=persisted.get("message").toString();assertThat(message.length()).isLessThanOrEqualTo(1000);assertThat(message).contains("Nguồn đã duyệt ("+references+" đoạn):","tầng "+q.path("publication").path("assessedTier").asText(),"…").doesNotContain(url);assertThat(persisted.get("severity")).isEqualTo("WARNING");
+        assertThat(message.substring(message.indexOf("\nNguồn")).length()).isLessThanOrEqualTo(300);
+        var stored=JSON.readTree(persisted.get("evidence").toString()).path("references");assertThat(stored.size()).isEqualTo(references);
+        var chunks=new HashSet<String>();for(var ref:stored){assertThat(ref.path("publicationId").asText()).isEqualTo(publication(q).toString());assertThat(ref.path("locator").asText()).isEqualTo(locator);assertThat(ref.path("manifestHash").asText()).hasSize(64);chunks.add(ref.path("chunkId").asText());}assertThat(chunks).hasSize(references);
+        var notice=org.mockito.ArgumentCaptor.forClass(String.class);verify(notifications,times(1)).send(notice.capture());assertThat(notice.getValue()).isEqualTo("["+zone.getCode()+"] "+message);assertThat(notice.getValue().length()).isLessThanOrEqualTo(1000);
+        verify(primary,times(1)).call(any(org.springframework.ai.chat.prompt.Prompt.class));verify(fallback,never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }

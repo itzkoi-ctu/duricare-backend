@@ -83,9 +83,12 @@ class GovernanceWorkflowMigrationTest {
                     fixture.sql("CREATE POLICY unexpected ON " + schema + ".knowledge_review_decision FOR SELECT TO PUBLIC USING(true)");
             case "set_only", "function_set_only", "maintenance" -> {
                 fixture.parentRole();
-                if(!fault.equals("maintenance")) fixture.sql("GRANT "+fixture.parent+" TO anon WITH INHERIT FALSE, SET TRUE");
-                if(fault.equals("function_set_only")) fixture.sql("GRANT EXECUTE ON FUNCTION "+schema+".kg2_assignment_guard() TO "+fixture.parent);
-                else fixture.sql("GRANT "+(fault.equals("maintenance")?"MAINTAIN":"SELECT")+" ON "+schema+".knowledge_review_decision TO "+fixture.parent);
+                if (!fault.equals("maintenance"))
+                    fixture.sql("GRANT " + fixture.parent + " TO anon WITH INHERIT FALSE, SET TRUE");
+                if (fault.equals("function_set_only"))
+                    fixture.sql("GRANT EXECUTE ON FUNCTION " + schema + ".kg2_assignment_guard() TO " + fixture.parent);
+                else
+                    fixture.sql("GRANT " + (fault.equals("maintenance") ? "MAINTAIN" : "SELECT") + " ON " + schema + ".knowledge_review_decision TO " + fixture.parent);
             }
             case "inherited" -> {
                 fixture.parentRole();
@@ -119,15 +122,24 @@ class GovernanceWorkflowMigrationTest {
         assertThatThrownBy(() -> fixture.run("knowledge-gov002.sql")).isInstanceOf(java.sql.SQLException.class).hasMessageContaining("untrusted baseline verifier");
         assertThat(fixture.catalog()).isEqualTo(before);
     }
-    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans={false,true})
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void readOnlyPreflightPreservesLegacyAndExpandedFixtures(boolean expanded) throws Exception {
-        if(expanded) fixture.run("knowledge-gov002.sql");
-        fixture.sql("SELECT set_config('duricare.gov002_schema','"+fixture.schema+"',false)");
-        var before=fixture.catalog();var records=fixture.records();fixture.run("knowledge-gov002-preflight.sql");
-        assertThat(fixture.catalog()).isEqualTo(before);assertThat(fixture.records()).isEqualTo(records);
+        if (expanded) fixture.run("knowledge-gov002.sql");
+        fixture.sql("SELECT set_config('duricare.gov002_schema','" + fixture.schema + "',false)");
+        var before = fixture.catalog();
+        var records = fixture.records();
+        fixture.run("knowledge-gov002-preflight.sql");
+        assertThat(fixture.catalog()).isEqualTo(before);
+        assertThat(fixture.records()).isEqualTo(records);
     }
-    @Test void preflightRejectsUnreviewedSchemaIdentifier() throws Exception {
-        fixture.sql("SELECT set_config('duricare.gov002_schema','public;DROP SCHEMA public',false)");var before=fixture.catalog();
-        assertThatThrownBy(()->fixture.run("knowledge-gov002-preflight.sql")).isInstanceOf(java.sql.SQLException.class).hasMessageContaining("invalid or missing diagnostic schema");assertThat(fixture.catalog()).isEqualTo(before);
+
+    @Test
+    void preflightRejectsUnreviewedSchemaIdentifier() throws Exception {
+        fixture.sql("SELECT set_config('duricare.gov002_schema','public;DROP SCHEMA public',false)");
+        var before = fixture.catalog();
+        assertThatThrownBy(() -> fixture.run("knowledge-gov002-preflight.sql")).isInstanceOf(java.sql.SQLException.class).hasMessageContaining("invalid or missing diagnostic schema");
+        assertThat(fixture.catalog()).isEqualTo(before);
     }
 }

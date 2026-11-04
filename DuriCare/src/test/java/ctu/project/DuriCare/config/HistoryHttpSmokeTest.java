@@ -26,13 +26,18 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/** Actual loopback HTTP with only the history MVC/security beans and synthetic repository mocks. */
+/**
+ * Actual loopback HTTP with only the history MVC/security beans and synthetic repository mocks.
+ */
 class HistoryHttpSmokeTest {
-    @Test void realHttpPreservesArraysSecurityAndExplicitOverflowWithoutStartingApplicationJobs() throws Exception {
+    @Test
+    void realHttpPreservesArraysSecurityAndExplicitOverflowWithoutStartingApplicationJobs() throws Exception {
         Path artifactDir = Path.of("target", "be-002");
         Files.createDirectories(artifactDir);
         Path base = Files.createTempDirectory(artifactDir, "tomcat-").toAbsolutePath();
-        var tomcat = new Tomcat(); tomcat.setBaseDir(base.toString()); tomcat.setPort(0);
+        var tomcat = new Tomcat();
+        tomcat.setBaseDir(base.toString());
+        tomcat.setPort(0);
         tomcat.getConnector().setProperty("address", "127.0.0.1");
         var servletContext = tomcat.addContext("", base.toString());
         var web = new AnnotationConfigWebApplicationContext();
@@ -45,26 +50,41 @@ class HistoryHttpSmokeTest {
             web.refresh();
             Tomcat.addServlet(servletContext, "history", new DispatcherServlet(web)).setLoadOnStartup(1);
             servletContext.addServletMappingDecoded("/", "history");
-            var filter = new FilterDef(); filter.setFilterName("springSecurityFilterChain");
-            filter.setFilter(new DelegatingFilterProxy("springSecurityFilterChain", web)); servletContext.addFilterDef(filter);
-            var mapping = new FilterMap(); mapping.setFilterName(filter.getFilterName()); mapping.addURLPattern("/*");
+            var filter = new FilterDef();
+            filter.setFilterName("springSecurityFilterChain");
+            filter.setFilter(new DelegatingFilterProxy("springSecurityFilterChain", web));
+            servletContext.addFilterDef(filter);
+            var mapping = new FilterMap();
+            mapping.setFilterName(filter.getFilterName());
+            mapping.addURLPattern("/*");
             servletContext.addFilterMap(mapping);
 
-            var user = new User(); user.setId(1L); user.setRole(Role.OWNER); user.setEmail("TEST-http@example.invalid");
+            var user = new User();
+            user.setId(1L);
+            user.setRole(Role.OWNER);
+            user.setEmail("TEST-http@example.invalid");
             user.setFarm(Farm.builder().id(1L).build());
             when(web.getBean(UserRepository.class).findByEmail(user.getEmail())).thenReturn(Optional.of(user));
             var zones = web.getBean(ZoneRepository.class);
             when(zones.findFarmIdByCode("TEST-own")).thenReturn(Optional.of(1L));
             when(zones.findFarmIdByCode("TEST-foreign")).thenReturn(Optional.of(2L));
             when(zones.findByCode("TEST-own")).thenReturn(Optional.of(Zone.builder().code("TEST-own").build()));
-            var sensor = new Sensor(); sensor.setId(7L);
-            var row = new SensorReading(); row.setId(10L); row.setSensor(sensor); row.setValue(27.0);
-            row.setRecordAt(Instant.parse("2026-10-01T00:00:00Z")); row.setSource("IOTLAB");
+            var sensor = new Sensor();
+            sensor.setId(7L);
+            var row = new SensorReading();
+            row.setId(10L);
+            row.setSensor(sensor);
+            row.setValue(27.0);
+            row.setRecordAt(Instant.parse("2026-10-01T00:00:00Z"));
+            row.setSource("IOTLAB");
             var readings = web.getBean(SensorReadingRepository.class);
             when(readings.findApiHistory(anyString(), eq(SensorType.TEMPERATURE), any())).thenReturn(List.of(row));
             var conversations = web.getBean(AgentConversationRepository.class);
-            var conversation = new AgentConversation(); conversation.setId(ApiHistoryApiTest.ID); conversation.setTitle("TEST-http");
-            conversation.setCreatedAt(row.getRecordAt()); conversation.setUpdatedAt(row.getRecordAt());
+            var conversation = new AgentConversation();
+            conversation.setId(ApiHistoryApiTest.ID);
+            conversation.setTitle("TEST-http");
+            conversation.setCreatedAt(row.getRecordAt());
+            conversation.setUpdatedAt(row.getRecordAt());
             when(conversations.findByUser_IdOrderByUpdatedAtDescIdDesc(eq(1L), any())).thenReturn(List.of(conversation));
             when(conversations.findByIdAndUser_Id(conversation.getId(), 1L)).thenReturn(Optional.of(conversation));
             String bearer = "Bearer " + web.getBean(JwtService.class).generateAccessToken(user);
@@ -90,7 +110,12 @@ class HistoryHttpSmokeTest {
             Files.writeString(Path.of("target", "be-002", "http-smoke.json"), JsonMapper.builder().build().writeValueAsString(Map.of(
                     "capturedAt", Instant.now().toString(), "scope", "synthetic repositories, loopback HTTP, no application jobs", "requests", evidence)));
         } finally {
-            try { tomcat.stop(); } finally { tomcat.destroy(); web.close(); }
+            try {
+                tomcat.stop();
+            } finally {
+                tomcat.destroy();
+                web.close();
+            }
         }
     }
 

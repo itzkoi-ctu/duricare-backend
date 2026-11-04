@@ -21,10 +21,13 @@ import java.net.http.*;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
+
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/** Explicit operator opt-in: recovers EXISTING real mappings; keeps all real ingested readings. */
+/**
+ * Explicit operator opt-in: recovers EXISTING real mappings; keeps all real ingested readings.
+ */
 @EnabledIfEnvironmentVariable(named = "IOTLAB_RECOVERY_LIVE_TEST", matches = "true")
 @ctu.project.DuriCare.testing.IsolatedDatabaseTest
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -35,15 +38,24 @@ import static org.mockito.Mockito.*;
         "iotlab.enabled=true", "iotlab.poll-interval-ms=86400000", "iotlab.evaluate-alerts=false"})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class IotLabRecoveryLiveTest {
-    @LocalServerPort int port;
-    @Autowired UserRepository accounts;
-    @Autowired JwtService jwt;
-    @Autowired IotLabClient source;
-    @Autowired JdbcTemplate jdbc;
-    @MockitoBean(name = "mqttClient") MqttClient mqtt;
-    @MockitoBean NotificationSender notifications;
-    @MockitoBean AgentChatService llm;
-    @MockitoBean HardAlertRuleEngine hard;
+    @LocalServerPort
+    int port;
+    @Autowired
+    UserRepository accounts;
+    @Autowired
+    JwtService jwt;
+    @Autowired
+    IotLabClient source;
+    @Autowired
+    JdbcTemplate jdbc;
+    @MockitoBean(name = "mqttClient")
+    MqttClient mqtt;
+    @MockitoBean
+    NotificationSender notifications;
+    @MockitoBean
+    AgentChatService llm;
+    @MockitoBean
+    HardAlertRuleEngine hard;
     final JsonMapper json = JsonMapper.builder().build();
     final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
 
@@ -58,7 +70,9 @@ class IotLabRecoveryLiveTest {
         var before = request("GET", "/api/admin/iotlab/status", null, token, 200);
         evidence.put("before", before);
         var targets = new LinkedHashMap<Long, JsonNode>();
-        for (var m : before.path("mappings")) if (Set.of(104L, 105L, 95L).contains(m.path("streamId").asLong())) targets.put(m.path("streamId").asLong(), m);
+        for (var m : before.path("mappings"))
+            if (Set.of(104L, 105L, 95L).contains(m.path("streamId").asLong()))
+                targets.put(m.path("streamId").asLong(), m);
         assertThat(targets.keySet()).containsExactlyInAnyOrder(104L, 105L, 95L);
         for (var m : targets.values()) assertThat(m.path("enabled").asBoolean()).isTrue();
         assertThat(before.path("running").asBoolean()).isFalse();
@@ -66,10 +80,14 @@ class IotLabRecoveryLiveTest {
         Long oldCount = jdbc.queryForObject("select count(*) from public.sensor_reading where id<=?", Long.class, oldMax);
         var denied = new LinkedHashMap<String, Integer>();
         String anyReset = "/api/admin/iotlab/mappings/" + targets.values().iterator().next().path("id").asLong() + "/reset-progress";
-        request("POST", anyReset, "{}", null, 401); denied.put("anonymous", 401);
-        var owner = new User(); owner.setEmail("TEST-IOTLAB-denied@example.invalid"); owner.setRole(Role.OWNER);
+        request("POST", anyReset, "{}", null, 401);
+        denied.put("anonymous", 401);
+        var owner = new User();
+        owner.setEmail("TEST-IOTLAB-denied@example.invalid");
+        owner.setRole(Role.OWNER);
         owner.setFarm(ctu.project.DuriCare.device.entity.Farm.builder().id(1L).build());
-        request("POST", anyReset, "{}", jwt.generateAccessToken(owner), 403); denied.put("OWNER", 403);
+        request("POST", anyReset, "{}", jwt.generateAccessToken(owner), 403);
+        denied.put("OWNER", 403);
         evidence.put("resetAuthorization", denied);
         Instant from = IotLabTimeWindow.floor(Instant.now().minus(Duration.ofHours(24)));
         var resets = new LinkedHashMap<String, Object>();
@@ -88,7 +106,8 @@ class IotLabRecoveryLiveTest {
         var comparisons = new LinkedHashMap<String, Object>();
         var soft = new org.assertj.core.api.SoftAssertions();
         for (var entry : targets.entrySet()) {
-            long stream = entry.getKey(); var mapping = entry.getValue();
+            long stream = entry.getKey();
+            var mapping = entry.getValue();
             var page = source.fetchObservations(List.of(stream), from, to, 1, 0);
             long fetched = first.path("statistics").path("perStream").path(Long.toString(stream)).path("fetched").asLong();
             Long dbCount = jdbc.queryForObject("select count(*) from public.sensor_reading r join public.sensor s on s.id=r.sensor_id where r.source='IOTLAB' and s.zone_id=? and s.type=? and r.record_at>=? and r.record_at<=?", Long.class,
@@ -98,7 +117,8 @@ class IotLabRecoveryLiveTest {
             soft.assertThat(fetched).as("stream %s fetched equals direct byRange top=1 count", stream).isEqualTo(page.count());
             soft.assertThat(dbCount).as("stream %s database rows match platform", stream).isEqualTo(page.count());
         }
-        evidence.put("comparisons", comparisons); save(evidence);
+        evidence.put("comparisons", comparisons);
+        save(evidence);
         var second = request("POST", "/api/admin/iotlab/sync?days=1", null, token, 200);
         evidence.put("secondSync", second);
         var after = request("GET", "/api/admin/iotlab/status", null, token, 200);
@@ -114,8 +134,9 @@ class IotLabRecoveryLiveTest {
             soft.assertThat(mapping.path("lastError").isNull()).isTrue();
             soft.assertThat(mapping.path("blockedSince").isNull()).isTrue();
             soft.assertThat(mapping.path("lastResultTime").isString()).isTrue();
-            if (mapping.path("lastResultTime").isString()) soft.assertThat(Instant.parse(mapping.path("lastResultTime").asString()))
-                    .as("stream %s fresh within 20 minutes", mapping.path("streamId").asLong()).isAfter(Instant.now().minus(Duration.ofMinutes(20)));
+            if (mapping.path("lastResultTime").isString())
+                soft.assertThat(Instant.parse(mapping.path("lastResultTime").asString()))
+                        .as("stream %s fresh within 20 minutes", mapping.path("streamId").asLong()).isAfter(Instant.now().minus(Duration.ofMinutes(20)));
         }
         Long preserved = jdbc.queryForObject("select count(*) from public.sensor_reading where id<=?", Long.class, oldMax);
         evidence.put("readingsPreserved", Map.of("oldMaxId", oldMax, "before", oldCount, "after", preserved));
@@ -137,7 +158,8 @@ class IotLabRecoveryLiveTest {
     }
 
     private void save(Map<String, Object> evidence) throws Exception {
-        Path directory = Path.of("verification", "iotlab-phase1a2"); Files.createDirectories(directory);
+        Path directory = Path.of("verification", "iotlab-phase1a2");
+        Files.createDirectories(directory);
         Files.writeString(directory.resolve("live-recovery.json"), json.writerWithDefaultPrettyPrinter().writeValueAsString(evidence));
     }
 

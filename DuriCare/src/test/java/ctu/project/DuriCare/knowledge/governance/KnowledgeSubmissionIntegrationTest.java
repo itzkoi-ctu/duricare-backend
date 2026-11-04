@@ -201,16 +201,17 @@ class KnowledgeSubmissionIntegrationTest {
 
     @Test
     void K10_incompleteDraftSavesButSubmissionReturnsFieldErrorsWithoutMutation() throws Exception {
-        for(var field:List.of("locator","originalExcerpt","content","authors","evidenceReference","provenanceNotes","chunks")) {
-            var payload=body();
-            if(field.equals("chunks")) payload.putArray("chunks");
-            else if(List.of("authors","evidenceReference","provenanceNotes").contains(field)) ((ObjectNode)payload.path("metadata")).put(field,"");
-            else ((ObjectNode)payload.path("chunks").get(0)).put(field,"");
-            var c=expect("POST","/api/knowledge/sources",payload,aToken,201);
-            var response=expect("POST",revPath(c)+"/submit",Map.of("version",0),aToken,400);
+        for (var field : List.of("locator", "originalExcerpt", "content", "authors", "evidenceReference", "provenanceNotes", "chunks")) {
+            var payload = body();
+            if (field.equals("chunks")) payload.putArray("chunks");
+            else if (List.of("authors", "evidenceReference", "provenanceNotes").contains(field))
+                ((ObjectNode) payload.path("metadata")).put(field, "");
+            else ((ObjectNode) payload.path("chunks").get(0)).put(field, "");
+            var c = expect("POST", "/api/knowledge/sources", payload, aToken, 201);
+            var response = expect("POST", revPath(c) + "/submit", Map.of("version", 0), aToken, 400);
             assertThat(response.path("fieldErrors").toString()).contains(field);
-            assertThat(expect("GET",revPath(c),null,aToken,200).path("status").asText()).isEqualTo("DRAFT");
-            assertThat(expect("GET",sourcePath(c)+"/history",null,aToken,200).path("totalElements").asLong()).isEqualTo(1);
+            assertThat(expect("GET", revPath(c), null, aToken, 200).path("status").asText()).isEqualTo("DRAFT");
+            assertThat(expect("GET", sourcePath(c) + "/history", null, aToken, 200).path("totalElements").asLong()).isEqualTo(1);
         }
     }
 

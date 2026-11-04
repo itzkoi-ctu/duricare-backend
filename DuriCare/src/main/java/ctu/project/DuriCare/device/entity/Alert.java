@@ -16,11 +16,19 @@ import java.time.Instant;
 @Entity
 @Table(name = "alert")
 public class Alert {
-    /** Preserve existing source/test construction while acquisition evidence remains optional. */
+    /**
+     * Preserve existing source/test construction while acquisition evidence remains optional.
+     */
     public Alert(Long id, Zone zone, String type, String severity, AlertSource source,
                  String message, Instant createdAt, boolean resolved) {
-        this(id, zone, type, severity, source, message, createdAt, resolved, null);
+        this(id, zone, type, severity, source, message, createdAt, resolved, null, null);
     }
+
+    public Alert(Long id, Zone zone, String type, String severity, AlertSource source, String message,
+                 Instant createdAt, boolean resolved, String acquisitionEvidence) {
+        this(id, zone, type, severity, source, message, createdAt, resolved, acquisitionEvidence, null);
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -43,4 +51,8 @@ public class Alert {
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String acquisitionEvidence;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private String knowledgeEvidence;
 }

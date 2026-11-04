@@ -33,4 +33,8 @@ public class AgentMessage {
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String acquisitionEvidence;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private String knowledgeEvidence;
 }

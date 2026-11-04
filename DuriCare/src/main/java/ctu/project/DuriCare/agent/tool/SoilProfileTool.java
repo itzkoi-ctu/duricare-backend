@@ -1,6 +1,7 @@
 package ctu.project.DuriCare.agent.tool;
 
 import java.util.Map;
+
 import ctu.project.DuriCare.auth.CurrentUserContext;
 import ctu.project.DuriCare.device.service.ISoilProfileService;
 import lombok.RequiredArgsConstructor;
@@ -8,7 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.*;
 import org.springframework.stereotype.Component;
 
-@Component @RequiredArgsConstructor @Slf4j
+@Component
+@RequiredArgsConstructor
+@Slf4j
 public class SoilProfileTool {
     private final CurrentUserContext users;
     private final ISoilProfileService profiles;

@@ -28,7 +28,9 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-/** Real loopback HTTP, persisted synthetic accounts, explicit fixture expansion, guarded validate startup. */
+/**
+ * Real loopback HTTP, persisted synthetic accounts, explicit fixture expansion, guarded validate startup.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.profiles.active=local", "jwt.allow-ephemeral-key=true", "jwt.secret=", "admin.seed-enabled=false",
         "knowledge.ingest-on-startup=false", "iotlab.enabled=false", "agentic-alert.enabled=false",
@@ -59,18 +61,30 @@ class GovernanceIdentityIntegrationTest {
 
     @org.springframework.beans.factory.annotation.Value("${local.server.port}")
     int port;
-    @Autowired UserRepository users;
-    @Autowired FarmRepository farms;
-    @Autowired PasswordEncoder passwords;
-    @Autowired JwtService jwt;
-    @Autowired JdbcTemplate jdbc;
-    @MockitoBean(name = "mqttClient") org.eclipse.paho.client.mqttv3.MqttClient mqtt;
-    @MockitoBean ctu.project.DuriCare.notification.NotificationSender notifications;
-    @MockitoBean ctu.project.DuriCare.agent.service.AgentChatService chat;
-    @MockitoBean ctu.project.DuriCare.device.service.WeatherService weather;
-    @MockitoBean org.springframework.ai.vectorstore.VectorStore vectorStore;
-    @MockitoBean org.springframework.ai.embedding.EmbeddingModel embeddings;
-    @MockitoBean io.qdrant.client.QdrantClient qdrant;
+    @Autowired
+    UserRepository users;
+    @Autowired
+    FarmRepository farms;
+    @Autowired
+    PasswordEncoder passwords;
+    @Autowired
+    JwtService jwt;
+    @Autowired
+    JdbcTemplate jdbc;
+    @MockitoBean(name = "mqttClient")
+    org.eclipse.paho.client.mqttv3.MqttClient mqtt;
+    @MockitoBean
+    ctu.project.DuriCare.notification.NotificationSender notifications;
+    @MockitoBean
+    ctu.project.DuriCare.agent.service.AgentChatService chat;
+    @MockitoBean
+    ctu.project.DuriCare.device.service.WeatherService weather;
+    @MockitoBean
+    org.springframework.ai.vectorstore.VectorStore vectorStore;
+    @MockitoBean
+    org.springframework.ai.embedding.EmbeddingModel embeddings;
+    @MockitoBean
+    io.qdrant.client.QdrantClient qdrant;
 
     final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     User admin, otherAdmin, owner, expert;
@@ -78,7 +92,10 @@ class GovernanceIdentityIntegrationTest {
     JsonNode profile;
 
     record Session(User user, String access, String refresh, String csrf) {
-        @Override public String toString() { return "Session[credentials redacted]"; }
+        @Override
+        public String toString() {
+            return "Session[credentials redacted]";
+        }
     }
 
     @BeforeEach
@@ -96,11 +113,15 @@ class GovernanceIdentityIntegrationTest {
         assertThat(owner.getId()).isNotEqualTo(farm.getId());
     }
 
-    static String email() { return "test-identity-" + UUID.randomUUID() + "@example.invalid"; }
+    static String email() {
+        return "test-identity-" + UUID.randomUUID() + "@example.invalid";
+    }
 
     User account(Role role, Farm farm) {
         var user = new User();
-        user.setEmail(email()); user.setRole(role); user.setFarm(farm);
+        user.setEmail(email());
+        user.setRole(role);
+        user.setFarm(farm);
         user.setPasswordHash(passwords.encode(PASSWORD));
         return users.saveAndFlush(user);
     }
@@ -169,16 +190,27 @@ class GovernanceIdentityIntegrationTest {
     }
 
     ObjectNode draft() {
-        var b = JSON.createObjectNode(); var m = b.putObject("metadata");
-        m.put("title", "TEST identity source"); m.put("authors", "TEST synthetic"); m.put("sourceType", "OTHER");
-        m.put("evidenceReference", "TEST fixture"); m.put("provenanceNotes", "TEST only"); m.put("proposedTier", "UNKNOWN");
-        var c = b.putArray("chunks").addObject(); c.put("title", "TEST chunk"); c.put("topic", "GENERAL");
-        c.putNull("stage"); c.put("content", "TEST content"); c.put("originalExcerpt", "TEST excerpt"); c.put("locator", "TEST section");
+        var b = JSON.createObjectNode();
+        var m = b.putObject("metadata");
+        m.put("title", "TEST identity source");
+        m.put("authors", "TEST synthetic");
+        m.put("sourceType", "OTHER");
+        m.put("evidenceReference", "TEST fixture");
+        m.put("provenanceNotes", "TEST only");
+        m.put("proposedTier", "UNKNOWN");
+        var c = b.putArray("chunks").addObject();
+        c.put("title", "TEST chunk");
+        c.put("topic", "GENERAL");
+        c.putNull("stage");
+        c.put("content", "TEST content");
+        c.put("originalExcerpt", "TEST excerpt");
+        c.put("locator", "TEST section");
         return b;
     }
 
     ObjectNode saving(JsonNode revision) {
-        var b = JSON.createObjectNode(); b.put("version", revision.path("version").asLong());
+        var b = JSON.createObjectNode();
+        b.put("version", revision.path("version").asLong());
         b.set("metadata", revision.path("metadata"));
         var c = b.putArray("chunks");
         for (var chunk : revision.path("chunks")) {
@@ -189,8 +221,13 @@ class GovernanceIdentityIntegrationTest {
         return b;
     }
 
-    String revisionPath(JsonNode revision) { return "/api/knowledge/revisions/" + revision.path("id").asText(); }
-    String sourcePath(JsonNode created) { return "/api/knowledge/sources/" + created.path("source").path("id").asText(); }
+    String revisionPath(JsonNode revision) {
+        return "/api/knowledge/revisions/" + revision.path("id").asText();
+    }
+
+    String sourcePath(JsonNode created) {
+        return "/api/knowledge/sources/" + created.path("source").path("id").asText();
+    }
 
     Map<String, List<String>> persistedWorkflow() {
         var snapshot = new LinkedHashMap<String, List<String>>();
@@ -209,9 +246,14 @@ class GovernanceIdentityIntegrationTest {
         EVIDENCE.add(Map.of("dbAssertion", "source owner and all atomic audit actors", "sourceId", id.toString(), "actorUserId", actor, "actions", List.of(actions)));
     }
 
-    @ParameterizedTest @EnumSource(Role.class)
+    @ParameterizedTest
+    @EnumSource(Role.class)
     void ID02_loginAndMeReturnTheSamePersistedIdentityForEveryRole(Role role) throws Exception {
-        User user = switch (role) { case ADMIN -> admin; case OWNER -> owner; case EXPERT -> expert; };
+        User user = switch (role) {
+            case ADMIN -> admin;
+            case OWNER -> owner;
+            case EXPERT -> expert;
+        };
         var session = login(user);
         var response = raw("GET", "/api/auth/me", null, session, null, null);
         assertSummary(status(response, 200), user);
@@ -219,9 +261,14 @@ class GovernanceIdentityIntegrationTest {
         assertThat(jwt.validateAccessToken(session.access())).doesNotContainKeys("id", "userId", "ownerUserId");
     }
 
-    @ParameterizedTest @EnumSource(Role.class)
+    @ParameterizedTest
+    @EnumSource(Role.class)
     void ID03_refreshIsTokenOnlyRotatesAndMeKeepsAccountIdentity(Role role) throws Exception {
-        User user = switch (role) { case ADMIN -> admin; case OWNER -> owner; case EXPERT -> expert; };
+        User user = switch (role) {
+            case ADMIN -> admin;
+            case OWNER -> owner;
+            case EXPERT -> expert;
+        };
         var session = login(user);
         String cookies = "refreshToken=" + session.refresh() + "; XSRF-TOKEN=" + session.csrf();
         status(raw("POST", "/api/auth/refresh", null, null, cookies, null), 403);
@@ -244,7 +291,8 @@ class GovernanceIdentityIntegrationTest {
     void ID04_disabledAnonymousAndStaleSessionsExposeNoIdentity() throws Exception {
         assertThat(expect("GET", "/api/auth/me", null, null, 401)).isEqualTo(JSON.readTree("{\"error\":\"unauthorized\"}"));
         var disabled = login(otherAdmin);
-        otherAdmin.setEnabled(false); users.saveAndFlush(otherAdmin);
+        otherAdmin.setEnabled(false);
+        users.saveAndFlush(otherAdmin);
         expect("POST", "/api/auth/login", Map.of("email", otherAdmin.getEmail(), "password", PASSWORD), null, 401);
         var denied = expect("GET", "/api/auth/me", null, disabled, 401);
         assertThat(denied.propertyNames()).containsExactly("error");
@@ -252,10 +300,12 @@ class GovernanceIdentityIntegrationTest {
                 "refreshToken=" + disabled.refresh() + "; XSRF-TOKEN=" + disabled.csrf(), disabled.csrf()), 401);
         assertThat(refresh.propertyNames()).containsExactly("message");
         var stale = login(owner);
-        owner.setFarm(farms.saveAndFlush(Farm.builder().name("TEST-NEW-SCOPE").build())); users.saveAndFlush(owner);
+        owner.setFarm(farms.saveAndFlush(Farm.builder().name("TEST-NEW-SCOPE").build()));
+        users.saveAndFlush(owner);
         assertThat(expect("GET", "/api/auth/me", null, stale, 401).propertyNames()).containsExactly("error");
         var staleRole = login(admin);
-        admin.setRole(Role.EXPERT); users.saveAndFlush(admin);
+        admin.setRole(Role.EXPERT);
+        users.saveAndFlush(admin);
         assertThat(expect("GET", "/api/auth/me", null, staleRole, 401).propertyNames()).containsExactly("error");
         var invalid = new Session(expert, "TEST-invalid-token", "", "");
         expect("GET", "/api/auth/me", null, invalid, 401);
@@ -270,7 +320,8 @@ class GovernanceIdentityIntegrationTest {
         var session = login(expert);
         assertSummary(expect("GET", "/api/auth/me?id=" + admin.getId() + "&userId=" + admin.getId(), null, session, 200), expert);
         var before = persistedWorkflow();
-        var source = draft(); source.put("ownerUserId", admin.getId());
+        var source = draft();
+        source.put("ownerUserId", admin.getId());
         expect("POST", "/api/knowledge/sources", source, session, 400);
         assertThat(persistedWorkflow()).isEqualTo(before);
         var created = expect("POST", "/api/knowledge/sources?userId=" + admin.getId(), draft(), session, 201);
@@ -278,7 +329,8 @@ class GovernanceIdentityIntegrationTest {
         audit(created, expert.getId(), "SOURCE_CREATED");
     }
 
-    @ParameterizedTest @EnumSource(value = Role.class, names = {"ADMIN", "EXPERT"})
+    @ParameterizedTest
+    @EnumSource(value = Role.class, names = {"ADMIN", "EXPERT"})
     void ID06_ID08_actualOwnerIdentitySupportsSubmitWithdrawAndNextRevision(Role role) throws Exception {
         var session = login(role == Role.ADMIN ? admin : expert);
         var me = expect("GET", "/api/auth/me", null, session, 200);
@@ -307,7 +359,8 @@ class GovernanceIdentityIntegrationTest {
     @Test
     void ID07_anotherAdminReadsButCannotMutateOrWithdrawTheOwnersSource() throws Exception {
         var created = expect("POST", "/api/knowledge/sources", draft(), adminSession, 201);
-        var other = login(otherAdmin); var r = created.path("revision");
+        var other = login(otherAdmin);
+        var r = created.path("revision");
         assertThat(expect("GET", sourcePath(created), null, other, 200).path("ownerUserId").asLong()).isEqualTo(admin.getId());
         var before = persistedWorkflow();
         expect("PUT", revisionPath(r), saving(r), other, 403);
@@ -324,10 +377,12 @@ class GovernanceIdentityIntegrationTest {
         audit(created, admin.getId(), "SOURCE_CREATED", "SUBMITTED", "WITHDRAWN");
     }
 
-    @ParameterizedTest @ValueSource(strings = {"PENDING", "SUSPENDED"})
+    @ParameterizedTest
+    @ValueSource(strings = {"PENDING", "SUSPENDED"})
     void ID08_restrictedExpertKeepsOwnReadButEveryAuthorMutationLeavesWorkflowUnchanged(String state) throws Exception {
         var session = login(expert);
-        var created = expect("POST", "/api/knowledge/sources", draft(), session, 201); var r = created.path("revision");
+        var created = expect("POST", "/api/knowledge/sources", draft(), session, 201);
+        var r = created.path("revision");
         if (state.equals("SUSPENDED")) transition(profile, "suspend");
         else {
             // Historical contribution owned by a now-PENDING account; no production status operation is invented.
@@ -347,8 +402,10 @@ class GovernanceIdentityIntegrationTest {
 
     @Test
     void ID08_outsiderExpertCannotUseTheirOwnIdentityForAnotherSource() throws Exception {
-        var created = expect("POST", "/api/knowledge/sources", draft(), adminSession, 201); var r = created.path("revision");
-        var outsider = login(expert); var before = persistedWorkflow();
+        var created = expect("POST", "/api/knowledge/sources", draft(), adminSession, 201);
+        var r = created.path("revision");
+        var outsider = login(expert);
+        var before = persistedWorkflow();
         for (String path : List.of(sourcePath(created), revisionPath(r), sourcePath(created) + "/history"))
             expect("GET", path, null, outsider, 404);
         expect("PUT", revisionPath(r), saving(r), outsider, 404);
@@ -357,7 +414,9 @@ class GovernanceIdentityIntegrationTest {
     }
 
     @AfterEach
-    void noExternalProcessing() { verifyNoInteractions(chat, embeddings, vectorStore, qdrant, notifications, weather); }
+    void noExternalProcessing() {
+        verifyNoInteractions(chat, embeddings, vectorStore, qdrant, notifications, weather);
+    }
 
     @AfterAll
     static void cleanup() throws Exception {

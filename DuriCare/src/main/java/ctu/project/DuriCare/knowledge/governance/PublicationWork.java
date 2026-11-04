@@ -1,26 +1,61 @@
 package ctu.project.DuriCare.knowledge.governance;
 
 import java.util.*;
+
 import static ctu.project.DuriCare.knowledge.governance.PublicationDtos.Fingerprint;
 
-/** Internal immutable acquisition capability; never a REST or vector DTO. */
+/**
+ * Internal immutable acquisition capability; never a REST or vector DTO.
+ */
 public final class PublicationWork {
-    private PublicationWork() {}
+    private PublicationWork() {
+    }
+
     public record Lease(UUID sourceId, UUID publicationId, UUID jobId, UUID runId, UUID owner,
                         long fence, int claimCount, long generation, String kind, Fingerprint fingerprint,
-                        Map<String,Object> manifest, String manifestHash, String fingerprintHash,
+                        Map<String, Object> manifest, String manifestHash, String fingerprintHash,
                         List<UUID> cleanupRuns) {
-        public Lease { manifest=Collections.unmodifiableMap(new LinkedHashMap<>(manifest));cleanupRuns=List.copyOf(cleanupRuns); }
+        public Lease {
+            manifest = Collections.unmodifiableMap(new LinkedHashMap<>(manifest));
+            cleanupRuns = List.copyOf(cleanupRuns);
+        }
     }
-    public record Point(UUID id, Map<String,Object> payload, float[] vector) {
-        public Point {payload=Collections.unmodifiableMap(new LinkedHashMap<>(payload));vector=vector.clone();}
-        @Override public float[] vector() {return vector.clone();}
+
+    public record Point(UUID id, Map<String, Object> payload, float[] vector) {
+        public Point {
+            payload = Collections.unmodifiableMap(new LinkedHashMap<>(payload));
+            vector = vector.clone();
+        }
+
+        @Override
+        public float[] vector() {
+            return vector.clone();
+        }
     }
-    public record CollectionInfo(String name, int dimension, String distance) {}
+
+    public record CollectionInfo(String name, int dimension, String distance) {
+    }
+
     public static final class Failure extends RuntimeException {
-        private final String code; private final boolean permanent;
-        public Failure(String code,boolean permanent) {super(code);this.code=code;this.permanent=permanent;}
-        public String code() {return code;} public boolean permanent() {return permanent;}
+        private final String code;
+        private final boolean permanent;
+
+        public Failure(String code, boolean permanent) {
+            super(code);
+            this.code = code;
+            this.permanent = permanent;
+        }
+
+        public String code() {
+            return code;
+        }
+
+        public boolean permanent() {
+            return permanent;
+        }
     }
-    public static Failure mismatch() {return new Failure("MANIFEST_MISMATCH",true);}
+
+    public static Failure mismatch() {
+        return new Failure("MANIFEST_MISMATCH", true);
+    }
 }

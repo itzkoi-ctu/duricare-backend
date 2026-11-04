@@ -12,7 +12,9 @@ import java.util.*;
 
 import static org.assertj.core.api.Assertions.*;
 
-/** Actual PostgreSQL catalog/rollback tests; no Spring, external providers or shared data. */
+/**
+ * Actual PostgreSQL catalog/rollback tests; no Spring, external providers or shared data.
+ */
 @IsolatedDatabaseTest
 class ExpertMigrationTest {
     Connection db;
@@ -44,12 +46,15 @@ class ExpertMigrationTest {
     }
 
     void sql(String text) throws SQLException {
-        try (var statement = db.createStatement()) { statement.execute(text); }
+        try (var statement = db.createStatement()) {
+            statement.execute(text);
+        }
     }
 
     long number(String text) throws SQLException {
         try (var statement = db.createStatement(); var rows = statement.executeQuery(text)) {
-            rows.next(); return rows.getLong(1);
+            rows.next();
+            return rows.getLong(1);
         }
     }
 
@@ -71,7 +76,9 @@ class ExpertMigrationTest {
 
     @Test
     void legacyUpgradeAndRepeatPreserveDataAndVerifyAllCatalogProtections() throws Exception {
-        migrate(); expertAndAudit(); migrate();
+        migrate();
+        expertAndAudit();
+        migrate();
         assertThat(number("SELECT count(*) FROM " + schema + ".app_user")).isEqualTo(2);
         assertThat(number("SELECT count(*) FROM " + schema + ".expert_profile")).isEqualTo(1);
         assertThat(number("SELECT count(*) FROM " + schema + ".expert_status_audit")).isEqualTo(1);
@@ -97,16 +104,19 @@ class ExpertMigrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"actor", "target", "profile"})
     void repairsEachMissingAuditForeignKeyWithoutDuplicateErrors(String suffix) throws Exception {
-        migrate(); expertAndAudit();
+        migrate();
+        expertAndAudit();
         sql("ALTER TABLE " + schema + ".expert_status_audit DROP CONSTRAINT fk_expert_audit_" + suffix);
-        migrate(); migrate();
+        migrate();
+        migrate();
         assertThat(number("SELECT count(*) FROM pg_constraint WHERE conrelid='" + schema + ".expert_status_audit'::regclass AND contype='f' AND convalidated")).isEqualTo(3);
         assertThat(number("SELECT count(*) FROM " + schema + ".expert_status_audit")).isEqualTo(1);
     }
 
     @Test
     void repairsDisabledTriggersRlsAndDirectPublicBrowserGrants() throws Exception {
-        migrate(); expertAndAudit();
+        migrate();
+        expertAndAudit();
         sql("ALTER TABLE " + schema + ".expert_profile DISABLE TRIGGER expert_profile_account_guard");
         sql("ALTER TABLE " + schema + ".expert_profile DISABLE ROW LEVEL SECURITY");
         sql("GRANT ALL ON " + schema + ".expert_profile TO PUBLIC,anon,authenticated");
@@ -119,7 +129,8 @@ class ExpertMigrationTest {
 
     @Test
     void validatesNotValidForeignKeysAndRejectsOrphansAtomically() throws Exception {
-        migrate(); expertAndAudit();
+        migrate();
+        expertAndAudit();
         sql("ALTER TABLE " + schema + ".expert_status_audit DROP CONSTRAINT fk_expert_audit_actor");
         sql("ALTER TABLE " + schema + ".expert_status_audit ADD CONSTRAINT fk_expert_audit_actor FOREIGN KEY(actor_user_id) REFERENCES " + schema + ".app_user(id) NOT VALID");
         migrate();
@@ -168,7 +179,8 @@ class ExpertMigrationTest {
     @ValueSource(strings = {"uppercase", "duplicate", "scope"})
     void invalidLegacyDataIsNeverSilentlyRepaired(String kind) throws Exception {
         if (kind.equals("uppercase")) sql("UPDATE " + schema + ".app_user SET email='TEST-ADMIN@example.invalid'");
-        else if (kind.equals("duplicate")) sql("INSERT INTO " + schema + ".app_user(email,password_hash,role,created_at) VALUES ('TEST-ADMIN@example.invalid','TEST-hash','ADMIN',now())");
+        else if (kind.equals("duplicate"))
+            sql("INSERT INTO " + schema + ".app_user(email,password_hash,role,created_at) VALUES ('TEST-ADMIN@example.invalid','TEST-hash','ADMIN',now())");
         else {
             sql("ALTER TABLE " + schema + ".app_user DROP CONSTRAINT legacy_scope");
             sql("UPDATE " + schema + ".app_user SET role='OWNER'");
@@ -188,13 +200,14 @@ class ExpertMigrationTest {
 
     @Test
     void actualDatabaseGuardsDenyOwnershipStatusAndAuditTampering() throws Exception {
-        migrate(); expertAndAudit();
+        migrate();
+        expertAndAudit();
         for (String mutation : List.of(
                 "UPDATE expert_profile SET user_id=1", "UPDATE app_user SET role='ADMIN' WHERE id=2",
                 "UPDATE expert_profile SET verification_status='INVALID'",
                 "UPDATE expert_status_audit SET reason='TEST-tamper'", "DELETE FROM expert_status_audit", "TRUNCATE expert_status_audit")) {
-            String qualified = mutation.replace("expert_profile",schema+".expert_profile")
-                    .replace("app_user",schema+".app_user").replace("expert_status_audit",schema+".expert_status_audit");
+            String qualified = mutation.replace("expert_profile", schema + ".expert_profile")
+                    .replace("app_user", schema + ".app_user").replace("expert_status_audit", schema + ".expert_status_audit");
             assertThatThrownBy(() -> sql(qualified)).isInstanceOf(SQLException.class);
         }
         assertThat(number("SELECT count(*) FROM " + schema + ".expert_status_audit")).isEqualTo(1);

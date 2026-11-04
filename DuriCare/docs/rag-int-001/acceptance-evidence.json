@@ -1,0 +1,1479 @@
+{
+  "evidenceId": "EVD-RAG-INT-001-20261102-01",
+  "contractPacketSha256": "d8d3fc8685eb70e17de3b244a7cce390bf92e389717a38eb0705ff44e329043e",
+  "frozenPacketUnmodified": true,
+  "statusMeaning": "PASS is confined to explicit synthetic assertions; NOT RUN remains for unclaimed full/live or frontend oracles. No overlapping totals added.",
+  "cases": [
+    {
+      "id": "PUB-01",
+      "title": "Auth/resource privacy",
+      "frozenOracle": "Anonymous 401; OWNER/EXPERT/disabled ADMIN 403 before lookup; enabled ADMIN absent parent 404. Existing security/CSRF unchanged.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-02",
+      "title": "Eligibility APPROVED",
+      "frozenOracle": "Latest APPROVED + completed matching decision, checks true, no conflict, distinct reviewer/contributor, tier A–E accepts 202; missing/mismatched conditions reject400 with zero writes.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-03",
+      "title": "UNKNOWN and disclosure",
+      "frozenOracle": "UNKNOWN/blank rationale, false/missing confirmation, invalid submission locator/chunks reject; ADMIN cannot override professional decision.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-04",
+      "title": "Newer draft / account lifecycle",
+      "frozenOracle": "Newer DRAFT blocks older APPROVED publish; old ACTIVE stays. Reviewer/contributor suspension after activation does not auto-revoke; explicit ADMIN revoke works.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-05",
+      "title": "Private projection",
+      "frozenOracle": "Seed unique canaries in all excluded fields; none reaches embedding/vector/tool/citation/REST errors; exact allowed title/content/locator/URL preserved, no guessed attribution.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-06",
+      "title": "Canonical hashes",
+      "frozenOracle": "Golden ASCII/Vietnamese/decomposed Unicode/control/quote/backslash/null vectors match Java/SQL SHA-256; no trim/NFC; lone surrogate rejects. Chunk IDs unique, positions contiguous.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-07",
+      "title": "Atomic request/outbox",
+      "frozenOracle": "Inject failure at publication/job/event/head insertion: full rollback, no partial queue/receipt; committed request one manifest/job/event and generation.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-08",
+      "title": "Virtual head and first-write race",
+      "frozenOracle": "GET absent head returns v0 without insert. Two concurrent v0 publishes: exactly one accepted, one409 after lock; one head/PENDING and no lost generation.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-09",
+      "title": "Idempotent replay",
+      "frozenOracle": "Same actor/key/body after timeout and after later state change returns original IDs/status/snapshot, replayed true; exactly one accepted event/job, no version increment.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-10",
+      "title": "Idempotency conflict/scope",
+      "frozenOracle": "Same key different body/path/op409; different actors may reuse key; foreign receipt404. Auth/gates still checked before replay; no private receipt leak.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-11",
+      "title": "Concurrent duplicate key",
+      "frozenOracle": "Two connections same actor/key/body resolve to same committed receipt, not500; loser rollback cannot delete winner data.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-12",
+      "title": "Optimistic version",
+      "frozenOracle": "New key stale head/revision version409, zero writes; no auto version bump. Every accepted ADMIN mutation increments head once; activation once, worker progress/cleanup execution zero.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-13",
+      "title": "Unique active/pending",
+      "frozenOracle": "Multiple PENDING or ACTIVE per source rejected at DB commit; head status/source/run cross-binding violations rejected; unrelated sources proceed.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-14",
+      "title": "Retry semantics",
+      "frozenOracle": "Latest INDEX FAILED/PENDING retry creates new job linked previous, same immutable manifest/gen; live job/wrong kind/terminal pub409; cleanup retry never reindexes.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-15",
+      "title": "Claim/lease/fence",
+      "frozenOracle": "Competing workers only one lease; PG-time expiry and CAS reject stale renew/progress/verify/activation; no lock inversion/deadlock in request/claim/revoke races.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-16",
+      "title": "Run namespace isolation",
+      "frozenOracle": "Old worker writes after takeover/deletion only its old run namespace; accepted run never overwritten; point IDs deterministic within run, different across runs/providers.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-17",
+      "title": "Verify before active",
+      "frozenOracle": "HTTP200 upsert insufficient: missing/extra points, wrong ID/hash/payload/model/dimension/nonfinite vector fail; only exact manifest-bound full receipt activates.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-18",
+      "title": "Crash recovery",
+      "frozenOracle": "Crash before upsert/after partial/after verify/before activation/after commit; restart reconciles coherent jobs/runs, one activation/event, no eligible partial run.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-19",
+      "title": "Backoff/budget",
+      "frozenOracle": "Transient failures use 30/60/120/240s and max5 claims including expiry; permanent mismatch immediate FAILED; explicit ADMIN retry new job, history retained.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-20",
+      "title": "Waiting gate",
+      "frozenOracle": "Verified with gate off WAITING_GATE/no eligibility/lease cleared; gate on causes new run/reverify, never activation from expired proof; exhausted budget fails.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-21",
+      "title": "Atomic replacement",
+      "frozenOracle": "Old active remains during new failure/pending; success atomically swaps head/status, events and cleanup; readers never see two active or new missing receipt.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-22",
+      "title": "Revoke PG first",
+      "frozenOracle": "Revoke commits REVOKED/head clear/cancel/fence/event before vector deletion; vector outage still deny. Revoke pending leaves other ACTIVE; revoke ACTIVE leaves independent PENDING.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-23",
+      "title": "Terminal replay/republish",
+      "frozenOracle": "New key already revoked409; old key replay works; SUPERSEDED never reactivates; latest approved may republish after revoke with new UUID/gen. Same active revision new publish409.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-24",
+      "title": "Cleanup safety",
+      "frozenOracle": "Exact target only; never legacy/delete-all/current accepted active run; no live-job uniqueness bypass. Verify absence, cleanup outage/retry keep ineligible.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-25",
+      "title": "Reconcile orphan backlog",
+      "frozenOracle": "Grace10min/interval60s/batch100; duplicate ticks coherent; stale writer repopulation later cleaned, no eligibility; logs/backlog without private text.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-26",
+      "title": "Immutable snapshots/audit",
+      "frozenOracle": "Direct UPDATE/DELETE/TRUNCATE attempts violate normal-app guards; manifest/approval/receipt sealed, events append-only, privileged DBA boundary documented.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-27",
+      "title": "API contract boundaries",
+      "frozenOracle": "All11 routes, exact keys/nulls/enums/errors/Location/no-store; unknown/repeated query, wrong types/body>16KiB reject. PG pagination fixed sort/totals, no load-all.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "PUB-28",
+      "title": "Receipt readback",
+      "frozenOracle": "Operation GET never mutates; original replayed=false snapshot + response code; accepted202 not ACTIVE. Head current readback independent of receipt.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-01"
+      },
+      "limitation": "A/B automated regressions freshly rerun. This P3 packet does not independently declare each full publication oracle/live workflow accepted; see exact named tests.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "RET-01",
+      "title": "PG authority",
+      "frozenOracle": "Vector-only forged ACTIVE/hash/run/source/chunk fails; valid hit text/provenance from PG snapshot, not raw vector text. No positive eligibility cache across requests.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-02"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-02",
+      "title": "Projection/citation privacy",
+      "frozenOracle": "Exact title/revision/chunk/locator/tier/HTTP(S)URL only; missing URL stays null, no private Governance link, reviewer/account/evidenceReference absent.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-03"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-03",
+      "title": "Stage/topic",
+      "frozenOracle": "Exact stage OR explicit null and exact topic when supplied; no stage/topic broadening/refill inference. Governed null payload remains queryable as null.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-04"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-04",
+      "title": "Candidate refill",
+      "frozenOracle": "Revoked/orphan candidates ahead of valid hits: C,2C,4C,8C with one query embedding, stop valid C/exhausted/64distinct/4calls; cap reports BUDGET_EXHAUSTED not collection-complete.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-05"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-05",
+      "title": "Merge/dedup/ties",
+      "frozenOracle": "Governed(source,logical chunk) dedup after PG validation; legacy id dedup; no cross-namespace text dedup. Union2C selects C raw cosine/tie ASCII; rank clamp/weights/minscore/R preserved.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-06"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-06",
+      "title": "Provider/fingerprint",
+      "frozenOracle": "Model ID/revision/dimension/metric/collection mismatch fails module gate, never mixes incompatible embeddings or fallback writes to legacy. Active model migration outside scope.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-07"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-07",
+      "title": "Outage behavior",
+      "frozenOracle": "PG down excludes all governed; governed vector down legacy-only UNAVAILABLE; legacy auth/error retains baseline safe behavior, no bypass. No real provider called.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-08"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-08",
+      "title": "Revoke before A",
+      "frozenOracle": "Barrier: revoke commit before A excludes governed hit/refills; no revoked content submitted to model. A locks use global order, no network under lock.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-09"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-09",
+      "title": "Revoke between A and B",
+      "frozenOracle": "Model received admitted snapshot, then revoke/replacement commits: B discards whole answer, fixed safe text/no automatic model retry; scheduler emits no alert/notification.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-10"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-10",
+      "title": "Revoke after B",
+      "frozenOracle": "Commit B admits output with matching stored bundle; subsequent revoke cannot retract delivered/admitted output; historical references persist and are not labeled currently active.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-10"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-11",
+      "title": "B unavailable / collector bounds",
+      "frozenOracle": "PG failure at B drops governed-dependent output. Chat/fallback/scheduler share typed collector; >64refs or >8 tool rounds fail closed, no silently incomplete certification.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-11"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-12",
+      "title": "Evidence persistence",
+      "frozenOracle": "New nullable JSONB bundle exact schema, no raw text/prompt/token/private fields; historical null stays null; public DTO/toolsUsed shape unchanged. Persist admitted result under B transaction.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-12"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-13",
+      "title": "Untrusted knowledge/empty",
+      "frozenOracle": "Prompt injection inside approved content never grants tool/action rights; existing empty/citation/deterministic guards retained; do not treat approval as scientific correctness.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-13"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-14",
+      "title": "Authorization isolation",
+      "frozenOracle": "OWNER farm/zone, disabled users, systemFarm scheduler and cross-farm negative cases preserved; publication ADMIN capability does not grant tool farm access.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-14"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-15",
+      "title": "All consumer coverage",
+      "frozenOracle": "Inventory every searchKnowledge/KnowledgeSearchService consumer, fallback and scheduler; each governed consumer A/B-gated or disabled. Admin diagnostics non-model paths use PG eligibility.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-15"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "RET-16",
+      "title": "Legacy off exactness",
+      "frozenOracle": "All flags off preserves JSON serialization/order/rank/filter/threshold/model/tool counts, history, alerts; zero publication PG/vector calls. Legacy ingest collection never replaced.",
+      "status": "PASS",
+      "environment": "Synthetic offline / disposable PG assertions only",
+      "automatedEvidence": {
+        "set": "SET-16"
+      },
+      "limitation": "Real providers, deployment and live consumer acceptance NOT RUN. RET-13 proves framework role/collector boundaries with an injection fixture, not real-model robustness. RET-14 also relies on unchanged, freshly rerun auth/farm baseline regressions."
+    },
+    {
+      "id": "FE-PUB-01",
+      "title": "Role/availability",
+      "frozenOracle": "ADMIN controls only; auth401/403 safe; API not implemented/off shows unavailable, not fake success; no token/identity invention.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-02",
+      "title": "Separate states",
+      "frozenOracle": "APPROVED != ACTIVE; PENDING/WAITING_GATE/FAILED/SUPERSEDED/REVOKED and cleanup failure distinct. SUCCEEDED job alone cannot mark ACTIVE.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-03",
+      "title": "Session/version binding",
+      "frozenOracle": "Source/revision/head version/modal session exact; changing source/revision or late response cannot enable wrong action. Unknown ID/version disables submit.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-04",
+      "title": "Conflict recovery",
+      "frozenOracle": "409 preserves reason, closes stale certainty, requires readback and reconfirm; no auto retry/version increment on reload/reopen.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-05",
+      "title": "Timeout receipt",
+      "frozenOracle": "Persist same requestId/body for uncertain mutation; explicit query receipt, GET fresh head/detail, safe404 uncertainty; no new job from re-keying or double click.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-06",
+      "title": "Publish/retry/revoke UX",
+      "frozenOracle": "Disclosure confirmation and reason required; retry only eligible failed job; revoke reflects PG acknowledgement while cleanup pending; fieldErrors sanitized, no raw provider text.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-07",
+      "title": "Polling/pagination",
+      "frozenOracle": "GET polling cancelled/stale sessions ignored; exact filters/pages/totals and runPage/runSize; no mutation polling, no full private payload in transcript/UI logs.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "FE-PUB-08",
+      "title": "VI/EN visual/accessibility",
+      "frozenOracle": "375/768/1440 light/dark VI/EN; keyboard labels/focus/error/readback understandable, long title/locator/reason bounded; retain GOV-ID identity and FE-003 regression.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": [],
+      "limitation": "Frontend owned by Antigravity; no frontend tests or edits in this backend task."
+    },
+    {
+      "id": "COMPAT-01",
+      "title": "Expansion preservation",
+      "frozenOracle": "Disposable preexisting Gov/IoT/Agent fixtures: five-table expansion preserves exact IDs/values/decisions/audits/count/hash; original uniqueness stays, no historical publication inference.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-02",
+      "title": "Repeat/drift/failure atomicity",
+      "frozenOracle": "Expansion rerun verifies exact catalog; incompatible function/trigger/index/constraint/security drift rejects, injected failure rollback; no silent repair/destructive rewrite.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-03",
+      "title": "Hibernate before/after",
+      "frozenOracle": "Before expansion new mappings fail clearly if required; after expansion validate succeeds; update/create/generation autoDDL rejected even flags off; no SQL init/provider startup side effects.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-04",
+      "title": "Disabled module readiness",
+      "frozenOracle": "Four defaults false in source/env binding; HTTP gated; invalid activation/reader/API/worker combinations reject. Missing evidence columns/GateV1 prevents reader/activation.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-05",
+      "title": "RLS/grants",
+      "frozenOracle": "PUBLIC/browser/parent SET ROLE/function/default privilege/column/sequence/MAINTAIN chains checked; no browser read/write, unknown chain NO-GO; no cloud role mutation.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-06",
+      "title": "Old/new image bridge",
+      "frozenOracle": "Old image original+expanded+nullable columns and new image expanded/off differential tests; unexpanded new image fail-noDDL; preserve receipts/events on rollback image.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-07",
+      "title": "Evidence expansion",
+      "frozenOracle": "Add nullable knowledge_evidence only integration phase; null historical preserved; owner/farm messages unchanged; no acquisitionEvidence reuse or REST signature change.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-08",
+      "title": "Legacy ingest/startup",
+      "frozenOracle": "KnowledgeLoader/legacy ingest behavior preserved; governed names never equal legacy, no replace/delete legacy call; no implicit collection create/model call at startup.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-09",
+      "title": "GOV identity regression",
+      "frozenOracle": "Existing GOV-002/GOV-ID-001 BE/FE auth/assignment/approval/conflict/SQL guards and HTTP serialization pass unchanged; no assertion weakened.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-10",
+      "title": "IoT/Hard Alert regression",
+      "frozenOracle": "Existing BE-002/IOT-003/IOT-004/mixed-source alerts/recovery/exact-zone cross-farm fixtures pass; MQTT unsigned/default/custom filters unchanged.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-11",
+      "title": "Agent baseline regression",
+      "frozenOracle": "Existing tool registry/fallback/citation/empty/deterministic/scheduler/chat persistence tests pass; max alert length and no-notification negative cases maintained.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-12",
+      "title": "Rollback/recovery rehearsal",
+      "frozenOracle": "Disable order, crashed workers, old-image start, backup restore and retained-history assertions pass; no destructive down SQL, no claim zero data loss without evidence.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-13",
+      "title": "External calls zero",
+      "frozenOracle": "All fixture suites fail on unexpected nonlocalhost provider/embedding/OCR/IoTLab/MQTT/Telegram/LLM/production DB call; synthetic/licensed data only.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    },
+    {
+      "id": "COMPAT-14",
+      "title": "Runtime/manual gate distinct",
+      "frozenOracle": "P0 manual16(7PASS6PARTIAL1SKIP2NOT_RUN) remains historical; do not convert artifact assertions to runtime results; deployed artifact/datasource acceptance remains NOT VERIFIED until authorized test.",
+      "status": "NOT RUN",
+      "environment": "No live provider/database acceptance",
+      "automatedEvidence": {
+        "set": "SET-17"
+      },
+      "limitation": "See INT-19 and startup/old-source probes. Actual deployed image, backup restore and operational rollback rehearsal NOT RUN. Existing auth/GOV/IoT/Agent suites are listed separately in full regression results.",
+      "automatedEvidenceStatus": "PASS"
+    }
+  ],
+  "evidenceSets": {
+    "SET-01": [
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.PublicationFoundationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.PublicationFoundationTest.xml",
+        "pass": 20,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "workerRequiresApiButItsConfigDoesNotInventProviderOrGateAvailability",
+          "sqlInitOverrideRejectedAndValidateAccepted",
+          "apiRequiresExplicitFingerprintAndDistinctCollection",
+          "canonicalEncodingPreservesExactTextAndRejectsSurrogatesAndFloats",
+          "environmentGuardRejectsSqlInitBeforeApplicationContextExists",
+          "receiptReplayDoesNotAlterOriginalSnapshot",
+          "jpaAutoDdlVariantsRejected(String)[1]",
+          "jpaAutoDdlVariantsRejected(String)[2]",
+          "jpaAutoDdlVariantsRejected(String)[3]",
+          "jpaAutoDdlVariantsRejected(String)[4]",
+          "automaticHibernateDdlRejectedEvenWhenMetadataDisabled(String)[1]",
+          "automaticHibernateDdlRejectedEvenWhenMetadataDisabled(String)[2]",
+          "automaticHibernateDdlRejectedEvenWhenMetadataDisabled(String)[3]",
+          "automaticHibernateDdlRejectedEvenWhenMetadataDisabled(String)[4]",
+          "automaticHibernateDdlRejectedEvenWhenMetadataDisabled(String)[5]",
+          "exactApprovedPacketGoldenFixturesMatchWithoutUnicodeNormalization",
+          "unsupportedMediaTypesAreClientErrorsWithoutInvokingMutationService",
+          "unavailableFutureRuntimeFlagsFailStartup(String)[1]",
+          "unavailableFutureRuntimeFlagsFailStartup(String)[2]",
+          "allFlagsOffPermitNoProviderConfigurationAndRejectApi"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.PublicationIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.PublicationIntegrationTest.xml",
+        "pass": 16,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "noActivationRunsOrHistoryDeletionAndDirectCoherenceGuard",
+          "failedIndexFixtureRetriesNewJobWithoutChangingManifestAndReplays",
+          "projectionWireUrlMustMatchFrozenSchemaWithoutRewritingApprovedMetadata",
+          "competingNewKeysOneWinsWithExactlyOneHeadIncrement",
+          "unknownAuditTriggerBlocksBeforeAnyWrites",
+          "failedCleanupFixtureRetriesOnlyCleanupAndPreservesRevoke",
+          "reviewerSuspensionDoesNotRewriteApprovedSnapshotOrBlockPublication",
+          "strictBodiesQueriesVersionsAndPaginationNeverCreateJobs",
+          "disabledApiRejectsBeforeEmptyBodyOrInvalidPathAndQueryBindingAfterRoleCheck",
+          "allNewRoutesDenyAnonymousExpertOwnerBeforeInvalidBodyOrResource",
+          "listDetailJobEventsScopeAndForeignReceiptVisibility",
+          "duplicateJsonKeysTrailingDocumentsAndUtf16OverflowAreRejected",
+          "unsupportedRevisionAndVirtualHeadReadDoNotWrite",
+          "auditWriteFailureRollsBackHeadJobPublicationAndReceiptInSameTransaction",
+          "approvedPublishReceiptProjectionAndRevokePreserveProfessionalHistory",
+          "concurrentIdenticalRequestReplaysOneCommitAndDifferentKeysConflict"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerIntegrationTest.xml",
+        "pass": 31,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "verifiedWorkerWaitsForGateAndNeverLeaksPrivateFieldsOrChangesHeadVersion",
+          "databaseIndependentlyRejectsForgedProofAndHistoryEditsWithoutPartialCommit",
+          "twoExpiredLeasesOnOneSourceMustRecoverIndependently",
+          "independentSourcesClaimConcurrentlyAndCrossSourceRunBindingIsRejected",
+          "cleanupOutageExhaustsBudgetThenExplicitAdminRetryPreservesRevoke",
+          "gateOpeningRebuildsWithFreshRunAndActivationAuditFailureIsAtomic",
+          "staleExternalWriterAfterRevokeAndCleanupOnlyCreatesOrphanThenReconciles",
+          "staleOwnerFenceLeaseAndCompletedResponseCannotAdvanceOrRenew",
+          "cleanupCannotTargetAcceptedActiveRunForeignPublicationOrWildcard",
+          "orphanRotationSurvivesStoreRestartAndFailedCleanupAttempts",
+          "sealedWaitingRunAndRevokeHistoryCannotBeRewrittenOrForgedByWorkerEvents",
+          "disabledActivationFlagWinsEvenIfFixtureGateReportsReady",
+          "replacementKeepsOldActiveOnFailureThenSwitchesHeadAndQueuesExactCleanup",
+          "wrongReadbackPermanentlyFailsAndCannotBecomeActive(String)[1]",
+          "wrongReadbackPermanentlyFailsAndCannotBecomeActive(String)[2]",
+          "wrongReadbackPermanentlyFailsAndCannotBecomeActive(String)[3]",
+          "wrongReadbackPermanentlyFailsAndCannotBecomeActive(String)[4]",
+          "wrongReadbackPermanentlyFailsAndCannotBecomeActive(String)[5]",
+          "wrongReadbackPermanentlyFailsAndCannotBecomeActive(String)[6]",
+          "competingClaimsUseIndependentTransactionsWithOneWinner",
+          "ambiguousUpsertRetryUsesNewNamespaceAndImmutableManifest",
+          "fiveClaimsBudgetAndPgBackoffAreEnforcedThenAdminRetryCreatesNewJob",
+          "crashAfterActivationCommitCannotProduceSecondActivationOrHeadIncrement",
+          "orphanTraversalCovers101NamespacesAndOtherPublicationThenRevisitsLateWrites",
+          "crashAtEachExternalBoundaryReclaimsFreshRunWithoutAcceptingPartialProof(String)[1]",
+          "crashAtEachExternalBoundaryReclaimsFreshRunWithoutAcceptingPartialProof(String)[2]",
+          "crashAtEachExternalBoundaryReclaimsFreshRunWithoutAcceptingPartialProof(String)[3]",
+          "crashAtEachExternalBoundaryReclaimsFreshRunWithoutAcceptingPartialProof(String)[4]",
+          "exhaustedWaitingGateCannotConsumeSixthClaimAndDoesNotReuseReceipt",
+          "coherenceStillRejectsRunLeaseMismatchWithoutChangingTheLiveClaim",
+          "claimAuditFailureRollsBackJobRunAndFence"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerMigrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerMigrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "workerDriftRejectsReadinessAndRepeatWithoutRepair(String)[1]",
+          "workerDriftRejectsReadinessAndRepeatWithoutRepair(String)[2]",
+          "workerDriftRejectsReadinessAndRepeatWithoutRepair(String)[3]",
+          "workerDriftRejectsReadinessAndRepeatWithoutRepair(String)[4]",
+          "workerDriftRejectsReadinessAndRepeatWithoutRepair(String)[5]",
+          "workerDriftRejectsReadinessAndRepeatWithoutRepair(String)[6]",
+          "javaAndPgPointIdsAndCanonicalReceiptMatch",
+          "workerBridgePreservesFoundationRowsRepeatAndExactCatalog"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerTest.xml",
+        "pass": 17,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[1]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[2]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[3]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[4]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[5]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[6]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[7]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[8]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[9]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[10]",
+          "fullReadbackRejectsPartialWrongExtraOrPrivateData(String)[11]",
+          "readyEventStartsDedicatedPollAndReconciliationWithoutDuplicateSchedulesOrStartupNetwork",
+          "startupRequiresExplicitProviderBindingsWithoutInvokingAnyNetwork",
+          "fingerprintMismatchFailsBeforeEmbeddingAndVectorWrites",
+          "exactReadbackSealsApprovedReceiptWithoutRawVectorsOrPrivateFields",
+          "stablePointIdsAreRunAndPublicationScopedWithDefensiveVectors",
+          "actualDeadlineCancelsHungEmbeddingAndRecordsOnlyControlledTimeout"
+        ]
+      }
+    ],
+    "SET-02": [
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest.xml",
+        "pass": 6,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "replacementBetweenAAndBInvalidatesOldSnapshotAndAcceptsOnlyNewRun",
+          "batchEligibilityKeepsExactStageOrNullAndExactTopic",
+          "bPersistenceFailureRollsBackAndAdmittedBundleSurvivesLaterRevoke",
+          "pgAuthorityAcceptsOnlyExactActiveRunPayloadAndReference",
+          "sourceShareLockSerializesRevokeWithBAndReleasesBeforeExternalDelivery",
+          "revokeBeforeAExcludesWhileRevokeBetweenAAndBRejectsWholePersistence"
+        ]
+      }
+    ],
+    "SET-03": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest.xml",
+        "pass": 4,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "exceeding64ReferencesRejectsWholeCollectorWithoutPartialCertification",
+          "missingIdentityAndMalformedHashesCannotBecomeTypedReferences",
+          "legacyWireShapeRemainsExactAndPublicProvenanceIsOptional",
+          "bundleOnlyContainsTypedAcceptedReferencesAndNoTextOrPrompt"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate"
+        ]
+      }
+    ],
+    "SET-04": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedMetadataOutageStillReturnsLegacyWithOneEmbedding",
+          "collectionMetricMismatchRejectsBeforeEmbeddingAndNeverProvisions",
+          "sharedVectorNativeFiltersExplicitNullAndDeadlinesUseNoStartupOrWriteCall"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest.xml",
+        "pass": 6,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "replacementBetweenAAndBInvalidatesOldSnapshotAndAcceptsOnlyNewRun",
+          "batchEligibilityKeepsExactStageOrNullAndExactTopic",
+          "bPersistenceFailureRollsBackAndAdmittedBundleSurvivesLaterRevoke",
+          "pgAuthorityAcceptsOnlyExactActiveRunPayloadAndReference",
+          "sourceShareLockSerializesRevokeWithBAndReleasesBeforeExternalDelivery",
+          "revokeBeforeAExcludesWhileRevokeBetweenAAndBRejectsWholePersistence"
+        ]
+      }
+    ],
+    "SET-05": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedVectorAndPgOutagesReturnLegacyOnlyUnavailable",
+          "validCStopsEarlyAndRawMergeDoesNotDeduplicateTextAcrossNamespaces",
+          "flagOffUsesOriginalCandidateCallAndNoGovernedOrPgLookup",
+          "refillReusesOneVectorAndHonorsStageTopicAndC2C4C8CBudget",
+          "separateRequestsEmbedSeparatelyWithoutCrossUserCache",
+          "legacyAuthFailureDoesNotTryGovernedAsBypass",
+          "finiteValidSubsetExhaustionStopsWithoutClaimingCollectionCompleteness",
+          "legacyNonfiniteSanitizationAndWeightedThresholdStayBaseline"
+        ]
+      }
+    ],
+    "SET-06": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedVectorAndPgOutagesReturnLegacyOnlyUnavailable",
+          "validCStopsEarlyAndRawMergeDoesNotDeduplicateTextAcrossNamespaces",
+          "flagOffUsesOriginalCandidateCallAndNoGovernedOrPgLookup",
+          "refillReusesOneVectorAndHonorsStageTopicAndC2C4C8CBudget",
+          "separateRequestsEmbedSeparatelyWithoutCrossUserCache",
+          "legacyAuthFailureDoesNotTryGovernedAsBypass",
+          "finiteValidSubsetExhaustionStopsWithoutClaimingCollectionCompleteness",
+          "legacyNonfiniteSanitizationAndWeightedThresholdStayBaseline"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest.xml",
+        "pass": 6,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "clampsSimilarityAndDoesNotInventTierForUnsourcedPayload",
+          "loaderRejectsDuplicateIdsBadTierAndBadStage",
+          "tierDWithHigherSimilarityLosesInWeightedButWinsInSimilarityOnly",
+          "coefficientsTierWeightsAndReturnCountAreBoundFromConfig",
+          "stageFilterMatchesSpecificPlusNullStageAndCombinesTopic",
+          "compareUsesExactlyOneCandidateFetch"
+        ]
+      }
+    ],
+    "SET-07": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedMetadataOutageStillReturnsLegacyWithOneEmbedding",
+          "collectionMetricMismatchRejectsBeforeEmbeddingAndNeverProvisions",
+          "sharedVectorNativeFiltersExplicitNullAndDeadlinesUseNoStartupOrWriteCall"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest.xml",
+        "pass": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "validCapabilitiesCheckSchemaAndFingerprintWithoutAnyProviderCalls",
+          "absentReceiptSchemaOrEvidenceColumnsAndCollectionCollisionDeny",
+          "defaultsOffDoNotResolveAdapterOrReadDatabaseAndGateDenies",
+          "invalidCandidateOrRoundBudgetsRejectRatherThanClamp",
+          "absentOrAmbiguousExplicitAdapterAndFingerprintMismatchFailStartup"
+        ]
+      }
+    ],
+    "SET-08": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedMetadataOutageStillReturnsLegacyWithOneEmbedding",
+          "collectionMetricMismatchRejectsBeforeEmbeddingAndNeverProvisions",
+          "sharedVectorNativeFiltersExplicitNullAndDeadlinesUseNoStartupOrWriteCall"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedVectorAndPgOutagesReturnLegacyOnlyUnavailable",
+          "validCStopsEarlyAndRawMergeDoesNotDeduplicateTextAcrossNamespaces",
+          "flagOffUsesOriginalCandidateCallAndNoGovernedOrPgLookup",
+          "refillReusesOneVectorAndHonorsStageTopicAndC2C4C8CBudget",
+          "separateRequestsEmbedSeparatelyWithoutCrossUserCache",
+          "legacyAuthFailureDoesNotTryGovernedAsBypass",
+          "finiteValidSubsetExhaustionStopsWithoutClaimingCollectionCompleteness",
+          "legacyNonfiniteSanitizationAndWeightedThresholdStayBaseline"
+        ]
+      }
+    ],
+    "SET-09": [
+      {
+        "suite": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest.xml",
+        "pass": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "advisorBoundsToolLoopAndCarriesAuthorizationWithoutNetworkTransaction",
+          "chatFallbackRetainsSameCollectorGateAndServerCitation",
+          "revokeOrPgFailureAtBDropsWholeGeneratedAnswerWithoutAnotherModelCall",
+          "emptyRetrievalStillUsesExistingDeterministicGuard",
+          "revokedPreloadedSchedulerEvidenceNeverReachesModel"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest.xml",
+        "pass": 6,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "replacementBetweenAAndBInvalidatesOldSnapshotAndAcceptsOnlyNewRun",
+          "batchEligibilityKeepsExactStageOrNullAndExactTopic",
+          "bPersistenceFailureRollsBackAndAdmittedBundleSurvivesLaterRevoke",
+          "pgAuthorityAcceptsOnlyExactActiveRunPayloadAndReference",
+          "sourceShareLockSerializesRevokeWithBAndReleasesBeforeExternalDelivery",
+          "revokeBeforeAExcludesWhileRevokeBetweenAAndBRejectsWholePersistence"
+        ]
+      }
+    ],
+    "SET-10": [
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest.xml",
+        "pass": 6,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "replacementBetweenAAndBInvalidatesOldSnapshotAndAcceptsOnlyNewRun",
+          "batchEligibilityKeepsExactStageOrNullAndExactTopic",
+          "bPersistenceFailureRollsBackAndAdmittedBundleSurvivesLaterRevoke",
+          "pgAuthorityAcceptsOnlyExactActiveRunPayloadAndReference",
+          "sourceShareLockSerializesRevokeWithBAndReleasesBeforeExternalDelivery",
+          "revokeBeforeAExcludesWhileRevokeBetweenAAndBRejectsWholePersistence"
+        ]
+      }
+    ],
+    "SET-11": [
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest.xml",
+        "pass": 4,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "exceeding64ReferencesRejectsWholeCollectorWithoutPartialCertification",
+          "missingIdentityAndMalformedHashesCannotBecomeTypedReferences",
+          "legacyWireShapeRemainsExactAndPublicProvenanceIsOptional",
+          "bundleOnlyContainsTypedAcceptedReferencesAndNoTextOrPrompt"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest.xml",
+        "pass": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "advisorBoundsToolLoopAndCarriesAuthorizationWithoutNetworkTransaction",
+          "chatFallbackRetainsSameCollectorGateAndServerCitation",
+          "revokeOrPgFailureAtBDropsWholeGeneratedAnswerWithoutAnotherModelCall",
+          "emptyRetrievalStillUsesExistingDeterministicGuard",
+          "revokedPreloadedSchedulerEvidenceNeverReachesModel"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate"
+        ]
+      }
+    ],
+    "SET-12": [
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "browserPrivilegeAndWorkerDriftFailExpansionWithoutChangingHistoricalRows",
+          "nullableExpansionPreservesHistoryAndOldWriterRepeatAndReadiness",
+          "columnDriftFailsAtomicallyWithoutAddingOtherColumn"
+        ]
+      }
+    ],
+    "SET-13": [
+      {
+        "suite": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest.xml",
+        "pass": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "advisorBoundsToolLoopAndCarriesAuthorizationWithoutNetworkTransaction",
+          "chatFallbackRetainsSameCollectorGateAndServerCitation",
+          "revokeOrPgFailureAtBDropsWholeGeneratedAnswerWithoutAnotherModelCall",
+          "emptyRetrievalStillUsesExistingDeterministicGuard",
+          "revokedPreloadedSchedulerEvidenceNeverReachesModel"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest.xml",
+        "pass": 2,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "failureReturnsEmptyGuidance",
+          "passesStageAndTopicAndRecordsSourcesForCitationCheck(CapturedOutput)"
+        ]
+      }
+    ],
+    "SET-14": [
+      {
+        "suite": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest.xml",
+        "pass": 4,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "unauthorizedHintIsRejectedBeforeCreationOrLlmAndListingIsRepositoryScoped",
+          "existingHistoryAndNewZoneHintArePassedWithoutReusingOldZoneAsAnAuthorizationBypass",
+          "foreignConversationCannotBeReadDeletedOrContinuedEvenByAdmin",
+          "newChatSavesCompletedPairWithTraceAndReturnsCompatibleFields"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.conversation.ConversationApiTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "allConversationEndpointsAreAuthenticated",
+          "ownerOtherFarmHintReturns403AndQuestionValidationReturns400",
+          "otherUsersConversationReadDeleteAndContinueReturn404"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate"
+        ]
+      }
+    ],
+    "SET-15": [
+      {
+        "suite": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest.xml",
+        "pass": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "advisorBoundsToolLoopAndCarriesAuthorizationWithoutNetworkTransaction",
+          "chatFallbackRetainsSameCollectorGateAndServerCitation",
+          "revokeOrPgFailureAtBDropsWholeGeneratedAnswerWithoutAnotherModelCall",
+          "emptyRetrievalStillUsesExistingDeterministicGuard",
+          "revokedPreloadedSchedulerEvidenceNeverReachesModel"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate"
+        ]
+      }
+    ],
+    "SET-16": [
+      {
+        "suite": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest.xml",
+        "pass": 4,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "unsafeOptionsFailClosed",
+          "deepseekTransportFailureIsNotRetried",
+          "bothClientsAreAvailableWithGeminiSelected",
+          "yamlDisablesThinkingOnWireIncludingToolContinuation"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest.xml",
+        "pass": 4,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "exceeding64ReferencesRejectsWholeCollectorWithoutPartialCertification",
+          "missingIdentityAndMalformedHashesCannotBecomeTypedReferences",
+          "legacyWireShapeRemainsExactAndPublicProvenanceIsOptional",
+          "bundleOnlyContainsTypedAcceptedReferencesAndNoTextOrPrompt"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml",
+        "pass": 8,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "governedVectorAndPgOutagesReturnLegacyOnlyUnavailable",
+          "validCStopsEarlyAndRawMergeDoesNotDeduplicateTextAcrossNamespaces",
+          "flagOffUsesOriginalCandidateCallAndNoGovernedOrPgLookup",
+          "refillReusesOneVectorAndHonorsStageTopicAndC2C4C8CBudget",
+          "separateRequestsEmbedSeparatelyWithoutCrossUserCache",
+          "legacyAuthFailureDoesNotTryGovernedAsBypass",
+          "finiteValidSubsetExhaustionStopsWithoutClaimingCollectionCompleteness",
+          "legacyNonfiniteSanitizationAndWeightedThresholdStayBaseline"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest.xml",
+        "pass": 6,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "clampsSimilarityAndDoesNotInventTierForUnsourcedPayload",
+          "loaderRejectsDuplicateIdsBadTierAndBadStage",
+          "tierDWithHigherSimilarityLosesInWeightedButWinsInSimilarityOnly",
+          "coefficientsTierWeightsAndReturnCountAreBoundFromConfig",
+          "stageFilterMatchesSpecificPlusNullStageAndCombinesTopic",
+          "compareUsesExactlyOneCandidateFetch"
+        ]
+      }
+    ],
+    "SET-17": [
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedCompatibilityTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedCompatibilityTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "evidenceReadinessRejectsBrowserTablePrivilegeWithoutRepairingIt",
+          "authenticateAndVerifyEquivalentBodiesWithoutChangingDatabase(String)[1]",
+          "authenticateAndVerifyEquivalentBodiesWithoutChangingDatabase(String)[2]"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest.xml",
+        "pass": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "browserPrivilegeAndWorkerDriftFailExpansionWithoutChangingHistoricalRows",
+          "nullableExpansionPreservesHistoryAndOldWriterRepeatAndReadiness",
+          "columnDriftFailsAtomicallyWithoutAddingOtherColumn"
+        ]
+      },
+      {
+        "suite": "ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest",
+        "xml": "frozen-candidate\\runs\\20261102-173047-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest.xml",
+        "pass": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0,
+        "methods": [
+          "validCapabilitiesCheckSchemaAndFingerprintWithoutAnyProviderCalls",
+          "absentReceiptSchemaOrEvidenceColumnsAndCollectionCollisionDeny",
+          "defaultsOffDoNotResolveAdapterOrReadDatabaseAndGateDenies",
+          "invalidCandidateOrRoundBudgetsRejectRatherThanClamp",
+          "absentOrAmbiguousExplicitAdapterAndFingerprintMismatchFailStartup"
+        ]
+      }
+    ]
+  },
+  "historicalCandidatePatchSha256": "78b83ab38a89f52f3faa3822eb5044baffa797f84ce39db2cf7ce186426d0352",
+  "currentRemediationEvidence": "remediation/REMEDIATION-EVIDENCE.json"
+}

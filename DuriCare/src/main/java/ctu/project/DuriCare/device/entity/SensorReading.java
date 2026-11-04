@@ -37,10 +37,15 @@ public class SensorReading {
     private Instant receivedAt;
     private Instant acceptedAt;
     private java.util.UUID receiptId;
-    @Column(length = 24) private String timeBasis;
-    @Column(length = 24) private String identityAssurance;
-    @Column(length = 128) private String signatureKeyId;
-    @Column(length = 64) private String observedUnit;
-    @Column(length = 512) private String identityEvidenceRef;
+    @Column(length = 24)
+    private String timeBasis;
+    @Column(length = 24)
+    private String identityAssurance;
+    @Column(length = 128)
+    private String signatureKeyId;
+    @Column(length = 64)
+    private String observedUnit;
+    @Column(length = 512)
+    private String identityEvidenceRef;
 
 }

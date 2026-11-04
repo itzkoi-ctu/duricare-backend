@@ -21,7 +21,8 @@ public class TelegramNotificationSender implements NotificationSender {
 
     public TelegramNotificationSender() {
         var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(10000); factory.setReadTimeout(10000);
+        factory.setConnectTimeout(10000);
+        factory.setReadTimeout(10000);
         restTemplate = new RestTemplate(factory);
     }
 

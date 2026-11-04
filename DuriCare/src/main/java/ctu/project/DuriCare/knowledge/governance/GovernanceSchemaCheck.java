@@ -13,12 +13,15 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 
-/** Read-only readiness. Never install/repair schema or execute a modified catalog function. */
+/**
+ * Read-only readiness. Never install/repair schema or execute a modified catalog function.
+ */
 @Repository
 public class GovernanceSchemaCheck {
     private final JdbcTemplate jdbc;
     private final String schema;
     private final String expectedBodyHash;
+
     public GovernanceSchemaCheck(JdbcTemplate jdbc,
                                  @Value("${spring.jpa.properties.hibernate.default_schema:public}") String schema) {
         this.jdbc = jdbc;

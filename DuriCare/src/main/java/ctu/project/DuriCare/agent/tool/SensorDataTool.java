@@ -16,9 +16,17 @@ public class SensorDataTool {
     private final SensorReadingQueryService sensorReadingQueryService;
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
     private final ctu.project.DuriCare.device.source.SourceReadingQueryService evidence;
-    public SensorDataTool(SensorReadingQueryService service,ctu.project.DuriCare.auth.CurrentUserContext users){this(service,users,null);}
+
+    public SensorDataTool(SensorReadingQueryService service, ctu.project.DuriCare.auth.CurrentUserContext users) {
+        this(service, users, null);
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
-    public SensorDataTool(SensorReadingQueryService service,ctu.project.DuriCare.auth.CurrentUserContext users,ctu.project.DuriCare.device.source.SourceReadingQueryService evidence){this.sensorReadingQueryService=service;this.currentUser=users;this.evidence=evidence;}
+    public SensorDataTool(SensorReadingQueryService service, ctu.project.DuriCare.auth.CurrentUserContext users, ctu.project.DuriCare.device.source.SourceReadingQueryService evidence) {
+        this.sensorReadingQueryService = service;
+        this.currentUser = users;
+        this.evidence = evidence;
+    }
 
     @Tool(
             name = "getSensorData",
@@ -28,7 +36,7 @@ public class SensorDataTool {
                     + "The zoneCode must identify the requested zone, for example ZONE-01. "
                     + "Do not use this tool for historical readings, care logs, weather, "
                     + "general gardening advice, or questions without a specific zone, use Vietnam Timezone not UTC.")
-    @org.springframework.transaction.annotation.Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @org.springframework.transaction.annotation.Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public SensorSnapshot getSensorData(
             @ToolParam(description = "The exact DuriCare zone code, for example ZONE-01") String zoneCode) {
         if (!currentUser.allowToolZone("getSensorData", zoneCode)) {
@@ -44,11 +52,11 @@ public class SensorDataTool {
                 soilMoisture == null ? null : soilMoisture.value(), zoneCode, null,
                 temperature == null ? null : temperature.recordAt(), humidity == null ? null : humidity.recordAt(),
                 soilMoisture == null ? null : soilMoisture.recordAt(),
-                evidence(temperature,zoneCode),evidence(humidity,zoneCode),evidence(soilMoisture,zoneCode));
+                evidence(temperature, zoneCode), evidence(humidity, zoneCode), evidence(soilMoisture, zoneCode));
     }
 
-    private ctu.project.DuriCare.device.source.SourceReadingEvidence evidence(SensorReadingResponse r,String zone){
-        return evidence==null || r==null?null:evidence.evidence(zone,r.id());
+    private ctu.project.DuriCare.device.source.SourceReadingEvidence evidence(SensorReadingResponse r, String zone) {
+        return evidence == null || r == null ? null : evidence.evidence(zone, r.id());
     }
 
     private SensorReadingResponse latestReading(String zoneCode, SensorType type) {

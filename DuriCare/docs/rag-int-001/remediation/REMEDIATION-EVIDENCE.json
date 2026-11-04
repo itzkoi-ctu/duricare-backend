@@ -1,0 +1,228 @@
+{
+  "evidenceId": "EVD-RAG-INT-001-REM-20261103-01",
+  "base": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+  "contractPacketSha256": "d8d3fc8685eb70e17de3b244a7cce390bf92e389717a38eb0705ff44e329043e",
+  "approval": {
+    "recordType": "SEPARATE HUMAN SCHEDULER DISPLAY APPROVAL",
+    "atUtc": "2026-11-03T00:24:26.786511+00:00",
+    "humanAnswer": "Duyệt projection ngắn cho scheduler",
+    "questionCall": "call_3aab9a48373743eaac2ea4c2c6525cbb",
+    "approvedProposalSha256": "588d6d360f86b1049b8b68e538b584b086926a951063038bab099039fe8c6db7",
+    "approvedProposal": "F1-CONTRACT-QUESTION.md",
+    "scope": "Scheduler alert/notification display budget <=1000 UTF-16, source footer <=300, truncation markers; preserve full evidence identities, chat citation and Gate B; no Git or operational authority",
+    "frozenNormativeFilesChanged": false
+  },
+  "broad": {
+    "tests": 916,
+    "pass": 914,
+    "fail": 0,
+    "error": 0,
+    "skip": 2
+  },
+  "focused": {
+    "tests": 79,
+    "pass": 79,
+    "fail": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "rawEvidenceRoot": "E:/CTU/LuanVan/verification/rag-int-001-remediation-2026-11-03",
+  "findings": [
+    {
+      "id": "F1",
+      "status": "PASS",
+      "authority": "Separate HUMAN-approved proposal; frozen packet unchanged",
+      "tests": [
+        {
+          "suite": "ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest",
+          "name": "longMultipleMetadataUsesExplicitAbbreviationsAndPreservesEveryReferenceAndComputedNumber",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest",
+          "name": "singleSourceKeepsValid880CharacterAssessmentWithoutCitationInducedRejection",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest",
+          "name": "noGovernedReferencesDoesNotInventAttributionAndRejectedCollectorCannotRender",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "schedulerLongAllowedMetadataPersistsBoundedDisplayAndEveryAdmittedReference(int)[1]",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "name": "schedulerLongAllowedMetadataPersistsBoundedDisplayAndEveryAdmittedReference(int)[2]",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.knowledge.governance.ReviewerGovernedCitationBudgetTest",
+          "name": "validBoundedAssessmentMustStillCreateAlertAfterServerAddsExactCitation",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.knowledge.governance.ReviewerGovernedCitationBudgetTest.xml"
+        }
+      ],
+      "scope": "One/three references, allowed title300/locator500/URL2048 in PG;64-reference pure display fixture; both outputs<=1000 UTF-16; footer<=300; full bundle refs/locator/hash retained; B commit before notify. Real Telegram/model NOT RUN."
+    },
+    {
+      "id": "F2",
+      "status": "PASS",
+      "tests": [
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+          "name": "governedMetadataOutageStillReturnsLegacyWithOneEmbedding",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+          "name": "collectionMetricMismatchRejectsBeforeEmbeddingAndNeverProvisions",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+          "name": "sharedVectorNativeFiltersExplicitNullAndDeadlinesUseNoStartupOrWriteCall",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest",
+          "name": "allForeignFullPagesConsumeTheSameFourCall64DistinctBudget",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest",
+          "name": "missingIdsAreNeverAdmittedAndAreConservativelyChargedToTheBudget",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest",
+          "name": "repeatedInvalidIdsAreDeduplicatedButCannotClaimRawExhaustionEarly",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest",
+          "name": "mixedInvalidFullPageRefillsAndCountsRawRejectedPointsWithoutPassingThemToPg",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "governedVectorAndPgOutagesReturnLegacyOnlyUnavailable",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "validCStopsEarlyAndRawMergeDoesNotDeduplicateTextAcrossNamespaces",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "flagOffUsesOriginalCandidateCallAndNoGovernedOrPgLookup",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "refillReusesOneVectorAndHonorsStageTopicAndC2C4C8CBudget",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "separateRequestsEmbedSeparatelyWithoutCrossUserCache",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "legacyAuthFailureDoesNotTryGovernedAsBypass",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "finiteValidSubsetExhaustionStopsWithoutClaimingCollectionCompleteness",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "name": "legacyNonfiniteSanitizationAndWeightedThresholdStayBaseline",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml"
+        },
+        {
+          "suite": "ctu.project.DuriCare.agent.knowledge.ReviewerMalformedPointRefillTest",
+          "name": "fullPageOfForeignPointIdsMustNotHideValidGovernedCandidateOnRefill",
+          "status": "PASS",
+          "xml": "runs\\20261103-073610-Regression\\TEST-ctu.project.DuriCare.agent.knowledge.ReviewerMalformedPointRefillTest.xml"
+        }
+      ],
+      "scope": "Raw page count separate from parsed candidate count; numeric/malformed/missing IDs rejected; full pages refill, native filter exact;4calls/64inspection units, one embedding; diagnostics9/8 or64/64. Real Qdrant/provider NOT RUN."
+    }
+  ],
+  "limits": "No real providers, production migration, deployed image rollback or activation/consumer live acceptance. No scientific/agronomic conclusion."
+}

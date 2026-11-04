@@ -34,7 +34,8 @@ public class IotLabMappingService implements IIotLabMappingService {
     private final UserRepository userRepository;
     private final IIotLabRunLogService runLog;
 
-    public record ResetProgressRequest(Instant from) {}
+    public record ResetProgressRequest(Instant from) {
+    }
 
     public record MappingRequest(@Positive Long id, @NotNull @Positive Long streamId,
                                  @NotNull @Positive Long stationId, @NotNull @Positive Long zoneId,
@@ -84,7 +85,8 @@ public class IotLabMappingService implements IIotLabMappingService {
                 var mapping = request.id() == null ? new IotLabStreamMapping() : mappings.findById(request.id())
                         .orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
                 if (mapping.getZone() != null) users.assertZoneIdAccess(mapping.getZone().getId());
-                if (mapping.getSourceStreamId()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"SOURCE_USE_VERSIONED_ASSIGNMENT_API");
+                if (mapping.getSourceStreamId() != null)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "SOURCE_USE_VERSIONED_ASSIGNMENT_API");
                 if (mappings.existsByStreamIdAndIdNot(request.streamId(), request.id() == null ? -1L : request.id()))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Duplicate stream ID");
                 var zone = zones.findById(request.zoneId()).orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
@@ -126,7 +128,8 @@ public class IotLabMappingService implements IIotLabMappingService {
                             .map(User::getId).orElseThrow(() -> new IllegalStateException("ADMIN_ACCOUNT_MISSING"));
                     org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
                             new org.springframework.transaction.support.TransactionSynchronization() {
-                                @Override public void afterCommit() {
+                                @Override
+                                public void afterCommit() {
                                     log.info("IoT Lab sensor-created adminId={} mappingId={} zoneId={} sensorType={}",
                                             adminId, saved.getId(), zone.getId(), request.sensorType());
                                 }
@@ -149,7 +152,8 @@ public class IotLabMappingService implements IIotLabMappingService {
             new TransactionTemplate(transactions).executeWithoutResult(status -> {
                 var mapping = mappings.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
                 users.assertZoneIdAccess(mapping.getZone().getId());
-                if (mapping.getSourceStreamId()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"SOURCE_USE_VERSIONED_ASSIGNMENT_API");
+                if (mapping.getSourceStreamId() != null)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "SOURCE_USE_VERSIONED_ASSIGNMENT_API");
                 progress.deleteById(id);
                 mappings.delete(mapping);
                 mappings.flush();
@@ -216,7 +220,7 @@ public class IotLabMappingService implements IIotLabMappingService {
                     .map(IotLabClient.StationStream::sensorId).findFirst().orElse(null);
             String outcome = errors.get(station);
             if (outcome == null)
-                outcome = actual == null ? "STREAM_NOT_FOUND" : mapping.expectedSensorId()==null
+                outcome = actual == null ? "STREAM_NOT_FOUND" : mapping.expectedSensorId() == null
                         ? "EXPECTED_SENSOR_UNSPECIFIED" : actual.equals(mapping.expectedSensorId()) ? "MATCH" : "SENSOR_MISMATCH";
             results.add(new Validation(mapping.streamId(), station, outcome, mapping.expectedSensorId(), actual));
         }

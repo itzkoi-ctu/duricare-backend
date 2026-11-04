@@ -2,6 +2,7 @@ package ctu.project.DuriCare.device.iotlab;
 
 import java.time.*;
 import java.util.*;
+
 import ctu.project.DuriCare.notification.NotificationSender;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@Service @RequiredArgsConstructor @Slf4j
+@Service
+@RequiredArgsConstructor
+@Slf4j
 public class IotLabHealthService implements IIotLabHealthService {
     private final IotLabProperties properties;
     private final IotLabStreamMappingRepository mappings;
@@ -41,11 +44,15 @@ public class IotLabHealthService implements IIotLabHealthService {
                     boolean unhealthy = blocked || stale;
                     Boolean send = new TransactionTemplate(transactions).execute(tx -> {
                         var record = notifications.findForUpdate(mapping.getId()).orElseGet(() -> {
-                            var fresh = new IotLabHealthNotificationState(); fresh.setMappingId(mapping.getId()); return fresh;
+                            var fresh = new IotLabHealthNotificationState();
+                            fresh.setMappingId(mapping.getId());
+                            return fresh;
                         });
                         if (record.isNotified() == unhealthy) return false;
                         // Reserve the transition before external delivery: no repeat after restart.
-                        record.setNotified(unhealthy); record.setNotifiedState(state); record.setTransitionedAt(now);
+                        record.setNotified(unhealthy);
+                        record.setNotifiedState(state);
+                        record.setTransitionedAt(now);
                         notifications.saveAndFlush(record);
                         return true;
                     });
@@ -59,7 +66,9 @@ public class IotLabHealthService implements IIotLabHealthService {
                     log.warn("IoT Lab health check failed mappingId={}", mapping.getId());
                 }
             }
-        } catch (RuntimeException failure) { log.warn("IoT Lab health check could not load mapping state"); }
+        } catch (RuntimeException failure) {
+            log.warn("IoT Lab health check could not load mapping state");
+        }
     }
 
     private static String safeZone(String code) {

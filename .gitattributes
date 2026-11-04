@@ -1,2 +1,5 @@
 # Keep pinned publication function definitions canonical in Windows checkouts.
 DuriCare/src/main/resources/db/knowledge-publication-foundation.sql text eol=lf
+# Worker and integration expansion are also reviewed deterministic SQL artifacts.
+DuriCare/src/main/resources/db/knowledge-publication-worker.sql text eol=lf
+DuriCare/src/main/resources/db/governed-evidence-expand.sql text eol=lf

@@ -5,7 +5,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoUnit;
 
-/** The platform interprets the fractional digits as milliseconds, not decimal seconds. */
+/**
+ * The platform interprets the fractional digits as milliseconds, not decimal seconds.
+ */
 public record IotLabTimeWindow(Instant from, Instant to) {
     private static final DateTimeFormatter WIRE = new DateTimeFormatterBuilder().appendInstant(3).toFormatter();
 

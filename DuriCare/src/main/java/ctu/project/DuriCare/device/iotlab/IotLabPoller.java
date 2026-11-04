@@ -75,7 +75,8 @@ public class IotLabPoller {
 
     private Run synchronize(Integer days, IotLabRunTrigger trigger) {
         if (days != null && (days < 1 || days > 30)) throw new IotLabException("BACKFILL_DAYS_INVALID");
-        if (!properties.isEnabled()) return new Run(null, null, "DISABLED", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
+        if (!properties.isEnabled())
+            return new Run(null, null, "DISABLED", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
         if (!gate.enter()) return new Run(null, null, "BUSY", new IotLabStats().snapshot(), Map.of(), trigger, 0L);
         running = true;
         Instant start = clock.instant();
@@ -83,8 +84,11 @@ public class IotLabPoller {
         Map<Long, Long> inserted = new LinkedHashMap<>();
         last = new Run(start, null, "RUNNING", stats.snapshot(), Map.of(), trigger, null);
         Long logId = null;
-        try { logId = runLog.begin(start, trigger); }
-        catch (RuntimeException failure) { log.warn("IoT Lab run log start persistence failed"); }
+        try {
+            logId = runLog.begin(start, trigger);
+        } catch (RuntimeException failure) {
+            log.warn("IoT Lab run log start persistence failed");
+        }
         boolean incomplete = false;
         try {
             properties.validateForUse();
@@ -97,7 +101,10 @@ public class IotLabPoller {
                 var state = states.computeIfAbsent(mapping.getId(), IotLabMappingProgress::fresh);
                 stats.stream(mapping.getStreamId().toString());
                 inserted.put(mapping.getStreamId(), 0L);
-                if (state.getBlockedSince() != null) { incomplete = true; continue; }
+                if (state.getBlockedSince() != null) {
+                    incomplete = true;
+                    continue;
+                }
                 try {
                     if (mapping.getPendingFrom() == null) {
                         Instant from = state.getRestartFrom() != null ? state.getRestartFrom()
@@ -167,9 +174,10 @@ public class IotLabPoller {
                             state.setEmptyRuns(state.getEmptyRuns() + 1);
                             cadenceUnknown = state.getObservedCadenceMillis() == null;
                             emptyWarning = !cadenceUnknown && Duration.between(window.from(), window.to()).toMillis() / 3.0 > state.getObservedCadenceMillis();
-                            if (emptyWarning || cadenceUnknown) log.warn("IoT Lab empty window mappingId={} streamId={} startTime={} endTime={} count={} observedCadenceMillis={}",
-                                    mapping.getId(), mapping.getStreamId(), IotLabTimeWindow.format(window.from()),
-                                    IotLabTimeWindow.format(window.to()), retrieved.count(), state.getObservedCadenceMillis());
+                            if (emptyWarning || cadenceUnknown)
+                                log.warn("IoT Lab empty window mappingId={} streamId={} startTime={} endTime={} count={} observedCadenceMillis={}",
+                                        mapping.getId(), mapping.getStreamId(), IotLabTimeWindow.format(window.from()),
+                                        IotLabTimeWindow.format(window.to()), retrieved.count(), state.getObservedCadenceMillis());
                         }
                         if (retrieved.complete() && result.stats().errors == 0 && !emptyWarning) {
                             state.clearFailure();
@@ -183,7 +191,8 @@ public class IotLabPoller {
                                 if (!cadenceUnknown) mapping.setLastSuccessAt(clock.instant());
                                 mapping.setLastError(cadenceUnknown ? "EMPTY_WINDOW_CADENCE_UNKNOWN" : null);
                                 if (cadenceUnknown) {
-                                    state.setErrorFrom(window.from()); state.setErrorTo(window.to());
+                                    state.setErrorFrom(window.from());
+                                    state.setErrorTo(window.to());
                                     state.setErrorCount(retrieved.count());
                                     incomplete = true;
                                 }
@@ -211,8 +220,9 @@ public class IotLabPoller {
                         mappings.saveAndFlush(mapping);
                         progress.saveAndFlush(state);
                         if (mapping.getPendingFrom() == null && mapping.getLastError() == null) {
-                            try { alertEvaluation.evaluate(mapping, result.newestSavedExternalId()); }
-                            catch (RuntimeException failure) {
+                            try {
+                                alertEvaluation.evaluate(mapping, result.newestSavedExternalId());
+                            } catch (RuntimeException failure) {
                                 stats.errors++;
                                 log.warn("IoT Lab alert decision mappingId={} streamId={} decision=failed", mapping.getId(), mapping.getStreamId());
                             }
@@ -239,8 +249,9 @@ public class IotLabPoller {
                     Math.max(0, Duration.between(start, completed).toMillis()));
             try {
                 runLog.complete(logId, last);
-            } catch (RuntimeException failure) { log.warn("IoT Lab run log completion persistence failed"); }
-            finally {
+            } catch (RuntimeException failure) {
+                log.warn("IoT Lab run log completion persistence failed");
+            } finally {
                 log.info("IoT Lab synchronization trigger={} outcome={} durationMs={} statistics={}", trigger, outcome, last.durationMs(), stats.snapshot());
                 running = false;
                 gate.leave();
@@ -279,7 +290,10 @@ public class IotLabPoller {
                 } catch (IotLabException malformed) { /* Ingest classifies malformed timestamps. */ }
             }
             if (outside || declared != null && declared != page.count()) {
-                for (var row : page.rows()) { stats.skippedResponse++; stats.stream(row.dataStreamId()).skippedResponse++; }
+                for (var row : page.rows()) {
+                    stats.skippedResponse++;
+                    stats.stream(row.dataStreamId()).skippedResponse++;
+                }
                 return new Retrieved(rows, false, outside ? "RESPONSE_OUTSIDE_WINDOW" : "PAGINATION_INCOMPLETE", page.count(), min, max);
             }
             declared = page.count();
@@ -289,7 +303,10 @@ public class IotLabPoller {
                 if (seen.add(key)) {
                     rows.add(row);
                     fresh++;
-                } else { stats.duplicates++; stats.stream(row.dataStreamId()).duplicates++; }
+                } else {
+                    stats.duplicates++;
+                    stats.stream(row.dataStreamId()).duplicates++;
+                }
             }
             offset += page.rows().size();
             boolean end = page.rows().size() < properties.getPageSize() || offset >= page.count();
@@ -303,8 +320,10 @@ public class IotLabPoller {
     private static void observeCadence(IotLabMappingProgress state, List<IotLabClient.Observation> rows) {
         var times = new TreeSet<Instant>();
         for (var row : rows) {
-            try { times.add(ObservationResultParser.timestamp(row.resultTime())); }
-            catch (IotLabException ignored) { }
+            try {
+                times.add(ObservationResultParser.timestamp(row.resultTime()));
+            } catch (IotLabException ignored) {
+            }
         }
         var gaps = new ArrayList<Long>();
         Instant previous = null;

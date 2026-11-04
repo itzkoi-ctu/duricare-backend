@@ -1,0 +1,10 @@
+{
+  "recordType": "SEPARATE HUMAN SCHEDULER DISPLAY APPROVAL",
+  "atUtc": "2026-11-03T00:24:26.786511+00:00",
+  "humanAnswer": "Duyệt projection ngắn cho scheduler",
+  "questionCall": "call_3aab9a48373743eaac2ea4c2c6525cbb",
+  "approvedProposalSha256": "588d6d360f86b1049b8b68e538b584b086926a951063038bab099039fe8c6db7",
+  "approvedProposal": "F1-CONTRACT-QUESTION.md",
+  "scope": "Scheduler alert/notification display budget <=1000 UTF-16, source footer <=300, truncation markers; preserve full evidence identities, chat citation and Gate B; no Git or operational authority",
+  "frozenNormativeFilesChanged": false
+}

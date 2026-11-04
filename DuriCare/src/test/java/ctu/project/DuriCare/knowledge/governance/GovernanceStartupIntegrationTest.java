@@ -22,7 +22,7 @@ class GovernanceStartupIntegrationTest {
 
     @org.springframework.boot.test.context.TestConfiguration(proxyBeanMethods = false)
     @EntityScan(basePackages = "ctu.project.DuriCare")
-    @Import({SourceSchemaGenerationSafety.class,ctu.project.DuriCare.device.source.SourceIdentityProperties.class})
+    @Import({SourceSchemaGenerationSafety.class, ctu.project.DuriCare.device.source.SourceIdentityProperties.class})
     static class Model {
     }
 

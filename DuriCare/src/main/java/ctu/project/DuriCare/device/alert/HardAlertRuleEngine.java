@@ -46,7 +46,8 @@ public class HardAlertRuleEngine {
         Double value = reading.getValue();
 
         if (sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
-            if (!consecutive(sensor, reading, r -> !thresholdPolicy.isPlausible(sensor.getType(), r.getValue()))) return;
+            if (!consecutive(sensor, reading, r -> !thresholdPolicy.isPlausible(sensor.getType(), r.getValue())))
+                return;
             raiseAlertIfNotPresent(zone, "SENSOR_FAULT", "WARNING",
                     "Cảm biến " + (sensor.getType() != null ? sensor.getType() : "UNKNOWN")
                             + " ghi nhận giá trị không hợp lệ: " + value, reading, sensor);
@@ -97,7 +98,8 @@ public class HardAlertRuleEngine {
         double max = thresholdPolicy.getTemperatureMax();
         String type = "TEMPERATURE";
         if (value < min || value > max) {
-            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max))) return;
+            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max)))
+                return;
             raiseAlertIfNotPresent(zone, type, "INFO",
                     "Nhiệt độ " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]", reading, sensor);
         } else {
@@ -110,7 +112,8 @@ public class HardAlertRuleEngine {
         double max = thresholdPolicy.getAirHumidityMax();
         String type = "AIR_HUMIDITY";
         if (value < min || value > max) {
-            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max))) return;
+            if (!consecutive(sensor, reading, r -> plausible(sensor, r) && (r.getValue() < min || r.getValue() > max)))
+                return;
             raiseAlertIfNotPresent(zone, type, "INFO",
                     "Độ ẩm không khí " + value + " nằm ngoài khoảng bình thường [" + min + ", " + max + "]", reading, sensor);
         } else {
@@ -147,7 +150,7 @@ public class HardAlertRuleEngine {
         alert.setMessage(message);
         alert.setCreatedAt(Instant.now());
         alert.setResolved(false);
-        alert.setAcquisitionEvidence(ctu.project.DuriCare.device.source.SourceEvidenceJson.reading(reading,sensor));
+        alert.setAcquisitionEvidence(ctu.project.DuriCare.device.source.SourceEvidenceJson.reading(reading, sensor));
         alertRepository.save(alert);
         notificationSender.send("[" + zone.getCode() + "] " + message);
     }

@@ -7,8 +7,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
-@Component @ConfigurationProperties("alert") @Validated @Getter @Setter
+@Component
+@ConfigurationProperties("alert")
+@Validated
+@Getter
+@Setter
 public class AlertProperties {
-    @Min(1) @Max(1000)
+    @Min(1)
+    @Max(1000)
     private int minConsecutiveReadings = 1;
 }

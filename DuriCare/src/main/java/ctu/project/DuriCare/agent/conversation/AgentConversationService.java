@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class AgentConversationService implements IAgentConversationService {
     private final AgentConversationRepository conversations;
@@ -32,10 +31,47 @@ public class AgentConversationService implements IAgentConversationService {
     private final AgentRateLimiter rateLimit;
     private final ObjectMapper json;
     private final ApiHistoryLimits historyLimits;
+    private final org.springframework.transaction.support.TransactionTemplate transactions;
+    private final org.springframework.transaction.support.TransactionTemplate preparation;
+    private final ctu.project.DuriCare.knowledge.governance.GovernedRetrievalRuntime governedRuntime;
+
+    public AgentConversationService(AgentConversationRepository conversations, AgentMessageRepository messages, UserRepository users, CurrentUserContext currentUser,
+                                    ZoneRepository zones, AgentChatService chat, AgentMemory memory, AgentRateLimiter rateLimit, ObjectMapper json, ApiHistoryLimits historyLimits) {
+        this(conversations, messages, users, currentUser, zones, chat, memory, rateLimit, json, historyLimits, null, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AgentConversationService(AgentConversationRepository conversations, AgentMessageRepository messages, UserRepository users, CurrentUserContext currentUser,
+                                    ZoneRepository zones, AgentChatService chat, AgentMemory memory, AgentRateLimiter rateLimit, ObjectMapper json, ApiHistoryLimits historyLimits,
+                                    org.springframework.beans.factory.ObjectProvider<org.springframework.transaction.PlatformTransactionManager> managers,
+                                    org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.knowledge.governance.GovernedRetrievalRuntime> runtimes) {
+        this.conversations = conversations;
+        this.messages = messages;
+        this.users = users;
+        this.currentUser = currentUser;
+        this.zones = zones;
+        this.chat = chat;
+        this.memory = memory;
+        this.rateLimit = rateLimit;
+        this.json = json;
+        this.historyLimits = historyLimits;
+        var manager = managers == null ? null : managers.getIfAvailable();
+        this.governedRuntime = runtimes == null ? null : runtimes.getIfAvailable();
+        if (governedRuntime != null && governedRuntime.enabled() && manager == null)
+            throw new IllegalStateException("GOVERNED_PERSISTENCE_REQUIRES_TRANSACTION_MANAGER");
+        this.transactions = manager == null ? null : new org.springframework.transaction.support.TransactionTemplate(manager);
+        this.preparation = manager == null ? null : new org.springframework.transaction.support.TransactionTemplate(manager);
+        if (this.preparation != null) this.preparation.setTimeout(10);
+    }
 
     @Override
-    @Transactional
     public AgentAskResponse ask(AgentAskRequest request) {
+        if (governedRuntime != null && governedRuntime.enabled()) return askGoverned(request);
+        // Preserve the original transaction, locking and legacy call path when OFF.
+        return transactions == null ? askLegacy(request) : transactions.execute(status -> askLegacy(request));
+    }
+
+    private AgentAskResponse askLegacy(AgentAskRequest request) {
         var user = user();
         // Count at entry, before waiting for a conversation lock or invoking any provider.
         rateLimit.acquire(user.getId());
@@ -63,13 +99,66 @@ public class AgentConversationService implements IAgentConversationService {
         var result = chat.ask(request.question(), history, zoneHint(zone), recorder);
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         Instant completed = Instant.now();
-        saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, now,null);
+        saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, now, null);
         saveMessage(conversation, AgentMessage.Role.ASSISTANT, result.value(), result.modelUsed(),
-                json.writeValueAsString(recorder.snapshot()), elapsed, completed,recorder.acquisitionEvidenceJson());
+                json.writeValueAsString(recorder.snapshot()), elapsed, completed, recorder.acquisitionEvidenceJson());
         conversation.setUpdatedAt(completed);
         log.info("Agent conversation completed requestId={} conversationId={} modelUsed={} toolsUsed={} latencyMs={}",
                 requestId, conversation.getId(), result.modelUsed(), json.writeValueAsString(recorder.snapshot()), elapsed);
         return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot());
+    }
+
+    private record Prepared(UUID conversationId, Long userId, String context,
+                            List<org.springframework.ai.chat.messages.Message> history, Instant started) {
+    }
+
+    private AgentAskResponse askGoverned(AgentAskRequest request) {
+        Prepared prepared = preparation.execute(status -> {
+            var user = user();
+            rateLimit.acquire(user.getId());
+            var conversation = request.conversationId() == null ? new AgentConversation() : owned(request.conversationId(), user.getId(), true);
+            String zone = request.zoneCode() == null ? conversation.getZoneCode() : request.zoneCode().strip();
+            if (zone != null) currentUser.assertZoneAccess(zone);
+            Instant now = Instant.now();
+            if (conversation.getId() == null) {
+                conversation.setUser(user);
+                String question = request.question().strip();
+                conversation.setTitle(question.substring(0, question.offsetByCodePoints(0, Math.min(60, question.codePointCount(0, question.length())))));
+                conversation.setCreatedAt(now);
+                conversation.setUpdatedAt(now);
+                conversation = conversations.saveAndFlush(conversation);
+            }
+            conversation.setZoneCode(zone);
+            var history = memory.history(messages.findByConversation_IdOrderByIdDesc(conversation.getId(), PageRequest.of(0, memory.messageLimit())));
+            return new Prepared(conversation.getId(), user.getId(), zoneHint(zone), history, now);
+        });
+        var recorder = new ToolInvocationRecorder(UUID.randomUUID().toString());
+        long start = System.nanoTime();
+        // Preparation committed: no transaction or DB row lock crosses the model call.
+        var result = chat.ask(request.question(), prepared.history(), prepared.context(), recorder);
+        long elapsed = (System.nanoTime() - start) / 1_000_000;
+        try {
+            return chat.admit(result, bundle -> {
+                var conversation = owned(prepared.conversationId(), prepared.userId(), true);
+                Instant completed = Instant.now();
+                saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, prepared.started(), null);
+                var assistant = new AgentMessage();
+                assistant.setConversation(conversation);
+                assistant.setRole(AgentMessage.Role.ASSISTANT);
+                assistant.setContent(result.value());
+                assistant.setModelUsed(result.modelUsed());
+                assistant.setToolsUsed(json.writeValueAsString(recorder.snapshot()));
+                assistant.setAcquisitionEvidence(recorder.acquisitionEvidenceJson());
+                assistant.setKnowledgeEvidence(bundle);
+                assistant.setLatencyMs(elapsed);
+                assistant.setCreatedAt(completed);
+                messages.saveAndFlush(assistant);
+                conversation.setUpdatedAt(completed);
+                return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot());
+            });
+        } catch (ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected rejected) {
+            return new AgentAskResponse(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.REFUSAL, result.modelUsed(), prepared.conversationId(), recorder.snapshot());
+        }
     }
 
     private String zoneHint(String viewing) {
@@ -99,7 +188,7 @@ public class AgentConversationService implements IAgentConversationService {
     }
 
     private void saveMessage(AgentConversation conversation, AgentMessage.Role role, String content,
-                             String model, String tools, Long latency, Instant timestamp,String acquisitionEvidence) {
+                             String model, String tools, Long latency, Instant timestamp, String acquisitionEvidence) {
         var message = new AgentMessage();
         message.setConversation(conversation);
         message.setRole(role);

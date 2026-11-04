@@ -2,6 +2,7 @@ package ctu.project.DuriCare.device.service;
 
 import java.time.Instant;
 import java.util.*;
+
 import ctu.project.DuriCare.auth.AuthTestSupport;
 import ctu.project.DuriCare.device.alert.ThresholdPolicy;
 import ctu.project.DuriCare.device.entity.*;
@@ -10,6 +11,7 @@ import ctu.project.DuriCare.device.iotlab.IotLabMappingProgressRepository;
 import ctu.project.DuriCare.device.repository.*;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
+
 import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
@@ -26,19 +28,31 @@ class ReadingDisplayMetadataTest {
             new ThresholdPolicy(), weather, AuthTestSupport.adminContext(), progress);
     final Zone zone = Zone.builder().id(10L).code("TEST-DISPLAY").build();
     final JsonMapper json = JsonMapper.builder().build();
+
     ReadingDisplayMetadataTest() {
         when(zones.findByFarm_IdOrderByCodeAsc(1L)).thenReturn(List.of(zone));
         when(zones.findByCode(zone.getCode())).thenReturn(Optional.of(zone));
         when(farms.findById(1L)).thenReturn(Optional.of(Farm.builder().id(1L).build()));
     }
+
     SensorReading row(String source) {
-        var sensor = new Sensor(); sensor.setId(1L); sensor.setZone(zone); sensor.setType(SensorType.TEMPERATURE);
-        var row = new SensorReading(); row.setId(1L); row.setSensor(sensor); row.setValue(27.0); row.setRecordAt(Instant.now()); row.setSource(source);
+        var sensor = new Sensor();
+        sensor.setId(1L);
+        sensor.setZone(zone);
+        sensor.setType(SensorType.TEMPERATURE);
+        var row = new SensorReading();
+        row.setId(1L);
+        row.setSensor(sensor);
+        row.setValue(27.0);
+        row.setRecordAt(Instant.now());
+        row.setSource(source);
         when(sensors.findByZone_Farm_Id(1L)).thenReturn(List.of(sensor));
         when(readings.findLatestReadingsForFarm(1L)).thenReturn(List.of(row));
         return row;
     }
-    @Test void overviewIncludesRawSourceForIotLabMqttAndNullWithoutChangingStatus() {
+
+    @Test
+    void overviewIncludesRawSourceForIotLabMqttAndNullWithoutChangingStatus() {
         for (String source : new String[]{"IOTLAB", "MQTT", null}) {
             var row = row(source);
             var metric = overview.getOverview(1L, null).zones().get(0).metrics().temperature();
@@ -52,7 +66,9 @@ class ReadingDisplayMetadataTest {
             else assertThat(body.get("source").asText()).isEqualTo(source);
         }
     }
-    @Test void historyPointsAndLatestPreserveRawIotLabMqttAndNullSource() {
+
+    @Test
+    void historyPointsAndLatestPreserveRawIotLabMqttAndNullSource() {
         var service = new SensorReadingQueryService(sensors, readings, zones,
                 new ctu.project.DuriCare.config.ApiHistoryLimits(30, 20000, 100, 500));
         for (String source : new String[]{"IOTLAB", "MQTT", null}) {
@@ -63,12 +79,15 @@ class ReadingDisplayMetadataTest {
             assertThat(service.getLatest(zone.getCode(), SensorType.TEMPERATURE).source()).isEqualTo(source);
         }
     }
-    @Test void cadenceIsConvertedFromStoredMillisecondsAndAbsentWithoutMapping() {
+
+    @Test
+    void cadenceIsConvertedFromStoredMillisecondsAndAbsentWithoutMapping() {
         row("MQTT");
         var noMapping = json.readTree(json.writeValueAsString(overview.getOverview(1L, null)));
         assertThat(noMapping.get("zones").get(0).has("observedCadenceSeconds")).isFalse();
         var cadence = mock(IotLabMappingProgressRepository.ZoneCadence.class);
-        when(cadence.getZoneId()).thenReturn(10L); when(cadence.getObservedCadenceMillis()).thenReturn(1056462L);
+        when(cadence.getZoneId()).thenReturn(10L);
+        when(cadence.getObservedCadenceMillis()).thenReturn(1056462L);
         when(progress.findObservedCadencesForFarm(1L)).thenReturn(List.of(cadence));
         var mapped = overview.getOverview(1L, null).zones().get(0);
         assertThat(mapped.observedCadenceSeconds()).isEqualTo(1056.462);
@@ -76,12 +95,18 @@ class ReadingDisplayMetadataTest {
         when(cadence.getObservedCadenceMillis()).thenReturn(null);
         assertThat(overview.getOverview(1L, null).zones().get(0).observedCadenceSeconds()).isNull();
     }
-    @Test void staleAndInvalidReadingsStillExposeTheirRawSource() {
-        var row = row("IOTLAB"); row.setRecordAt(Instant.now().minusSeconds(7200));
+
+    @Test
+    void staleAndInvalidReadingsStillExposeTheirRawSource() {
+        var row = row("IOTLAB");
+        row.setRecordAt(Instant.now().minusSeconds(7200));
         var metric = overview.getOverview(1L, null).zones().get(0).metrics().temperature();
-        assertThat(metric.source()).isEqualTo("IOTLAB"); assertThat(metric.status()).isEqualTo(MetricStatus.NO_SIGNAL);
-        row.setRecordAt(Instant.now()); row.setValue(99.0);
+        assertThat(metric.source()).isEqualTo("IOTLAB");
+        assertThat(metric.status()).isEqualTo(MetricStatus.NO_SIGNAL);
+        row.setRecordAt(Instant.now());
+        row.setValue(99.0);
         metric = overview.getOverview(1L, null).zones().get(0).metrics().temperature();
-        assertThat(metric.source()).isEqualTo("IOTLAB"); assertThat(metric.status()).isEqualTo(MetricStatus.SENSOR_ERROR);
+        assertThat(metric.source()).isEqualTo("IOTLAB");
+        assertThat(metric.status()).isEqualTo(MetricStatus.SENSOR_ERROR);
     }
 }

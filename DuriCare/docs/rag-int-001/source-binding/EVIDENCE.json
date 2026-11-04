@@ -1,0 +1,356 @@
+{
+  "evidenceId": "EVD-RAG-INT-001-SOURCE-BINDING-20261103-01",
+  "date": "2026-11-03 Asia/Bangkok",
+  "base": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+  "branch": "be/RAG-INT-001-governed-retrieval",
+  "state": "Implemented / Tested / source-bound for HUMAN review; no Git/runtime approval",
+  "priorExactCandidateSha256": "021762d70b24eff62a932de7d8465c1973d2eb99a3f28709e9e66efc942c685d",
+  "contractPacketSha256": "d8d3fc8685eb70e17de3b244a7cce390bf92e389717a38eb0705ff44e329043e",
+  "frozenNormativePacketUnchanged": true,
+  "sqlRepair": {
+    "status": "PASS",
+    "authority": "Current HUMAN SQL repair request; preserve Java formatting, no whole-worktree reset",
+    "inputs": [
+      {
+        "path": "DuriCare/docs/knowledge-publication/build_integration_fixture.py",
+        "sha256": "0eb19abf18b7efb3b5a21f2020a8019b08ce989f24e0553e8fc8a0e5a22fffe4",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication/catalog-query.sql.txt",
+        "sha256": "b7f42a3c719825cfd043c3b3d738943b035bd1e1f9b9a3ca7091e91e9deecae7",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication/generate_entities.py",
+        "sha256": "5a738d5f9c497915d82eeb2a214147c86b72ddc8ef07d8c2e3a61a890afa4a21",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication/generate_foundation.py",
+        "sha256": "2a1c5b8918a82eb08eabbe06c0e917044fab5ea5364937ef3685d42d0505a446",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/build_worker_fixture.py",
+        "sha256": "58686d534dcf63c43ec24a49cbbb420c9004192dba6c68936578dd00161dd86f",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/generate_worker_bridge.py",
+        "sha256": "670105f0083f14d420e30d2bae529558e2ac5090beba37d5f7210ecab34cb32b",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/job-run-guard.sql.txt",
+        "sha256": "d35e01a0694b466bbf1b0c52567c512077d1d0d6cac90a71ee4f53100875527b",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/receipt.sql.txt",
+        "sha256": "c7f7a22a55d128cf88ffa17fa76b7d9cdbac51fc4eb6c94fc04d8bb9ba3a6353",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/snapshot.sql.txt",
+        "sha256": "dcd78c5a669bc0d7d45fc8d8785fbe7de2bcbb5186008f06f060e1568cb9ab10",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/worker-catalog-query.sql.txt",
+        "sha256": "a50d838cf93d76e804be8b972db8c54c0f0fc064a6e1a3ea010b06be301acac2",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/worker-coherence.sql.txt",
+        "sha256": "3a4490b29dbe5d4ac81fed1003eb88400c2cf1e07296bf403db3703a917bf672",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/knowledge-publication-worker/worker-event-guard.sql.txt",
+        "sha256": "5ea2b7d1323f8d8ab6e132092f9e2479936f9846e6ce17e4933489a076469416",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/rag-int-001/build_consumer_fixture.py",
+        "sha256": "38b08977e2d014292c81aeff58d45be781c9490b077e4d8758a18f1c3eee00af",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/rag-int-001/build_gate_fixture.py",
+        "sha256": "5bd5a7172f8d2d3b3c4437b2183427be5009e529ea6a782597e3e9506bdb3207",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/rag-int-001/evidence-expand-body.sql.txt",
+        "sha256": "bb8a39346f3b8a2fdf81136f713a6ed159a9875a895d16fd8c841c7c1c2d7940",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/rag-int-001/generate_catalog_readonly.py",
+        "sha256": "00d28bee58ac98cd0d7fcdfcd043d23cea9ce2b44f8dffe00a738fbd1dcf76c8",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/docs/rag-int-001/generate_evidence_expansion.py",
+        "sha256": "1fd79024b854108bb7d595e5295a18908a1d8f109e2cc44a99939cf68ae531b0",
+        "reviewedInputMatches": true
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/expert-phase1a.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "e54c64e2ed702eebbd9212918e7a96f5997feba5634f4d4084280271a2980c33",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-expand.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "bfff9d20a2888ed92b5bbee459dfba11819dcf2538caf2fc739c63d62174f241",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-preflight.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "12e6603455f976e9de3fe5059820bfca0f6202008c8f16c7890de5dec0075cc3",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-rollback.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "b35be932152904cd552df0f7abaebc12adf1c87cea5694576cfcd0f7fec3cf5d",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-switch.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "2a46cb018b7828e89008a37bff5c5993d4f9d4b88ddbcac20f6ce88822258de3",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-gov002-preflight.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "7b97a82bf716a4c1b45c8c25c066c70cc9abdc5e076cdbe6ed2646f5b22960ac",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-gov002.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "0afbf087973383af57f2d1a6b04acddc90100f61626483f0c97fd6327c6e682e",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-phase1b1.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "6640b90a154bfe104f4146a90b6525355b684454a2e9a6fa059bf1d1fe0b8542",
+        "source": "immutable Git blob / previously tested exact source"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/soil-sensor-types.sql",
+        "pinnedRevision": "b1902f1cd7fbd6691434d204f0fc3af347233d52",
+        "canonicalSha256": "c350157b9da40f40ebdda66a02488f9703ce9386a0d694951f84d55ee1ba9546",
+        "source": "immutable Git blob / previously tested exact source"
+      }
+    ],
+    "runs": [
+      {
+        "script": "knowledge-publication/generate_foundation.py",
+        "sha256": "2a1c5b8918a82eb08eabbe06c0e917044fab5ea5364937ef3685d42d0505a446",
+        "exitCode": 0
+      },
+      {
+        "script": "knowledge-publication-worker/generate_worker_bridge.py",
+        "sha256": "670105f0083f14d420e30d2bae529558e2ac5090beba37d5f7210ecab34cb32b",
+        "exitCode": 0
+      },
+      {
+        "script": "rag-int-001/generate_catalog_readonly.py",
+        "sha256": "00d28bee58ac98cd0d7fcdfcd043d23cea9ce2b44f8dffe00a738fbd1dcf76c8",
+        "exitCode": 0
+      },
+      {
+        "script": "rag-int-001/generate_evidence_expansion.py",
+        "sha256": "1fd79024b854108bb7d595e5295a18908a1d8f109e2cc44a99939cf68ae531b0",
+        "exitCode": 0
+      }
+    ],
+    "outputs": [
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-publication-foundation.sql",
+        "sha256": "067ac67fa376227f36c313a53c711e5d80f20188147c6e49543900d806ded562",
+        "priorTestedNormalizedSha256": "067ac67fa376227f36c313a53c711e5d80f20188147c6e49543900d806ded562",
+        "matchesPreviouslyTestedBytesAfterLfNormalization": true
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-publication-worker.sql",
+        "sha256": "aa8aa650c28f114749a75ed7131285841619931e672d3571a3bd60f3809b899a",
+        "priorTestedNormalizedSha256": "aa8aa650c28f114749a75ed7131285841619931e672d3571a3bd60f3809b899a",
+        "matchesPreviouslyTestedBytesAfterLfNormalization": true
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-publication-worker-catalog.json",
+        "sha256": "940bf58b725697283a855ab03139b45520147422c1d1f73008ee93bfa619d080",
+        "priorTestedNormalizedSha256": "df3c8b74c3197779c671de4a40308bbc55afe73c40ea8df869a99d5cf5c9f8c2",
+        "matchesPreviouslyTestedBytesAfterLfNormalization": true
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/publication-catalog-readonly.sql",
+        "sha256": "64aaf30ee6886ddfe48722e0f9a2fe2fb7bf411ba06b5c0b16d93bf7e67fabe2",
+        "priorTestedNormalizedSha256": "64aaf30ee6886ddfe48722e0f9a2fe2fb7bf411ba06b5c0b16d93bf7e67fabe2",
+        "matchesPreviouslyTestedBytesAfterLfNormalization": true
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/governed-evidence-expand.sql",
+        "sha256": "0eb8677c77eaaafa73ba0df130c3568d0c36c8448f69f6ea2943710afcb8eaac",
+        "priorTestedNormalizedSha256": "0eb8677c77eaaafa73ba0df130c3568d0c36c8448f69f6ea2943710afcb8eaac",
+        "matchesPreviouslyTestedBytesAfterLfNormalization": true
+      }
+    ],
+    "writes": [
+      {
+        "path": "DuriCare/src/main/resources/db/expert-phase1a.sql",
+        "beforeSha256": "1bf75789a0c5f4c0166c80b3e0de4a3e8d3a3a9e04d480e38ea4dec0da3276e2",
+        "afterSha256": "e54c64e2ed702eebbd9212918e7a96f5997feba5634f4d4084280271a2980c33",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/governed-evidence-expand.sql",
+        "beforeSha256": "1829b8253ebd07db08bda370498545a15dca70a7b5947db0df49ca4cebf27d51",
+        "afterSha256": "0eb8677c77eaaafa73ba0df130c3568d0c36c8448f69f6ea2943710afcb8eaac",
+        "method": "existing deterministic generator"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-expand.sql",
+        "beforeSha256": "9863ac49e816026d970eddf0f935544fa7de0e2a7ef8bdddb3c0b244db7b287a",
+        "afterSha256": "bfff9d20a2888ed92b5bbee459dfba11819dcf2538caf2fc739c63d62174f241",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-preflight.sql",
+        "beforeSha256": "d4ffaab17e262efff2a118a417c06246442bdafb4f526a6746f55fca7b3e79df",
+        "afterSha256": "12e6603455f976e9de3fe5059820bfca0f6202008c8f16c7890de5dec0075cc3",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-rollback.sql",
+        "beforeSha256": "c009bbc6d5a65addeb20841429a91171ee2232d5eb74c6fab4009677aaba1da0",
+        "afterSha256": "b35be932152904cd552df0f7abaebc12adf1c87cea5694576cfcd0f7fec3cf5d",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/iot-004-switch.sql",
+        "beforeSha256": "3340bf32d4a3de7c24299279d6ae61bbcc61dec43dba273d0df1a9c55d6fb707",
+        "afterSha256": "2a46cb018b7828e89008a37bff5c5993d4f9d4b88ddbcac20f6ce88822258de3",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-gov002-preflight.sql",
+        "beforeSha256": "470e763a393d2b34a1e49fc3801c9d54995356c081b7769cb7686ec0c7e5b732",
+        "afterSha256": "7b97a82bf716a4c1b45c8c25c066c70cc9abdc5e076cdbe6ed2646f5b22960ac",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-gov002.sql",
+        "beforeSha256": "4d0277531e609bed6370c0ecbda7ce47cd90d88d4081563e7a054a1129ef3fad",
+        "afterSha256": "0afbf087973383af57f2d1a6b04acddc90100f61626483f0c97fd6327c6e682e",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-phase1b1.sql",
+        "beforeSha256": "652a65bec256b0443c0a5977595dfab00589ca33ef62df64501eb80561aa8582",
+        "afterSha256": "6640b90a154bfe104f4146a90b6525355b684454a2e9a6fa059bf1d1fe0b8542",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-publication-foundation.sql",
+        "beforeSha256": "c3eedc6929a087717b1cd13018461aecaf09df3fcac20b501bd0f7075e67b891",
+        "afterSha256": "067ac67fa376227f36c313a53c711e5d80f20188147c6e49543900d806ded562",
+        "method": "existing deterministic generator"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-publication-worker-catalog.json",
+        "beforeSha256": "d2c5f92988e0025b8c3fa424502d685e6992ef781e46fb1c701ad189bdcd5d04",
+        "afterSha256": "940bf58b725697283a855ab03139b45520147422c1d1f73008ee93bfa619d080",
+        "method": "existing deterministic generator"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/knowledge-publication-worker.sql",
+        "beforeSha256": "de7c7bc6f6464ee91644c373dccf8de4c99c925f2c237190c5582b819410066e",
+        "afterSha256": "aa8aa650c28f114749a75ed7131285841619931e672d3571a3bd60f3809b899a",
+        "method": "existing deterministic generator"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/publication-catalog-readonly.sql",
+        "beforeSha256": "f4eb95e72165629a3be11930cb192865d620de53538f281c9d40a58ef53d4fc3",
+        "afterSha256": "64aaf30ee6886ddfe48722e0f9a2fe2fb7bf411ba06b5c0b16d93bf7e67fabe2",
+        "method": "existing deterministic generator"
+      },
+      {
+        "path": "DuriCare/src/main/resources/db/soil-sensor-types.sql",
+        "beforeSha256": "f349a45966174566f1a05b483a520994943f37cb89a489458abc823f397bb7e9",
+        "afterSha256": "c350157b9da40f40ebdda66a02488f9703ce9386a0d694951f84d55ee1ba9546",
+        "method": "authenticated canonical SQL input from immutable baseline"
+      }
+    ],
+    "workerEmbeddedBodyMd5": "cdf91013c46a511cd440adf7ab48e6c6",
+    "workerMatchesEmbeddedBody": true,
+    "newCatalogHashesAccepted": false,
+    "javaFilesModified": false,
+    "databaseAccess": false
+  },
+  "focused": {
+    "run": "runs/20261103-142950-ConsumerPg",
+    "totals": {
+      "tests": 79,
+      "pass": 79,
+      "fail": 0,
+      "error": 0,
+      "skip": 0
+    }
+  },
+  "migrationStartup": {
+    "run": "runs/20261103-142156-SqlStartup",
+    "totals": {
+      "tests": 228,
+      "pass": 227,
+      "fail": 0,
+      "error": 0,
+      "skip": 1
+    }
+  },
+  "freshBroad": {
+    "run": "runs/20261103-143217-Regression",
+    "totals": {
+      "tests": 916,
+      "pass": 914,
+      "fail": 0,
+      "error": 0,
+      "skip": 2
+    }
+  },
+  "startupOracles": [
+    {
+      "case": "before-expansion",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 12.981926918029785,
+      "oracle": "missing-column rejection before; startup/no-provider-calls after; unchanged catalog in both"
+    },
+    {
+      "case": "after-expansion",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 20.76109480857849,
+      "oracle": "missing-column rejection before; startup/no-provider-calls after; unchanged catalog in both"
+    }
+  ],
+  "JavaFormattingPreserved": true,
+  "newMigrationOrConfig": false,
+  "rawEvidenceRoot": "E:/CTU/LuanVan/verification/rag-int-001-source-binding-2026-11-03",
+  "notRun": [
+    "real providers/Qdrant acceptance",
+    "production/real database migration",
+    "actual deployed image backup/rollback",
+    "activation/live delivery",
+    "stage/commit/push/PR/merge/deploy"
+  ]
+}

@@ -516,20 +516,25 @@ class KnowledgeDecisionIntegrationTest {
         }
     }
 
-    Map<String,String> persistedHashes() {
-        var result=new LinkedHashMap<String,String>();
-        for(var table:List.of("app_user","expert_profile","expert_status_audit","knowledge_source","knowledge_source_revision","knowledge_chunk_revision","knowledge_audit_event","knowledge_review_assignment","knowledge_review_decision"))
-            result.put(table,jdbc.queryForObject("SELECT md5(coalesce(jsonb_agg(to_jsonb(t) ORDER BY id)::text,'[]')) FROM "+SCHEMA+"."+table+" t",String.class));
+    Map<String, String> persistedHashes() {
+        var result = new LinkedHashMap<String, String>();
+        for (var table : List.of("app_user", "expert_profile", "expert_status_audit", "knowledge_source", "knowledge_source_revision", "knowledge_chunk_revision", "knowledge_audit_event", "knowledge_review_assignment", "knowledge_review_decision"))
+            result.put(table, jdbc.queryForObject("SELECT md5(coalesce(jsonb_agg(to_jsonb(t) ORDER BY id)::text,'[]')) FROM " + SCHEMA + "." + table + " t", String.class));
         return result;
     }
-    @Test void repeatedExpansionAfterCompletedReviewPreservesEverySnapshotAndHistoryRow() throws Exception {
-        var a=assigned();var decided=decide(a,"APPROVED");var before=persistedHashes();
-        try(var db=TestDatabaseGuard.connection();var statement=db.createStatement()) {
-            statement.execute(sql("knowledge-gov002.sql"));statement.execute(sql("knowledge-gov002.sql"));
+
+    @Test
+    void repeatedExpansionAfterCompletedReviewPreservesEverySnapshotAndHistoryRow() throws Exception {
+        var a = assigned();
+        var decided = decide(a, "APPROVED");
+        var before = persistedHashes();
+        try (var db = TestDatabaseGuard.connection(); var statement = db.createStatement()) {
+            statement.execute(sql("knowledge-gov002.sql"));
+            statement.execute(sql("knowledge-gov002.sql"));
         }
         assertThat(persistedHashes()).isEqualTo(before);
-        assertThat(expect("GET",review(a),null,bToken,200).path("decision")).isEqualTo(decided.path("decision"));
-        EVIDENCE.add(Map.of("check","repeated expansion preserves completed-review data","before",before,"after",persistedHashes()));
+        assertThat(expect("GET", review(a), null, bToken, 200).path("decision")).isEqualTo(decided.path("decision"));
+        EVIDENCE.add(Map.of("check", "repeated expansion preserves completed-review data", "before", before, "after", persistedHashes()));
     }
 
     @AfterEach

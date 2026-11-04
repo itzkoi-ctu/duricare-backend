@@ -3,9 +3,12 @@ package ctu.project.DuriCare.device.iotlab;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.Instant;
 
-/** Operational state only: the routing/mapping model is unchanged. */
+/**
+ * Operational state only: the routing/mapping model is unchanged.
+ */
 @Entity
 @Table(name = "iotlab_mapping_progress")
 @Getter
@@ -29,7 +32,8 @@ public class IotLabMappingProgress {
     private Long version;
 
     public record ErrorDetail(String startTime, String endTime, Instant minResultTime,
-                              Instant maxResultTime, Long count) {}
+                              Instant maxResultTime, Long count) {
+    }
 
     public ErrorDetail detail() {
         return errorFrom == null ? null : new ErrorDetail(IotLabTimeWindow.format(errorFrom),
@@ -45,8 +49,11 @@ public class IotLabMappingProgress {
     }
 
     public void fail(String code, IotLabTimeWindow window, Instant min, Instant max, Long count, Instant now) {
-        errorFrom = window.from(); errorTo = window.to();
-        errorMinResultTime = min; errorMaxResultTime = max; errorCount = count;
+        errorFrom = window.from();
+        errorTo = window.to();
+        errorMinResultTime = min;
+        errorMaxResultTime = max;
+        errorCount = count;
         String signature = code + ":" + window.from() + ":" + window.to();
         consecutiveFailures = signature.equals(failureSignature) ? consecutiveFailures + 1 : 1;
         failureSignature = signature;

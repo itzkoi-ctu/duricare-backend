@@ -2,6 +2,7 @@ package ctu.project.DuriCare.knowledge.governance;
 
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.domain.*;
+
 import java.util.Optional;
 import java.util.UUID;
 

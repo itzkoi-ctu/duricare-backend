@@ -2,12 +2,15 @@ package ctu.project.DuriCare.device.source;
 
 import java.util.Locale;
 import java.util.Map;
+
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Runs before the EntityManagerFactory; identity feature flags never authorize DDL. */
+/**
+ * Runs before the EntityManagerFactory; identity feature flags never authorize DDL.
+ */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class SourceSchemaGenerationSafety implements HibernatePropertiesCustomizer {

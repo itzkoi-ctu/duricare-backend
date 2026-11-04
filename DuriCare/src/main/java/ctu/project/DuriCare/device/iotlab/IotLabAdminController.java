@@ -44,7 +44,7 @@ public class IotLabAdminController {
 
     @PostMapping("/mappings/{id}/reset-progress")
     public IotLabMappingService.MappingResponse resetProgress(@PathVariable @Positive Long id,
-            @Valid @RequestBody(required = false) IotLabMappingService.ResetProgressRequest request) {
+                                                              @Valid @RequestBody(required = false) IotLabMappingService.ResetProgressRequest request) {
         return mappings.resetProgress(id, request);
     }
 

@@ -5,7 +5,9 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-/** Hibernate update does not reliably expand existing STRING-enum CHECK constraints. */
+/**
+ * Hibernate update does not reliably expand existing STRING-enum CHECK constraints.
+ */
 @Component
 public class SoilSensorDatabaseCompatibility implements InitializingBean {
     private final JdbcTemplate jdbc;
@@ -17,7 +19,8 @@ public class SoilSensorDatabaseCompatibility implements InitializingBean {
         if (!schema.matches("[A-Za-z_][A-Za-z0-9_]*")) throw new IotLabException("DATABASE_SCHEMA_INVALID");
     }
 
-    @Override public void afterPropertiesSet() {
+    @Override
+    public void afterPropertiesSet() {
         String sql;
         try (var resource = getClass().getResourceAsStream("/db/soil-sensor-types.sql")) {
             if (resource == null) throw new IllegalStateException("Soil sensor compatibility SQL missing");
