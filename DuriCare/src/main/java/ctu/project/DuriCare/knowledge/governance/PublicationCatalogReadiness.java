@@ -21,6 +21,13 @@ final class PublicationCatalogReadiness {
     }
 
     static void require(JdbcTemplate jdbc, String schema, boolean worker) {
+        PublicationCatalogContext.read(jdbc, scoped -> {
+            requireInContext(scoped, schema, worker);
+            return null;
+        });
+    }
+
+    private static void requireInContext(JdbcTemplate jdbc, String schema, boolean worker) {
         String names = worker ? "'kp_canonical','kp_guard','kp_coherent','kp_snapshot_valid','kp_point_id','kp_receipt_valid'" : "'kp_canonical','kp_guard','kp_coherent'";
         String query = resource("db/publication-catalog-readonly.sql").replace("__SCHEMA__", schema).replace("__FUNCTIONS__", names);
         String expected = resource("db/knowledge-publication" + (worker ? "-worker" : "") + "-catalog.json").replace("__SCHEMA__", schema);

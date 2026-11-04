@@ -5,11 +5,21 @@ Review candidate only. Authority: approved nine-file packet SHA-256
 Baseline: `b1902f1cd7fbd6691434d204f0fc3af347233d52`.
 No live migration, flag change, provider call or deployment was performed.
 
+Readiness-context remediation (2026-11-04) is a new uncommitted review candidate
+on top of `960188eb21c5ffb3b81811db951cbe7e5c562564`, whose complete source tree
+matches merged main `a4c62331661ea8fa90f1f170204d1c11db058801`. See
+[readiness fix report](READINESS-CONTEXT-FIX.md). The HUMAN reported both evidence
+columns present as nullable JSONB/no default. An already expanded database needs
+no additional schema migration for this Java fix. This is reported target
+evidence, not an independent live database verification.
+
 ## Defaults and actual bindings
 
 `application.yml` retains `spring.jpa.hibernate.ddl-auto: validate`, publication
 API default false, worker false, activation false, governed retrieval false,
-Qdrant initialize-schema false and ingest-on-startup false. New entity mappings
+and ingest-on-startup false. Qdrant initialize-schema defaults **true** in YAML;
+explicitly configure `QDRANT_INITIALIZE_SCHEMA=false` for the controlled release.
+New entity mappings
 exist regardless of reader flag: **this candidate needs the explicit evidence
 expansion before it can start against an otherwise valid baseline database**.
 Disabling retrieval does not remove that deployment prerequisite. Never use
@@ -39,7 +49,9 @@ exact stage/null/topic filters and per-call collection metadata validation. It i
 binding. An explicit reviewed binding must establish the same immutable embedding
 fingerprint for both legacy and governed collections; nominal dimension equality
 is insufficient. Worker embedding/vector ports also require explicit bindings.
-Startup does no embedding, vector provisioning or automatic repair.
+The governed readiness checks do no embedding, vector provisioning or automatic
+repair. The separate legacy vectorstore initializer must be disabled explicitly
+with `QDRANT_INITIALIZE_SCHEMA=false`.
 
 Reader enablement rejects missing API, missing/ambiguous port, bad C/round limits,
 fingerprint mismatch, legacy/governed collection collision, unauthenticated or
@@ -58,12 +70,22 @@ synthetic binding in tests is not real provider acceptance.
    and REVOKE at startup; this task does not remove them or prove startup under a
    DDL-incapable role. Inventory those existing privileges separately. The new
    evidence expansion/readiness does not run DDL at startup.
-3. Review generated `src/main/resources/db/governed-evidence-expand.sql` against
-   its generator/body and authenticated corrected B foundation. Substitute only
+3. Review generated `src/main/resources/db/governed-evidence-expand-apply.sql`
+   against its generator, original `governed-evidence-expand.sql` payload and
+   authenticated corrected B foundation. SQL Editor distribution uses the apply
+   resource: it normalizes CRLF before parsing and fixes transaction-local
+   `search_path=pg_catalog`. For an A-only database the corresponding separately
+   approved prerequisite is `knowledge-publication-worker-apply.sql`; an already
+   valid B database does not require bridge reinstallation. Substitute only
    the verified identifier for `__SCHEMA__`; never execute an unreviewed search
    path or schema value. SQL uses a transaction, lock timeout 5s, statement timeout
    60s and owner/privacy/catalog preflight. A failure requires diagnosis, not
    weakening grants, guards or the verifier.
+   A browser/parent privilege rejection requires inspecting the exact ACL source;
+   do not grant access to make this private-table check pass. The HUMAN-reported
+   target had direct `alert` ALL grants to anon/authenticated; the separately
+   supplied targeted repair removed those without changing backend/service-role
+   grants. This is not permission to revoke unrelated roles/default privileges.
 4. Under separate HUMAN migration authorization, apply the reviewed SQL using the
    approved migration role. This adds only nullable JSONB `knowledge_evidence` on
    `agent_message` and `alert`; no defaults, backfill, indexes, trigger or function

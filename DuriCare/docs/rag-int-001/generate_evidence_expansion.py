@@ -12,6 +12,7 @@ privacy=re.sub(r"RETURN '([^']*)';",r"RAISE EXCEPTION '\1';",privacy)
 sql="""-- RAG-INT-001 explicit additive evidence expansion. Never run by startup.
 -- Separate HUMAN target/backup/operator approval required; retain columns for rollback.
 BEGIN;
+SET LOCAL search_path=pg_catalog;
 SET LOCAL lock_timeout='5s';
 SET LOCAL statement_timeout='60s';
 LOCK TABLE __SCHEMA__.agent_message,__SCHEMA__.alert IN ACCESS EXCLUSIVE MODE;
@@ -19,7 +20,7 @@ DO $publication_prerequisite$
 DECLARE trusted boolean; actual jsonb; owned_table record; b record; f record; expected jsonb:=$expected_catalog$"""+catalog+"""$expected_catalog$::jsonb;
 BEGIN
  IF '__SCHEMA__' !~ '^[a-z_][a-z0-9_]{0,62}$' THEN RAISE EXCEPTION 'Invalid evidence schema'; END IF;
- SELECT count(*)=1 AND coalesce(bool_and(md5(replace(p.prosrc,chr(13)||chr(10),chr(10)))=md5($approved_worker$"""+verifier+"""$approved_worker$)
+ SELECT count(*)=1 AND coalesce(bool_and(md5(replace(p.prosrc,chr(13)||chr(10),chr(10)))=md5(replace($approved_worker$"""+verifier+"""$approved_worker$,chr(13)||chr(10),chr(10)))
   AND NOT p.prosecdef AND p.prokind='f' AND NOT p.proisstrict AND NOT p.proretset AND NOT p.proleakproof
   AND p.provolatile='v' AND p.proparallel='u' AND p.pronargs=0 AND p.prorettype='text'::regtype
   AND p.prolang=(SELECT oid FROM pg_language WHERE lanname='plpgsql') AND p.proconfig=ARRAY['search_path=pg_catalog']::text[]

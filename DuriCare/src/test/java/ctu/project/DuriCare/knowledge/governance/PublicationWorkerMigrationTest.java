@@ -85,4 +85,24 @@ class PublicationWorkerMigrationTest {
         String encoded = PublicationCanonical.encode(receipt);
         assertThat(fixture.text("SELECT " + fixture.schema + ".kp_canonical($json$" + encoded + "$json$::jsonb)")).isEqualTo(encoded);
     }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void generatedTransportHandlesLfCrlfVisibleSchemaAndExactRepeat(boolean crlf) throws Exception {
+        fixture.seed();
+        String before = fixture.records();
+        fixture.sql("SET search_path TO " + fixture.schema + ",public");
+        String callerPath = fixture.text("SELECT current_setting('search_path')");
+        String sql = Files.readString(Path.of("src/main/resources/db/knowledge-publication-worker-apply.sql"))
+                .replace("\r\n", "\n").replace("__SCHEMA__", fixture.schema);
+        if (crlf) sql = sql.replace("\n", "\r\n");
+        fixture.sql(sql);
+        readiness.requireWorkerReady();
+        String catalog = fixture.catalog();
+        fixture.sql(sql);
+        readiness.requireWorkerReady();
+        assertThat(fixture.catalog()).isEqualTo(catalog);
+        assertThat(fixture.records()).isEqualTo(before);
+        assertThat(fixture.text("SELECT current_setting('search_path')")).isEqualTo(callerPath);
+    }
 }
