@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "knowledge.publication.api-enabled=true", "knowledge.governed-retrieval.enabled=true", "knowledge.publication.activation-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
+        "knowledge.publication.api-enabled=true", "knowledge.publication.worker-enabled=true", "knowledge.governed-retrieval.enabled=true", "knowledge.publication.activation-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
         "knowledge.publication.embedding-model-revision=TEST-fixed", "knowledge.publication.dimension=3", "spring.profiles.active=local", "jwt.allow-ephemeral-key=true", "admin.seed-enabled=false",
         "knowledge.ingest-on-startup=false", "iotlab.enabled=false",
         "spring.ai.vectorstore.qdrant.initialize-schema=false", "spring.security.user.password=TEST-unused",
@@ -43,6 +43,9 @@ import static org.mockito.Mockito.*;
 @ctu.project.DuriCare.testing.IsolatedDatabaseTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class GovernedConsumerIntegrationTest {
+    // The approved activation matrix requires worker=true. This consumer fixture
+    // manually drives synthetic jobs and must never start the polling lifecycle.
+    @MockitoBean PublicationWorkerService workerLifecycle;
     // Explicit historical schema fixture only; guarded disposable datasource.
     static final String SCHEMA = "test_gov002_c_" + UUID.randomUUID().toString().replace("-", "");
     static final JsonMapper JSON = JsonMapper.builder().build();

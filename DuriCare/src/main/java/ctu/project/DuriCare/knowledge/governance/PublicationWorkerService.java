@@ -67,8 +67,11 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
         schema.requireWorkerReady();
         // Deliberate release gate: adapters must be explicitly supplied and verified;
         // never borrow the legacy VectorStore or assume a mutable provider revision.
-        var e = embeddings.getIfUnique();
-        var v = vectors.getIfUnique();
+        // A @Primary marker must not hide a duplicate publication capability.
+        var allEmbeddings = embeddings.stream().toList();
+        var allVectors = vectors.stream().toList();
+        var e = allEmbeddings.size() == 1 ? allEmbeddings.get(0) : null;
+        var v = allVectors.size() == 1 ? allVectors.get(0) : null;
         if (e == null || v == null || !config.fingerprint().equals(e.fingerprint()) || !config.fingerprint().equals(v.fingerprint()))
             throw new IllegalStateException("PUBLICATION_WORKER_BINDINGS_NOT_READY");
     }

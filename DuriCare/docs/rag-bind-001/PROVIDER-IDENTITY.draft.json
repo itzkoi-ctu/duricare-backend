@@ -1,0 +1,23 @@
+{
+  "format": "RAG-BIND-1",
+  "provider": "GOOGLE_GENAI_DEVELOPER_API",
+  "springAiVersion": "2.0.1",
+  "googleGenAiVersion": "1.65.0",
+  "modelId": "gemini-embedding-001",
+  "modelRevision": "001",
+  "dimension": 3072,
+  "distance": "COSINE",
+  "governedCollection": "duricare_governed_knowledge_v1",
+  "legacyCollection": "duricare_knowledge",
+  "documentTask": "RETRIEVAL_DOCUMENT",
+  "queryTask": "RETRIEVAL_QUERY",
+  "preprocessing": "EXACT_CONTENT_V1",
+  "normalization": "NONE",
+  "truncation": "CLIENT_NONE_REJECT_REPORTED_TRUNCATION",
+  "providerStatus": "UNKNOWN",
+  "providerEvidenceReference": "",
+  "providerEvidenceSha256": "",
+  "legacyStatus": "UNKNOWN",
+  "legacyEvidenceReference": "",
+  "legacyEvidenceSha256": ""
+}
