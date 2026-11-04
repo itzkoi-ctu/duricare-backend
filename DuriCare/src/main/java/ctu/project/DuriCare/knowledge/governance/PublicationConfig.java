@@ -53,6 +53,7 @@ public class PublicationConfig implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() {
+        if (activation && !worker) throw new IllegalStateException("PUBLICATION_ACTIVATION_REQUIRES_WORKER");
         if (activation && !reader || reader && (!api || integration == null))
             throw new IllegalStateException("PUBLICATION_GATE_UNAVAILABLE: governed integration required");
         if (worker && !api) throw new IllegalStateException("PUBLICATION_WORKER_REQUIRES_API");

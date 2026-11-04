@@ -501,7 +501,7 @@ class GovernanceMigrationTest {
     void existingTableOwnedByAnotherRoleIsNotModified() throws Exception {
         migrate();
         parentRole();
-        sql("GRANT " + parent + " TO gov001_owner");
+        sql("GRANT " + parent + " TO " + text("SELECT quote_ident(current_user)"));
         sql("GRANT CREATE ON SCHEMA " + schema + " TO " + parent);
         sql("ALTER TABLE " + schema + ".knowledge_source OWNER TO " + parent);
         unavailable();
