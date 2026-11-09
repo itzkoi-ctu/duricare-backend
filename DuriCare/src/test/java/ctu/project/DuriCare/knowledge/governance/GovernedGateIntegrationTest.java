@@ -436,7 +436,7 @@ class GovernedGateIntegrationTest {
         assertThat(hits).hasSize(1);
         assertThat(hits.get(0).content()).isEqualTo("TEST content");
         assertThat(hits.get(0).id()).startsWith("G:");
-        for (String fault : List.of("content", "contentHash", "indexRunId", "sourceId", "generation", "private")) {
+        for (String fault : List.of("publicationId", "revisionId", "chunkId", "content", "contentHash", "manifestHash", "chunkHash", "fingerprintHash", "indexRunId", "sourceId", "generation", "private")) {
             var payload = new LinkedHashMap<>(point.payload());
             payload.put(fault, fault.equals("generation") ? 99L : "TEST forged");
             assertThat(governedRows.validate(List.of(new GovernedKnowledgeRepository.Candidate(point.id(), .9, payload)), null, null)).isEmpty();
@@ -445,6 +445,29 @@ class GovernedGateIntegrationTest {
         expect("POST", pub(q) + "/revoke", mutation(2), adminToken, 200);
         assertThat(governedRows.validate(List.of(candidate), null, null)).isEmpty();
         assertThat(governedRows.eligible(hits.stream().map(ctu.project.DuriCare.agent.knowledge.KnowledgeHit::provenance).toList())).isFalse();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"publication","run","source","revision","revisionNumber","chunk","locator","manifestHash","contentHash"})
+    void gateBRejectsEveryForgedPublicReferenceBeforePersistence(String fault) throws Exception {
+        var hits=gates.acceptSelected(activeHits(queued()));
+        var h=hits.get(0);var p=h.provenance();
+        var forged=new ctu.project.DuriCare.agent.knowledge.KnowledgeProvenance("GOVERNED",
+                fault.equals("publication")?UUID.randomUUID():p.publicationId(),
+                fault.equals("run")?UUID.randomUUID():p.indexRunId(),
+                fault.equals("source")?UUID.randomUUID():p.sourceId(),
+                fault.equals("revision")?UUID.randomUUID():p.revisionId(),
+                fault.equals("revisionNumber")?p.revisionNumber()+1:p.revisionNumber(),
+                fault.equals("chunk")?UUID.randomUUID():p.chunkId(),
+                fault.equals("locator")?"TEST forged locator":p.locator(),
+                fault.equals("manifestHash")?"0".repeat(64):p.manifestHash(),
+                fault.equals("contentHash")?"0".repeat(64):p.contentHash(),p.tierPolicyVersion());
+        var evidence=new ctu.project.DuriCare.agent.knowledge.GovernedEvidence();
+        evidence.accept(List.of(new ctu.project.DuriCare.agent.knowledge.KnowledgeHit(h.id(),h.content(),h.sourceName(),h.tier(),h.sourceUrl(),h.similarity(),h.tierWeight(),h.finalScore(),forged)));
+        var writes=new java.util.concurrent.atomic.AtomicInteger();
+        assertThatThrownBy(()->gates.admit(evidence,bundle->{writes.incrementAndGet();return bundle;}))
+                .isInstanceOf(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected.class);
+        assertThat(writes).hasValue(0);
     }
 
     @Test

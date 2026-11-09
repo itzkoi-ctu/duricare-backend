@@ -1,0 +1,27 @@
+{
+  "format": "RAG-LIVE-PROTOCOL-2",
+  "scope": "LOCAL_NEW_MATCHED_TEST_PAIR_ONLY",
+  "existingLegacyIdentity": "UNKNOWN",
+  "servedRevisionAssurance": "METADATA_ONLY_NO_IMMUTABLE_ATTESTATION",
+  "stages": {
+    "S0": {"runtimeStage": "SETUP", "flags": {"api": true, "worker": false, "reader": false, "activation": false}, "providerForbidden": true},
+    "S1": {"runtimeStage": "WORKER", "flags": {"api": true, "worker": true, "reader": false, "activation": false}, "providerForbidden": false},
+    "S2": {"runtimeStage": "PREFLIGHT", "flags": {"api": true, "worker": false, "reader": true, "activation": false}, "providerForbidden": false},
+    "S3": {"runtimeStage": "WORKER", "flags": {"api": true, "worker": true, "reader": true, "activation": true}, "providerForbidden": false},
+    "S4": {"runtimeStage": "WORKER", "flags": {"api": true, "worker": true, "reader": true, "activation": true}, "providerForbidden": false},
+    "S5A": {"runtimeStage": "WORKER", "flags": {"api": true, "worker": true, "reader": true, "activation": false}, "providerForbidden": true},
+    "S5B": {"runtimeStage": "PREFLIGHT", "flags": {"api": true, "worker": false, "reader": false, "activation": false}, "providerForbidden": true},
+    "S5": {"runtimeStage": "ROLLBACK", "flags": {"api": false, "worker": false, "reader": false, "activation": false}, "providerForbidden": true}
+  },
+  "window": {"start": "OPERATOR_AFTER_CREDENTIAL_AND_TARGET_PREFLIGHT", "maximumSeconds": 1800, "resume": "SAME_DEADLINE_LEDGER_AND_OWNED_IDS_ONLY", "unknownOutcome": "STOP_INSPECT_NO_ONESHOT_REPLAY"},
+  "identity": {"kind": "NEW_MATCHED_TEST_PAIR", "sameProfileForLegacyGovAndQuery": true, "historicalLegacyAccepted": false, "immutableServedRevisionVerified": false, "inputNormalization": "NONE", "truncate": false, "maximumUtf8Bytes": 1024, "maximumTokensPerText": 128},
+  "derivedOutputs": {"S0": "NEW_OWNED_IDS_SCHEMA_COLLECTIONS_NORMAL_API_PRIMARY_AND_APPROVED_REPLACEMENT_REVISION", "S1": "REAL_DOCUMENT_SEED_PLUS_VERIFIED_GOVERNED_RUN_RECEIPTS", "S4": "EXACT_REPLACEMENT_REQUEST_AND_REVISION_TO_PUBLICATION_JOB_BINDING"},
+  "cleanup": "KNOWN_DERIVED_CLEANUP_JOBS_RETAINED_UNCLAIMED_NO_NATIVE_DELETE",
+  "llmHttp": 0,
+  "localHttpTimeoutMillis": 15000,
+  "queryHttpTimeoutMillis": 90000,
+  "ledgerLockWaitMillis": 5000,
+  "fallbackHttp": 0,
+  "professionalAcceptance": "NOT_ASSESSED",
+  "productionPermission": "NONE"
+}
