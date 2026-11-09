@@ -25,8 +25,11 @@ class PublicationDisposableQdrantTest {
     @BeforeEach void connect() throws Exception {
         Assumptions.assumeTrue("true".equals(System.getenv("RAG_BIND_DISPOSABLE_QDRANT")),"Explicit disposable Qdrant fixture not configured");
         assertThat(System.getenv("RAG_BIND_QDRANT_HOST")).isEqualTo("127.0.0.1");
-        assertThat(System.getenv("RAG_BIND_QDRANT_GRPC_PORT")).isEqualTo("56334");
-        client=new QdrantClient(QdrantGrpcClient.newBuilder("127.0.0.1",56334,false).build());
+        // Each approved task uses its own owned disposable target. Preserve the
+        // original binding-fixture port and permit the explicit 05C fixture.
+        String port=System.getenv("RAG_BIND_QDRANT_GRPC_PORT");
+        assertThat(port).isIn("56334","56374");
+        client=new QdrantClient(QdrantGrpcClient.newBuilder("127.0.0.1",Integer.parseInt(port),false).build());
         legacy=create(3,Collections.Distance.Cosine);governed=create(3,Collections.Distance.Cosine);
     }
     @AfterEach void close() throws Exception {
