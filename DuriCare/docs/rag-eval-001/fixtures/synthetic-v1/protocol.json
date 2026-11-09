@@ -1,0 +1,25 @@
+{
+  "format": "DURI-EVAL-PROTOCOL-1",
+  "revision": "RAG-EVAL-001-PROPOSAL-1",
+  "status": "PROPOSED",
+  "approvalReference": null,
+  "backendBase": "bacbff3d09136f4a0ee600a8ac23d0989ff9601b",
+  "candidates": 8,
+  "returns": 3,
+  "similarityWeight": 0.7,
+  "tierWeight": 0.3,
+  "tierWeights": {
+    "A": 1.0,
+    "B": 0.9,
+    "C": 0.85,
+    "D": 0.5,
+    "E": 0.6,
+    "UNKNOWN": 0.5
+  },
+  "minFinalScore": 0,
+  "k": 3,
+  "maxCalls": 4,
+  "maxPoints": 64,
+  "labelPolicy": "UNLABELED_NO_QUALITY_SCORES",
+  "timing": "NOT_MEASURED"
+}

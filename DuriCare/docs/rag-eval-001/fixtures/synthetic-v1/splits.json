@@ -1,0 +1,18 @@
+{
+  "format": "DURI-EVAL-SPLIT-1",
+  "status": "FROZEN_SYNTHETIC_NO_TUNING",
+  "assignments": {
+    "TEST-Q-train-irrigation": "TRAINING",
+    "TEST-Q-train-general": "TRAINING",
+    "TEST-Q-train-null-filters": "TRAINING",
+    "TEST-Q-train-empty": "TRAINING",
+    "TEST-Q-calibration-irrigation": "CALIBRATION",
+    "TEST-Q-calibration-general": "CALIBRATION",
+    "TEST-Q-calibration-null-filters": "CALIBRATION",
+    "TEST-Q-calibration-empty": "CALIBRATION",
+    "TEST-Q-held-out-irrigation": "HELD_OUT",
+    "TEST-Q-held-out-general": "HELD_OUT",
+    "TEST-Q-held-out-null-filters": "HELD_OUT",
+    "TEST-Q-held-out-empty": "HELD_OUT"
+  }
+}

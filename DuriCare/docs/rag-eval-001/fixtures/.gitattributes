@@ -1,0 +1,2 @@
+# Frozen JSON byte hashes must survive Windows core.autocrlf checkouts.
+*.json text eol=lf

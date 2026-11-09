@@ -1,0 +1,329 @@
+{
+  "format": "DURI-EVAL-QUESTIONS-1",
+  "items": [
+    {
+      "id": "TEST-Q-train-irrigation",
+      "question": "TEST exact synthetic train irrigation query",
+      "family": "TEST-family-train",
+      "sourceIds": [
+        "4c1091b5-0e79-5fba-b127-549ceef3af38"
+      ],
+      "revisionIds": [
+        "1a01a346-2cfc-5b57-89c2-c2264e6c3b8a"
+      ],
+      "topic": "IRRIGATION",
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-train-general",
+      "question": "TEST exact synthetic train general query",
+      "family": "TEST-family-train",
+      "sourceIds": [
+        "4c1091b5-0e79-5fba-b127-549ceef3af38"
+      ],
+      "revisionIds": [
+        "1a01a346-2cfc-5b57-89c2-c2264e6c3b8a"
+      ],
+      "topic": "GENERAL",
+      "stage": "RA_HOA",
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-train-null-filters",
+      "question": "TEST exact synthetic train null-filters query",
+      "family": "TEST-family-train",
+      "sourceIds": [
+        "4c1091b5-0e79-5fba-b127-549ceef3af38"
+      ],
+      "revisionIds": [
+        "1a01a346-2cfc-5b57-89c2-c2264e6c3b8a"
+      ],
+      "topic": null,
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-train-empty",
+      "question": "TEST exact synthetic train empty query",
+      "family": "TEST-family-train",
+      "sourceIds": [
+        "4c1091b5-0e79-5fba-b127-549ceef3af38"
+      ],
+      "revisionIds": [
+        "1a01a346-2cfc-5b57-89c2-c2264e6c3b8a"
+      ],
+      "topic": "FERTILIZATION",
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "NO_ANSWER_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-calibration-irrigation",
+      "question": "TEST exact synthetic calibration irrigation query",
+      "family": "TEST-family-calibration",
+      "sourceIds": [
+        "7ea63283-cfed-551b-adaa-4a0695c209e8"
+      ],
+      "revisionIds": [
+        "490aef8c-4eec-5d07-bb05-0b4a413a6d06"
+      ],
+      "topic": "IRRIGATION",
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-calibration-general",
+      "question": "TEST exact synthetic calibration general query",
+      "family": "TEST-family-calibration",
+      "sourceIds": [
+        "7ea63283-cfed-551b-adaa-4a0695c209e8"
+      ],
+      "revisionIds": [
+        "490aef8c-4eec-5d07-bb05-0b4a413a6d06"
+      ],
+      "topic": "GENERAL",
+      "stage": "RA_HOA",
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-calibration-null-filters",
+      "question": "TEST exact synthetic calibration null-filters query",
+      "family": "TEST-family-calibration",
+      "sourceIds": [
+        "7ea63283-cfed-551b-adaa-4a0695c209e8"
+      ],
+      "revisionIds": [
+        "490aef8c-4eec-5d07-bb05-0b4a413a6d06"
+      ],
+      "topic": null,
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-calibration-empty",
+      "question": "TEST exact synthetic calibration empty query",
+      "family": "TEST-family-calibration",
+      "sourceIds": [
+        "7ea63283-cfed-551b-adaa-4a0695c209e8"
+      ],
+      "revisionIds": [
+        "490aef8c-4eec-5d07-bb05-0b4a413a6d06"
+      ],
+      "topic": "FERTILIZATION",
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "NO_ANSWER_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-held-out-irrigation",
+      "question": "TEST exact synthetic held-out irrigation query",
+      "family": "TEST-family-held-out",
+      "sourceIds": [
+        "1f3329ed-7058-5c02-b44c-66d4e3e9c272"
+      ],
+      "revisionIds": [
+        "3383bba8-7383-5835-a850-85d1f885a87c"
+      ],
+      "topic": "IRRIGATION",
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-held-out-general",
+      "question": "TEST exact synthetic held-out general query",
+      "family": "TEST-family-held-out",
+      "sourceIds": [
+        "1f3329ed-7058-5c02-b44c-66d4e3e9c272"
+      ],
+      "revisionIds": [
+        "3383bba8-7383-5835-a850-85d1f885a87c"
+      ],
+      "topic": "GENERAL",
+      "stage": "RA_HOA",
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-held-out-null-filters",
+      "question": "TEST exact synthetic held-out null-filters query",
+      "family": "TEST-family-held-out",
+      "sourceIds": [
+        "1f3329ed-7058-5c02-b44c-66d4e3e9c272"
+      ],
+      "revisionIds": [
+        "3383bba8-7383-5835-a850-85d1f885a87c"
+      ],
+      "topic": null,
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "ANSWERABLE_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    },
+    {
+      "id": "TEST-Q-held-out-empty",
+      "question": "TEST exact synthetic held-out empty query",
+      "family": "TEST-family-held-out",
+      "sourceIds": [
+        "1f3329ed-7058-5c02-b44c-66d4e3e9c272"
+      ],
+      "revisionIds": [
+        "3383bba8-7383-5835-a850-85d1f885a87c"
+      ],
+      "topic": "FERTILIZATION",
+      "stage": null,
+      "scope": {
+        "role": "ADMIN_OFFLINE_GLOBAL",
+        "farmId": null,
+        "zoneCode": null
+      },
+      "answerability": "NO_ANSWER_FIXTURE",
+      "conflict": "NONE",
+      "labelStatus": "UNLABELED",
+      "vector": [
+        1,
+        0,
+        0
+      ],
+      "vectorHash": "7ff52993d5d3cb149089942de7fc7a6511db2671cf2125976c081ad6fff89772"
+    }
+  ]
+}
