@@ -1,0 +1,10 @@
+{
+  "format": "DURI-EVAL-FREEZE-1",
+  "files": {
+    "corpus.json": "c5cf3ff2f3b23202e7a237ce9ce1b85727f50d938d2fa014c2d29f4efb2ac147",
+    "questions.json": "a013f616fed82ddffe08f92d1494b54270df851e2221322ba232438a3ff75d16",
+    "splits.json": "a26eebc03eeac72546b82ebadf80884c187d3329ee1a488b2f417b5e5165c73b",
+    "gold.json": "88720169e8c775c5ee048e5e5554c913e06f3af2c34ba3a6d04381fb8cc156a7",
+    "protocol.json": "d156e5805aa0a7c28add2c562a4814a837c2f4942b2df621671851f889888cf7"
+  }
+}

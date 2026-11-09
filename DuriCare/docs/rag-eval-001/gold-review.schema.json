@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:duricare:rag-eval:gold-review-proposal:1",
+  "title": "PROPOSED HUMAN/EXPERT independent review record; not supplied approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "status", "reviewId", "reviewerRef", "independenceDisclosure", "protocolRevision", "questionId", "sourceId", "revisionId", "chunkId", "contentHash", "locator", "relevanceGrade", "faithfulness", "applicability", "entailment", "evidenceSpan", "rationale", "reviewedAt", "approvalReference"],
+  "properties": {
+    "format": {"const": "DURI-EVAL-HUMAN-REVIEW-1"},
+    "status": {"enum": ["DRAFT", "SUBMITTED", "ADJUDICATED"]},
+    "reviewId": {"type": "string", "format": "uuid"},
+    "reviewerRef": {"type": "string", "minLength": 1, "maxLength": 200},
+    "independenceDisclosure": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "protocolRevision": {"type": "string", "minLength": 1},
+    "questionId": {"type": "string", "minLength": 1},
+    "sourceId": {"type": "string", "format": "uuid"},
+    "revisionId": {"type": "string", "format": "uuid"},
+    "chunkId": {"type": "string", "format": "uuid"},
+    "contentHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "locator": {"type": "string", "minLength": 1, "maxLength": 500},
+    "relevanceGrade": {"type": ["integer", "null"], "minimum": 0, "maximum": 3},
+    "faithfulness": {"enum": ["SUPPORTED", "UNSUPPORTED", "CONFLICT", "NOT_ASSESSED"]},
+    "applicability": {"enum": ["APPLICABLE", "NOT_APPLICABLE", "UNCERTAIN", "NOT_ASSESSED"]},
+    "entailment": {"enum": ["ENTAILED", "CONTRADICTED", "INSUFFICIENT", "NOT_ASSESSED"]},
+    "evidenceSpan": {"type": ["string", "null"], "maxLength": 8000},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "reviewedAt": {"type": ["string", "null"], "format": "date-time"},
+    "approvalReference": {"type": ["string", "null"]}
+  }
+}
