@@ -1,0 +1,2818 @@
+{
+  "task": "KNOWLEDGE-IMPORT-001",
+  "phase": "BACKEND_A_E_IMPLEMENTATION",
+  "state": "HUMAN_IMPLEMENTATION_REVIEW_PENDING",
+  "base": "bacbff3d09136f4a0ee600a8ac23d0989ff9601b",
+  "branch": "be/KNOWLEDGE-IMPORT-001-multiformat-draft",
+  "contractAggregateSha256": "f7f91ddbedd2dcf24dc31de3712c6ef951fa5442b3a71bbb25973ec075a3f6a8",
+  "approvalReference": "APPROVAL-REFERENCE.json",
+  "normativePacketUnchanged": true,
+  "importDefault": "OFF",
+  "testSummary": {
+    "atUtc": "2026-11-10T04:23:46.562587+00:00",
+    "finalImport": {
+      "run": "E-import-final-08",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "totals": {
+        "PASS": 120,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "suites": [
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.ImportHttpIntegrationTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.governance.ImportHttpIntegrationTest.xml",
+          "sha256": "81c383e9d17030dab747fd4ce2b22895d488ae3bfb6db73974dc6cafee78712b",
+          "totals": {
+            "PASS": 21,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 62.138
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.ImportMigrationIntegrationTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.governance.ImportMigrationIntegrationTest.xml",
+          "sha256": "7bbfa9cc1c00449fc62d0fabdabfc0a5057101b6cbcb567a5dac3e11415c66fd",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 4.381
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.ImportStartupIntegrationTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.governance.ImportStartupIntegrationTest.xml",
+          "sha256": "38503041d7fe8ff17db01f96b66b521601be62fab535c7f7694cdc9be9528a03",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 5.511
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportAdmissionPgTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportAdmissionPgTest.xml",
+          "sha256": "04cc6472346b2a401379e3466656c410676dd8c96f354740a549ce3da1165491",
+          "totals": {
+            "PASS": 15,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 7.995
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportBoundaryTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportBoundaryTest.xml",
+          "sha256": "5e935b0dfcf844b8e3a67e4d7d581d8f361319c7b373c4a6febbd622ff00dd42",
+          "totals": {
+            "PASS": 13,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.225
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportExtractionTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportExtractionTest.xml",
+          "sha256": "c296b2337529ed12a800526de5a3c2d04cf788b8d8fcda3204a88ae0d1c0a650",
+          "totals": {
+            "PASS": 33,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.04
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportFormatLimitsTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportFormatLimitsTest.xml",
+          "sha256": "c59fc5701fa65889e43a483c015f3308d687f2c7f7dc2d469e6c1155547ada00",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.139
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportNoFetchTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportNoFetchTest.xml",
+          "sha256": "e7ee7735b1ff72bfb798910959dc98597929b0c32f7515cf748a1d5b73b420c3",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 2.679
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportPreviewBoundaryTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportPreviewBoundaryTest.xml",
+          "sha256": "2d7467f6237184b619e5f4d3c28a920b01f63563be02f34c1f9585bfd9c9d44b",
+          "totals": {
+            "PASS": 11,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.746
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportProcessTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportProcessTest.xml",
+          "sha256": "5a40ab2cea81802b3a7d4b9269dd7768cd6245201850937f949e464ea2105aab",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 20.32
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.importing.ImportTopologyTest",
+          "xml": "runs/E-import-final-08/TEST-ctu.project.DuriCare.knowledge.importing.ImportTopologyTest.xml",
+          "sha256": "1eb76aa1412dfd98412c8bb85a213da594424af5cdb0d7cc758b19eceaa2152e",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.101
+        }
+      ],
+      "skips": []
+    },
+    "broad": {
+      "run": "E-broad-offline-final",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "totals": {
+        "PASS": 1031,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 2
+      },
+      "suites": [
+        {
+          "name": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest.xml",
+          "sha256": "c03e3bdbff96ed29dfd17278e2f335fbe30ad617af9b4e97efab776cadf300d6",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 3.222
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest.xml",
+          "sha256": "6b2e4f3d8c9a7f9137e422e77b9cd98cc288b75eea4173b70488a8d5228b0a92",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.501
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.conversation.AgentHistoryServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.conversation.AgentHistoryServiceTest.xml",
+          "sha256": "bef1f735bff0772d96b172b95803be63dbfb961f854d962c8598667b98b1d9c4",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.057
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.conversation.AgentMemoryTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.conversation.AgentMemoryTest.xml",
+          "sha256": "4116dc739774d14d515baf35dd0326857e899e9ac64a45ecc4463ba0aee372e2",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.005
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest.xml",
+          "sha256": "e0cc4638316780eeb70572d39dcf3f8817bb639c611d821586125ce491690764",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.018
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.conversation.ConversationApiTest.xml",
+          "sha256": "8e3b261ba796df795688a3891d0452c4d2fdccca52b4553e75d6f4b73f9e9108",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 2.028
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest.xml",
+          "sha256": "5ee3502262e312e922b4543cbd3b3224262a6b6d25f309757ec4e53189e1a544",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.054
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest.xml",
+          "sha256": "2d161f34c2a5ff4929013defcd877a1ba5721b68af9a689e9584e359d7ce6c07",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.046
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest.xml",
+          "sha256": "8d03973ac509f31d278543281ae9b4c21df20f560e3c661d786203ea9f565797",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.755
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest.xml",
+          "sha256": "5cc0f0673b4066bc14aa61ca89cad4907f7b59443863bc5ed7b77de9278a31c8",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.04
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest.xml",
+          "sha256": "72aaaee3d2470be551f7e15754ed557953216b3bc7540c4fe31e0bd8310fce5a",
+          "totals": {
+            "PASS": 8,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.134
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest.xml",
+          "sha256": "76561999baea742e9d2465afbeed92ace4f23969e8935ce1d56a8cfd8dd7190e",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.086
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest.xml",
+          "sha256": "ce91d01ad410da71c7f038ba87e2d53d759188921c5dd557ebe87954882a1cb2",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.094
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest.xml",
+          "sha256": "32f5f8e1778f6b04651042bde47721fae78cff08a31f7c7fd6eaa0cd3e6f1096",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.045
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.knowledge.ReviewerMalformedPointRefillTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.knowledge.ReviewerMalformedPointRefillTest.xml",
+          "sha256": "900e8b19e6caebaf164863c0d63dd78283670edd4f7b11db982ccb3ce4543342",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.009
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest.xml",
+          "sha256": "5f9baba42b239712ee64ec8d7447df19407c8995cf2fda7003c52ead2304bc22",
+          "totals": {
+            "PASS": 10,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.407
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest.xml",
+          "sha256": "b264e83219a8f732d2eb82098b5257d213932c95b03b381eb8f4ba2c775c8cae",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.021
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.service.AgentChatServiceTest.xml",
+          "sha256": "e005ad5364cd750e85ce5867caf7f17010ca7c76527df01ed98990b119d69dea",
+          "totals": {
+            "PASS": 15,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.323
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.service.AssessmentEvidenceServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.service.AssessmentEvidenceServiceTest.xml",
+          "sha256": "29d6a8e5124f791cd4aaaa350c2f7d3287a0e24eb718fe37c3395160c6a8331b",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.081
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest.xml",
+          "sha256": "60ff239ddf5435fa4bce8804de85de19076ad950c6ab3388a5d4633e282f49fc",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.004
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest.xml",
+          "sha256": "d6bac56acdf44a5971ba07c20126684ea0ac7c0f4d119aed26152873221218d2",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.075
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.tool.AlertToolTest.xml",
+          "sha256": "9e1cea3ecf4a6b8053011ae401e3f16128fe165a05a9ccea927cf1269bbdac76",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.021
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.tool.CareHistoryToolTest.xml",
+          "sha256": "361cc19f18b3f27fc31826caf6e55a5651eb4c33dfe8257a9afa33b6e906ef53",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.065
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest.xml",
+          "sha256": "0a0cf421ca1f09f4f6586e32db963879be330d14a98abe29cc342b697999631d",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.008
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.tool.SoilProfileToolTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.tool.SoilProfileToolTest.xml",
+          "sha256": "efaca0220cfb4832a7c17b752f391dfdc167bacc639c569d1606dc51cfd37208",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.087
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.tool.WeatherToolTest.xml",
+          "sha256": "fe578d0f63905c9c799ce755030db7f936a543c5f32408af962adb249718305c",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.052
+        },
+        {
+          "name": "ctu.project.DuriCare.agent.tool.ZoneProfileToolTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.agent.tool.ZoneProfileToolTest.xml",
+          "sha256": "7a39a5afe8a8f29c044f93890e6d109507678002db18338377251614e65dd7e7",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.048
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.AdminSeedRunnerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.AdminSeedRunnerTest.xml",
+          "sha256": "dafea2abd42bdfee79d809967f1e41a9f81fabb51db8255f2ae2d4065c730819",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.191
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.AgentFarmScopingTest.xml",
+          "sha256": "f07392890a9b8589eb097fa0832a8963fe3f709994815ceb1f1b606b33b04132",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.055
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.AuthEndpointsTest.xml",
+          "sha256": "91ae924befd45817401ce2cc7b18b472f2d1a4006e891e99c5d6109a0c8e4866",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.08
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.ExpertFoundationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.ExpertFoundationTest.xml",
+          "sha256": "87a48f67f57a8a2cbaf44a79a870c0c335e51437cc659f7e6954de5deba7312c",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.065
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.FarmAuthorizationTest.xml",
+          "sha256": "aa9a67d97001e63a343a4d43e355b478061a40b7c5fa2a8a54a28645c2b8291d",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.837
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.JwtServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.JwtServiceTest.xml",
+          "sha256": "c0724af2f9952563fb2b6c1c74a0c8a79fdcc9851498c52c66c7d65beb35309b",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.032
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.RefreshTokenRotationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.RefreshTokenRotationTest.xml",
+          "sha256": "f6cbbbd3013330d9b442de6fdc2fba80581c0146781bf8a4c81184857c3e331e",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.701
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.ScopedRepositoryTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.ScopedRepositoryTest.xml",
+          "sha256": "8826450a17b1b837332825a604014f2879493ad1e67a45112953fdf22091bc88",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.149
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.SecurityConfigTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.SecurityConfigTest.xml",
+          "sha256": "cd8b344319fb8b976825b9d9cd98ba5a3fd410b0da0ef72c92ad668118fbf07e",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.146
+        },
+        {
+          "name": "ctu.project.DuriCare.auth.UserSummaryTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.auth.UserSummaryTest.xml",
+          "sha256": "388d464502c0b56ea66812648414ec9e0847e0ed78dc79166aa7f501355af957",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.02
+        },
+        {
+          "name": "ctu.project.DuriCare.config.ApiHistoryApiTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.config.ApiHistoryApiTest.xml",
+          "sha256": "a5fa78665ed39cce0d0a3ac1d1bb6ce9a952a2017ab1ade102436a8f7903b425",
+          "totals": {
+            "PASS": 11,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.338
+        },
+        {
+          "name": "ctu.project.DuriCare.config.ApiHistoryLimitsTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.config.ApiHistoryLimitsTest.xml",
+          "sha256": "08786ebb73349a7625cb87da84beba9f1e7660ddfe66ba3996fc9cd2d875252d",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.045
+        },
+        {
+          "name": "ctu.project.DuriCare.config.HistoryHttpSmokeTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.config.HistoryHttpSmokeTest.xml",
+          "sha256": "aa7e6c9aaf532485576036b133bb2ca06a3ba773176c84c62943dfdac25ef7d7",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.196
+        },
+        {
+          "name": "ctu.project.DuriCare.config.HistoryRepositoryIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.config.HistoryRepositoryIntegrationTest.xml",
+          "sha256": "aa6c5c4b41e9326461b10316c033e2fa08bced5760ae2764d1f9d0ae9f19497b",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 4.579
+        },
+        {
+          "name": "ctu.project.DuriCare.device.alert.AlertCleanupServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.alert.AlertCleanupServiceTest.xml",
+          "sha256": "0d0758d46d55da489c01049635fa8e7b493a2138f9c935c57dd39da0511f6aaf",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.004
+        },
+        {
+          "name": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.alert.AlertControllerTest.xml",
+          "sha256": "d2d01888558853aae4b865a0f3f4b33d25a6a1320b4731669d13e692220966c4",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.082
+        },
+        {
+          "name": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest.xml",
+          "sha256": "062b7f9a5fc5d173b0a95cbb9ecb692315300260c92798f16abd138c379f543a",
+          "totals": {
+            "PASS": 21,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.091
+        },
+        {
+          "name": "ctu.project.DuriCare.device.analytics.MoistureBacktestTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.analytics.MoistureBacktestTest.xml",
+          "sha256": "1f4e9157f4a74336c9037df1f46f52ede0af4ba7f77f0cec6b547b029ee8e9af",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.018
+        },
+        {
+          "name": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest.xml",
+          "sha256": "a7a8eeec97c18744607a7f087a6565ae66577e2ee01e2ea3c1d836d0e562d27f",
+          "totals": {
+            "PASS": 18,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.029
+        },
+        {
+          "name": "ctu.project.DuriCare.device.analytics.MoistureTrendServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.analytics.MoistureTrendServiceTest.xml",
+          "sha256": "76f4b4630675dc2a79b036a80e2d871d6f25f946e8a7fded59350a6912a033eb",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.068
+        },
+        {
+          "name": "ctu.project.DuriCare.device.controller.OverviewControllerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.controller.OverviewControllerTest.xml",
+          "sha256": "af524f8c6c9379838f74a4483266aa012e3370eea65476717dee5302c012fb84",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.044
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabAlertServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabAlertServiceTest.xml",
+          "sha256": "ef456559ebaa53e814749ef99e65b454692ed096fcaefc4ef836cd59ead018ae",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.062
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabClientTest.xml",
+          "sha256": "e158b54f4fb8f59bb88a918190642bd845d8036fcc3cad3a8f12e296fbfe2e80",
+          "totals": {
+            "PASS": 11,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.338
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest.xml",
+          "sha256": "bd4733b436ee32be8daa689c4fb892426d0c42658ef32cae828118226cdfaf55",
+          "totals": {
+            "PASS": 18,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 23.555
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabHealthServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabHealthServiceTest.xml",
+          "sha256": "7aeb06dbf58c360ef36d5deae275be724a54b9523a48bc60deb7ff9eefce275a",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.252
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest.xml",
+          "sha256": "0857713cd90069400c67d543babc73ee3c6e93c1356a16727fdd261a245eeace",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.088
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest.xml",
+          "sha256": "3f94a3f9a427dde6e94e380b3d5267ca0e0405e71c159cdd8577a7ade2b20b8e",
+          "totals": {
+            "PASS": 12,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.196
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabMultiStationRoutingTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabMultiStationRoutingTest.xml",
+          "sha256": "3ee073b6e76ecac4bb36490845a7a7b787e578468091518825c7eb0ded1bd2c9",
+          "totals": {
+            "PASS": 8,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.04
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabPollerTest.xml",
+          "sha256": "8e94d06830d513bdc84939ebece0b17d2c661cedb9daa62f2db5eb6349ef23bc",
+          "totals": {
+            "PASS": 26,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.237
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabRoutingRepositoryIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabRoutingRepositoryIntegrationTest.xml",
+          "sha256": "4d6a0958b72fed1736fa4301b3b89a28af752bc1e8a70765abfc6cc381011cbf",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.033
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest.xml",
+          "sha256": "5ceb2606e389db57a7bdd2a885ebfe56342e20e6a1ca3b78cd60f418c7dd667b",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.181
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabSecurityTest.xml",
+          "sha256": "9aa39539e685ee2453379a76c703a6953147a715f5cddf0240f50c3f96eb89e6",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.395
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest.xml",
+          "sha256": "538e94c53d27dbf849a71257219b810349ecddddff839e31d0bf1bfedd2c48b2",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.04
+        },
+        {
+          "name": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.iotlab.ObservationResultParserTest.xml",
+          "sha256": "13a00d601b7bc0bc7d264b47ee303f88429e3c935fb7906f4c471d7b7db7103d",
+          "totals": {
+            "PASS": 29,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.034
+        },
+        {
+          "name": "ctu.project.DuriCare.device.mqtt.MqttMessageListenerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.mqtt.MqttMessageListenerTest.xml",
+          "sha256": "62d88bb8ec3dfb7a73b85661600f90bb5e5c5eb860947da2559f625a7df797ec",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.119
+        },
+        {
+          "name": "ctu.project.DuriCare.device.mqtt.MqttRoutingValidatorTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.mqtt.MqttRoutingValidatorTest.xml",
+          "sha256": "4c8803e328658567f10dc89af55f5c3aa40a36f40b85e69489e29c2de3c1d37e",
+          "totals": {
+            "PASS": 35,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.06
+        },
+        {
+          "name": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.service.OverviewServiceTest.xml",
+          "sha256": "38e951a1b5001ab3c9903d909fe74295520421d9ae7aaff9b7b65996a01365f6",
+          "totals": {
+            "PASS": 8,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.101
+        },
+        {
+          "name": "ctu.project.DuriCare.device.service.ReadingDisplayMetadataTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.service.ReadingDisplayMetadataTest.xml",
+          "sha256": "e9dd03d1b5bb83a5d9e6de778409c875f8483eeb2a463437fa683dad2336edf4",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.102
+        },
+        {
+          "name": "ctu.project.DuriCare.device.service.SensorReadingHistoryTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.service.SensorReadingHistoryTest.xml",
+          "sha256": "2418b74fb5f556bbcbb7a1326410bafecca3e9241e1d777f90742e948835ca8b",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.016
+        },
+        {
+          "name": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.service.WeatherServiceTest.xml",
+          "sha256": "40b5accb8588fbf216f4754857e5370523a9ec31943fbd28af1fa8bc45ba4a2c",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.173
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.AcquisitionAdapterTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.AcquisitionAdapterTest.xml",
+          "sha256": "cb388141284714d8e21861832d6bba980481ad768b6ff8913d0206971de491ce",
+          "totals": {
+            "PASS": 11,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.512
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceAcquisitionIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceAcquisitionIntegrationTest.xml",
+          "sha256": "fa64a8c953be3bcc84fccae725380b744c3884207b6f26066c362d6c9a6d8932",
+          "totals": {
+            "PASS": 14,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 2.973
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceAddressingIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceAddressingIntegrationTest.xml",
+          "sha256": "b341ad6a849119c7af0caf6d8eb06412ea577c753fcf4c2582337b5d6534ed46",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.694
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceBindingTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceBindingTest.xml",
+          "sha256": "c8cac683080d72ebc2e9a676692a151bc2977e219d1a5c089943ca1d5fae8751",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.015
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceDiagnosticsApiTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceDiagnosticsApiTest.xml",
+          "sha256": "9db31c68de2edffd93b3c194fa03664d89082739b0ad004f62bdd24a802d7f67",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.468
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceEvidenceTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceEvidenceTest.xml",
+          "sha256": "acdc8a9f51dc82fdd0753fda9c1a5cf2e3b115cd9a1355021a9a599951f0943e",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.102
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceHardAlertCompatibilityTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceHardAlertCompatibilityTest.xml",
+          "sha256": "bffb61c7cfb0aad41e5b08896ad80fb03983c9f7e07709a3fd454cdaaf7e42e2",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.009
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourcePreflightIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourcePreflightIntegrationTest.xml",
+          "sha256": "64dac7b63df3676857c81319b520f39e5e497be20b1b8bf0c5195d85ee8b54e1",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.415
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceProjectionIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceProjectionIntegrationTest.xml",
+          "sha256": "354b3c571d8771c69510eed6660ef45fa2499c81aea18803cc676bc02859c12d",
+          "totals": {
+            "PASS": 16,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 16.242
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceQueryJpaTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceQueryJpaTest.xml",
+          "sha256": "9c1cbd345d2f9b8ba2fca881ddf13bed9a00ce2cae86413a13222d607a27f5bf",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.714
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceRegistryRoutingTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceRegistryRoutingTest.xml",
+          "sha256": "e8ed8d43d20412c92a3798c23d333485aa5ff9f3e8e68f584f4eb61af32a6bc4",
+          "totals": {
+            "PASS": 13,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.029
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceSchemaGenerationSafetyTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceSchemaGenerationSafetyTest.xml",
+          "sha256": "56c30aa3cc625aa5090497018bb5d62599a44816fd0541a8d13a295d1bdbda88",
+          "totals": {
+            "PASS": 12,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.012
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceSchemaMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceSchemaMigrationTest.xml",
+          "sha256": "9e0a02f53fd597f557135e77aa19bb382f62504485e3f1e13381eadd625603c0",
+          "totals": {
+            "PASS": 19,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.871
+        },
+        {
+          "name": "ctu.project.DuriCare.device.source.SourceSchemaStartupIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.device.source.SourceSchemaStartupIntegrationTest.xml",
+          "sha256": "36e0dd53f437954ae77769e09ec44dc76aa7cc794552999f469fe763189980f2",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 3.678
+        },
+        {
+          "name": "ctu.project.DuriCare.expert.ExpertHibernateMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.expert.ExpertHibernateMigrationTest.xml",
+          "sha256": "b1f3f5af9ff396692e12c5939f7ec0829249a34961e93a746c6fe9220de88cc0",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 2.349
+        },
+        {
+          "name": "ctu.project.DuriCare.expert.ExpertMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.expert.ExpertMigrationTest.xml",
+          "sha256": "5b02bf0b007c79e4693ac649f63eab024ff316eaecb6d2dd40ea03daf35387f1",
+          "totals": {
+            "PASS": 15,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.065
+        },
+        {
+          "name": "ctu.project.DuriCare.expert.ExpertPhase1AIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.expert.ExpertPhase1AIntegrationTest.xml",
+          "sha256": "a3e714adbf3bb12924e95e766d18dcdffd62328aded986207b3b198079195894",
+          "totals": {
+            "PASS": 15,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 1
+          },
+          "seconds": 8.577
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernanceIdentityIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernanceIdentityIntegrationTest.xml",
+          "sha256": "50e3079478027d7fe2f1bf717dfb8bd1d0d0abd9a22cafda6f30f2ac7f0c42aa",
+          "totals": {
+            "PASS": 14,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 13.841
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernanceMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernanceMigrationTest.xml",
+          "sha256": "7d7d4ed88161e8c0ab3ff64af9eb40426fa17a4f935d87b63e319e8ecb70eca0",
+          "totals": {
+            "PASS": 66,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 27.452
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernanceStartupIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernanceStartupIntegrationTest.xml",
+          "sha256": "f097c32f525a5bb7c5478e85b09e67e4d1d7563689bc699408e31396eb7ddc1b",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 3.943
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernanceValidationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernanceValidationTest.xml",
+          "sha256": "0366436002f7f6fa11e66e3f275192f1d8e80bbf83ff80583da0efa3846c2652",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.017
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowAccessTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowAccessTest.xml",
+          "sha256": "d2413f1d049467e326ee485ee3da4302b8b8eeee530aec807d57cd0ece236a11",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.447
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowMigrationTest.xml",
+          "sha256": "3f19e59c35cd787609e4457d7461ef2fe9bd5eb1e1b7cf9964b134d04c1f2fe8",
+          "totals": {
+            "PASS": 19,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 7.336
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernedCompatibilityTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernedCompatibilityTest.xml",
+          "sha256": "492d14e1d1e7c2007a453b769db93b206fd326c782065ac293fd42dbc490603f",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.794
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest.xml",
+          "sha256": "0001a12b0c709e99525bbb35a85f4ac93350adad48aa301922c20470d1f13b0c",
+          "totals": {
+            "PASS": 10,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 21.441
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest.xml",
+          "sha256": "0dbdbc117db453ed92b277556b59da02f8b53f67f7673b36b0da31bbf83fe72f",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 1.938
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest.xml",
+          "sha256": "d5089e5c537637941bc8f16e3398d4a75466304f1adb7badb6e9c3beeffaec8b",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 12.659
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest.xml",
+          "sha256": "9bcfb56aba3aaa83f2dc16c85e82e310caa2ed89f12d9c0668744b4b5188326e",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.224
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeDecisionIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.KnowledgeDecisionIntegrationTest.xml",
+          "sha256": "55a5826892539f76fea790063a0a1f94b3046a4804862d10b8a5f13403d9743e",
+          "totals": {
+            "PASS": 28,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 22.948
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeDraftIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.KnowledgeDraftIntegrationTest.xml",
+          "sha256": "20a6db809d3f07d77370378d0a9957983ed6aaa68b0f741b571c616a501e8aea",
+          "totals": {
+            "PASS": 20,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 14.321
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeHibernateMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.KnowledgeHibernateMigrationTest.xml",
+          "sha256": "0575ca46b518d5ed9f166a9c76e99e3f9ffe6bc2916dbed7a6a70f46738d8b9a",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 2.252
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeReviewIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.KnowledgeReviewIntegrationTest.xml",
+          "sha256": "0f51e6fe0cfa33585e0999157909a8ff552f29989485f52a13b66988160082a9",
+          "totals": {
+            "PASS": 9,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 9.677
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeSubmissionIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.KnowledgeSubmissionIntegrationTest.xml",
+          "sha256": "4051698ce825a1539457f3413c18a356c2f9a3e9a8a0a098d6a18fd5df93a0e0",
+          "totals": {
+            "PASS": 7,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 8.003
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationBindingConfigTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationBindingConfigTest.xml",
+          "sha256": "fd82f385acd480b05a0fd9ca5de38ba725d54780b24f827f13edf92168b45511",
+          "totals": {
+            "PASS": 5,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.244
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationBindingPgTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationBindingPgTest.xml",
+          "sha256": "8957c279f8a9c07e06ce96416adecbc6b4024e41169780adf3b3b09457cb5696",
+          "totals": {
+            "PASS": 8,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 9.292
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationBindingTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationBindingTest.xml",
+          "sha256": "cca9e245e021fbdd0cc80360b3a25852ff8727fc4b8811916ee23d5487290e95",
+          "totals": {
+            "PASS": 24,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.62
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextIntegrationTest.xml",
+          "sha256": "1249ac563468c15cb19a257b598cc5940bd4577b19354ed99babc6df7834eca4",
+          "totals": {
+            "PASS": 9,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 4.092
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextTest.xml",
+          "sha256": "144eb931effb68993c5501b3af32d905190fd116d4894ac9fd4044d7055eacef",
+          "totals": {
+            "PASS": 2,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.445
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationDisposableQdrantTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationDisposableQdrantTest.xml",
+          "sha256": "a3bb9437a4fea7e91ef3feddf2f6497b9f28c7a674e39fc2f7a11d1b2ab7bd47",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 3.554
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationEmbeddingWireTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationEmbeddingWireTest.xml",
+          "sha256": "9da7d6bc8c79377092276733b2c09426eb462699d860b8726b1b45582b93232b",
+          "totals": {
+            "PASS": 14,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 3.395
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationFoundationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationFoundationTest.xml",
+          "sha256": "eaf47b05ded0936c87e003d54e46d626a47c8480f6a17caa3eaf2030697cebd5",
+          "totals": {
+            "PASS": 20,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.044
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationIntegrationTest.xml",
+          "sha256": "ac2aa3ae61537e8343eebac34db1c794f875d17713fef823d45e1350159a090f",
+          "totals": {
+            "PASS": 16,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 18.25
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationManifestLocationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationManifestLocationTest.xml",
+          "sha256": "9959506ae38fdc6eb88c5b7cdbf0858e3b354507b0b78a891647a932d015136c",
+          "totals": {
+            "PASS": 40,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.603
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationMigrationTest.xml",
+          "sha256": "f4b3da3db4a49b332fd61c424c114e262085c84fd0f926a4c9e21c2612558f19",
+          "totals": {
+            "PASS": 23,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 1
+          },
+          "seconds": 13.085
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationProviderAdaptersTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationProviderAdaptersTest.xml",
+          "sha256": "cc80affbdedb082679e1b9c7949815fa668a4731b1b77f3087f8704e647dd353",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.006
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationStartupIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationStartupIntegrationTest.xml",
+          "sha256": "02bd02b0eaf4af5a5bbffa41e012fd932a9f1e07fcc3ba7b47dff163639a6200",
+          "totals": {
+            "PASS": 6,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 5.747
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerIntegrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerIntegrationTest.xml",
+          "sha256": "31f504ede4ec9049b958ca5484318493175a956287305d1d64e777d2a6358abf",
+          "totals": {
+            "PASS": 31,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 255.921
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerMigrationTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerMigrationTest.xml",
+          "sha256": "507d040d34300f1dea9e71b21ea7dab8491505ce8c92ab34109476d852059a24",
+          "totals": {
+            "PASS": 10,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 5.72
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerStartupTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerStartupTest.xml",
+          "sha256": "e7137be02d804d12ad31f25c12c677ec16db6cb8763ae97bc7d0baa93f5ec2ea",
+          "totals": {
+            "PASS": 4,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 4.61
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.PublicationWorkerTest.xml",
+          "sha256": "d7f5424ebb596d3915afa5786b3fa854c8fbef5aca6b57439748fc56ba3415d0",
+          "totals": {
+            "PASS": 17,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 30.032
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.ReviewerBindingManifestBoundaryTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.ReviewerBindingManifestBoundaryTest.xml",
+          "sha256": "f871f038f00cfa0376a00b725efefbbae32828f3266388c1c77d33f2305f4b12",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.054
+        },
+        {
+          "name": "ctu.project.DuriCare.knowledge.governance.ReviewerGovernedCitationBudgetTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.knowledge.governance.ReviewerGovernedCitationBudgetTest.xml",
+          "sha256": "918c12ea1ec8d9d03e423abb072340ceeaef0bd302c0a7ca76779e4a8f7b0357",
+          "totals": {
+            "PASS": 1,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.012
+        },
+        {
+          "name": "ctu.project.DuriCare.testing.TestDatabaseGuardTest",
+          "xml": "runs/E-broad-offline-final/TEST-ctu.project.DuriCare.testing.TestDatabaseGuardTest.xml",
+          "sha256": "c767c89b839261da5f96945dc11942a62d90f93bc46de52ad0b3c9bbc515979f",
+          "totals": {
+            "PASS": 3,
+            "FAIL": 0,
+            "ERROR": 0,
+            "SKIP": 0
+          },
+          "seconds": 0.003
+        }
+      ],
+      "skips": [
+        {
+          "className": "ctu.project.DuriCare.expert.ExpertPhase1AIntegrationTest",
+          "test": "browserEvidenceUsesRealPilotAccountsWhenExplicitlyEnabled",
+          "reason": "org.opentest4j.TestAbortedException: Assumption failed: Set EXPERT_BROWSER_VERIFY=true with Vite localhost:5176 for real browser evidence\n\tat org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:340)\n\tat org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:127)\n\tat ctu.project.DuriCare.expert.ExpertPhase1AIntegrationTest.browserEvidenceUsesRealPilotAccountsWhenExplicitlyEnabled(ExpertPhase1AIntegrationTest.java:547)\n"
+        },
+        {
+          "className": "ctu.project.DuriCare.knowledge.governance.PublicationMigrationTest",
+          "test": "capturePristineDisposableCatalogOnlyWhenExplicitlyRequested",
+          "reason": "System property [publication.capture-catalog] does not exist"
+        }
+      ]
+    },
+    "nonOverlappingSelections": true,
+    "pgImportCases": 43,
+    "platform": {
+      "windows-final": {
+        "exit": 0,
+        "jarSha256": "1bf39c0bc773dea62cc6289d192d13d8747fa239c32cd5c6b4a79067313fd761",
+        "results": {
+          "packagedProbe": "PASS",
+          "TXT": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+          "PDF": "adb4ebd74439a5b8ee513596f7506c47eaaadb96f89cf94571930a617f937706",
+          "DOCX": "0309615734a63faa8eb03c0a9e5a081e1e525fc6c9f15a8ea94e802347ab7d2f",
+          "forceKillReaped": "PASS",
+          "killElapsedMs": 15026,
+          "privateCleanup": "PASS",
+          "platform": "Windows 11"
+        }
+      },
+      "linux-final": {
+        "exit": 0,
+        "jarSha256": "1bf39c0bc773dea62cc6289d192d13d8747fa239c32cd5c6b4a79067313fd761",
+        "results": {
+          "packagedProbe": "PASS",
+          "TXT": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+          "PDF": "adb4ebd74439a5b8ee513596f7506c47eaaadb96f89cf94571930a617f937706",
+          "DOCX": "0309615734a63faa8eb03c0a9e5a081e1e525fc6c9f15a8ea94e802347ab7d2f",
+          "forceKillReaped": "PASS",
+          "killElapsedMs": 15139,
+          "privateCleanup": "PASS",
+          "platform": "Linux"
+        }
+      }
+    },
+    "wire": {
+      "scope": "Runtime response keyword checks using frozen C0 checker; not a general JSON Schema/OpenAPI metaschema certification",
+      "checkerSha256": "cb4e66a62f500c74f0dad462f9194beee95aaf31db4179328ad65a6b0d5b54aa",
+      "source": "E:\\CTU\\LuanVan\\duricare-worktrees\\knowledge-import-001\\DuriCare\\target\\knowledge-import\\http\\responses.json",
+      "sourceSha256": "d508f7750d837452a4da8c79b5e83eff2d91114a0526d39d1416dcba81467df4",
+      "normativeSchemaSha256": "c07b2cfcde8c529a1427c1f72dcf9f6db29bc402b21e8ad84c3c667a2194cc6b",
+      "checks": 100,
+      "passCount": 100,
+      "failCount": 0,
+      "results": [
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/3b2552ca-0bbc-4da2-835c-6e419ac475c7/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/3b2552ca-0bbc-4da2-835c-6e419ac475c7",
+          "method": "GET",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/3b2552ca-0bbc-4da2-835c-6e419ac475c7/confirm",
+          "method": "POST",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/723f6cc0-cfcb-4390-9322-87e0cf811f62/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5c3ed10a-be02-4d69-a90f-d38c7d5fed6f/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/823295a4-6461-4cf8-8cd0-8fc5591f0ee2/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/823295a4-6461-4cf8-8cd0-8fc5591f0ee2/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5c3ed10a-be02-4d69-a90f-d38c7d5fed6f/confirm",
+          "method": "POST",
+          "status": 200,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/bedfb510-fafd-48e8-8615-2c0414286043/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/77f8f9f6-9554-4520-85ce-0a88d5d94a79/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/bedfb510-fafd-48e8-8615-2c0414286043/confirm",
+          "method": "POST",
+          "status": 200,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/77f8f9f6-9554-4520-85ce-0a88d5d94a79/import-provenance",
+          "method": "GET",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/77f8f9f6-9554-4520-85ce-0a88d5d94a79/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/bd429957-2a91-4687-86f4-1c2832bceaff/confirm",
+          "method": "POST",
+          "status": 500,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/bd429957-2a91-4687-86f4-1c2832bceaff",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dec660ba-d4fe-4e8d-ac99-27be92fa7614/confirm",
+          "method": "POST",
+          "status": 500,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dec660ba-d4fe-4e8d-ac99-27be92fa7614",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c0d0c4de-4cc4-4b65-95f8-da311c78fa7b/confirm",
+          "method": "POST",
+          "status": 500,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c0d0c4de-4cc4-4b65-95f8-da311c78fa7b",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 401,
+          "schema": "AuthError",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 403,
+          "schema": "AuthError",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 403,
+          "schema": "AuthError",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c2a39888-97f7-49ec-81b6-b00a253e94fd",
+          "method": "GET",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c2a39888-97f7-49ec-81b6-b00a253e94fd",
+          "method": "GET",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c2a39888-97f7-49ec-81b6-b00a253e94fd/confirm",
+          "method": "POST",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c2a39888-97f7-49ec-81b6-b00a253e94fd",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/c2a39888-97f7-49ec-81b6-b00a253e94fd/confirm",
+          "method": "POST",
+          "status": 403,
+          "schema": "AuthError",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 415,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/4ab5f32e-8968-4e91-ace3-01f947d6564d/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/4ab5f32e-8968-4e91-ace3-01f947d6564d/confirm",
+          "method": "POST",
+          "status": 200,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/929425d1-5fd3-4c68-a67f-c97a04e26833/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/929425d1-5fd3-4c68-a67f-c97a04e26833/confirm",
+          "method": "POST",
+          "status": 409,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/2194025e-6fd2-4642-b1b3-dd608a96d947/confirm",
+          "method": "POST",
+          "status": 409,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/929425d1-5fd3-4c68-a67f-c97a04e26833/confirm",
+          "method": "POST",
+          "status": 409,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/93d8c638-d038-428b-a7e3-a7bd69b78350/confirm",
+          "method": "POST",
+          "status": 409,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/93d8c638-d038-428b-a7e3-a7bd69b78350",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/4f8fb85e-f4df-4d06-bea7-7c9c35a38bad/confirm",
+          "method": "POST",
+          "status": 409,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/4f8fb85e-f4df-4d06-bea7-7c9c35a38bad",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/bacaf803-4965-4a53-a7c2-019dc92c3c45/confirm",
+          "method": "POST",
+          "status": 409,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/bacaf803-4965-4a53-a7c2-019dc92c3c45",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/87f01788-e5d4-4449-8a48-ec862bde8656/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/1de7e9a4-4441-4b5c-aa12-5e939c7a7c6e/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/1de7e9a4-4441-4b5c-aa12-5e939c7a7c6e/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/cb81eb8d-c3bc-4621-a4b7-41156fbd0b05/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/3ca41f7d-e633-4197-9369-4544f581d1fd/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 429,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/2aaefd74-2cb0-4458-821c-0fdcb19651b8",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dbb19856-91ae-46f1-85f3-c192d55acde4",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dbb19856-91ae-46f1-85f3-c192d55acde4",
+          "method": "GET",
+          "status": 404,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dbb19856-91ae-46f1-85f3-c192d55acde4",
+          "method": "GET",
+          "status": 410,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dbb19856-91ae-46f1-85f3-c192d55acde4/confirm",
+          "method": "POST",
+          "status": 410,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/dbb19856-91ae-46f1-85f3-c192d55acde4?version=0",
+          "method": "DELETE",
+          "status": 410,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "GET",
+          "status": 200,
+          "schema": "SessionPage",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/7541ec7e-3052-4b1a-b5be-38ceb39fe8d8/confirm",
+          "method": "POST",
+          "status": 410,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/7541ec7e-3052-4b1a-b5be-38ceb39fe8d8?version=0",
+          "method": "DELETE",
+          "status": 410,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/818b4c38-cbf9-4d31-8f3e-32b982a0f0f7/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 403,
+          "schema": "AuthError",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 401,
+          "schema": "AuthError",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5439a045-9a17-45ce-a3ef-8dcc318c3a98/confirm",
+          "method": "POST",
+          "status": 400,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5439a045-9a17-45ce-a3ef-8dcc318c3a98/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/8cdaa4ab-679a-4d5d-95cd-56c2d60447b7/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/42c0a23e-43f4-4539-933c-67a7ac429e02/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/revisions/5cea69da-546e-4680-859a-bad0e12463de/import-provenance",
+          "method": "GET",
+          "status": 200,
+          "schema": "ProvenanceView",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5ce62781-8bea-4216-91d0-4126230447de/confirm",
+          "method": "POST",
+          "status": 400,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5ce62781-8bea-4216-91d0-4126230447de",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/5ce62781-8bea-4216-91d0-4126230447de/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 503,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 201,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "POST",
+          "status": 503,
+          "schema": "Error",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports",
+          "method": "GET",
+          "status": 200,
+          "schema": "SessionPage",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/69d82a5a-815b-4865-937c-c1e79a1b37cf",
+          "method": "GET",
+          "status": 200,
+          "schema": "PreviewSession",
+          "result": "PASS",
+          "errors": []
+        },
+        {
+          "path": "/api/knowledge/imports/69d82a5a-815b-4865-937c-c1e79a1b37cf/confirm",
+          "method": "POST",
+          "status": 201,
+          "schema": "ConfirmReceipt",
+          "result": "PASS",
+          "errors": []
+        }
+      ]
+    },
+    "history": [
+      {
+        "run": "A-final-core",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 28,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "A-pg-attempt-01",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 8,
+          "FAIL": 1,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "B-parser-attempt-01",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 32,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "B-process-attempt-01",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 32,
+          "FAIL": 2,
+          "ERROR": 4,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "B-process-attempt-03",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 38,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "B-process-diagnostic-02",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 0,
+          "FAIL": 0,
+          "ERROR": 1,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "C-catalog-capture-01",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 1,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "C-http-attempt-02",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 29,
+          "FAIL": 2,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "C-http-attempt-03",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 8,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "C-http-compile-01",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 0,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "C-preview-boundaries-01",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 11,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "C-service-compile-01",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 0,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "D-final-foundation-01",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 96,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "D-pg-http-attempt-01",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 12,
+          "FAIL": 1,
+          "ERROR": 1,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "D-pg-http-attempt-02",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 17,
+          "FAIL": 1,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-broad-offline-01",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 1005,
+          "FAIL": 4,
+          "ERROR": 22,
+          "SKIP": 2
+        }
+      },
+      {
+        "run": "E-broad-offline-final",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 1031,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 2
+        }
+      },
+      {
+        "run": "E-import-final-01",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 98,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-02",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 103,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-03",
+        "exit": 1,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 107,
+          "FAIL": 0,
+          "ERROR": 1,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-04",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 108,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-05",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 108,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-06",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 111,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-07",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 116,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-import-final-08",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 120,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-package-01",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 0,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-package-final",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 0,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-pinned-baseline-compatibility",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 1,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 0
+        }
+      },
+      {
+        "run": "E-regression-fixture-check",
+        "exit": 0,
+        "sourceUnchanged": true,
+        "totals": {
+          "PASS": 142,
+          "FAIL": 0,
+          "ERROR": 0,
+          "SKIP": 1
+        }
+      }
+    ],
+    "notRun": [
+      "DuriCareApplicationTests: unrestricted default full context intentionally excluded",
+      "*LiveTest: real integrations not authorized",
+      "Real database migration/production enablement/deployment/provider/semantic evaluation"
+    ],
+    "scope": "Synthetic offline/disposable evidence only; earlier runs overlap and are not added to final totals",
+    "pinnedBaselineCompatibility": {
+      "run": "E-pinned-baseline-compatibility",
+      "PASS": 1,
+      "FAIL": 0,
+      "SKIP": 0,
+      "base": "bacbff3d09136f4a0ee600a8ac23d0989ff9601b",
+      "scope": "Actual pinned backend scoped startup after expansion and existing API save on imported draft; all external services mocked; private session/document/snapshot hashes preserved; missing current snapshot correctly represents OFF/old-writer gap",
+      "receipt": "artifacts/baseline-compatibility-receipt.json"
+    },
+    "supplemental": {
+      "warningsAndHeader": "supplemental/receipt.json",
+      "windowsJunction": "junction-probe/result.json",
+      "linuxSymlink": "platform/linux-link/receipt.json",
+      "ownedOrphanSweep": "sweep-recovery-final.json",
+      "status": "PASS",
+      "scope": "Exact built JAR; supplemental probes are not added to JUnit totals"
+    }
+  },
+  "externalEvidenceRoot": "E:/CTU/LuanVan/verification/knowledge-import-001-implementation-2026-11-09",
+  "sourceManifest": "candidate-manifest.json",
+  "gitPublication": "NOT_GRANTED",
+  "realMigration": "NOT_GRANTED",
+  "activation": "NOT_GRANTED"
+}

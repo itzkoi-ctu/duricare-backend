@@ -1,0 +1,980 @@
+{
+  "tables": [
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "knowledge_import_document",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "import_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "owner_user_id",
+          "type": "bigint",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "transaction_timestamp()",
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "file_info",
+          "type": "jsonb",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "original_file_sha256",
+          "type": "character varying(64)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "parser",
+          "type": "character varying(32)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "parser_version",
+          "type": "character varying(80)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "normalization",
+          "type": "character varying(32)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "extracted_text",
+          "type": "text",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "extracted_text_sha256",
+          "type": "character varying(64)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "segments",
+          "type": "jsonb",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "warnings",
+          "type": "jsonb",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "counters",
+          "type": "jsonb",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "live": true,
+          "name": "ki_document_tuple",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX ki_document_tuple ON @@KI_SCHEMA@@.knowledge_import_document USING btree (id, source_id)"
+        },
+        {
+          "live": true,
+          "name": "knowledge_import_document_import_id_key",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX knowledge_import_document_import_id_key ON @@KI_SCHEMA@@.knowledge_import_document USING btree (import_id)"
+        },
+        {
+          "live": true,
+          "name": "knowledge_import_document_pkey",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": true,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX knowledge_import_document_pkey ON @@KI_SCHEMA@@.knowledge_import_document USING btree (id)"
+        },
+        {
+          "live": true,
+          "name": "knowledge_import_document_source_id_key",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX knowledge_import_document_source_id_key ON @@KI_SCHEMA@@.knowledge_import_document USING btree (source_id)"
+        }
+      ],
+      "forceRls": false,
+      "triggers": [
+        {
+          "name": "ki_document_immutable",
+          "type": 27,
+          "enabled": "O",
+          "function": "ki_append_only",
+          "definition": "CREATE TRIGGER ki_document_immutable BEFORE DELETE OR UPDATE ON @@KI_SCHEMA@@.knowledge_import_document FOR EACH ROW EXECUTE FUNCTION @@KI_SCHEMA@@.ki_append_only()",
+          "sameNamespace": true
+        },
+        {
+          "name": "ki_document_no_truncate",
+          "type": 34,
+          "enabled": "O",
+          "function": "ki_append_only",
+          "definition": "CREATE TRIGGER ki_document_no_truncate BEFORE TRUNCATE ON @@KI_SCHEMA@@.knowledge_import_document FOR EACH STATEMENT EXECUTE FUNCTION @@KI_SCHEMA@@.ki_append_only()",
+          "sameNamespace": true
+        },
+        {
+          "name": "ki_document_origin",
+          "type": 7,
+          "enabled": "O",
+          "function": "ki_document_guard",
+          "definition": "CREATE TRIGGER ki_document_origin BEFORE INSERT ON @@KI_SCHEMA@@.knowledge_import_document FOR EACH ROW EXECUTE FUNCTION @@KI_SCHEMA@@.ki_document_guard()",
+          "sameNamespace": true
+        }
+      ],
+      "privateAcl": true,
+      "constraints": [
+        {
+          "name": "ki_document_payload",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((((octet_length((segments)::text) + octet_length(extracted_text)) + octet_length((warnings)::text)) + octet_length((counters)::text)) <= 2097152))"
+        },
+        {
+          "name": "ki_document_tuple",
+          "type": "u",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (id, source_id)"
+        },
+        {
+          "name": "knowledge_import_document_counters_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((jsonb_typeof(counters) = 'object'::text))"
+        },
+        {
+          "name": "knowledge_import_document_extracted_text_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((((length(extracted_text) >= 1) AND (length(extracted_text) <= 120000)) AND (octet_length(extracted_text) <= 480000)))"
+        },
+        {
+          "name": "knowledge_import_document_extracted_text_sha256_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((extracted_text_sha256)::text ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "name": "knowledge_import_document_file_info_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((jsonb_typeof(file_info) = 'object'::text) AND (octet_length((file_info)::text) <= 4096)))"
+        },
+        {
+          "name": "knowledge_import_document_import_id_key",
+          "type": "u",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (import_id)"
+        },
+        {
+          "name": "knowledge_import_document_normalization_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((normalization)::text = 'DURI-IMPORT-TEXT-1'::text))"
+        },
+        {
+          "name": "knowledge_import_document_original_file_sha256_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((original_file_sha256)::text ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "name": "knowledge_import_document_owner_user_id_fkey",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (owner_user_id) REFERENCES @@KI_SCHEMA@@.app_user(id)"
+        },
+        {
+          "name": "knowledge_import_document_parser_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((parser)::text = ANY ((ARRAY['JDK-UTF8'::character varying, 'PDFBox'::character varying, 'JDK-DOCX'::character varying])::text[])))"
+        },
+        {
+          "name": "knowledge_import_document_pkey",
+          "type": "p",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "knowledge_import_document_segments_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((jsonb_typeof(segments) = 'array'::text) AND ((jsonb_array_length(segments) >= 1) AND (jsonb_array_length(segments) <= 2000))))"
+        },
+        {
+          "name": "knowledge_import_document_source_id_fkey",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (source_id) REFERENCES @@KI_SCHEMA@@.knowledge_source(id)"
+        },
+        {
+          "name": "knowledge_import_document_source_id_key",
+          "type": "u",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (source_id)"
+        },
+        {
+          "name": "knowledge_import_document_warnings_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((jsonb_typeof(warnings) = 'array'::text) AND (jsonb_array_length(warnings) <= 12)))"
+        }
+      ],
+      "policyCount": 0,
+      "ownerMatchesBaseline": true,
+      "internalTriggersEnabled": true
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "knowledge_import_revision_snapshot",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "draft_save_sequence",
+          "type": "bigint",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "actor_user_id",
+          "type": "bigint",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "saved_at",
+          "type": "timestamp with time zone",
+          "default": "transaction_timestamp()",
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "metadata_sha256",
+          "type": "character varying(64)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "chunks_sha256",
+          "type": "character varying(64)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "omitted_utf16_units",
+          "type": "integer",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "chunk_lineage",
+          "type": "jsonb",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "live": true,
+          "name": "ki_snapshot_document_history",
+          "ready": true,
+          "valid": true,
+          "unique": false,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE INDEX ki_snapshot_document_history ON @@KI_SCHEMA@@.knowledge_import_revision_snapshot USING btree (document_id, saved_at, id)"
+        },
+        {
+          "live": true,
+          "name": "ki_snapshot_sequence",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX ki_snapshot_sequence ON @@KI_SCHEMA@@.knowledge_import_revision_snapshot USING btree (revision_id, draft_save_sequence)"
+        },
+        {
+          "live": true,
+          "name": "knowledge_import_revision_snapshot_pkey",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": true,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX knowledge_import_revision_snapshot_pkey ON @@KI_SCHEMA@@.knowledge_import_revision_snapshot USING btree (id)"
+        }
+      ],
+      "forceRls": false,
+      "triggers": [
+        {
+          "name": "ki_snapshot_binding",
+          "type": 7,
+          "enabled": "O",
+          "function": "ki_snapshot_guard",
+          "definition": "CREATE TRIGGER ki_snapshot_binding BEFORE INSERT ON @@KI_SCHEMA@@.knowledge_import_revision_snapshot FOR EACH ROW EXECUTE FUNCTION @@KI_SCHEMA@@.ki_snapshot_guard()",
+          "sameNamespace": true
+        },
+        {
+          "name": "ki_snapshot_immutable",
+          "type": 27,
+          "enabled": "O",
+          "function": "ki_append_only",
+          "definition": "CREATE TRIGGER ki_snapshot_immutable BEFORE DELETE OR UPDATE ON @@KI_SCHEMA@@.knowledge_import_revision_snapshot FOR EACH ROW EXECUTE FUNCTION @@KI_SCHEMA@@.ki_append_only()",
+          "sameNamespace": true
+        },
+        {
+          "name": "ki_snapshot_no_truncate",
+          "type": 34,
+          "enabled": "O",
+          "function": "ki_append_only",
+          "definition": "CREATE TRIGGER ki_snapshot_no_truncate BEFORE TRUNCATE ON @@KI_SCHEMA@@.knowledge_import_revision_snapshot FOR EACH STATEMENT EXECUTE FUNCTION @@KI_SCHEMA@@.ki_append_only()",
+          "sameNamespace": true
+        }
+      ],
+      "privateAcl": true,
+      "constraints": [
+        {
+          "name": "ki_snapshot_document",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (document_id, source_id) REFERENCES @@KI_SCHEMA@@.knowledge_import_document(id, source_id)"
+        },
+        {
+          "name": "ki_snapshot_revision",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (revision_id, source_id) REFERENCES @@KI_SCHEMA@@.knowledge_source_revision(id, source_id)"
+        },
+        {
+          "name": "ki_snapshot_sequence",
+          "type": "u",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (revision_id, draft_save_sequence)"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_actor_user_id_fkey",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (actor_user_id) REFERENCES @@KI_SCHEMA@@.app_user(id)"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_chunk_lineage_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((jsonb_typeof(chunk_lineage) = 'array'::text) AND (jsonb_array_length(chunk_lineage) <= 20) AND (octet_length((chunk_lineage)::text) <= 2097152)))"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_chunks_sha256_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((chunks_sha256)::text ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_draft_save_sequence_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((draft_save_sequence >= 0))"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_metadata_sha256_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((metadata_sha256)::text ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_omitted_utf16_units_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((omitted_utf16_units >= 0) AND (omitted_utf16_units <= 120000)))"
+        },
+        {
+          "name": "knowledge_import_revision_snapshot_pkey",
+          "type": "p",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "policyCount": 0,
+      "ownerMatchesBaseline": true,
+      "internalTriggersEnabled": true
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "knowledge_import_session",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "owner_user_id",
+          "type": "bigint",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "state",
+          "type": "character varying(16)",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "version",
+          "type": "bigint",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "transitioned_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "purge_after",
+          "type": "timestamp with time zone",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "file_info",
+          "type": "jsonb",
+          "default": null,
+          "notNull": true,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "preview",
+          "type": "jsonb",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "request_sha256",
+          "type": "character varying(64)",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "receipt",
+          "type": "jsonb",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "default": null,
+          "notNull": false,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "live": true,
+          "name": "ki_session_owner_page",
+          "ready": true,
+          "valid": true,
+          "unique": false,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE INDEX ki_session_owner_page ON @@KI_SCHEMA@@.knowledge_import_session USING btree (owner_user_id, created_at DESC, id DESC)"
+        },
+        {
+          "live": true,
+          "name": "ki_session_purge",
+          "ready": true,
+          "valid": true,
+          "unique": false,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE INDEX ki_session_purge ON @@KI_SCHEMA@@.knowledge_import_session USING btree (purge_after, id) WHERE ((state)::text <> 'READY'::text)"
+        },
+        {
+          "live": true,
+          "name": "ki_session_ready_expiry",
+          "ready": true,
+          "valid": true,
+          "unique": false,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE INDEX ki_session_ready_expiry ON @@KI_SCHEMA@@.knowledge_import_session USING btree (expires_at, id) WHERE ((state)::text = 'READY'::text)"
+        },
+        {
+          "live": true,
+          "name": "ki_session_request",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": false,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX ki_session_request ON @@KI_SCHEMA@@.knowledge_import_session USING btree (owner_user_id, request_id)"
+        },
+        {
+          "live": true,
+          "name": "knowledge_import_session_pkey",
+          "ready": true,
+          "valid": true,
+          "unique": true,
+          "primary": true,
+          "exclusion": false,
+          "definition": "CREATE UNIQUE INDEX knowledge_import_session_pkey ON @@KI_SCHEMA@@.knowledge_import_session USING btree (id)"
+        }
+      ],
+      "forceRls": false,
+      "triggers": [
+        {
+          "name": "ki_session_no_truncate",
+          "type": 34,
+          "enabled": "O",
+          "function": "ki_append_only",
+          "definition": "CREATE TRIGGER ki_session_no_truncate BEFORE TRUNCATE ON @@KI_SCHEMA@@.knowledge_import_session FOR EACH STATEMENT EXECUTE FUNCTION @@KI_SCHEMA@@.ki_append_only()",
+          "sameNamespace": true
+        },
+        {
+          "name": "ki_session_transition",
+          "type": 31,
+          "enabled": "O",
+          "function": "ki_session_guard",
+          "definition": "CREATE TRIGGER ki_session_transition BEFORE INSERT OR DELETE OR UPDATE ON @@KI_SCHEMA@@.knowledge_import_session FOR EACH ROW EXECUTE FUNCTION @@KI_SCHEMA@@.ki_session_guard()",
+          "sameNamespace": true
+        }
+      ],
+      "privateAcl": true,
+      "constraints": [
+        {
+          "name": "ki_session_document",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (document_id, source_id) REFERENCES @@KI_SCHEMA@@.knowledge_import_document(id, source_id)"
+        },
+        {
+          "name": "ki_session_request",
+          "type": "u",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (owner_user_id, request_id)"
+        },
+        {
+          "name": "ki_session_revision",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (revision_id, source_id) REFERENCES @@KI_SCHEMA@@.knowledge_source_revision(id, source_id)"
+        },
+        {
+          "name": "ki_session_shape",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((((state)::text = 'READY'::text) AND (version = 0) AND (transitioned_at IS NULL) AND (purge_after = (expires_at + '30 days'::interval)) AND (preview IS NOT NULL) AND (jsonb_typeof(preview) = 'object'::text) AND (octet_length((preview)::text) <= 2097152) AND (request_id IS NULL) AND (request_sha256 IS NULL) AND (receipt IS NULL) AND (source_id IS NULL) AND (revision_id IS NULL) AND (document_id IS NULL)) OR (((state)::text = ANY ((ARRAY['CONSUMED'::character varying, 'CANCELLED'::character varying, 'EXPIRED'::character varying])::text[])) AND (version = 1) AND (transitioned_at IS NOT NULL) AND (purge_after = (transitioned_at + '30 days'::interval)) AND (preview IS NULL) AND ((((state)::text = 'CONSUMED'::text) AND (request_id IS NOT NULL) AND ((request_sha256)::text ~ '^[0-9a-f]{64}$'::text) AND (request_sha256 IS NOT NULL) AND (receipt IS NOT NULL) AND (jsonb_typeof(receipt) = 'object'::text) AND (octet_length((receipt)::text) <= 2097152) AND (source_id IS NOT NULL) AND (revision_id IS NOT NULL) AND (document_id IS NOT NULL)) OR (((state)::text = ANY ((ARRAY['CANCELLED'::character varying, 'EXPIRED'::character varying])::text[])) AND (request_id IS NULL) AND (request_sha256 IS NULL) AND (receipt IS NULL) AND (source_id IS NULL) AND (revision_id IS NULL) AND (document_id IS NULL))))))"
+        },
+        {
+          "name": "ki_session_times",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((expires_at = (created_at + '00:30:00'::interval)))"
+        },
+        {
+          "name": "knowledge_import_session_file_info_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((jsonb_typeof(file_info) = 'object'::text) AND (octet_length((file_info)::text) <= 4096)))"
+        },
+        {
+          "name": "knowledge_import_session_owner_user_id_fkey",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (owner_user_id) REFERENCES @@KI_SCHEMA@@.app_user(id)"
+        },
+        {
+          "name": "knowledge_import_session_pkey",
+          "type": "p",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "knowledge_import_session_source_id_fkey",
+          "type": "f",
+          "deferred": false,
+          "noInherit": true,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (source_id) REFERENCES @@KI_SCHEMA@@.knowledge_source(id)"
+        },
+        {
+          "name": "knowledge_import_session_state_check",
+          "type": "c",
+          "deferred": false,
+          "noInherit": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((state)::text = ANY ((ARRAY['READY'::character varying, 'CONSUMED'::character varying, 'CANCELLED'::character varying, 'EXPIRED'::character varying])::text[])))"
+        }
+      ],
+      "policyCount": 0,
+      "ownerMatchesBaseline": true,
+      "internalTriggersEnabled": true
+    }
+  ],
+  "functions": [
+    {
+      "set": false,
+      "kind": "f",
+      "name": "ki_append_only",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "strict": false,
+      "bodyMd5": "5fa9753e825b03efb1d922ab3a6c8944",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "parallel": "u",
+      "arguments": "",
+      "leakproof": false,
+      "privateAcl": true,
+      "volatility": "v",
+      "securityDefiner": false,
+      "ownerMatchesBaseline": true
+    },
+    {
+      "set": false,
+      "kind": "f",
+      "name": "ki_document_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "strict": false,
+      "bodyMd5": "d12d5b0d101d6c4bc9c66e1edded1761",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "parallel": "u",
+      "arguments": "",
+      "leakproof": false,
+      "privateAcl": true,
+      "volatility": "v",
+      "securityDefiner": false,
+      "ownerMatchesBaseline": true
+    },
+    {
+      "set": false,
+      "kind": "f",
+      "name": "ki_session_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "strict": false,
+      "bodyMd5": "e75d2c88389d9d7314739c7fac514308",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "parallel": "u",
+      "arguments": "",
+      "leakproof": false,
+      "privateAcl": true,
+      "volatility": "v",
+      "securityDefiner": false,
+      "ownerMatchesBaseline": true
+    },
+    {
+      "set": false,
+      "kind": "f",
+      "name": "ki_snapshot_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "strict": false,
+      "bodyMd5": "e599cc5b0c03ebd8120ede6be75fb465",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "parallel": "u",
+      "arguments": "",
+      "leakproof": false,
+      "privateAcl": true,
+      "volatility": "v",
+      "securityDefiner": false,
+      "ownerMatchesBaseline": true
+    }
+  ]
+}

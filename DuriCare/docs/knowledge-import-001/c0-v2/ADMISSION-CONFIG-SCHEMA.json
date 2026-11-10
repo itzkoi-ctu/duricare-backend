@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:duricare:knowledge-import:admission-topology:2",
+  "title": "C0-v2 proposed trusted operator topology file, not application API",
+  "$comment": "Schema/hash/mode validation does not prove network topology. HUMAN/operator evidence plus pinned raw file hash and behavioral target/session checks are independently required. No credentials allowed. No live proof provided.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "DIRECT"
+    },
+    "clusterRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "database": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "schema": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]{0,62}$"
+    },
+    "jdbcEndpointSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "databaseRoleSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verifiedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "operatorReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "approvalReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "evidenceReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "tlsMode": {
+      "type": "string",
+      "enum": [
+        "verify-full",
+        "loopback-fixture"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "mode",
+    "clusterRef",
+    "database",
+    "schema",
+    "jdbcEndpointSha256",
+    "databaseRoleSha256",
+    "verifiedAt",
+    "operatorReference",
+    "approvalReference",
+    "evidenceReference",
+    "tlsMode"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "baseline": "bacbff3d09136f4a0ee600a8ac23d0989ff9601b",
+  "files": [
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/KnowledgeDraftController.java",
+      "purpose": "Draft routes",
+      "sha256": "91b938be5ef7c8f1b3cee8baae7f5b4b641ac1d2c619a6337167bca865996395",
+      "lines": 75
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/KnowledgeDraftService.java",
+      "purpose": "Create/save/nextRevision/locks",
+      "sha256": "ee828e90d686bd3cb0558e98d63c844ad5d568e9e83f8e13b5e5058dee6fa2ca",
+      "lines": 381
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/GovernanceDtos.java",
+      "purpose": "Exact DTOs",
+      "sha256": "d382a315937e71628ad44e9825fd74d9e2c78fa7b9cbf46715c6091db79fc9b4",
+      "lines": 165
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/GovernanceValidation.java",
+      "purpose": "Metadata/chunk limits/normalization",
+      "sha256": "accd4e24a4278ee08f610c56802135bc4dd8ead76148cab8db37a44ac1de99f3",
+      "lines": 148
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/GovernanceHttpAdvice.java",
+      "purpose": "Scoped JSON2MiB/errors",
+      "sha256": "c9271a037794724f7d19017372404ac8f28390a550087b6e6ea5f95cd859e27f",
+      "lines": 78
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/auth/SecurityConfig.java",
+      "purpose": "JWT/role/filter/CORS",
+      "sha256": "e33be2df53e5bd6ad1a6fbd687b0b17d328eb5fdb13e16aa0d66d718a396f4ea",
+      "lines": 106
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/KnowledgeAuditEvent.java",
+      "purpose": "Audit action enum",
+      "sha256": "fbb5c8adeeca8350d35abaad56cd9ba2c75b4af8f9b09003e731843ad4d7310f",
+      "lines": 47
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/governance/KnowledgeSourceRevision.java",
+      "purpose": "Revision sequence",
+      "sha256": "adde890e12da4e2effee0c24ce4ce00bd1f4d933b149875a75ebbc511eb86548",
+      "lines": 47
+    },
+    {
+      "path": "DuriCare/src/main/resources/db/knowledge-phase1b1.sql",
+      "purpose": "GOV catalog/DB guards",
+      "sha256": "c858a4fc15dc90b4b8e5494e97f07dc066a41a36a1d2dc5a554949a1ccbfab29",
+      "lines": 696
+    },
+    {
+      "path": "DuriCare/src/main/resources/db/knowledge-gov002.sql",
+      "purpose": "Review fixed actions/privacy",
+      "sha256": "475531213771be4e8c165cfe09a50c46ac2cf778d2e4404d34ebd9b7b748da47",
+      "lines": 995
+    },
+    {
+      "path": "DuriCare/src/main/resources/application.yml",
+      "purpose": "Runtime config",
+      "sha256": "d5e0249af4aa241f0b3a493f3d90089dd5da16cbf0afc7ff731fa89f78172724",
+      "lines": 264
+    },
+    {
+      "path": "DuriCare/pom.xml",
+      "purpose": "Dependency inventory",
+      "sha256": "0cacd05cade84c0a07534e804a90aabe567ff0fef644f11d2f2cfa82e546420c",
+      "lines": 202
+    }
+  ],
+  "findings": [
+    "No existing multipart/import endpoint or PDFBox/POI/Tika parser dependency",
+    "Existing draft validation null=>empty for content/excerpt/locator, optionalmetadata=>null, outerstrip only; no new business normalization",
+    "Existing userID bigint/Long, source/revision/chunkUUID; draftSaveSequence tracks saves independently from optimisticversion",
+    "Existing audit has fixed action CHECK; import augments safe metadata of existingactions only",
+    "Existing ddl-auto validate, SQL-init never; old docs update setting is historical, not chosen baseline",
+    "GovernanceHttpAdvice assignableTypes scoped to old controllers; new boundary must be narrow, no broad advice change",
+    "Source ownerADMIN cannot edit another actors draft; durable readADMIN allowed, temp session remains strict creator",
+    "OFF provenance hooks must not query import tables; later livehash/sequence mismatch reported stale"
+  ],
+  "runtimeCodeChanged": false
+}

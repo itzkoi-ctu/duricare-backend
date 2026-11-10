@@ -1,0 +1,664 @@
+{
+  "task": "KNOWLEDGE-IMPORT-001",
+  "phase": "C0",
+  "status": "ALL_IMPLEMENTATION_CASES_NOT_RUN_PENDING_C0",
+  "cases": [
+    {
+      "id": "I01",
+      "package": "B",
+      "name": "UTF8 Vietnamese",
+      "method": "parser unit",
+      "fixture": "vietnamese.txt",
+      "oracle": "Accents, <30%, 2 giờ and newlines exact; file/text hashes independent",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I02",
+      "package": "B",
+      "name": "BOM CRLF",
+      "method": "parser unit",
+      "fixture": "bom-crlf.txt",
+      "oracle": "Exactly one leading BOM removed, CRLF=>LF; normalized hash equals plain fixture",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I03",
+      "package": "B",
+      "name": "Markdown raw syntax",
+      "method": "parser unit",
+      "fixture": "headings.md",
+      "oracle": "Headings outside fence only; HTML/list/code preserved plain text; no fetch",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I04",
+      "package": "B",
+      "name": "PDF one page",
+      "method": "parser unit",
+      "fixture": "one-page.pdf",
+      "oracle": "Nonempty expected ASCII text, page1 and mandatory reading-order warning",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I05",
+      "package": "B",
+      "name": "PDF multiple pages",
+      "method": "parser unit",
+      "fixture": "two-pages.pdf",
+      "oracle": "Stable page1/page2 segments; exact range for merged chunk",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I06",
+      "package": "B",
+      "name": "DOCX body order",
+      "method": "parser unit",
+      "fixture": "paragraph-table.docx",
+      "oracle": "Heading/paragraph/table row/cells correct text and proven locators",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I07",
+      "package": "B",
+      "name": "DOCX tracked changes",
+      "method": "parser unit",
+      "fixture": "tracked.docx",
+      "oracle": "ins included/del excluded with warning; no historical-copy claim",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I08",
+      "package": "B",
+      "name": "DOCX ignored supported warnings",
+      "method": "parser unit",
+      "fixture": "GENERATE_AFTER_C0",
+      "oracle": "Headers, notes, drawing text and field cache unsupported/review warnings",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I09",
+      "package": "B",
+      "name": "Invalid UTF8",
+      "method": "parser negative",
+      "fixture": "invalid-utf8.txt",
+      "oracle": "400 invalid_utf8; no replacement characters/session",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I10",
+      "package": "B",
+      "name": "Binary masquerading text",
+      "method": "parser negative",
+      "fixture": "binary.txt",
+      "oracle": "415 media_mismatch; no session",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I11",
+      "package": "B",
+      "name": "Signature extension mismatch",
+      "method": "parser negative",
+      "fixture": "mismatch.txt",
+      "oracle": "415 media_mismatch regardless declared text/plain",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I12",
+      "package": "B",
+      "name": "MIME extension matrix",
+      "method": "parser negative",
+      "fixture": "TABLE_DRIVEN",
+      "oracle": "All declared supported MIME/extension pairs, octet/missing conditional checks; wrong MIME415",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I13",
+      "package": "B",
+      "name": "PDF corrupt",
+      "method": "parser negative",
+      "fixture": "corrupt.pdf",
+      "oracle": "422 pdf_corrupt distinct from empty/no text",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I14",
+      "package": "B",
+      "name": "PDF encrypted",
+      "method": "parser negative",
+      "fixture": "encrypted.pdf",
+      "oracle": "422 pdf_encrypted, including synthetic empty-password variant; no password UI/decrypt",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I15",
+      "package": "B",
+      "name": "PDF empty text",
+      "method": "parser negative",
+      "fixture": "empty-text.pdf",
+      "oracle": "422 pdf_no_text with OCR_REQUIRED, no empty READY/DRAFT",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I16",
+      "package": "B",
+      "name": "PDF image-only",
+      "method": "parser negative",
+      "fixture": "image-only.pdf",
+      "oracle": "422 pdf_no_text; zero OCR/provider calls",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I17",
+      "package": "B",
+      "name": "Unsupported formats",
+      "method": "parser negative",
+      "fixture": "macro.docm",
+      "oracle": "DOC/DOCM/XLS/PPT/images/ZIP415; renamed macro/embedded package rejected",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I18",
+      "package": "B",
+      "name": "DOCX malformed",
+      "method": "parser negative",
+      "fixture": "malformed.docx",
+      "oracle": "422 docx_corrupt, cleanup, safe error",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I19",
+      "package": "B",
+      "name": "DOCX expansion",
+      "method": "parser negative",
+      "fixture": "expanded-limit.docx",
+      "oracle": "Actual inflated/ratio bounds enforced incl ignored parts, no trust of headers",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I20",
+      "package": "B",
+      "name": "DOCX external hyperlink",
+      "method": "parser negative",
+      "fixture": "external-link.docx",
+      "oracle": "READY with EXTERNAL_LINK_IGNORED; no URL request",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I21",
+      "package": "B",
+      "name": "DOCX external resource",
+      "method": "parser negative",
+      "fixture": "external-image.docx",
+      "oracle": "422 unsafe_document before any lookup",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I22",
+      "package": "B",
+      "name": "DOCX XML hostile",
+      "method": "parser negative",
+      "fixture": "entity.docx",
+      "oracle": "DTD/entities/XInclude refused without file/network resolution",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I23",
+      "package": "B",
+      "name": "ZIP path/duplicates/symlink/ZIP64",
+      "method": "parser negative",
+      "fixture": "traversal.docx",
+      "oracle": "Refuse unsafe entries before read/use; no files written to entry-selected path",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I24",
+      "package": "A",
+      "name": "Missing/empty/multiple parts",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "400 stable codes; one file part only, no text metadata",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I25",
+      "package": "A",
+      "name": "5MiB file bound",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Exact boundary/overflow with/without Content-Length; 413 file_too_large",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I26",
+      "package": "A",
+      "name": "6MiB multipart bound",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Real loopback chunked request limit, one part,8KiB part header;413 mapped",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I27",
+      "package": "A",
+      "name": "2MiB confirm bound",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Actual streamed JSON cap, duplicate/unknown/coercion/lone surrogate400",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I28",
+      "package": "A",
+      "name": "Filename safety",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Unicode allowed; slash/backslash/control/dot traversal400; duplicates generated paths distinct",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I29",
+      "package": "A",
+      "name": "Text/pages/segments",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "120000 UTF16/480000 UTF8/100pages/2000segments boundary+1 fail no truncated READY",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I30",
+      "package": "A",
+      "name": "ZIP/XML/structure limits",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Entries128,total32MiB,entry8MiB,ratio100,depth64,attrs64,events2M,paragraph/cell2000/table200",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I31",
+      "package": "A",
+      "name": "Hard process deadline",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Hang ignores polite stop; force kill/reap <=15s+2s; quarantine if unreaped, no permit reuse",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I32",
+      "package": "A",
+      "name": "Process output/heap limits",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Bound stdout2MiB/stderr16KiB, memory crash safe; no raw stderr in logs",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I33",
+      "package": "A",
+      "name": "Credential-free child",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Exact fixed entrypoint/no Spring app; env/JVM properties exclude real secrets/dotenv",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I34",
+      "package": "A",
+      "name": "No reference lookup",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "File/HTTP sentinels and instrumented adapters: no document-selected read/fetch/actions",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I35",
+      "package": "A",
+      "name": "Cleanup all paths",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Success/failure/timeout/disconnect/actor recheck failure leave no original/scratch/session",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I36",
+      "package": "A",
+      "name": "Storage startup sweep",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Root local/ACL/links/exclusive lock/missing root fail ON; sweep owned dirs only",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I37",
+      "package": "A",
+      "name": "Preview capacity concurrency",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "Two children/JVM; one actor cluster PG advisory lock; max3 READY serialized",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I38",
+      "package": "A",
+      "name": "Auth before parsing",
+      "method": "scoped unit + real loopback HTTP/process + disposable PG as applicable",
+      "fixture": null,
+      "oracle": "401/403 before getParts/read, permit/body counters; authenticated oversize correct413",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I39",
+      "package": "C",
+      "name": "Deterministic chunking",
+      "method": "unit + disposable PG",
+      "fixture": null,
+      "oracle": "Stable order, neutral title, topic/stage null, tierUNKNOWN, no authority guess",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I40",
+      "package": "C",
+      "name": "No unsafe split",
+      "method": "unit + disposable PG",
+      "fixture": null,
+      "oracle": "Preserve numeric conditions/units/surrogates; unsplittable =>full MANUAL_REQUIRED",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I41",
+      "package": "C",
+      "name": "Too many proposals",
+      "method": "unit + disposable PG",
+      "fixture": null,
+      "oracle": ">20 complete chunks =>MANUAL_REQUIRED/no partial list; confirm explicit1..20",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I42",
+      "package": "C",
+      "name": "Lineage exact/edit/split/merge",
+      "method": "unit + disposable PG",
+      "fixture": null,
+      "oracle": "EXACT_SPAN verifies actual content/excerpt/locator; edited new file-only UNVERIFIED",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I43",
+      "package": "C",
+      "name": "Omissions acknowledged",
+      "method": "unit + disposable PG",
+      "fixture": null,
+      "oracle": "Review literaltrue, derived omitted units; full extraction never silently claimed identical",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I44",
+      "package": "C",
+      "name": "Preview privacy and expiry",
+      "method": "unit + disposable PG",
+      "fixture": null,
+      "oracle": "Creator only inclADMIN, foreign404; ownexpired410; TTL non-sliding; tombstone then404",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I45",
+      "package": "D",
+      "name": "Account permission matrix",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Anonymous/invalid/disabledJWT401; domainstatechange403; OWNER/system403",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I46",
+      "package": "D",
+      "name": "Expert status transitions",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "VERIFIEDwrite; PENDING/SUSPENDEDownread/cancel; recheck after parse and at confirm",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I47",
+      "package": "D",
+      "name": "Atomic confirmation",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Existing service proxy REQUIRED; injected document/snapshot/audit/receipt failure rolls back all draft rows",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I48",
+      "package": "D",
+      "name": "Concurrent same confirm",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Two connections same key/body =>one source/receipt;201 winner200 replay",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I49",
+      "package": "D",
+      "name": "Idempotency conflict scope",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Same actor/key alteredbody/target409; other key consumed409; other actor no leak",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I50",
+      "package": "D",
+      "name": "Replay after edits",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Frozen initial receipt/digests returned, no re-normalization or second source",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I51",
+      "package": "D",
+      "name": "Confirm/expiry/cancel race",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Row lock+PG clock decides one terminal state; no resurrection, no partial source",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I52",
+      "package": "D",
+      "name": "Cross-user and provenance scopes",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "ADMIN no temp bypass; existing source-readADMIN/ownEXPERT durable scope",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I53",
+      "package": "D",
+      "name": "Save/new revision snapshots",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Append actual normalized all-field hashes; changedcontent/excerpt/locatorUNVERIFIED; zero manualchunks valid",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I54",
+      "package": "D",
+      "name": "Imported save while OFF/old image",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Manual save works without import reads; later provenance STALE_SNAPSHOT until real snapshot",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I55",
+      "package": "D",
+      "name": "Audit safeguards",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "Only existing action literals; no raw text/filename/token/parser paths in audit/errors/logs",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I56",
+      "package": "D",
+      "name": "Submission/governance compatibility",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "No import overwrite non-DRAFT, no review decision/submit/publication bypass",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I57",
+      "package": "D",
+      "name": "No outbound subsystem calls",
+      "method": "unit + disposable PostgreSQL integration",
+      "fixture": null,
+      "oracle": "No provider/vector/Telegram/MQTT/IoTLab/LLM/OCR/auto-index calls from import",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I58",
+      "package": "E",
+      "name": "Exact additive migration",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "Apply proposed reviewed runtime expansion only in new disposablePG17; data/catalog pre/post hashes unchanged",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I59",
+      "package": "E",
+      "name": "Guard mutation probes",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "New catalog detects removedFK/check/index/trigger/RLS/grants; old trusted catalog untouched",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I60",
+      "package": "E",
+      "name": "Append-only/privacy guards",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "Reject UPDATE/DELETE/TRUNCATE document/snapshot, illegal session changes, browser reads",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I61",
+      "package": "E",
+      "name": "Startup matrix",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "OFF before/after expansion; ON missing/drift fails; correctON passes; oldbackend afterexpansion passes",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I62",
+      "package": "E",
+      "name": "Retention scrub/purge",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "30minPGTTL, terminal30day replay; bounded sweep, immutable durablehistory; appstoppedgap documented",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I63",
+      "package": "E",
+      "name": "Rollback compatibility",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "OFF/image rollback retains drafts/provenance; no automaticDROP, oldmanualwrites stale detected",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I64",
+      "package": "E",
+      "name": "Packaged platform checks",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "Build and execute exact child JAR with verified hard kill/private-root semantics Windows and Linux",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "I65",
+      "package": "E",
+      "name": "Broad offline regression",
+      "method": "disposable PG / scoped startup / build / broad offline",
+      "fixture": null,
+      "oracle": "Final-source named Java/manualdraft/GOV/PUB/RAG/IOT/BE suites, actual XML results; no overlapping sum",
+      "status": "NOT RUN",
+      "evidence": null
+    }
+  ],
+  "totals": {
+    "PASS": 0,
+    "FAIL": 0,
+    "SKIP": 0,
+    "NOT_RUN": 65
+  },
+  "coverageNote": "Matrix is a required test plan, not executed tests. Artifact validation reported separately. No prior task test total reused."
+}
