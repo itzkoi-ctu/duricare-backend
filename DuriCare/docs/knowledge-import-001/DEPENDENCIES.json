@@ -1,0 +1,83 @@
+{
+  "status": "PROPOSED_NO_POM_CHANGE_NO_NEW_ARTIFACT_FETCH",
+  "checkedDate": "2026-11-09",
+  "existing": {
+    "java": "17",
+    "springBoot": "4.1.0",
+    "springAI": "2.0.1",
+    "pdfDocxParserPresent": false
+  },
+  "artifacts": [
+    {
+      "groupId": "org.apache.pdfbox",
+      "artifactId": "pdfbox",
+      "version": "3.0.8",
+      "license": "Apache-2.0",
+      "purpose": "Text-layer PDF Loader/PDFTextStripper, direct",
+      "installedByThisTask": false,
+      "binaryHash": null
+    },
+    {
+      "groupId": "org.apache.pdfbox",
+      "artifactId": "pdfbox-io",
+      "version": "3.0.8",
+      "license": "Apache-2.0",
+      "purpose": "Required IO transitive",
+      "installedByThisTask": false,
+      "binaryHash": null
+    },
+    {
+      "groupId": "org.apache.pdfbox",
+      "artifactId": "fontbox",
+      "version": "3.0.8",
+      "license": "Apache-2.0",
+      "purpose": "Required font parsing transitive",
+      "installedByThisTask": false,
+      "binaryHash": null
+    },
+    {
+      "groupId": "commons-logging",
+      "artifactId": "commons-logging",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "purpose": "Upstream required logging transitive",
+      "installedByThisTask": false,
+      "binaryHash": null
+    }
+  ],
+  "excluded": [
+    "pdfbox-app",
+    "pdfbox-tools",
+    "pdfbox-examples",
+    "pdfbox-debugger",
+    "preflight",
+    "xmpbox",
+    "BouncyCastle optional crypto",
+    "JBIG2/JAI optional images",
+    "POI",
+    "Tika",
+    "CommonMark",
+    "OCR"
+  ],
+  "jdkOnlyFormats": [
+    "TXT",
+    "MD",
+    "DOCX ZIP/StAX"
+  ],
+  "sources": [
+    "https://pdfbox.apache.org/download.cgi",
+    "https://pdfbox.apache.org/security.html",
+    "https://pdfbox.apache.org/3.0/migration.html",
+    "https://raw.githubusercontent.com/apache/pdfbox/3.0.8/pdfbox/pom.xml",
+    "https://raw.githubusercontent.com/apache/pdfbox/3.0.8/parent/pom.xml",
+    "https://github.com/apache/commons-logging",
+    "https://commons.apache.org/proper/commons-logging/download_logging"
+  ],
+  "postApprovalGates": [
+    "Resolve exact artifacts with existing Maven repository configuration only; record dependency:tree and JAR hashes/license/NOTICE before implementation tests",
+    "Check effective logging bridge/transitive graph under Boot4.1.0; no silent new version/substitution",
+    "Recheck upstream advisories for pinned artifacts before enablement; do not treat parser exceptions/DoS controls as library guarantees",
+    "Build/exercise child entrypoint in exact packaged JAR on Windows/Linux; prove fonts do not allow document-selected file/network lookup"
+  ],
+  "securityNote": "Upstream excludes excessive resource use/unchecked malformed-input errors from security scope; hard bounded process and input/output limits remain required. No current vulnerability-free claim."
+}

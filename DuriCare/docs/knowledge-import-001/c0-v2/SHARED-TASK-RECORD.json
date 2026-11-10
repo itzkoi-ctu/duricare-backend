@@ -1,0 +1,122 @@
+{
+  "task": "KNOWLEDGE-IMPORT-001",
+  "phase": "C0",
+  "owner": "CODEX_BE",
+  "frontendOwner": "Antigravity, not dispatched",
+  "status": "PROPOSED_NOT_GRANTED_C0_V2_P1_REVIEW",
+  "backend": {
+    "base": "bacbff3d09136f4a0ee600a8ac23d0989ff9601b",
+    "branch": "be/KNOWLEDGE-IMPORT-001-multiformat-draft",
+    "worktree": "E:\\CTU\\LuanVan\\duricare-worktrees\\knowledge-import-001"
+  },
+  "observedRemote": {
+    "atUtc": "2026-11-09 10:58:24 UTC",
+    "observed": [
+      {
+        "repo": "duricare-backend",
+        "sha": "bf370f176926eb400e66b792396692780986fd26",
+        "url": "https://github.com/itzkoi-ctu/duricare-backend/commit/bf370f176926eb400e66b792396692780986fd26",
+        "transport": "GitHub MCP get_commit(main)"
+      },
+      {
+        "repo": "duricare-frontend",
+        "sha": "fda252e27b0ce8b97369d10ebbc7004e5c53925e",
+        "url": "https://github.com/itzkoi-ctu/duricare-frontend/commit/fda252e27b0ce8b97369d10ebbc7004e5c53925e",
+        "transport": "GitHub MCP get_commit(main)"
+      },
+      {
+        "repo": "duricare-docs",
+        "sha": "f2a9da19b699b7133e461cab4dee11f24249690c",
+        "url": "https://github.com/itzkoi-ctu/duricare-docs/commit/f2a9da19b699b7133e461cab4dee11f24249690c",
+        "transport": "GitHub MCP get_commit(main)"
+      }
+    ],
+    "chosenBackendBaseline": "bacbff3d09136f4a0ee600a8ac23d0989ff9601b",
+    "driftAgainstPreviousFinal": "NONE; main bf370f1 unchanged since predecessor final; task base retained",
+    "transport": "GitHub MCP get_commit(main)"
+  },
+  "approvedSharedDocs": {
+    "root": "E:/CTU/LuanVan/verification/gov-p0-next-phase-readiness/inputs/approved-shared-packet",
+    "revision": "3903e3a3adc3e5a7dd74583012bdda32c618b995"
+  },
+  "frozenPublicationAggregate": "d8d3fc8685eb70e17de3b244a7cce390bf92e389717a38eb0705ff44e329043e",
+  "importContract": {
+    "revision": "C0-v2-P1-2026-11-09",
+    "aggregateAlgorithm": "SHA256(sorted(relativePOSIXpath + TAB + rawSHA256 + LF), UTF8)",
+    "aggregateSha256": "f7f91ddbedd2dcf24dc31de3712c6ef951fa5442b3a71bbb25973ec075a3f6a8",
+    "files": {
+      ".gitattributes": "82eb66a0c8bc5f19778a3cc766db0a37f5753e3c2b476821e155239462592fd8",
+      "ACCEPTANCE-MATRIX.json": "63590515c693fe2c00cf9b71fdf3114ff9dc64552f3d61161384c9288ba322db",
+      "ADMISSION-CONFIG-SCHEMA.json": "8c2221bb867e05ea7ad530fb51cccad4f8b9b5c04337529d0a9ce603cac9cbc7",
+      "ADMISSION-CONNECTION.md": "dba735a3bcf3b66111b3e11e5e0422982630ffa38d4d0c8757c6768413f6c728",
+      "API-ADDENDUM.md": "68718a4e492556edcb6735fcd545b6d9292773f440e74bc63b16e369727a9807",
+      "API-SCHEMAS.json": "c07b2cfcde8c529a1427c1f72dcf9f6db29bc402b21e8ad84c3c667a2194cc6b",
+      "DEPENDENCIES.json": "5d2103dadcd9dd950ff7ac0fdc2e2751739587de3af853869d9555d9193bc008",
+      "FE-HANDOFF.md": "b678ef1dd7b1f879897b1d1d26d46b209ff200448f5c4d732e4d544bb6e8ff5d",
+      "FIXTURE-MANIFEST.json": "77bada4aa12ad5f7280621d8ca36ecddddfd3744254c7aa9a3688eac588e4ce7",
+      "KNOWLEDGE-IMPORT-001-CONTRACT.md": "7e1d9111a04b40eced64473d7104152cd6a8198bb2980a441564e099c1b9823b",
+      "PARSER-LIMITS.md": "d8dd7b5ca80bb2c133333483351794147dc06bdcc0c192f547b8b2a461c04d3d",
+      "RETENTION-ROLLOUT.md": "5c38b64f8bc58f7fd0ec1255911d84c8b45bd166f842d0b5070c73df05433594",
+      "SCHEMA-PROPOSAL.sql": "73b3094a90ae1ae9cb525ebf028b2519fb835d21a12e544d6d1ba8d5293ef319",
+      "examples.json": "8d1bd2cea926cc1e97843a286ab1ad10d2a5df5bda42a323064096b18552ad45",
+      "fixtures/binary.txt": "9731877356f0f905076ab2599539e76a9c8779543d5ee3689f29b7ee70c51ea9",
+      "fixtures/bom-crlf.txt": "b047bf3200b13d86289e91005aee55cea05740f5a870b307ef390d57049d447e",
+      "fixtures/corrupt.pdf": "634741214dccb94a6b16aa27314bfc84a7d9fd039864ac412b1c74364a2a6cc8",
+      "fixtures/empty-text.pdf": "8d84c537b4ceb01756eb185202bb42a1a9f2a7651e2e7887dfccf4fd20761e16",
+      "fixtures/empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fixtures/encrypted.pdf": "19e4f386a698ee7d78b434d038fc6b78375b114879f4fc3700149e508952bb0f",
+      "fixtures/entity.docx": "0c18704be05a6e8dce15ad01522528759bb9081261cbf12fcdacf72d276997fa",
+      "fixtures/expanded-limit.docx": "dc363928754f28e2cadd4691b858ad98719643199e8342c2f576ec102fd2f94a",
+      "fixtures/external-image.docx": "30d0213e0e80209bf67a7be8f64fe4e574fdc35174cef7f07d5d8e8421f7db31",
+      "fixtures/external-link.docx": "d78255c0f185d38b05468e8e492a613f272f0ad7b93fbd5ed06271cf3cbdc936",
+      "fixtures/headings.md": "50f8f15706e746b27d738bb7810f122c280a54cc8df228971b7ef3b1ac99c6a1",
+      "fixtures/image-only.pdf": "79eb08b352904bf8fb0e2c1a92211b021a4c7a2c6ad3d598637960fce688fa3d",
+      "fixtures/invalid-utf8.txt": "3081a2d4cd9c2063978ca99615b3cec49577be216e74cd0cb789bd3afa36a3fa",
+      "fixtures/macro.docm": "6e5d992dc23e7972f9e72480d85c6b4a4aa5e1461c4c904bfc004a83e594e948",
+      "fixtures/malformed.docx": "f0238e127c2a959023ee9d9e6bf3c1c7b32e38ca6a1a5b2b6ea32f360eee9bf0",
+      "fixtures/mismatch.txt": "dd088ffb45f4d626992f9e48b2e102c7d9269b275d4165e9aee8f45f6b6c54d1",
+      "fixtures/one-page.pdf": "5c315c7f98efac9955de6dc2134bb0e8e146f377aa9b58254af9a315a5a261ae",
+      "fixtures/paragraph-table.docx": "016a4eb641d4f2be0e9567415db3dd26c779e80855a26e6c95b9d4315496022e",
+      "fixtures/tracked.docx": "100c05b419fd33b46207e3ffb91537c5ecdd18e45ca1577fa32d8b1521cfefc9",
+      "fixtures/traversal.docx": "8f1bb62a9e52df5c2a714d0bf8b868b982313f574d7248ff61ed6b28fd0b14b2",
+      "fixtures/two-pages.pdf": "db881cde8c2cdc60312164b7942565082d19cb7fc9973f49a7328e87bb659d77",
+      "fixtures/unsupported.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "fixtures/vietnamese.txt": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+      "openapi.json": "ec87f0d7d0aca651a14ece25dacee221e1582aac2f7ae74cd8ed3e93f3357553"
+    }
+  },
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10"
+  ],
+  "approvalReference": {
+    "status": "NOT_GRANTED",
+    "humanReference": null,
+    "scopeNeeded": "Exact successor D01-D10 plus P1 direct-only admission/config/release/fencing and I66-I74. A-E NOT_GRANTED.",
+    "recordSeparatelyAt": "E:\\CTU\\LuanVan\\verification\\knowledge-import-001-c0-p1-remediation-2026-11-09\\C0-APPROVAL.json"
+  },
+  "frontendAgreement": "NOT CONFIRMED; no API/DTO wire changes from predecessor; no dispatch",
+  "implementation": "NOT_STARTED_PENDING_C0",
+  "schema": "REVIEW_ONLY_NOT_EXECUTED",
+  "providerCalls": 0,
+  "gitPublication": "NOT_GRANTED",
+  "implementationCommit": null,
+  "issue": null,
+  "pr": null,
+  "predecessor": {
+    "revision": "C0-v1-2026-11-09",
+    "aggregateSha256": "e9b3e83f1a0ab14d0b958b26ba6d7ffc47b2bd970197cbf1917c4c65a9b08ac0",
+    "packetRoot": "E:\\CTU\\LuanVan\\duricare-worktrees\\knowledge-import-001\\DuriCare\\docs\\knowledge-import-001",
+    "sealedEvidenceRoot": "E:\\CTU\\LuanVan\\verification\\knowledge-import-001-2026-11-09",
+    "reviewOutcome": "CHANGES_REQUESTED_P1",
+    "immutable": true
+  }
+}

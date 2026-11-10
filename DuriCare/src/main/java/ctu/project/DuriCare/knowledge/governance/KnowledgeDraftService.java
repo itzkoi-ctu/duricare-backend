@@ -31,6 +31,20 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
     private final KnowledgeAssignmentRepository assignments;
     private final KnowledgeDecisionRepository decisions;
     private final GovernanceWorkflowSchema workflowSchema;
+    private org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.knowledge.importing.ImportDraftHook> importHooks;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public KnowledgeDraftService(KnowledgeSourceRepository sources, KnowledgeRevisionRepository revisions,
+                                 KnowledgeChunkRepository chunks, KnowledgeAuditRepository audits,
+                                 UserRepository users, GovernanceAccountRepository accounts, CurrentUserContext context,
+                                 ExpertAuthorization experts, EntityManager em,
+                                 @Qualifier("knowledgeGovernanceClock") Clock clock, GovernanceSchemaCheck schema,
+                                 KnowledgeAssignmentRepository assignments, KnowledgeDecisionRepository decisions,
+                                 GovernanceWorkflowSchema workflowSchema,
+                                 org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.knowledge.importing.ImportDraftHook> importHooks) {
+        this(sources,revisions,chunks,audits,users,accounts,context,experts,em,clock,schema,assignments,decisions,workflowSchema);
+        this.importHooks=importHooks;
+    }
 
     public KnowledgeDraftService(KnowledgeSourceRepository sources, KnowledgeRevisionRepository revisions,
                                  KnowledgeChunkRepository chunks, KnowledgeAuditRepository audits,
@@ -74,6 +88,16 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         }
         schema.requireReady();
         return user;
+    }
+
+    long revisionSequence(UUID id){return revisions.findById(id).orElseThrow(GovernanceException::missing).getDraftSaveSequence();}
+    void importBaselineReady(){schema.requireReady();}
+    private Map<String,Object> importMetadata(KnowledgeSourceRevision revision,long actorId,Map<String,Object> metadata){
+        var hook=importHooks==null?null:importHooks.getIfAvailable();
+        if(hook==null)return metadata;
+        var extra=hook.saved(revisionDto(revision),revision.getDraftSaveSequence(),actorId);
+        if(extra.isEmpty())return metadata;
+        var result=new LinkedHashMap<String,Object>(metadata);result.putAll(extra);return Map.copyOf(result);
     }
 
     KnowledgeSource visible(UUID id, User actor) {
@@ -289,7 +313,7 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         a.setPreviousVersion(old);
         a.setNewVersion(r.getVersion());
         a.setReason(reason);
-        a.setMetadata(Map.of());
+        a.setMetadata(action.equals("REVISION_CREATED")?importMetadata(r,actor.getId(),Map.of()):Map.of());
         audits.saveAndFlush(a);
     }
 
@@ -375,7 +399,7 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         a.setNewStatus(RevisionStatus.DRAFT);
         a.setPreviousVersion(oldVersion);
         a.setNewVersion(r.getVersion());
-        a.setMetadata(metadata);
+        a.setMetadata(importMetadata(r,actor.getId(),metadata));
         audits.saveAndFlush(a);
     }
 }

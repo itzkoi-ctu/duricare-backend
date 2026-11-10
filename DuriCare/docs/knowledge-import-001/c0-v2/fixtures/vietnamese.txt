@@ -1,0 +1,3 @@
+Tài liệu thử nghiệm sầu riêng
+Điều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.
+Không tự động tưới.

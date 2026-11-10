@@ -211,6 +211,16 @@ mqtt:
 # SHARED: NOTIFICATION (Cảnh báo & Khuyến nghị)
 # ==========================================
 knowledge:
+  import:
+    enabled: ${KNOWLEDGE_IMPORT_ENABLED:false}
+    private-root: ${KNOWLEDGE_IMPORT_PRIVATE_ROOT:}
+    admission:
+      connection-mode: ${KNOWLEDGE_IMPORT_ADMISSION_CONNECTION_MODE:}
+      jdbc-url: ${KNOWLEDGE_IMPORT_ADMISSION_JDBC_URL:}
+      username: ${KNOWLEDGE_IMPORT_ADMISSION_USERNAME:}
+      password: ${KNOWLEDGE_IMPORT_ADMISSION_PASSWORD:}
+      topology-file: ${KNOWLEDGE_IMPORT_ADMISSION_TOPOLOGY_FILE:}
+      topology-sha256: ${KNOWLEDGE_IMPORT_ADMISSION_TOPOLOGY_SHA256:}
   # Publication remains OFF by default; explicit reviewed bindings never activate it.
   publication:
     api-enabled: ${KNOWLEDGE_PUBLICATION_API_ENABLED:false}

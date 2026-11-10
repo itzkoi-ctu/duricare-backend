@@ -1,0 +1,235 @@
+{
+  "status": "C0_FIXTURES_PREPARED_NOT_PARSER_TESTED",
+  "license": "CC0-1.0: generated synthetic fixture content dedicated by task author; no third-party document content",
+  "files": [
+    {
+      "path": "vietnamese.txt",
+      "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+      "bytes": 127,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY",
+      "parserResult": "NOT RUN",
+      "details": "UTF-8; exact accents, units, inequality and lines must survive"
+    },
+    {
+      "path": "bom-crlf.txt",
+      "sha256": "b047bf3200b13d86289e91005aee55cea05740f5a870b307ef390d57049d447e",
+      "bytes": 133,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY",
+      "parserResult": "NOT RUN",
+      "details": "One BOM removed; CRLF normalized; same normalized text hash as vietnamese.txt"
+    },
+    {
+      "path": "headings.md",
+      "sha256": "50f8f15706e746b27d738bb7810f122c280a54cc8df228971b7ef3b1ac99c6a1",
+      "bytes": 132,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY",
+      "parserResult": "NOT RUN",
+      "details": "Raw source preserved; no HTML rendering or external fetch"
+    },
+    {
+      "path": "invalid-utf8.txt",
+      "sha256": "3081a2d4cd9c2063978ca99615b3cec49577be216e74cd0cb789bd3afa36a3fa",
+      "bytes": 5,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "400 invalid_utf8",
+      "parserResult": "NOT RUN",
+      "details": "Strict decoding"
+    },
+    {
+      "path": "binary.txt",
+      "sha256": "9731877356f0f905076ab2599539e76a9c8779543d5ee3689f29b7ee70c51ea9",
+      "bytes": 9,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "415 media_mismatch",
+      "parserResult": "NOT RUN",
+      "details": "Binary renamed TXT"
+    },
+    {
+      "path": "empty.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "400 empty_file",
+      "parserResult": "NOT RUN",
+      "details": "Empty upload"
+    },
+    {
+      "path": "one-page.pdf",
+      "sha256": "5c315c7f98efac9955de6dc2134bb0e8e146f377aa9b58254af9a315a5a261ae",
+      "bytes": 714,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY",
+      "parserResult": "NOT RUN",
+      "details": "ASCII embedded standard font; no Vietnamese font fidelity claim"
+    },
+    {
+      "path": "two-pages.pdf",
+      "sha256": "db881cde8c2cdc60312164b7942565082d19cb7fc9973f49a7328e87bb659d77",
+      "bytes": 948,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY",
+      "parserResult": "NOT RUN",
+      "details": "Page locators1,2; deterministic cross-page range"
+    },
+    {
+      "path": "empty-text.pdf",
+      "sha256": "8d84c537b4ceb01756eb185202bb42a1a9f2a7651e2e7887dfccf4fd20761e16",
+      "bytes": 625,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 pdf_no_text",
+      "parserResult": "NOT RUN",
+      "details": "Valid page without text; hint OCR_REQUIRED does not diagnose scanning"
+    },
+    {
+      "path": "image-only.pdf",
+      "sha256": "79eb08b352904bf8fb0e2c1a92211b021a4c7a2c6ad3d598637960fce688fa3d",
+      "bytes": 845,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 pdf_no_text",
+      "parserResult": "NOT RUN",
+      "details": "Synthetic1x1 raster only; no OCR"
+    },
+    {
+      "path": "encrypted.pdf",
+      "sha256": "19e4f386a698ee7d78b434d038fc6b78375b114879f4fc3700149e508952bb0f",
+      "bytes": 923,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 pdf_encrypted",
+      "parserResult": "NOT RUN",
+      "details": "Standard security R2; fixture password fixture, NOT a real credential; reject before decryption"
+    },
+    {
+      "path": "corrupt.pdf",
+      "sha256": "634741214dccb94a6b16aa27314bfc84a7d9fd039864ac412b1c74364a2a6cc8",
+      "bytes": 16,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 pdf_corrupt",
+      "parserResult": "NOT RUN",
+      "details": "Invalid xref/catalog"
+    },
+    {
+      "path": "mismatch.txt",
+      "sha256": "dd088ffb45f4d626992f9e48b2e102c7d9269b275d4165e9aee8f45f6b6c54d1",
+      "bytes": 678,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "415 media_mismatch",
+      "parserResult": "NOT RUN",
+      "details": "PDF signature wins over txt extension"
+    },
+    {
+      "path": "paragraph-table.docx",
+      "sha256": "016a4eb641d4f2be0e9567415db3dd26c779e80855a26e6c95b9d4315496022e",
+      "bytes": 907,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY",
+      "parserResult": "NOT RUN",
+      "details": "Heading, paragraph, row and cell order; no visual fidelity claim"
+    },
+    {
+      "path": "external-link.docx",
+      "sha256": "d78255c0f185d38b05468e8e492a613f272f0ad7b93fbd5ed06271cf3cbdc936",
+      "bytes": 1201,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY with EXTERNAL_LINK_IGNORED",
+      "parserResult": "NOT RUN",
+      "details": "Must never request URL; ignore relation"
+    },
+    {
+      "path": "external-image.docx",
+      "sha256": "30d0213e0e80209bf67a7be8f64fe4e574fdc35174cef7f07d5d8e8421f7db31",
+      "bytes": 1198,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 unsafe_document",
+      "parserResult": "NOT RUN",
+      "details": "External non-hyperlink refused before lookup"
+    },
+    {
+      "path": "traversal.docx",
+      "sha256": "8f1bb62a9e52df5c2a714d0bf8b868b982313f574d7248ff61ed6b28fd0b14b2",
+      "bytes": 1015,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 unsafe_document",
+      "parserResult": "NOT RUN",
+      "details": "ZIP entry path traversal rejected; no extraction to OS paths"
+    },
+    {
+      "path": "expanded-limit.docx",
+      "sha256": "dc363928754f28e2cadd4691b858ad98719643199e8342c2f576ec102fd2f94a",
+      "bytes": 33632,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "413 docx_expansion_limit",
+      "parserResult": "NOT RUN",
+      "details": "Actual inflation or ratio limit; small compressed synthetic fixture"
+    },
+    {
+      "path": "malformed.docx",
+      "sha256": "f0238e127c2a959023ee9d9e6bf3c1c7b32e38ca6a1a5b2b6ea32f360eee9bf0",
+      "bytes": 10,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 docx_corrupt",
+      "parserResult": "NOT RUN",
+      "details": "ZIP structure corrupt"
+    },
+    {
+      "path": "macro.docm",
+      "sha256": "6e5d992dc23e7972f9e72480d85c6b4a4aa5e1461c4c904bfc004a83e594e948",
+      "bytes": 1037,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "415 unsupported_format",
+      "parserResult": "NOT RUN",
+      "details": "Unsupported DOCM regardless renamed content"
+    },
+    {
+      "path": "entity.docx",
+      "sha256": "0c18704be05a6e8dce15ad01522528759bb9081261cbf12fcdacf72d276997fa",
+      "bytes": 839,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "422 unsafe_document",
+      "parserResult": "NOT RUN",
+      "details": "XML DTD/entity refusal; no local lookup"
+    },
+    {
+      "path": "tracked.docx",
+      "sha256": "100c05b419fd33b46207e3ffb91537c5ecdd18e45ca1577fa32d8b1521cfefc9",
+      "bytes": 839,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "READY with TRACKED_CHANGES_VIEW",
+      "parserResult": "NOT RUN",
+      "details": "Current-view ins included, del excluded"
+    },
+    {
+      "path": "unsupported.zip",
+      "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "bytes": 22,
+      "origin": "SELF_CREATED_SYNTHETIC_NO_PII",
+      "expected": "415 unsupported_format",
+      "parserResult": "NOT RUN",
+      "details": "No archive upload"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "file-byte-bound",
+      "recipe": "Repeat ASCII a for5,242,880 and5,242,881 bytes; upload unknown Content-Length",
+      "expected": "bound accepted/413 overflow; not generated in Git"
+    },
+    {
+      "id": "pdf-page-bound",
+      "recipe": "Use synthetic pdf helper with100 and101 pages after approval",
+      "expected": "100 allowed/101 page_limit"
+    },
+    {
+      "id": "text-chunk-bound",
+      "recipe": "120000/120001 UTF-16 units; paragraph8001 units with no safe boundary; >20 proposals",
+      "expected": "limit overflow413; complete extraction plus unsplittable chunks MANUAL_REQUIRED"
+    },
+    {
+      "id": "timeout",
+      "recipe": "Test-only child that ignores graceful termination and produces bounded/unbounded streams; no untrusted process execution now",
+      "expected": "forced kill/reap/cleanup verified after approval"
+    }
+  ]
+}

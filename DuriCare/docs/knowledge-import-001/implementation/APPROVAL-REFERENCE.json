@@ -1,0 +1,29 @@
+{
+  "status": "GRANTED",
+  "atRecordedUtc": "2026-11-09T11:47:35.017598+00:00",
+  "actor": "HUMAN",
+  "reference": "Current HUMAN message: Duyệt D01–D10 của C0-v2, exact packet f7f91ddbedd2dcf24dc31de3712c6ef951fa5442b3a71bbb25973ec075a3f6a8. Triển khai A–E và kiểm thử offline/disposable theo contract. Giữ import OFF; không migrate DB thật, commit/push hoặc deploy.",
+  "contractRevision": "C0-v2-P1-2026-11-09",
+  "contractAggregateSha256": "f7f91ddbedd2dcf24dc31de3712c6ef951fa5442b3a71bbb25973ec075a3f6a8",
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10"
+  ],
+  "scope": "Backend A-E, approved exact dependencies, offline/disposable tests; existing isolated task worktree",
+  "requirements": [
+    "Import OFF default",
+    "No real DB migration",
+    "No real providers",
+    "No stage/commit/push/merge/PR/deploy",
+    "Preserve original41 staged and existing workspaces"
+  ],
+  "normativeFilesUnchanged": true
+}

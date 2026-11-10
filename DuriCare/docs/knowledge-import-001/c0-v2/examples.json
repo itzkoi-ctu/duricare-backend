@@ -1,0 +1,851 @@
+{
+  "status": "ILLUSTRATIVE_WIRE_EXAMPLES_NOT_EXECUTED_HTTP",
+  "examples": [
+    {
+      "name": "ready-txt",
+      "schema": "PreviewSession",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "version": 0,
+        "state": "READY",
+        "createdAt": "2026-11-09T10:00:00Z",
+        "expiresAt": "2026-11-09T10:30:00Z",
+        "purgeAfter": "2026-12-09T10:30:00Z",
+        "file": {
+          "displayName": "vietnamese.txt",
+          "mediaType": "text/plain",
+          "bytes": 127,
+          "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+        },
+        "extraction": {
+          "parser": "JDK-UTF8",
+          "parserVersion": "17 / DURI-IMPORT-TEXT-1",
+          "normalization": "DURI-IMPORT-TEXT-1",
+          "text": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.\n",
+          "textSha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0,
+              "end": 94,
+              "locator": {
+                "kind": "LINES",
+                "display": "lines1-3",
+                "lineStart": 1,
+                "lineEnd": 3,
+                "pageStart": null,
+                "pageEnd": null,
+                "paragraph": null,
+                "table": null,
+                "row": null,
+                "cell": null,
+                "heading": null
+              }
+            }
+          ],
+          "warnings": [
+            "EXTRACTION_NOT_EXPERT_REVIEW"
+          ],
+          "counters": {
+            "utf16Units": 94,
+            "utf8Bytes": 127,
+            "segments": 1,
+            "pages": null,
+            "paragraphs": 3,
+            "tables": 0,
+            "cells": 0,
+            "zipEntries": 0,
+            "inflatedBytes": 0
+          },
+          "truncated": false
+        },
+        "metadataSuggestion": {
+          "title": null,
+          "sourceType": null,
+          "proposedTier": "UNKNOWN"
+        },
+        "proposals": [
+          {
+            "proposalId": 0,
+            "title": "Đoạn 01",
+            "topic": null,
+            "stage": null,
+            "content": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+            "originalExcerpt": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+            "locator": "lines1-3",
+            "selectedSpans": [
+              {
+                "segmentId": 0,
+                "start": 0,
+                "end": 94
+              }
+            ]
+          }
+        ],
+        "chunkingStatus": "PROPOSED",
+        "receipt": null
+      }
+    },
+    {
+      "name": "confirm-request",
+      "schema": "ConfirmRequest",
+      "value": {
+        "requestId": "00000000-0000-4000-8000-000000000006",
+        "version": 0,
+        "reviewConfirmed": true,
+        "metadata": {
+          "title": "Tài liệu thử nghiệm",
+          "authors": null,
+          "publisher": null,
+          "sourceType": "OTHER",
+          "year": null,
+          "edition": null,
+          "sourceUrl": null,
+          "evidenceReference": null,
+          "provenanceNotes": null,
+          "proposedTier": "UNKNOWN",
+          "proposedTierRationale": null
+        },
+        "chunks": [
+          {
+            "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+            "title": "Đoạn 01",
+            "topic": "GENERAL",
+            "stage": null,
+            "content": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+            "originalExcerpt": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+            "locator": "lines1-3",
+            "applicabilityNotes": null,
+            "measurementNotes": null
+          }
+        ],
+        "bindings": [
+          {
+            "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+            "selectedSpans": [
+              {
+                "segmentId": 0,
+                "start": 0,
+                "end": 94
+              }
+            ],
+            "locatorStatus": "EXACT_SPAN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "confirm-first",
+      "schema": "ConfirmReceipt",
+      "value": {
+        "importId": "00000000-0000-4000-8000-000000000003",
+        "documentId": "00000000-0000-4000-8000-000000000004",
+        "snapshotId": "00000000-0000-4000-8000-000000000008",
+        "confirmedAt": "2026-11-09T10:00:00Z",
+        "requestId": "00000000-0000-4000-8000-000000000006",
+        "replayed": false,
+        "created": {
+          "source": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "ownerUserId": 1001,
+            "ownerDisplayName": "Synthetic Expert",
+            "createdAt": "2026-11-09T10:00:00Z",
+            "updatedAt": "2026-11-09T10:00:00Z",
+            "version": 0,
+            "latestRevision": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "sourceId": "00000000-0000-4000-8000-000000000001",
+              "revisionNumber": 1,
+              "status": "DRAFT",
+              "title": "Tài liệu thử nghiệm",
+              "version": 0,
+              "submittedAt": null,
+              "updatedAt": "2026-11-09T10:00:00Z"
+            },
+            "latestRevisionId": "00000000-0000-4000-8000-000000000002"
+          },
+          "revision": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "sourceId": "00000000-0000-4000-8000-000000000001",
+            "revisionNumber": 1,
+            "status": "DRAFT",
+            "title": "Tài liệu thử nghiệm",
+            "version": 0,
+            "submittedAt": null,
+            "updatedAt": "2026-11-09T10:00:00Z",
+            "baseRevisionId": null,
+            "metadata": {
+              "title": "Tài liệu thử nghiệm",
+              "authors": null,
+              "publisher": null,
+              "sourceType": "OTHER",
+              "year": null,
+              "edition": null,
+              "sourceUrl": null,
+              "evidenceReference": null,
+              "provenanceNotes": null,
+              "proposedTier": "UNKNOWN",
+              "proposedTierRationale": null
+            },
+            "chunks": [
+              {
+                "title": "Đoạn 01",
+                "topic": "GENERAL",
+                "stage": null,
+                "content": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+                "originalExcerpt": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+                "locator": "lines1-3",
+                "applicabilityNotes": null,
+                "measurementNotes": null,
+                "chunkId": "00000000-0000-4000-8000-000000000007",
+                "position": 0
+              }
+            ],
+            "createdAt": "2026-11-09T10:00:00Z",
+            "closedAt": null,
+            "tierPolicyVersion": null,
+            "assessedTier": null,
+            "tierRationale": null,
+            "activeAssignment": null,
+            "decision": null
+          }
+        },
+        "chunkMappings": [
+          {
+            "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+            "chunkId": "00000000-0000-4000-8000-000000000007"
+          }
+        ]
+      }
+    },
+    {
+      "name": "confirm-replay",
+      "schema": "ConfirmReceipt",
+      "value": {
+        "importId": "00000000-0000-4000-8000-000000000003",
+        "documentId": "00000000-0000-4000-8000-000000000004",
+        "snapshotId": "00000000-0000-4000-8000-000000000008",
+        "confirmedAt": "2026-11-09T10:00:00Z",
+        "requestId": "00000000-0000-4000-8000-000000000006",
+        "replayed": true,
+        "created": {
+          "source": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "ownerUserId": 1001,
+            "ownerDisplayName": "Synthetic Expert",
+            "createdAt": "2026-11-09T10:00:00Z",
+            "updatedAt": "2026-11-09T10:00:00Z",
+            "version": 0,
+            "latestRevision": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "sourceId": "00000000-0000-4000-8000-000000000001",
+              "revisionNumber": 1,
+              "status": "DRAFT",
+              "title": "Tài liệu thử nghiệm",
+              "version": 0,
+              "submittedAt": null,
+              "updatedAt": "2026-11-09T10:00:00Z"
+            },
+            "latestRevisionId": "00000000-0000-4000-8000-000000000002"
+          },
+          "revision": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "sourceId": "00000000-0000-4000-8000-000000000001",
+            "revisionNumber": 1,
+            "status": "DRAFT",
+            "title": "Tài liệu thử nghiệm",
+            "version": 0,
+            "submittedAt": null,
+            "updatedAt": "2026-11-09T10:00:00Z",
+            "baseRevisionId": null,
+            "metadata": {
+              "title": "Tài liệu thử nghiệm",
+              "authors": null,
+              "publisher": null,
+              "sourceType": "OTHER",
+              "year": null,
+              "edition": null,
+              "sourceUrl": null,
+              "evidenceReference": null,
+              "provenanceNotes": null,
+              "proposedTier": "UNKNOWN",
+              "proposedTierRationale": null
+            },
+            "chunks": [
+              {
+                "title": "Đoạn 01",
+                "topic": "GENERAL",
+                "stage": null,
+                "content": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+                "originalExcerpt": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+                "locator": "lines1-3",
+                "applicabilityNotes": null,
+                "measurementNotes": null,
+                "chunkId": "00000000-0000-4000-8000-000000000007",
+                "position": 0
+              }
+            ],
+            "createdAt": "2026-11-09T10:00:00Z",
+            "closedAt": null,
+            "tierPolicyVersion": null,
+            "assessedTier": null,
+            "tierRationale": null,
+            "activeAssignment": null,
+            "decision": null
+          }
+        },
+        "chunkMappings": [
+          {
+            "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+            "chunkId": "00000000-0000-4000-8000-000000000007"
+          }
+        ]
+      }
+    },
+    {
+      "name": "consumed",
+      "schema": "PreviewSession",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "version": 1,
+        "state": "CONSUMED",
+        "createdAt": "2026-11-09T10:00:00Z",
+        "expiresAt": "2026-11-09T10:30:00Z",
+        "purgeAfter": "2026-12-09T10:30:00Z",
+        "file": {
+          "displayName": "vietnamese.txt",
+          "mediaType": "text/plain",
+          "bytes": 127,
+          "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+        },
+        "extraction": null,
+        "metadataSuggestion": null,
+        "proposals": [],
+        "chunkingStatus": null,
+        "receipt": {
+          "importId": "00000000-0000-4000-8000-000000000003",
+          "documentId": "00000000-0000-4000-8000-000000000004",
+          "snapshotId": "00000000-0000-4000-8000-000000000008",
+          "confirmedAt": "2026-11-09T10:00:00Z",
+          "requestId": "00000000-0000-4000-8000-000000000006",
+          "replayed": false,
+          "created": {
+            "source": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "ownerUserId": 1001,
+              "ownerDisplayName": "Synthetic Expert",
+              "createdAt": "2026-11-09T10:00:00Z",
+              "updatedAt": "2026-11-09T10:00:00Z",
+              "version": 0,
+              "latestRevision": {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "sourceId": "00000000-0000-4000-8000-000000000001",
+                "revisionNumber": 1,
+                "status": "DRAFT",
+                "title": "Tài liệu thử nghiệm",
+                "version": 0,
+                "submittedAt": null,
+                "updatedAt": "2026-11-09T10:00:00Z"
+              },
+              "latestRevisionId": "00000000-0000-4000-8000-000000000002"
+            },
+            "revision": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "sourceId": "00000000-0000-4000-8000-000000000001",
+              "revisionNumber": 1,
+              "status": "DRAFT",
+              "title": "Tài liệu thử nghiệm",
+              "version": 0,
+              "submittedAt": null,
+              "updatedAt": "2026-11-09T10:00:00Z",
+              "baseRevisionId": null,
+              "metadata": {
+                "title": "Tài liệu thử nghiệm",
+                "authors": null,
+                "publisher": null,
+                "sourceType": "OTHER",
+                "year": null,
+                "edition": null,
+                "sourceUrl": null,
+                "evidenceReference": null,
+                "provenanceNotes": null,
+                "proposedTier": "UNKNOWN",
+                "proposedTierRationale": null
+              },
+              "chunks": [
+                {
+                  "title": "Đoạn 01",
+                  "topic": "GENERAL",
+                  "stage": null,
+                  "content": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+                  "originalExcerpt": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+                  "locator": "lines1-3",
+                  "applicabilityNotes": null,
+                  "measurementNotes": null,
+                  "chunkId": "00000000-0000-4000-8000-000000000007",
+                  "position": 0
+                }
+              ],
+              "createdAt": "2026-11-09T10:00:00Z",
+              "closedAt": null,
+              "tierPolicyVersion": null,
+              "assessedTier": null,
+              "tierRationale": null,
+              "activeAssignment": null,
+              "decision": null
+            }
+          },
+          "chunkMappings": [
+            {
+              "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+              "chunkId": "00000000-0000-4000-8000-000000000007"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "cancelled",
+      "schema": "PreviewSession",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "version": 1,
+        "state": "CANCELLED",
+        "createdAt": "2026-11-09T10:00:00Z",
+        "expiresAt": "2026-11-09T10:30:00Z",
+        "purgeAfter": "2026-12-09T10:30:00Z",
+        "file": {
+          "displayName": "vietnamese.txt",
+          "mediaType": "text/plain",
+          "bytes": 127,
+          "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+        },
+        "extraction": null,
+        "metadataSuggestion": null,
+        "proposals": [],
+        "chunkingStatus": null,
+        "receipt": null
+      }
+    },
+    {
+      "name": "manual-required",
+      "schema": "PreviewSession",
+      "value": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "version": 0,
+        "state": "READY",
+        "createdAt": "2026-11-09T10:00:00Z",
+        "expiresAt": "2026-11-09T10:30:00Z",
+        "purgeAfter": "2026-12-09T10:30:00Z",
+        "file": {
+          "displayName": "vietnamese.txt",
+          "mediaType": "text/plain",
+          "bytes": 127,
+          "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+        },
+        "extraction": {
+          "parser": "JDK-UTF8",
+          "parserVersion": "17 / DURI-IMPORT-TEXT-1",
+          "normalization": "DURI-IMPORT-TEXT-1",
+          "text": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.\n",
+          "textSha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+          "segments": [
+            {
+              "id": 0,
+              "start": 0,
+              "end": 94,
+              "locator": {
+                "kind": "LINES",
+                "display": "lines1-3",
+                "lineStart": 1,
+                "lineEnd": 3,
+                "pageStart": null,
+                "pageEnd": null,
+                "paragraph": null,
+                "table": null,
+                "row": null,
+                "cell": null,
+                "heading": null
+              }
+            }
+          ],
+          "warnings": [
+            "MANUAL_CHUNKING_REQUIRED"
+          ],
+          "counters": {
+            "utf16Units": 94,
+            "utf8Bytes": 127,
+            "segments": 1,
+            "pages": null,
+            "paragraphs": 3,
+            "tables": 0,
+            "cells": 0,
+            "zipEntries": 0,
+            "inflatedBytes": 0
+          },
+          "truncated": false
+        },
+        "metadataSuggestion": {
+          "title": null,
+          "sourceType": null,
+          "proposedTier": "UNKNOWN"
+        },
+        "proposals": [],
+        "chunkingStatus": "MANUAL_REQUIRED",
+        "receipt": null
+      }
+    },
+    {
+      "name": "capabilities-off",
+      "schema": "Capabilities",
+      "value": {
+        "enabled": false,
+        "formats": [
+          "text/plain",
+          "text/markdown",
+          "application/pdf",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ],
+        "ocr": false,
+        "maxFiles": 1,
+        "limits": {
+          "fileBytes": 5242880,
+          "requestBytes": 6291456,
+          "confirmBytes": 2097152,
+          "extractedUtf16Units": 120000,
+          "pages": 100,
+          "chunks": 20,
+          "chunkUtf16Units": 8000,
+          "previewTtlSeconds": 1800
+        }
+      }
+    },
+    {
+      "name": "own-page",
+      "schema": "SessionPage",
+      "value": {
+        "content": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "version": 0,
+            "state": "READY",
+            "createdAt": "2026-11-09T10:00:00Z",
+            "expiresAt": "2026-11-09T10:30:00Z",
+            "purgeAfter": "2026-12-09T10:30:00Z",
+            "file": {
+              "displayName": "vietnamese.txt",
+              "mediaType": "text/plain",
+              "bytes": 127,
+              "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+            }
+          }
+        ],
+        "page": 0,
+        "size": 20,
+        "totalElements": 1,
+        "totalPages": 1
+      }
+    },
+    {
+      "name": "no-text",
+      "schema": "Error",
+      "value": {
+        "error": "unprocessable_entity",
+        "code": "pdf_no_text",
+        "message": "No text layer was extracted.",
+        "fieldErrors": [
+          {
+            "field": "file",
+            "code": "OCR_REQUIRED",
+            "message": "Use manual text entry; OCR is outside this feature."
+          }
+        ]
+      }
+    },
+    {
+      "name": "cross-user",
+      "schema": "Error",
+      "value": {
+        "error": "not_found",
+        "code": "import_not_found",
+        "message": "Import not found.",
+        "fieldErrors": []
+      }
+    },
+    {
+      "name": "domain-forbidden",
+      "schema": "AuthError",
+      "value": {
+        "error": "forbidden"
+      }
+    },
+    {
+      "name": "manual-provenance",
+      "schema": "ProvenanceView",
+      "value": {
+        "origin": "MANUAL",
+        "status": "NOT_APPLICABLE",
+        "revisionId": "00000000-0000-4000-8000-000000000002",
+        "document": null,
+        "snapshot": null
+      }
+    },
+    {
+      "name": "imported-current",
+      "schema": "ProvenanceView",
+      "value": {
+        "origin": "IMPORTED",
+        "status": "CURRENT",
+        "revisionId": "00000000-0000-4000-8000-000000000002",
+        "document": {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "importId": "00000000-0000-4000-8000-000000000003",
+          "sourceId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-11-09T10:00:00Z",
+          "file": {
+            "displayName": "vietnamese.txt",
+            "mediaType": "text/plain",
+            "bytes": 127,
+            "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+          },
+          "extraction": {
+            "parser": "JDK-UTF8",
+            "parserVersion": "17 / DURI-IMPORT-TEXT-1",
+            "normalization": "DURI-IMPORT-TEXT-1",
+            "text": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.\n",
+            "textSha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+            "segments": [
+              {
+                "id": 0,
+                "start": 0,
+                "end": 94,
+                "locator": {
+                  "kind": "LINES",
+                  "display": "lines1-3",
+                  "lineStart": 1,
+                  "lineEnd": 3,
+                  "pageStart": null,
+                  "pageEnd": null,
+                  "paragraph": null,
+                  "table": null,
+                  "row": null,
+                  "cell": null,
+                  "heading": null
+                }
+              }
+            ],
+            "warnings": [
+              "EXTRACTION_NOT_EXPERT_REVIEW"
+            ],
+            "counters": {
+              "utf16Units": 94,
+              "utf8Bytes": 127,
+              "segments": 1,
+              "pages": null,
+              "paragraphs": 3,
+              "tables": 0,
+              "cells": 0,
+              "zipEntries": 0,
+              "inflatedBytes": 0
+            },
+            "truncated": false
+          }
+        },
+        "snapshot": {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "revisionId": "00000000-0000-4000-8000-000000000002",
+          "draftSaveSequence": 0,
+          "metadataSha256": "7b260130cab9f567d09116ca1e556aa9fa8009bf09ffbcc3331ad3e67a47621f",
+          "chunksSha256": "ef4876e948be622e3ae6bedfed3c9c1983d7ab4b8c0ed30a170eaa5dc42747e2",
+          "savedAt": "2026-11-09T10:00:00Z",
+          "actorUserId": 1001,
+          "omittedUtf16Units": 0,
+          "chunks": [
+            {
+              "chunkId": "00000000-0000-4000-8000-000000000007",
+              "contentSha256": "7864284a95f3e89a96eb60f85ee2f780bc5e1251a241671412f4cdd78862218e",
+              "locator": "lines1-3",
+              "locatorStatus": "EXACT_SPAN",
+              "selectedSpans": [
+                {
+                  "segmentId": 0,
+                  "start": 0,
+                  "end": 94
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "imported-stale",
+      "schema": "ProvenanceView",
+      "value": {
+        "origin": "IMPORTED",
+        "status": "STALE_SNAPSHOT",
+        "revisionId": "00000000-0000-4000-8000-000000000002",
+        "document": {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "importId": "00000000-0000-4000-8000-000000000003",
+          "sourceId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-11-09T10:00:00Z",
+          "file": {
+            "displayName": "vietnamese.txt",
+            "mediaType": "text/plain",
+            "bytes": 127,
+            "sha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510"
+          },
+          "extraction": {
+            "parser": "JDK-UTF8",
+            "parserVersion": "17 / DURI-IMPORT-TEXT-1",
+            "normalization": "DURI-IMPORT-TEXT-1",
+            "text": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.\n",
+            "textSha256": "b5f338b78c4aba1a58253e7de4f9612a95ab46c59e512a0589323e9c34c17510",
+            "segments": [
+              {
+                "id": 0,
+                "start": 0,
+                "end": 94,
+                "locator": {
+                  "kind": "LINES",
+                  "display": "lines1-3",
+                  "lineStart": 1,
+                  "lineEnd": 3,
+                  "pageStart": null,
+                  "pageEnd": null,
+                  "paragraph": null,
+                  "table": null,
+                  "row": null,
+                  "cell": null,
+                  "heading": null
+                }
+              }
+            ],
+            "warnings": [
+              "EXTRACTION_NOT_EXPERT_REVIEW"
+            ],
+            "counters": {
+              "utf16Units": 94,
+              "utf8Bytes": 127,
+              "segments": 1,
+              "pages": null,
+              "paragraphs": 3,
+              "tables": 0,
+              "cells": 0,
+              "zipEntries": 0,
+              "inflatedBytes": 0
+            },
+            "truncated": false
+          }
+        },
+        "snapshot": {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "revisionId": "00000000-0000-4000-8000-000000000002",
+          "draftSaveSequence": 0,
+          "metadataSha256": "7b260130cab9f567d09116ca1e556aa9fa8009bf09ffbcc3331ad3e67a47621f",
+          "chunksSha256": "ef4876e948be622e3ae6bedfed3c9c1983d7ab4b8c0ed30a170eaa5dc42747e2",
+          "savedAt": "2026-11-09T10:00:00Z",
+          "actorUserId": 1001,
+          "omittedUtf16Units": 0,
+          "chunks": [
+            {
+              "chunkId": "00000000-0000-4000-8000-000000000007",
+              "contentSha256": "7864284a95f3e89a96eb60f85ee2f780bc5e1251a241671412f4cdd78862218e",
+              "locator": "lines1-3",
+              "locatorStatus": "EXACT_SPAN",
+              "selectedSpans": [
+                {
+                  "segmentId": 0,
+                  "start": 0,
+                  "end": 94
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "expired-http",
+      "schema": "Error",
+      "value": {
+        "error": "gone",
+        "code": "import_expired",
+        "message": "Import request unavailable in the current state.",
+        "fieldErrors": []
+      }
+    },
+    {
+      "name": "off-http",
+      "schema": "Error",
+      "value": {
+        "error": "service_unavailable",
+        "code": "import_disabled",
+        "message": "Import request unavailable in the current state.",
+        "fieldErrors": []
+      }
+    },
+    {
+      "name": "busy-http",
+      "schema": "Error",
+      "value": {
+        "error": "too_many_requests",
+        "code": "import_busy",
+        "message": "Import request unavailable in the current state.",
+        "fieldErrors": []
+      }
+    }
+  ],
+  "digestExamples": {
+    "requestSha256": "39dcf3e2bbf6e67eff22dd97ffd7818b821ccd9cf621c6f70d6a7e789f237d88",
+    "metadataSha256": "7b260130cab9f567d09116ca1e556aa9fa8009bf09ffbcc3331ad3e67a47621f",
+    "chunksSha256": "ef4876e948be622e3ae6bedfed3c9c1983d7ab4b8c0ed30a170eaa5dc42747e2",
+    "requestCanonicalObject": {
+      "importId": "00000000-0000-4000-8000-000000000003",
+      "actorId": 1001,
+      "requestId": "00000000-0000-4000-8000-000000000006",
+      "version": 0,
+      "reviewConfirmed": true,
+      "metadata": {
+        "title": "Tài liệu thử nghiệm",
+        "authors": null,
+        "publisher": null,
+        "sourceType": "OTHER",
+        "year": null,
+        "edition": null,
+        "sourceUrl": null,
+        "evidenceReference": null,
+        "provenanceNotes": null,
+        "proposedTier": "UNKNOWN",
+        "proposedTierRationale": null
+      },
+      "chunks": [
+        {
+          "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+          "title": "Đoạn 01",
+          "topic": "GENERAL",
+          "stage": null,
+          "content": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+          "originalExcerpt": "Tài liệu thử nghiệm sầu riêng\nĐiều kiện: độ ẩm < 30%; kiểm tra sau 2 giờ.\nKhông tự động tưới.",
+          "locator": "lines1-3",
+          "applicabilityNotes": null,
+          "measurementNotes": null
+        }
+      ],
+      "bindings": [
+        {
+          "clientChunkKey": "00000000-0000-4000-8000-000000000005",
+          "selectedSpans": [
+            {
+              "segmentId": 0,
+              "start": 0,
+              "end": 94
+            }
+          ],
+          "locatorStatus": "EXACT_SPAN"
+        }
+      ]
+    }
+  }
+}
