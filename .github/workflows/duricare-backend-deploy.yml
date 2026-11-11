@@ -245,6 +245,7 @@ jobs:
               --env-file "$APP_DIR/.env.production" \
               -f "$APP_DIR/compose.backend.yml" \
               -f "$RELEASE_DIR/compose.image.yml" \
+              -f /opt/duricare/import-config/compose.import.yml \
               up -d --no-build --pull never backend
           }
 
