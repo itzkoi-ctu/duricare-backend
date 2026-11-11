@@ -1,0 +1,23 @@
+{
+  "task": "KNOWLEDGE-IMPORT-002",
+  "recordedAt": "2026-11-11T03:13:45.505918+00:00",
+  "authorization": "HUMAN selected local import acceptance in this chat; current contract only; no Git publication/live operations",
+  "chosenBackendBase": "a90d1b0ef6c6abd1a84b7696e458ccee48bc96b4",
+  "observedMain": {
+    "backend": "a90d1b0ef6c6abd1a84b7696e458ccee48bc96b4",
+    "frontend": "fda252e27b0ce8b97369d10ebbc7004e5c53925e",
+    "docs": "ae5370b7cc5c36f77897f049d4f095a28b438a1c"
+  },
+  "discovery": "connected GitHub MCP get_commit(main), immutable reads; performed at task entry",
+  "docsRoot": "E:\\CTU\\LuanVan\\verification\\gov-p0-next-phase-readiness\\inputs\\approved-shared-packet",
+  "docsRevision": "3903e3a3adc3e5a7dd74583012bdda32c618b995",
+  "sharedPacketFilesVerified": 18,
+  "contractRoot": "E:\\CTU\\LuanVan\\duricare-worktrees\\knowledge-import-001\\DuriCare\\docs\\knowledge-import-001\\c0-v2",
+  "contractAggregateSha256": "f7f91ddbedd2dcf24dc31de3712c6ef951fa5442b3a71bbb25973ec075a3f6a8",
+  "contractChange": "NONE",
+  "branch": "be/KNOWLEDGE-IMPORT-002-local-acceptance",
+  "scope": "module JAR HTTP/JWT/PostgreSQL/child parser; current-image OFF retention rollback; full production startup and older-image rollback must remain distinct",
+  "newWorktreeProvisioned": false,
+  "approvedContractVerifiedFiles": 38,
+  "permissionsRemain": "No stage/commit/push/PR/merge/deploy/real migration/provider"
+}
