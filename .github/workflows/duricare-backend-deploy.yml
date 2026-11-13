@@ -85,6 +85,12 @@ jobs:
 
           print("Commit is allowed to deploy:", run["head_sha"])
           PY
+      - name: Checkout helper at the artifact source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
       - name: Download JAR from CI
         uses: actions/download-artifact@v4
         with:
@@ -153,6 +159,13 @@ jobs:
             "sha256sum '$RELEASE_DIR/app.jar'" | awk '{print $1}')
 
           test "$LOCAL_SHA" = "$REMOTE_SHA"
+
+          scp "${SSH_OPTIONS[@]}" DuriCare/tools/knowledge_compose.py \
+            "$ORACLE_USER@$ORACLE_HOST:$RELEASE_DIR/knowledge_compose.py"
+          HELPER_SHA=$(sha256sum DuriCare/tools/knowledge_compose.py | awk '{print $1}')
+          REMOTE_HELPER_SHA=$(ssh "${SSH_OPTIONS[@]}" "$ORACLE_USER@$ORACLE_HOST" \
+            "sha256sum '$RELEASE_DIR/knowledge_compose.py'" | awk '{print $1}')
+          test "$HELPER_SHA" = "$REMOTE_HELPER_SHA"
 
           echo "Upload successfully, checksum matched: $REMOTE_SHA"
           echo "Release folder: $RELEASE_DIR"
@@ -239,14 +252,19 @@ jobs:
               mem_limit: 2g
           YAML
 
+          # Refuse to deploy without the reviewed durable Knowledge configuration.
+          # Preserve a per-release snapshot for both the new image and image rollback.
+          KNOWLEDGE_SOURCE=/opt/duricare/runtime-config/compose.knowledge.yml
+          KNOWLEDGE_SNAPSHOT="$RELEASE_DIR/compose.knowledge.yml"
+          sudo -n test -f "$KNOWLEDGE_SOURCE"
+          if ! sudo -n test -e "$KNOWLEDGE_SNAPSHOT"; then
+            sudo -n install -m 600 "$KNOWLEDGE_SOURCE" "$KNOWLEDGE_SNAPSHOT"
+          fi
+
           apply_image() {
-            sudo -n env DEPLOY_IMAGE="$1" docker compose \
-              --project-name duricare \
-              --env-file "$APP_DIR/.env.production" \
-              -f "$APP_DIR/compose.backend.yml" \
-              -f "$RELEASE_DIR/compose.image.yml" \
-              -f /opt/duricare/import-config/compose.import.yml \
-              up -d --no-build --pull never backend
+            python3 "$RELEASE_DIR/knowledge_compose.py" \
+              --app-dir "$APP_DIR" --release-dir "$RELEASE_DIR" \
+              --runtime-file "$KNOWLEDGE_SNAPSHOT" --image "$1" --execute
           }
 
           wait_ready() {
