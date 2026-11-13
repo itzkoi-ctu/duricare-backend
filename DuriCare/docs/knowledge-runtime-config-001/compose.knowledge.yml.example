@@ -1,0 +1,28 @@
+# TEST profile template. Install at the stable path only after exact diff/runtime review.
+# Preserve the existing base, release image and import Compose files before this override.
+services:
+  backend:
+    environment:
+      SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
+      SPRING_SQL_INIT_MODE: "never"
+      QDRANT_INITIALIZE_SCHEMA: "false"
+      QDRANT_COLLECTION_NAME: "duricare_knowledge_successor_20261112"
+      KNOWLEDGE_PUBLICATION_API_ENABLED: "true"
+      KNOWLEDGE_PUBLICATION_BINDINGS_ENABLED: "true"
+      KNOWLEDGE_PUBLICATION_BINDINGS_CONNECTION_BEAN_NAME: "googleGenAiEmbeddingConnectionDetails"
+      KNOWLEDGE_PUBLICATION_BINDINGS_QDRANT_BEAN_NAME: "qdrantClient"
+      KNOWLEDGE_PUBLICATION_BINDINGS_MANIFEST_LOCATION: "file:///etc/duricare/rag/acceptance.json"
+      KNOWLEDGE_PUBLICATION_BINDINGS_MANIFEST_SHA256: "902bf3c4c4c30a2b359cecb7ae48617014b955f72426a13ba0d18eb21649a692"
+      KNOWLEDGE_PUBLICATION_EMBEDDING_MODEL_ID: "gemini-embedding-001"
+      KNOWLEDGE_PUBLICATION_EMBEDDING_MODEL_REVISION: "001"
+      KNOWLEDGE_PUBLICATION_DIMENSION: "3072"
+      KNOWLEDGE_PUBLICATION_COLLECTION: "duricare_governed_knowledge_v1"
+      KNOWLEDGE_GOVERNED_RETRIEVAL_ENABLED: "true"
+      KNOWLEDGE_PUBLICATION_WORKER_ENABLED: "${KNOWLEDGE_PUBLICATION_WORKER_ENABLED:-false}"
+      KNOWLEDGE_PUBLICATION_ACTIVATION_ENABLED: "${KNOWLEDGE_PUBLICATION_ACTIVATION_ENABLED:-false}"
+      KNOWLEDGE_INGEST_ON_STARTUP: "false"
+      AGENTIC_ALERT_INITIAL_DELAY_MS: "86400000"
+      IOTLAB_ENABLED: "false"
+    volumes:
+      - /opt/duricare/rag-binding/acceptance.json:/etc/duricare/rag/acceptance.json:ro
+
