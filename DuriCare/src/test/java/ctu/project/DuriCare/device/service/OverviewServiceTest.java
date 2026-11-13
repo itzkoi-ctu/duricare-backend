@@ -98,7 +98,7 @@ class OverviewServiceTest {
 
     @BeforeEach
     void setUp() {
-        overviewService = new OverviewService(
+        overviewService = new OverviewService(new OverviewDatabaseReader(
                 zoneRepository,
                 farmRepository,
                 treeRepository,
@@ -106,8 +106,7 @@ class OverviewServiceTest {
                 sensorReadingRepository,
                 alertRepository,
                 thresholdPolicy,
-                weatherService,
-                ctu.project.DuriCare.auth.AuthTestSupport.adminContext(), mappingProgress);
+                ctu.project.DuriCare.auth.AuthTestSupport.adminContext(), mappingProgress), weatherService, mock(jakarta.persistence.EntityManagerFactory.class));
         when(farmRepository.findById(1L)).thenReturn(Optional.of(Farm.builder().id(1L).build()));
     }
 
@@ -189,7 +188,7 @@ class OverviewServiceTest {
         when(sensorReadingRepository.findLatestReadingsForFarm(1L)).thenReturn(List.of(tempReading, humReading, soilReading));
         when(alertRepository.findByZone_Farm_IdAndResolvedFalseOrderByCreatedAtDesc(1L)).thenReturn(List.of(agenticAlert, hardAlert));
         when(alertRepository.findFirstByZone_Farm_IdAndSourceOrderByCreatedAtDesc(1L, AlertSource.AGENTIC)).thenReturn(Optional.of(agenticAlert));
-        when(weatherService.getForFarm(farm)).thenReturn(mockWeather);
+        when(weatherService.getForLocation(new WeatherService.Location(farm.getId(), farm.getLatitude(), farm.getLongitude()))).thenReturn(mockWeather);
         when(farmRepository.findById(1L)).thenReturn(Optional.of(farm));
 
         OverviewResponse response = overviewService.getOverview(1L, null);

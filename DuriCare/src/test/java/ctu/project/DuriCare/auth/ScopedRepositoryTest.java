@@ -34,7 +34,7 @@ class ScopedRepositoryTest {
     void overviewScopesEveryQueryIncludingTrendsAndInsight() {
         when(farms.findById(1L)).thenReturn(Optional.of(Farm.builder().id(1L).name("Own farm").build()));
         try (var scope = users.withIdentity(new CurrentUserContext.Identity("owner@test.invalid", Role.OWNER, 1L, false))) {
-            var result = new OverviewService(zones, farms, trees, sensors, readings, alerts, new ThresholdPolicy(), weather, users, mappingProgress).getOverview(1L, 24);
+            var result = new OverviewService(new OverviewDatabaseReader(zones, farms, trees, sensors, readings, alerts, new ThresholdPolicy(), users, mappingProgress), weather, mock(jakarta.persistence.EntityManagerFactory.class)).getOverview(1L, 24);
             assertThat(result.farmName()).isEqualTo("Own farm");
         }
         verify(mappingProgress).findObservedCadencesForFarm(1L);
@@ -57,7 +57,7 @@ class ScopedRepositoryTest {
     @Test
     void directForeignOverviewFailsBeforeAnyRepositoryReads() {
         try (var scope = users.withIdentity(new CurrentUserContext.Identity("owner@test.invalid", Role.OWNER, 1L, false))) {
-            assertThatThrownBy(() -> new OverviewService(zones, farms, trees, sensors, readings, alerts, new ThresholdPolicy(), weather, users, mappingProgress).getOverview(2L, 24))
+            assertThatThrownBy(() -> new OverviewService(new OverviewDatabaseReader(zones, farms, trees, sensors, readings, alerts, new ThresholdPolicy(), users, mappingProgress), weather, mock(jakarta.persistence.EntityManagerFactory.class)).getOverview(2L, 24))
                     .isInstanceOf(ForbiddenException.class);
         }
         verifyNoInteractions(zones, farms, trees, sensors, readings, alerts, weather, mappingProgress);

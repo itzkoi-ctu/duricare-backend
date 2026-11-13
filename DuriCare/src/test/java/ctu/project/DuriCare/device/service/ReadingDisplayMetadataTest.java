@@ -24,8 +24,8 @@ class ReadingDisplayMetadataTest {
     final AlertRepository alerts = mock(AlertRepository.class);
     final WeatherService weather = mock(WeatherService.class);
     final IotLabMappingProgressRepository progress = mock(IotLabMappingProgressRepository.class);
-    final OverviewService overview = new OverviewService(zones, farms, trees, sensors, readings, alerts,
-            new ThresholdPolicy(), weather, AuthTestSupport.adminContext(), progress);
+    final OverviewService overview = new OverviewService(new OverviewDatabaseReader(zones, farms, trees, sensors, readings, alerts,
+            new ThresholdPolicy(), AuthTestSupport.adminContext(), progress), weather, mock(jakarta.persistence.EntityManagerFactory.class));
     final Zone zone = Zone.builder().id(10L).code("TEST-DISPLAY").build();
     final JsonMapper json = JsonMapper.builder().build();
 
