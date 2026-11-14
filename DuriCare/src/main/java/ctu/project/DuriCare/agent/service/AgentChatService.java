@@ -27,6 +27,12 @@ public class AgentChatService {
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
     private final GovernedGateService gates;
     private final GovernedRetrievalRuntime governedRuntime;
+    private boolean weatherEvidenceEnabled;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void configureWeatherEvidence(ctu.project.DuriCare.device.weather.WeatherSettings settings) {
+        this.weatherEvidenceEnabled = settings.aiEvidence();
+    }
 
     public AgentChatService(@Qualifier("chatClient") ChatClient gemini,
                             @Qualifier("deepSeekChatClient") ChatClient deepseek,
@@ -49,9 +55,14 @@ public class AgentChatService {
         this.governedRuntime = governedRuntime;
     }
 
-    public record Result<T>(T value, String modelUsed, GovernedEvidence evidence) {
+    public record Result<T>(T value, String modelUsed, GovernedEvidence evidence,
+                            java.util.List<java.util.UUID> weatherReceiptIds, boolean weatherCaptureIncomplete) {
+        public Result { weatherReceiptIds = weatherReceiptIds == null ? java.util.List.of() : java.util.List.copyOf(weatherReceiptIds); }
         public Result(T value, String modelUsed) {
             this(value, modelUsed, null);
+        }
+        public Result(T value, String modelUsed, GovernedEvidence evidence) {
+            this(value, modelUsed, evidence, java.util.List.of(), false);
         }
     }
 
@@ -99,9 +110,11 @@ public class AgentChatService {
                 log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
                 var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
                         .toolContext(toolContext).messages(snapshot);
-                if (context != null) request.system(system -> system.text(
-                                ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n{conversationContext}")
-                        .param("conversationContext", context));
+                if (context != null || weatherEvidenceEnabled) request.system(system -> system.text(
+                                ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT
+                                        + (weatherEvidenceEnabled ? "\n" + ctu.project.DuriCare.device.weather.WeatherEvidenceInstructions.TEXT : "")
+                                        + "\n{conversationContext}")
+                        .param("conversationContext", context == null ? "" : context));
                 ChatResponse response = request.call().chatResponse();
                 return new ResponseEntity<>(response, response.getResult().getOutput().getText());
             });
@@ -136,6 +149,8 @@ public class AgentChatService {
         if (governed != null && preloaded != null) governed.accept(preloaded);
         if (preloaded != null) evidence.record(preloaded);
         var toolContext = new java.util.HashMap<String, Object>();
+        var weatherRecorder = weatherEvidenceEnabled ? new ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder("weather-scheduler-" + java.util.UUID.randomUUID()) : null;
+        if (weatherRecorder != null) toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, weatherRecorder);
         toolContext.put(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity);
         toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
         if (governed != null) toolContext.put(GovernedEvidence.CONTEXT_KEY, governed);
@@ -144,28 +159,31 @@ public class AgentChatService {
             result = execute(client -> {
                 beforeDispatch(governed);
                 log.info("Agent call path=scheduler chatClientIdentity={}", System.identityHashCode(client));
-                return client.prompt().advisors(a -> a.param("duricare.path", "scheduler"))
-                        .toolContext(toolContext)
-                        .user(prompt).call().responseEntity(AgenticAssessment.class);
+                var request = client.prompt().advisors(a -> a.param("duricare.path", "scheduler")).toolContext(toolContext);
+                if (weatherEvidenceEnabled) request.system(ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT + "\n" + ctu.project.DuriCare.device.weather.WeatherEvidenceInstructions.TEXT);
+                return request.user(prompt).call().responseEntity(AgenticAssessment.class);
             });
         } catch (GovernedEvidence.Rejected rejected) {
             governed.discard();
             return new Result<>(new AgenticAssessment(false, null, GovernedEvidence.REFUSAL), "governed-gate", governed);
         }
+        result = new Result<>(result.value(), result.modelUsed(), result.evidence(),
+                weatherRecorder == null ? java.util.List.of() : weatherRecorder.weatherReceiptIds(),
+                weatherRecorder != null && weatherRecorder.weatherCaptureIncomplete());
         if (result.value() != null) evidence.check(result.value().explanation(), result.modelUsed());
         if (evidence.hasNoKnowledge()) {
             log.warn("Agent grounding guard path=scheduler modelUsed={} reason=no_knowledge_hits", result.modelUsed());
-            return new Result<>(new AgenticAssessment(false, null, CitationEvidence.NO_KNOWLEDGE), result.modelUsed());
+            return new Result<>(new AgenticAssessment(false, null, CitationEvidence.NO_KNOWLEDGE), result.modelUsed(), null, result.weatherReceiptIds(), result.weatherCaptureIncomplete());
         }
         if (governed != null && result.value() != null) {
             try {
                 var a = result.value();
                 // Keep the validated model explanation separate from scheduler display
                 // citations. Final persistence still rechecks this same collector at B.
-                return new Result<>(gates.admit(governed, bundle -> a), result.modelUsed(), governed);
+                return new Result<>(gates.admit(governed, bundle -> a), result.modelUsed(), governed, result.weatherReceiptIds(), result.weatherCaptureIncomplete());
             } catch (GovernedEvidence.Rejected rejected) {
                 governed.discard();
-                return new Result<>(new AgenticAssessment(false, null, GovernedEvidence.REFUSAL), result.modelUsed(), governed);
+                return new Result<>(new AgenticAssessment(false, null, GovernedEvidence.REFUSAL), result.modelUsed(), governed, result.weatherReceiptIds(), result.weatherCaptureIncomplete());
             }
         }
         return result;

@@ -1,0 +1,160 @@
+{
+  "status": "SYNTHETIC_C0_V2_NOT_CAPTURED",
+  "adapterVersion": "WX-ADAPTER-1",
+  "files": [
+    {
+      "path": "fixtures/archive-90-day-plan.json",
+      "bytes": 4591,
+      "sha256": "82ab31b8e4393c362bde6a303dc3dd72847ef81f8d8054dc8bac462a9b917959",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/era5-adjacent.json",
+      "bytes": 12030,
+      "sha256": "06accd19228687f0a508c6cf0a0a836c0d09cea471f0fb296c0e8e87f124a412",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/era5-boundary-absent.json",
+      "bytes": 11970,
+      "sha256": "faa013b750590ec4a1b790b185f548c64b16c9ac5a25309ff20e33d27cca6b0f",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/era5-boundary-null.json",
+      "bytes": 12031,
+      "sha256": "f7fb8c1de64d0d7f4c418a7e50708080cd4e7e88baeba9982aa24bc1d8f98fb5",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/era5-one-day.json",
+      "bytes": 3390,
+      "sha256": "ef2a5bf7a2a250021cbdd0aebdc9b10a71d497ea0caf57eae7bed81b4f52a51a",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/era5-synthetic.json",
+      "bytes": 12030,
+      "sha256": "0c74a71fea96c8add3abc6f583a9b833e71b5e01b6a22b23442d3296bad8652a",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/era5-unused-null.json",
+      "bytes": 12031,
+      "sha256": "f43b64a7d961acb2244985d38ad9da060cf4815fcd97fc01f966b61507b72798",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/forecast-synthetic.json",
+      "bytes": 10907,
+      "sha256": "26723614eec66394cf6c8195c3a0612f3a40da62e0214f59dee05b358ba690d6",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    },
+    {
+      "path": "fixtures/pagination-late-commit.json",
+      "bytes": 1970,
+      "sha256": "6be63835098c995b6ce5b4aa94c168cc11f0eb57a2e651fc79722d3158e08052",
+      "description": "SYNTHETIC payload, plan or interleaving; not live provider/PostgreSQL evidence"
+    }
+  ],
+  "archiveEvaluationClock": "2026-11-22T12:00:00Z",
+  "expectedEpochUnit": "seconds",
+  "requestTimezone": "UTC",
+  "providerIssuedAt": null,
+  "servedModel": null,
+  "rawProviderBodyPersistence": false,
+  "logicalChunkMaxDays": 7,
+  "upstreamInclusiveMaxDates": 8,
+  "archiveMaxRawTimestamps": 192,
+  "archiveMaxRawVariableSlots": 768,
+  "bodyMaxBytes": 2097152,
+  "globalResponseMaxTimestamps": 1000,
+  "globalResponseMaxSlots": 5000,
+  "archiveCases": [
+    {
+      "payload": "fixtures/era5-one-day.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-02T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-02",
+      "expectedRainHours": 24,
+      "validRainHours": 24,
+      "status": "COMPLETE",
+      "knownSumMm": 24.0,
+      "totalMm": 24.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 24
+    },
+    {
+      "payload": "fixtures/era5-synthetic.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 168,
+      "status": "COMPLETE",
+      "knownSumMm": 168.0,
+      "totalMm": 168.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-adjacent.json",
+      "logicalFrom": "2026-11-08T00:00:00Z",
+      "logicalTo": "2026-11-15T00:00:00Z",
+      "requestStartDate": "2026-11-08",
+      "requestEndDateInclusive": "2026-11-15",
+      "expectedRainHours": 168,
+      "validRainHours": 168,
+      "status": "COMPLETE",
+      "knownSumMm": 168.0,
+      "totalMm": 168.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-boundary-null.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 167,
+      "status": "PARTIAL",
+      "knownSumMm": 167.0,
+      "totalMm": null,
+      "advanceCheckpoint": false,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-boundary-absent.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 167,
+      "status": "PARTIAL",
+      "knownSumMm": 167.0,
+      "totalMm": null,
+      "advanceCheckpoint": false,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-unused-null.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 168,
+      "status": "COMPLETE",
+      "knownSumMm": 168.0,
+      "totalMm": 168.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 168
+    }
+  ],
+  "paginationVisibility": "Immutable stored result IDs, not receipt-time cutoff alone"
+}

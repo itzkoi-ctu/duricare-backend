@@ -115,6 +115,21 @@ public class JwtService {
         }
     }
 
+    /** Domain-separated weather cursor capability; never exposes the key or signs JWT bytes. */
+    public byte[] signWeatherCursor(byte[] payload) {
+        if (payload == null || payload.length > 1024) throw new IllegalArgumentException("Weather cursor too large");
+        try {
+            var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(key);
+            mac.update("DURICARE-WEATHER-CURSOR-2\n".getBytes(StandardCharsets.UTF_8));
+            return mac.doFinal(payload);
+        } catch (java.security.GeneralSecurityException impossible) { throw new IllegalStateException("Weather cursor signing unavailable"); }
+    }
+
+    public boolean verifyWeatherCursor(byte[] payload, byte[] signature) {
+        return signature != null && signature.length == 32 && MessageDigest.isEqual(signWeatherCursor(payload), signature);
+    }
+
     /**
      * Builds the persistence record without ever assigning raw token data to an entity.
      */

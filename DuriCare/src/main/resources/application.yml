@@ -1,3 +1,16 @@
+weather:
+  database:
+    allow-legacy-postgres: ${WEATHER_ALLOW_LEGACY_POSTGRES:false}
+  # Explicit expansion/role validation is required before enablement. No automatic DDL.
+  history:
+    enabled: ${WEATHER_HISTORY_ENABLED:false}
+  collector:
+    enabled: ${WEATHER_COLLECTOR_ENABLED:false}
+  backfill:
+    enabled: ${WEATHER_BACKFILL_ENABLED:false}
+  ai-evidence:
+    enabled: ${WEATHER_AI_EVIDENCE_ENABLED:false}
+
 logging:
   level:
     # Hibernate's INFO connection banner may print credential-bearing JDBC URLs.

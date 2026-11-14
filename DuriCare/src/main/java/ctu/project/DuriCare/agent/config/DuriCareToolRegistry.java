@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class DuriCareToolRegistry {
     private final SensorDataTool sensors;
     private final WeatherTool weather;
+    private final WeatherEvidenceTool weatherEvidence;
     private final KnowledgeSearchTool knowledge;
     private final CareHistoryTool history;
     private final AlertTool alerts;
@@ -27,15 +28,26 @@ public class DuriCareToolRegistry {
     public DuriCareToolRegistry(SensorDataTool sensors, WeatherTool weather, KnowledgeSearchTool knowledge,
                                 CareHistoryTool history, AlertTool alerts, ZoneProfileTool profile, MoistureTrendTool trend,
                                 SoilProfileTool soilProfile, ctu.project.DuriCare.auth.CurrentUserContext users) {
+        this(sensors, weather, knowledge, history, alerts, profile, trend, soilProfile, users, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DuriCareToolRegistry(SensorDataTool sensors, WeatherTool weather, KnowledgeSearchTool knowledge,
+                                CareHistoryTool history, AlertTool alerts, ZoneProfileTool profile, MoistureTrendTool trend,
+                                SoilProfileTool soilProfile, ctu.project.DuriCare.auth.CurrentUserContext users,
+                                org.springframework.beans.factory.ObjectProvider<WeatherEvidenceTool> weatherEvidence) {
         this.sensors = sensors;
         this.weather = weather;
+        this.weatherEvidence = weatherEvidence == null ? null : weatherEvidence.getIfAvailable();
         this.knowledge = knowledge;
         this.history = history;
         this.alerts = alerts;
         this.profile = profile;
         this.trend = trend;
         this.soilProfile = soilProfile;
-        this.callbacks = java.util.Arrays.stream(ToolCallbacks.from(sensors, weather, knowledge, history, alerts, profile, trend, soilProfile))
+        var instances = new java.util.ArrayList<Object>(List.of(sensors, weather, knowledge, history, alerts, profile, trend, soilProfile));
+        if (this.weatherEvidence != null) instances.add(this.weatherEvidence);
+        this.callbacks = java.util.Arrays.stream(ToolCallbacks.from(instances.toArray()))
                 .map(callback -> (ToolCallback) new AuthorizedToolCallback(callback, users)).toList();
     }
 }

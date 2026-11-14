@@ -1,0 +1,21 @@
+{
+  "status": "SYNTHETIC_PROPOSED_NOT_CAPTURED",
+  "adapterVersion": "WX-ADAPTER-1",
+  "files": [
+    {
+      "path": "fixtures/era5-synthetic.json",
+      "sha256": "d16b93ea2f7be88e3b3c58ac5f77d5a7bbd0150f618300a2bd5f850cf2689509",
+      "description": "Structured synthetic hourly input; no served upstream revision or live acceptance established"
+    },
+    {
+      "path": "fixtures/forecast-synthetic.json",
+      "sha256": "26723614eec66394cf6c8195c3a0612f3a40da62e0214f59dee05b358ba690d6",
+      "description": "Structured synthetic hourly input; no served upstream revision or live acceptance established"
+    }
+  ],
+  "expectedEpochUnit": "seconds",
+  "requestTimezone": "UTC",
+  "providerIssuedAt": null,
+  "servedModel": null,
+  "rawProviderBodyPersistence": false
+}

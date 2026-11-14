@@ -1,0 +1,33 @@
+{
+  "task": "WEATHER-001",
+  "approvedAtRecordedUtc": "2026-11-14T08:31:16.892469+00:00",
+  "authority": "HUMAN current message: Duyệt D01–D08 C0-v2, hash5c9f6805…856c0e5; tiếp tục A–F và kiểm thử local/disposable.",
+  "exactPacketSha256": "5c9f680599d66c050e4eeda69c7ee92c662710b5d19bc7b743894b322856c0e5",
+  "approvedDecisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "scope": "Implement A-F backend on existing worktree; offline/local fixtures/disposable PostgreSQL tests. Keep collector/backfill/AI evidence default OFF.",
+  "notGranted": [
+    "stage",
+    "commit",
+    "push",
+    "PR",
+    "merge",
+    "production migration/backfill",
+    "real provider testing",
+    "deployment",
+    "runtime activation",
+    "frontend edit",
+    "canonical docs edit"
+  ],
+  "normativePacketUnchanged": true,
+  "chosenBackend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+  "taskIndexCount": 0
+}

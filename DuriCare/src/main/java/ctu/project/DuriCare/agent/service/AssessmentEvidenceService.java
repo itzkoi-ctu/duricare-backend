@@ -22,7 +22,11 @@ public class AssessmentEvidenceService {
     private final KnowledgeSearchService search;
 
     public record Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge,
-                           ctu.project.DuriCare.device.analytics.MoistureTrendResult trend) {
+                           ctu.project.DuriCare.device.analytics.MoistureTrendResult trend, java.util.UUID weatherReceiptId) {
+        public Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge,
+                        ctu.project.DuriCare.device.analytics.MoistureTrendResult trend) {
+            this(sensors, promptContext, knowledge, trend, null);
+        }
         public Evidence(SensorSnapshot sensors, String promptContext, List<KnowledgeHit> knowledge) {
             this(sensors, promptContext, knowledge, null);
         }
@@ -39,7 +43,8 @@ public class AssessmentEvidenceService {
         String query = "Ngưỡng độ ẩm đất sầu riêng giai đoạn "
                 + (stage == null ? "chưa xác định" : stage.name() + " (" + stage.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + ")");
         List<KnowledgeHit> knowledge = search.search(query, stage, KnowledgeEntry.Topic.IRRIGATION);
-        var weather = tools.getWeather().getWeather(zoneCode);
+        var weatherEvidence = tools.getWeatherEvidence() == null ? null : tools.getWeatherEvidence().getWeatherEvidence(zoneCode);
+        var weather = tools.getWeatherEvidence() == null ? tools.getWeather().getWeather(zoneCode) : null;
         var history = tools.getHistory().getCareHistory(zoneCode, null);
         var range = stage == null ? null : SoilThresholdTable.get(stage);
         var evidence = new LinkedHashMap<String, Object>();
@@ -51,12 +56,14 @@ public class AssessmentEvidenceService {
         evidence.put("searchKnowledgeQuery", query);
         evidence.put("searchKnowledge", knowledge);
         evidence.put("SoilThresholdTableCrossCheck", range);
-        evidence.put("getWeather", weather);
+        if (tools.getWeatherEvidence() == null) evidence.put("getWeather", weather);
+        else evidence.put("getWeatherEvidence", weatherEvidence);
         evidence.put("getCareHistory", history);
         Object trendOutput = tools.getTrend().getMoistureTrend(zoneCode, null);
         evidence.put("getMoistureTrend", trendOutput);
         var trend = trendOutput instanceof ctu.project.DuriCare.device.analytics.MoistureTrendResult value ? value : null;
         log.info("Agent evidence zone={} sensors={} soilThreshold={} knowledgePassages={}", zoneCode, sensors, range, knowledge);
-        return new Evidence(sensors, mapper.writeValueAsString(evidence), knowledge, trend);
+        return new Evidence(sensors, mapper.writeValueAsString(evidence), knowledge, trend,
+                weatherEvidence == null ? null : weatherEvidence.receiptId());
     }
 }

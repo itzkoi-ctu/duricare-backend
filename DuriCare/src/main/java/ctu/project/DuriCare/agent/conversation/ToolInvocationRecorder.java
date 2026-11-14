@@ -24,6 +24,11 @@ public class ToolInvocationRecorder {
     private final List<Invocation> calls = new ArrayList<>();
     private final List<ctu.project.DuriCare.device.source.SourceReadingEvidence> acquisitions = new ArrayList<>();
     private boolean acquisitionCaptureIncomplete;
+    private final Set<UUID> weatherReceipts = new LinkedHashSet<>();
+    private boolean weatherCaptureIncomplete;
+
+    public synchronized List<UUID> weatherReceiptIds() { return List.copyOf(weatherReceipts); }
+    public synchronized boolean weatherCaptureIncomplete() { return weatherCaptureIncomplete; }
 
     public synchronized String acquisitionEvidenceJson() {
         return JSON.writeValueAsString(Map.of("schemaVersion", 1, "selectionSemantics", "SHARED_V1",
@@ -43,6 +48,20 @@ public class ToolInvocationRecorder {
         Outcome status = outcome(name, output);
         record(name, input, status);
         if (name.equals("getSensorData") && status == Outcome.OK) captureAcquisition(input, output);
+        if (name.equals("getWeatherEvidence") && status == Outcome.OK) captureWeather(input, output);
+    }
+
+    private synchronized void captureWeather(String input, String output) {
+        try {
+            var expected = JSON.readTree(input).path("zoneCode").asText();
+            var result = JSON.readTree(output);
+            if (!expected.equals(result.path("zoneCode").asText()) || !result.hasNonNull("receiptId")
+                    || !result.path("receiptSha256").asText().matches("[0-9a-f]{64}") || weatherReceipts.size() >= 64) {
+                weatherCaptureIncomplete = true;
+                return;
+            }
+            weatherReceipts.add(UUID.fromString(result.path("receiptId").asText()));
+        } catch (RuntimeException invalid) { weatherCaptureIncomplete = true; }
     }
 
     private synchronized void captureAcquisition(String input, String output) {
@@ -100,6 +119,7 @@ public class ToolInvocationRecorder {
                     .noneMatch(key -> node.path(key).path("latest").hasNonNull("value"))) return Outcome.EMPTY;
             if (name.equals("getWeather") && absent(node, "currentTemperature", "rainExpectedNext48h", "totalRainfallMm"))
                 return Outcome.EMPTY;
+            if (name.equals("getWeatherEvidence") && !node.hasNonNull("receiptId")) return Outcome.EMPTY;
             if (name.equals("getZoneProfile") && absent(node, "growthStage", "variety", "plantingDate"))
                 return Outcome.EMPTY;
             if (name.equals("getMoistureTrend") && (node.hasNonNull("error") || (node.hasNonNull("state")
