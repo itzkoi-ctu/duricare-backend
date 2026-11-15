@@ -52,6 +52,11 @@ public final class WeatherJobRepository {
     public Lease claim(boolean collector,boolean backfill){
         if(!collector&&!backfill)return null;
         return db.tx(()->{
+            // Non-locking hint only: an idle poll must not serialize public pages.
+            // False negatives caused by a concurrent enqueue are picked up next tick.
+            // A positive hint grants no claim: all existing checks run under control.
+            Boolean due=db.jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM "+db.table("wx_job")+" WHERE (state IN ('QUEUED','PARTIAL') OR state='RUNNING' AND lease_until<=clock_timestamp()) AND next_attempt_at<=clock_timestamp() AND ((? AND job_type IN ('POLL','RECONCILE')) OR (? AND job_type='BACKFILL')))",Boolean.class,collector,backfill);
+            if(!Boolean.TRUE.equals(due))return null;
             db.control();Instant now=db.now();
             int minute=db.jdbc.queryForObject("SELECT count(*) FROM "+db.table("wx_attempt")+" WHERE reserved_at>=?",Integer.class,Timestamp.from(now.minusSeconds(60)));
             int day=db.jdbc.queryForObject("SELECT count(*) FROM "+db.table("wx_attempt")+" WHERE reserved_at>=?",Integer.class,Timestamp.from(WeatherPlanner.day(now)));
