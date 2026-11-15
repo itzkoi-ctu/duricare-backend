@@ -40,14 +40,31 @@ public final class WeatherAcquisitionRepository {
                 if(!batch.payloadHash().equals(existing.get("payload_sha256"))||!batch.contentHash().equals(existing.get("content_sha256")))throw new WeatherFailure(409,"idempotency_conflict");
                 ids.add((UUID)existing.get("id"));continue;
             }
-            for(var point:batch.points()){
-                UUID value=UUID.randomUUID();var hash=point.contentHash();
-                db.jdbc.update("INSERT INTO "+db.table("wx_value_revision")+"(id,location_id,kind,dataset_key,variable,unit,time_support,interval_start,interval_end,status,value,content_sha256) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(location_id,kind,dataset_key,variable,interval_start,interval_end,content_sha256) DO NOTHING",value,location.id(),batch.kind().name(),batch.dataset().name(),point.variable().name(),point.variable().unit,point.support(),Timestamp.from(point.start()),Timestamp.from(point.end()),point.status(),point.value(),hash);
-                value=db.jdbc.queryForObject("SELECT id FROM "+db.table("wx_value_revision")+" WHERE location_id=? AND kind=? AND dataset_key=? AND variable=? AND interval_start=? AND interval_end=? AND content_sha256=?",UUID.class,location.id(),batch.kind().name(),batch.dataset().name(),point.variable().name(),Timestamp.from(point.start()),Timestamp.from(point.end()),hash);
-                db.jdbc.update("INSERT INTO "+db.table("wx_capture_value")+"(capture_id,value_id,location_id,kind,dataset_key,variable,interval_start,interval_end) VALUES(?,?,?,?,?,?,?,?)",capture,value,location.id(),batch.kind().name(),batch.dataset().name(),point.variable().name(),Timestamp.from(point.start()),Timestamp.from(point.end()));
-            }
+            insertPoints(capture,location,batch);
             ids.add(capture);
         }
         return List.copyOf(ids);
     }
+    // Three statements per bounded group, not per observation. Separate lookup after
+    // INSERT is intentional: an ON CONFLICT loser must see the committed winner.
+    private void insertPoints(UUID capture,Location location,Batch batch){
+        for(int from=0;from<batch.points().size();from+=250){
+            var points=batch.points().subList(from,Math.min(from+250,batch.points().size()));
+            var rows=new ArrayList<Map<String,Object>>();
+            for(int i=0;i<points.size();i++){
+                var point=points.get(i);var row=new LinkedHashMap<String,Object>();
+                row.put("id",UUID.randomUUID());row.put("ordinal",i);row.put("variable",point.variable().name());row.put("unit",point.variable().unit);
+                row.put("time_support",point.support());row.put("interval_start",point.start().toString());row.put("interval_end",point.end().toString());
+                row.put("status",point.status());row.put("value",point.value());row.put("content_sha256",point.contentHash());rows.add(row);
+            }
+            String json=WeatherJson.json(rows);
+            String input="pg_catalog.jsonb_to_recordset(?::jsonb) AS x(id uuid,ordinal integer,variable text,unit text,time_support text,interval_start timestamptz,interval_end timestamptz,status text,value numeric,content_sha256 text)";
+            db.jdbc.update("INSERT INTO "+db.table("wx_value_revision")+"(id,location_id,kind,dataset_key,variable,unit,time_support,interval_start,interval_end,status,value,content_sha256) SELECT x.id,?,?,?,x.variable,x.unit,x.time_support,x.interval_start,x.interval_end,x.status,x.value,x.content_sha256 FROM "+input+" ORDER BY x.ordinal ON CONFLICT(location_id,kind,dataset_key,variable,interval_start,interval_end,content_sha256) DO NOTHING",location.id(),batch.kind().name(),batch.dataset().name(),json);
+            var existing=db.jdbc.query("SELECT v.id FROM "+input+" JOIN "+db.table("wx_value_revision")+" v ON v.variable=x.variable AND v.interval_start=x.interval_start AND v.interval_end=x.interval_end AND v.content_sha256=x.content_sha256 WHERE v.location_id=? AND v.kind=? AND v.dataset_key=? ORDER BY x.ordinal",(rs,n)->rs.getObject(1,UUID.class),json,location.id(),batch.kind().name(),batch.dataset().name());
+            if(existing.size()!=points.size())throw new org.springframework.dao.DataRetrievalFailureException("Weather value lookup incomplete");
+            for(int i=0;i<rows.size();i++)rows.get(i).put("id",existing.get(i));
+            db.jdbc.update("INSERT INTO "+db.table("wx_capture_value")+"(capture_id,value_id,location_id,kind,dataset_key,variable,interval_start,interval_end) SELECT ?,x.id,?,?,?,x.variable,x.interval_start,x.interval_end FROM "+input+" ORDER BY x.ordinal",capture,location.id(),batch.kind().name(),batch.dataset().name(),WeatherJson.json(rows));
+        }
+    }
+
 }

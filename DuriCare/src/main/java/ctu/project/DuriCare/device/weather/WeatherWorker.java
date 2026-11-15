@@ -43,15 +43,18 @@ public final class WeatherWorker implements AutoCloseable {
         try{lease=jobs.claim(settings.collector(),settings.backfill());}catch(RuntimeException unavailable){return false;}
         if(lease==null)return false;
         var flight=new Flight(lease,new AtomicBoolean(true));active.put(lease.owner(),flight);
+        String stage="FETCH";
         try{
             var response=client.fetch(lease.dataset(),lease.location(),lease.window());
             if(!running.get()||!flight.valid().get())return true;
+            stage="PARSE";
             var batches=new WeatherAdapter().parse(response.body(),lease.dataset(),lease.location(),lease.window(),response.startedAt(),response.fetchedAt());
+            stage="COMMIT";
             jobs.complete(lease,batches,response.body().length);
         }catch(WeatherHttpClient.Failure failure){failure(lease,failure.code,failure.retry,failure.retryAfter);}
-        catch(org.springframework.dao.DataAccessException unavailable){log.warn("Weather commit unavailable job={}; lease recovery retains reserved attempt",lease.jobId());}
+        catch(org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException unavailable){log.warn("Weather operation unavailable job={} stage={} exception={}; lease recovery retains reserved attempt",lease.jobId(),stage,unavailable.getClass().getSimpleName());}
         catch(WeatherFailure failure){failure(lease,"lease_lost".equals(failure.code())?"LEASE_LOST":"location_changed".equals(failure.code())?"LOCATION_CHANGED":"INVALID_PAYLOAD",false,null);}
-        catch(RuntimeException failure){failure(lease,"INVALID_PAYLOAD",false,null);}
+        catch(RuntimeException failure){log.warn("Weather operation unexpected job={} stage={} exception={}; lease recovery retains reserved attempt",lease.jobId(),stage,failure.getClass().getSimpleName());}
         finally{active.remove(lease.owner(),flight);}
         return true;
     }
