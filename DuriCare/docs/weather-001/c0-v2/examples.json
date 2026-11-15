@@ -1,0 +1,1512 @@
+{
+  "purpose": "SYNTHETIC contract examples, not observed provider payloads/runtime results",
+  "coordinateNote": "Synthetic requested/grid coordinates are illustrative, no network request made",
+  "summaryCases": {
+    "past24Complete": {
+      "label": "SYNTHETIC_NOT_PROVIDER_EVIDENCE",
+      "inputSlots": [
+        {
+          "start": "2026-11-13T12:00:00Z",
+          "end": "2026-11-13T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T13:00:00Z",
+          "end": "2026-11-13T14:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T14:00:00Z",
+          "end": "2026-11-13T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T15:00:00Z",
+          "end": "2026-11-13T16:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T16:00:00Z",
+          "end": "2026-11-13T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T17:00:00Z",
+          "end": "2026-11-13T18:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T18:00:00Z",
+          "end": "2026-11-13T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T19:00:00Z",
+          "end": "2026-11-13T20:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T20:00:00Z",
+          "end": "2026-11-13T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T21:00:00Z",
+          "end": "2026-11-13T22:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T22:00:00Z",
+          "end": "2026-11-13T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T23:00:00Z",
+          "end": "2026-11-14T00:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T00:00:00Z",
+          "end": "2026-11-14T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T01:00:00Z",
+          "end": "2026-11-14T02:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T02:00:00Z",
+          "end": "2026-11-14T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T03:00:00Z",
+          "end": "2026-11-14T04:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T04:00:00Z",
+          "end": "2026-11-14T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T05:00:00Z",
+          "end": "2026-11-14T06:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T06:00:00Z",
+          "end": "2026-11-14T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T07:00:00Z",
+          "end": "2026-11-14T08:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T08:00:00Z",
+          "end": "2026-11-14T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T09:00:00Z",
+          "end": "2026-11-14T10:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T10:00:00Z",
+          "end": "2026-11-14T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T11:00:00Z",
+          "end": "2026-11-14T12:00:00Z",
+          "value": 1.0
+        }
+      ],
+      "response": {
+        "farmId": 10001,
+        "locationRevision": 1,
+        "currentLocation": true,
+        "source": {
+          "provider": "OPEN_METEO",
+          "datasetKey": "OPEN_METEO_FORECAST_V1",
+          "kind": "HISTORICAL_FORECAST",
+          "requestedModel": "best_match",
+          "returnedModel": null,
+          "providerIssuedAt": null,
+          "attribution": "https://open-meteo.com/",
+          "dataBasis": "MODEL_DERIVED_NOT_STATION_OBSERVATION"
+        },
+        "variable": "precipitation",
+        "unit": "mm",
+        "requestedAsOf": "2026-11-14T12:00:00Z",
+        "knownAt": "2026-11-14T12:00:02Z",
+        "windowStart": "2026-11-13T12:00:00Z",
+        "windowEnd": "2026-11-14T12:00:00Z",
+        "alignment": "EXACT_UTC_HOUR",
+        "status": "AVAILABLE",
+        "totalMm": 12.0,
+        "knownSumMm": 12.0,
+        "coverage": {
+          "expectedSeconds": 86400,
+          "coveredSeconds": 86400,
+          "expectedSlots": 24,
+          "validSlots": 24,
+          "missingIntervals": []
+        },
+        "freshness": {
+          "oldestFetchedAt": "2026-11-14T12:00:02Z",
+          "newestFetchedAt": "2026-11-14T12:00:02Z",
+          "isStale": false,
+          "maxAgeSeconds": 21600
+        },
+        "captureIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "algorithmVersion": "WX-SUM-1"
+      }
+    },
+    "future48Complete": {
+      "label": "SYNTHETIC_NOT_PROVIDER_EVIDENCE",
+      "inputSlots": [
+        {
+          "start": "2026-11-14T12:00:00Z",
+          "end": "2026-11-14T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T13:00:00Z",
+          "end": "2026-11-14T14:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T14:00:00Z",
+          "end": "2026-11-14T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T15:00:00Z",
+          "end": "2026-11-14T16:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T16:00:00Z",
+          "end": "2026-11-14T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T17:00:00Z",
+          "end": "2026-11-14T18:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T18:00:00Z",
+          "end": "2026-11-14T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T19:00:00Z",
+          "end": "2026-11-14T20:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T20:00:00Z",
+          "end": "2026-11-14T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T21:00:00Z",
+          "end": "2026-11-14T22:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T22:00:00Z",
+          "end": "2026-11-14T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T23:00:00Z",
+          "end": "2026-11-15T00:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T00:00:00Z",
+          "end": "2026-11-15T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T01:00:00Z",
+          "end": "2026-11-15T02:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T02:00:00Z",
+          "end": "2026-11-15T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T03:00:00Z",
+          "end": "2026-11-15T04:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T04:00:00Z",
+          "end": "2026-11-15T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T05:00:00Z",
+          "end": "2026-11-15T06:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T06:00:00Z",
+          "end": "2026-11-15T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T07:00:00Z",
+          "end": "2026-11-15T08:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T08:00:00Z",
+          "end": "2026-11-15T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T09:00:00Z",
+          "end": "2026-11-15T10:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T10:00:00Z",
+          "end": "2026-11-15T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T11:00:00Z",
+          "end": "2026-11-15T12:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T12:00:00Z",
+          "end": "2026-11-15T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T13:00:00Z",
+          "end": "2026-11-15T14:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T14:00:00Z",
+          "end": "2026-11-15T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T15:00:00Z",
+          "end": "2026-11-15T16:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T16:00:00Z",
+          "end": "2026-11-15T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T17:00:00Z",
+          "end": "2026-11-15T18:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T18:00:00Z",
+          "end": "2026-11-15T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T19:00:00Z",
+          "end": "2026-11-15T20:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T20:00:00Z",
+          "end": "2026-11-15T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T21:00:00Z",
+          "end": "2026-11-15T22:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T22:00:00Z",
+          "end": "2026-11-15T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T23:00:00Z",
+          "end": "2026-11-16T00:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T00:00:00Z",
+          "end": "2026-11-16T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T01:00:00Z",
+          "end": "2026-11-16T02:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T02:00:00Z",
+          "end": "2026-11-16T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T03:00:00Z",
+          "end": "2026-11-16T04:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T04:00:00Z",
+          "end": "2026-11-16T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T05:00:00Z",
+          "end": "2026-11-16T06:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T06:00:00Z",
+          "end": "2026-11-16T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T07:00:00Z",
+          "end": "2026-11-16T08:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T08:00:00Z",
+          "end": "2026-11-16T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T09:00:00Z",
+          "end": "2026-11-16T10:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T10:00:00Z",
+          "end": "2026-11-16T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T11:00:00Z",
+          "end": "2026-11-16T12:00:00Z",
+          "value": 0.5
+        }
+      ],
+      "response": {
+        "farmId": 10001,
+        "locationRevision": 1,
+        "currentLocation": true,
+        "source": {
+          "provider": "OPEN_METEO",
+          "datasetKey": "OPEN_METEO_FORECAST_V1",
+          "kind": "FORECAST",
+          "requestedModel": "best_match",
+          "returnedModel": null,
+          "providerIssuedAt": null,
+          "attribution": "https://open-meteo.com/",
+          "dataBasis": "MODEL_DERIVED_NOT_STATION_OBSERVATION"
+        },
+        "variable": "precipitation",
+        "unit": "mm",
+        "requestedAsOf": "2026-11-14T12:00:00Z",
+        "knownAt": "2026-11-14T12:00:02Z",
+        "windowStart": "2026-11-14T12:00:00Z",
+        "windowEnd": "2026-11-16T12:00:00Z",
+        "alignment": "EXACT_UTC_HOUR",
+        "status": "AVAILABLE",
+        "totalMm": 12.0,
+        "knownSumMm": 12.0,
+        "coverage": {
+          "expectedSeconds": 172800,
+          "coveredSeconds": 172800,
+          "expectedSlots": 48,
+          "validSlots": 48,
+          "missingIntervals": []
+        },
+        "freshness": {
+          "oldestFetchedAt": "2026-11-14T12:00:02Z",
+          "newestFetchedAt": "2026-11-14T12:00:02Z",
+          "isStale": false,
+          "maxAgeSeconds": 7200
+        },
+        "captureIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "algorithmVersion": "WX-SUM-1"
+      }
+    },
+    "past24MissingOne": {
+      "label": "SYNTHETIC_NOT_PROVIDER_EVIDENCE",
+      "inputSlots": [
+        {
+          "start": "2026-11-13T12:00:00Z",
+          "end": "2026-11-13T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T13:00:00Z",
+          "end": "2026-11-13T14:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T14:00:00Z",
+          "end": "2026-11-13T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T15:00:00Z",
+          "end": "2026-11-13T16:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T16:00:00Z",
+          "end": "2026-11-13T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T17:00:00Z",
+          "end": "2026-11-13T18:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T18:00:00Z",
+          "end": "2026-11-13T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T19:00:00Z",
+          "end": "2026-11-13T20:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T20:00:00Z",
+          "end": "2026-11-13T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T21:00:00Z",
+          "end": "2026-11-13T22:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-13T22:00:00Z",
+          "end": "2026-11-13T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T23:00:00Z",
+          "end": "2026-11-14T00:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T00:00:00Z",
+          "end": "2026-11-14T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T01:00:00Z",
+          "end": "2026-11-14T02:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T02:00:00Z",
+          "end": "2026-11-14T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T03:00:00Z",
+          "end": "2026-11-14T04:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T04:00:00Z",
+          "end": "2026-11-14T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T05:00:00Z",
+          "end": "2026-11-14T06:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T06:00:00Z",
+          "end": "2026-11-14T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T07:00:00Z",
+          "end": "2026-11-14T08:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T08:00:00Z",
+          "end": "2026-11-14T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T09:00:00Z",
+          "end": "2026-11-14T10:00:00Z",
+          "value": 1.0
+        },
+        {
+          "start": "2026-11-14T10:00:00Z",
+          "end": "2026-11-14T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T11:00:00Z",
+          "end": "2026-11-14T12:00:00Z",
+          "value": 1.0
+        }
+      ],
+      "response": {
+        "farmId": 10001,
+        "locationRevision": 1,
+        "currentLocation": true,
+        "source": {
+          "provider": "OPEN_METEO",
+          "datasetKey": "OPEN_METEO_FORECAST_V1",
+          "kind": "HISTORICAL_FORECAST",
+          "requestedModel": "best_match",
+          "returnedModel": null,
+          "providerIssuedAt": null,
+          "attribution": "https://open-meteo.com/",
+          "dataBasis": "MODEL_DERIVED_NOT_STATION_OBSERVATION"
+        },
+        "variable": "precipitation",
+        "unit": "mm",
+        "requestedAsOf": "2026-11-14T12:00:00Z",
+        "knownAt": "2026-11-14T12:00:02Z",
+        "windowStart": "2026-11-13T12:00:00Z",
+        "windowEnd": "2026-11-14T12:00:00Z",
+        "alignment": "EXACT_UTC_HOUR",
+        "status": "PARTIAL",
+        "totalMm": null,
+        "knownSumMm": 11.0,
+        "coverage": {
+          "expectedSeconds": 86400,
+          "coveredSeconds": 82800,
+          "expectedSlots": 24,
+          "validSlots": 23,
+          "missingIntervals": [
+            {
+              "start": "2026-11-13T19:00:00Z",
+              "end": "2026-11-13T20:00:00Z"
+            }
+          ]
+        },
+        "freshness": {
+          "oldestFetchedAt": "2026-11-14T12:00:02Z",
+          "newestFetchedAt": "2026-11-14T12:00:02Z",
+          "isStale": false,
+          "maxAgeSeconds": 21600
+        },
+        "captureIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "algorithmVersion": "WX-SUM-1"
+      }
+    },
+    "future48Stale": {
+      "label": "SYNTHETIC_NOT_PROVIDER_EVIDENCE",
+      "inputSlots": [
+        {
+          "start": "2026-11-14T12:00:00Z",
+          "end": "2026-11-14T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T13:00:00Z",
+          "end": "2026-11-14T14:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T14:00:00Z",
+          "end": "2026-11-14T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T15:00:00Z",
+          "end": "2026-11-14T16:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T16:00:00Z",
+          "end": "2026-11-14T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T17:00:00Z",
+          "end": "2026-11-14T18:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T18:00:00Z",
+          "end": "2026-11-14T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T19:00:00Z",
+          "end": "2026-11-14T20:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T20:00:00Z",
+          "end": "2026-11-14T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T21:00:00Z",
+          "end": "2026-11-14T22:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-14T22:00:00Z",
+          "end": "2026-11-14T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T23:00:00Z",
+          "end": "2026-11-15T00:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T00:00:00Z",
+          "end": "2026-11-15T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T01:00:00Z",
+          "end": "2026-11-15T02:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T02:00:00Z",
+          "end": "2026-11-15T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T03:00:00Z",
+          "end": "2026-11-15T04:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T04:00:00Z",
+          "end": "2026-11-15T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T05:00:00Z",
+          "end": "2026-11-15T06:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T06:00:00Z",
+          "end": "2026-11-15T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T07:00:00Z",
+          "end": "2026-11-15T08:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T08:00:00Z",
+          "end": "2026-11-15T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T09:00:00Z",
+          "end": "2026-11-15T10:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T10:00:00Z",
+          "end": "2026-11-15T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T11:00:00Z",
+          "end": "2026-11-15T12:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T12:00:00Z",
+          "end": "2026-11-15T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T13:00:00Z",
+          "end": "2026-11-15T14:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T14:00:00Z",
+          "end": "2026-11-15T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T15:00:00Z",
+          "end": "2026-11-15T16:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T16:00:00Z",
+          "end": "2026-11-15T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T17:00:00Z",
+          "end": "2026-11-15T18:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T18:00:00Z",
+          "end": "2026-11-15T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T19:00:00Z",
+          "end": "2026-11-15T20:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T20:00:00Z",
+          "end": "2026-11-15T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T21:00:00Z",
+          "end": "2026-11-15T22:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-15T22:00:00Z",
+          "end": "2026-11-15T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-15T23:00:00Z",
+          "end": "2026-11-16T00:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T00:00:00Z",
+          "end": "2026-11-16T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T01:00:00Z",
+          "end": "2026-11-16T02:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T02:00:00Z",
+          "end": "2026-11-16T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T03:00:00Z",
+          "end": "2026-11-16T04:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T04:00:00Z",
+          "end": "2026-11-16T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T05:00:00Z",
+          "end": "2026-11-16T06:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T06:00:00Z",
+          "end": "2026-11-16T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T07:00:00Z",
+          "end": "2026-11-16T08:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T08:00:00Z",
+          "end": "2026-11-16T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T09:00:00Z",
+          "end": "2026-11-16T10:00:00Z",
+          "value": 0.5
+        },
+        {
+          "start": "2026-11-16T10:00:00Z",
+          "end": "2026-11-16T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-16T11:00:00Z",
+          "end": "2026-11-16T12:00:00Z",
+          "value": 0.5
+        }
+      ],
+      "response": {
+        "farmId": 10001,
+        "locationRevision": 1,
+        "currentLocation": true,
+        "source": {
+          "provider": "OPEN_METEO",
+          "datasetKey": "OPEN_METEO_FORECAST_V1",
+          "kind": "FORECAST",
+          "requestedModel": "best_match",
+          "returnedModel": null,
+          "providerIssuedAt": null,
+          "attribution": "https://open-meteo.com/",
+          "dataBasis": "MODEL_DERIVED_NOT_STATION_OBSERVATION"
+        },
+        "variable": "precipitation",
+        "unit": "mm",
+        "requestedAsOf": "2026-11-14T12:00:00Z",
+        "knownAt": "2026-11-14T12:00:02Z",
+        "windowStart": "2026-11-14T12:00:00Z",
+        "windowEnd": "2026-11-16T12:00:00Z",
+        "alignment": "EXACT_UTC_HOUR",
+        "status": "STALE",
+        "totalMm": null,
+        "knownSumMm": 12.0,
+        "coverage": {
+          "expectedSeconds": 172800,
+          "coveredSeconds": 172800,
+          "expectedSlots": 48,
+          "validSlots": 48,
+          "missingIntervals": []
+        },
+        "freshness": {
+          "oldestFetchedAt": "2026-11-14T09:00:00Z",
+          "newestFetchedAt": "2026-11-14T09:00:00Z",
+          "isStale": true,
+          "maxAgeSeconds": 7200
+        },
+        "captureIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "algorithmVersion": "WX-SUM-1"
+      }
+    },
+    "past24Unavailable": {
+      "label": "SYNTHETIC_NOT_PROVIDER_EVIDENCE",
+      "inputSlots": [
+        {
+          "start": "2026-11-13T12:00:00Z",
+          "end": "2026-11-13T13:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T13:00:00Z",
+          "end": "2026-11-13T14:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T14:00:00Z",
+          "end": "2026-11-13T15:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T15:00:00Z",
+          "end": "2026-11-13T16:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T16:00:00Z",
+          "end": "2026-11-13T17:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T17:00:00Z",
+          "end": "2026-11-13T18:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T18:00:00Z",
+          "end": "2026-11-13T19:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T19:00:00Z",
+          "end": "2026-11-13T20:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T20:00:00Z",
+          "end": "2026-11-13T21:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T21:00:00Z",
+          "end": "2026-11-13T22:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T22:00:00Z",
+          "end": "2026-11-13T23:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-13T23:00:00Z",
+          "end": "2026-11-14T00:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T00:00:00Z",
+          "end": "2026-11-14T01:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T01:00:00Z",
+          "end": "2026-11-14T02:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T02:00:00Z",
+          "end": "2026-11-14T03:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T03:00:00Z",
+          "end": "2026-11-14T04:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T04:00:00Z",
+          "end": "2026-11-14T05:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T05:00:00Z",
+          "end": "2026-11-14T06:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T06:00:00Z",
+          "end": "2026-11-14T07:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T07:00:00Z",
+          "end": "2026-11-14T08:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T08:00:00Z",
+          "end": "2026-11-14T09:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T09:00:00Z",
+          "end": "2026-11-14T10:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T10:00:00Z",
+          "end": "2026-11-14T11:00:00Z",
+          "value": null
+        },
+        {
+          "start": "2026-11-14T11:00:00Z",
+          "end": "2026-11-14T12:00:00Z",
+          "value": null
+        }
+      ],
+      "response": {
+        "farmId": 10001,
+        "locationRevision": 1,
+        "currentLocation": true,
+        "source": {
+          "provider": "OPEN_METEO",
+          "datasetKey": "OPEN_METEO_FORECAST_V1",
+          "kind": "HISTORICAL_FORECAST",
+          "requestedModel": "best_match",
+          "returnedModel": null,
+          "providerIssuedAt": null,
+          "attribution": "https://open-meteo.com/",
+          "dataBasis": "MODEL_DERIVED_NOT_STATION_OBSERVATION"
+        },
+        "variable": "precipitation",
+        "unit": "mm",
+        "requestedAsOf": "2026-11-14T12:00:00Z",
+        "knownAt": "2026-11-14T12:00:02Z",
+        "windowStart": "2026-11-13T12:00:00Z",
+        "windowEnd": "2026-11-14T12:00:00Z",
+        "alignment": "EXACT_UTC_HOUR",
+        "status": "UNAVAILABLE",
+        "totalMm": null,
+        "knownSumMm": null,
+        "coverage": {
+          "expectedSeconds": 86400,
+          "coveredSeconds": 0,
+          "expectedSlots": 24,
+          "validSlots": 0,
+          "missingIntervals": [
+            {
+              "start": "2026-11-13T12:00:00Z",
+              "end": "2026-11-13T13:00:00Z"
+            },
+            {
+              "start": "2026-11-13T13:00:00Z",
+              "end": "2026-11-13T14:00:00Z"
+            },
+            {
+              "start": "2026-11-13T14:00:00Z",
+              "end": "2026-11-13T15:00:00Z"
+            },
+            {
+              "start": "2026-11-13T15:00:00Z",
+              "end": "2026-11-13T16:00:00Z"
+            },
+            {
+              "start": "2026-11-13T16:00:00Z",
+              "end": "2026-11-13T17:00:00Z"
+            },
+            {
+              "start": "2026-11-13T17:00:00Z",
+              "end": "2026-11-13T18:00:00Z"
+            },
+            {
+              "start": "2026-11-13T18:00:00Z",
+              "end": "2026-11-13T19:00:00Z"
+            },
+            {
+              "start": "2026-11-13T19:00:00Z",
+              "end": "2026-11-13T20:00:00Z"
+            },
+            {
+              "start": "2026-11-13T20:00:00Z",
+              "end": "2026-11-13T21:00:00Z"
+            },
+            {
+              "start": "2026-11-13T21:00:00Z",
+              "end": "2026-11-13T22:00:00Z"
+            },
+            {
+              "start": "2026-11-13T22:00:00Z",
+              "end": "2026-11-13T23:00:00Z"
+            },
+            {
+              "start": "2026-11-13T23:00:00Z",
+              "end": "2026-11-14T00:00:00Z"
+            },
+            {
+              "start": "2026-11-14T00:00:00Z",
+              "end": "2026-11-14T01:00:00Z"
+            },
+            {
+              "start": "2026-11-14T01:00:00Z",
+              "end": "2026-11-14T02:00:00Z"
+            },
+            {
+              "start": "2026-11-14T02:00:00Z",
+              "end": "2026-11-14T03:00:00Z"
+            },
+            {
+              "start": "2026-11-14T03:00:00Z",
+              "end": "2026-11-14T04:00:00Z"
+            },
+            {
+              "start": "2026-11-14T04:00:00Z",
+              "end": "2026-11-14T05:00:00Z"
+            },
+            {
+              "start": "2026-11-14T05:00:00Z",
+              "end": "2026-11-14T06:00:00Z"
+            },
+            {
+              "start": "2026-11-14T06:00:00Z",
+              "end": "2026-11-14T07:00:00Z"
+            },
+            {
+              "start": "2026-11-14T07:00:00Z",
+              "end": "2026-11-14T08:00:00Z"
+            },
+            {
+              "start": "2026-11-14T08:00:00Z",
+              "end": "2026-11-14T09:00:00Z"
+            },
+            {
+              "start": "2026-11-14T09:00:00Z",
+              "end": "2026-11-14T10:00:00Z"
+            },
+            {
+              "start": "2026-11-14T10:00:00Z",
+              "end": "2026-11-14T11:00:00Z"
+            },
+            {
+              "start": "2026-11-14T11:00:00Z",
+              "end": "2026-11-14T12:00:00Z"
+            }
+          ]
+        },
+        "freshness": {
+          "oldestFetchedAt": "2026-11-14T12:00:02Z",
+          "newestFetchedAt": "2026-11-14T12:00:02Z",
+          "isStale": false,
+          "maxAgeSeconds": 21600
+        },
+        "captureIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "algorithmVersion": "WX-SUM-1"
+      }
+    },
+    "past24Zero": {
+      "label": "SYNTHETIC_NOT_PROVIDER_EVIDENCE",
+      "inputSlots": [
+        {
+          "start": "2026-11-13T12:00:00Z",
+          "end": "2026-11-13T13:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T13:00:00Z",
+          "end": "2026-11-13T14:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T14:00:00Z",
+          "end": "2026-11-13T15:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T15:00:00Z",
+          "end": "2026-11-13T16:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T16:00:00Z",
+          "end": "2026-11-13T17:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T17:00:00Z",
+          "end": "2026-11-13T18:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T18:00:00Z",
+          "end": "2026-11-13T19:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T19:00:00Z",
+          "end": "2026-11-13T20:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T20:00:00Z",
+          "end": "2026-11-13T21:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T21:00:00Z",
+          "end": "2026-11-13T22:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T22:00:00Z",
+          "end": "2026-11-13T23:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-13T23:00:00Z",
+          "end": "2026-11-14T00:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T00:00:00Z",
+          "end": "2026-11-14T01:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T01:00:00Z",
+          "end": "2026-11-14T02:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T02:00:00Z",
+          "end": "2026-11-14T03:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T03:00:00Z",
+          "end": "2026-11-14T04:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T04:00:00Z",
+          "end": "2026-11-14T05:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T05:00:00Z",
+          "end": "2026-11-14T06:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T06:00:00Z",
+          "end": "2026-11-14T07:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T07:00:00Z",
+          "end": "2026-11-14T08:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T08:00:00Z",
+          "end": "2026-11-14T09:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T09:00:00Z",
+          "end": "2026-11-14T10:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T10:00:00Z",
+          "end": "2026-11-14T11:00:00Z",
+          "value": 0.0
+        },
+        {
+          "start": "2026-11-14T11:00:00Z",
+          "end": "2026-11-14T12:00:00Z",
+          "value": 0.0
+        }
+      ],
+      "response": {
+        "farmId": 10001,
+        "locationRevision": 1,
+        "currentLocation": true,
+        "source": {
+          "provider": "OPEN_METEO",
+          "datasetKey": "OPEN_METEO_FORECAST_V1",
+          "kind": "HISTORICAL_FORECAST",
+          "requestedModel": "best_match",
+          "returnedModel": null,
+          "providerIssuedAt": null,
+          "attribution": "https://open-meteo.com/",
+          "dataBasis": "MODEL_DERIVED_NOT_STATION_OBSERVATION"
+        },
+        "variable": "precipitation",
+        "unit": "mm",
+        "requestedAsOf": "2026-11-14T12:00:00Z",
+        "knownAt": "2026-11-14T12:00:02Z",
+        "windowStart": "2026-11-13T12:00:00Z",
+        "windowEnd": "2026-11-14T12:00:00Z",
+        "alignment": "EXACT_UTC_HOUR",
+        "status": "AVAILABLE",
+        "totalMm": 0.0,
+        "knownSumMm": 0.0,
+        "coverage": {
+          "expectedSeconds": 86400,
+          "coveredSeconds": 86400,
+          "expectedSlots": 24,
+          "validSlots": 24,
+          "missingIntervals": []
+        },
+        "freshness": {
+          "oldestFetchedAt": "2026-11-14T12:00:02Z",
+          "newestFetchedAt": "2026-11-14T12:00:02Z",
+          "isStale": false,
+          "maxAgeSeconds": 21600
+        },
+        "captureIds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "algorithmVersion": "WX-SUM-1"
+      }
+    }
+  },
+  "legacyComparison": {
+    "note": "Same synthetic request, legacy sums two whole UTC/local calendar-day amounts; new API sums exact hourly windows. These numbers need not match. Legacy timezone remains provider auto.",
+    "legacyDailyPrecipitationSum": [
+      30.0,
+      20.0
+    ],
+    "legacyExpectedRainMm48h": 50.0,
+    "newFuture48TotalMm": 12.0
+  },
+  "revisionSelection": [
+    {
+      "fetchedAt": "2026-11-14T09:00:00Z",
+      "captureId": "00000000-0000-4000-8000-000000000011",
+      "valueId": "00000000-0000-4000-8000-000000000021",
+      "value": 1.0,
+      "revision": "A"
+    },
+    {
+      "fetchedAt": "2026-11-14T10:00:00Z",
+      "captureId": "00000000-0000-4000-8000-000000000012",
+      "valueId": "00000000-0000-4000-8000-000000000022",
+      "value": 2.0,
+      "revision": "B"
+    },
+    {
+      "fetchedAt": "2026-11-14T11:00:00Z",
+      "captureId": "00000000-0000-4000-8000-000000000013",
+      "valueId": "00000000-0000-4000-8000-000000000021",
+      "value": 1.0,
+      "revision": "A"
+    }
+  ],
+  "capabilitiesOff": {
+    "enabled": false,
+    "collectorEnabled": false,
+    "backfillEnabled": false,
+    "aiEvidenceEnabled": false,
+    "contractVersion": "WEATHER-001-v1"
+  },
+  "backfillRequest": {
+    "method": "POST",
+    "path": "/api/admin/weather/farms/10001/backfills",
+    "Idempotency-Key": "00000000-0000-4000-8000-000000000031",
+    "body": {
+      "kind": "REANALYSIS",
+      "from": "2026-11-01T00:00:00Z",
+      "to": "2026-11-08T00:00:00Z",
+      "expectedLocationRevision": 1
+    }
+  },
+  "evidenceRequest": {
+    "method": "POST",
+    "path": "/api/farms/10001/weather/evidence",
+    "Idempotency-Key": "00000000-0000-4000-8000-000000000032",
+    "body": {
+      "windows": [
+        {
+          "direction": "PAST",
+          "hours": 24,
+          "kind": "HISTORICAL_FORECAST"
+        },
+        {
+          "direction": "FUTURE",
+          "hours": 48
+        }
+      ]
+    }
+  },
+  "evidenceUse": {
+    "receiptId": "00000000-0000-4000-8000-000000000041",
+    "targetKind": "ALERT",
+    "targetId": "100001",
+    "status": "PROVIDED_TO_MODEL"
+  },
+  "archiveChunkCases": [
+    {
+      "payload": "fixtures/era5-one-day.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-02T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-02",
+      "expectedRainHours": 24,
+      "validRainHours": 24,
+      "status": "COMPLETE",
+      "knownSumMm": 24.0,
+      "totalMm": 24.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 24
+    },
+    {
+      "payload": "fixtures/era5-synthetic.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 168,
+      "status": "COMPLETE",
+      "knownSumMm": 168.0,
+      "totalMm": 168.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-adjacent.json",
+      "logicalFrom": "2026-11-08T00:00:00Z",
+      "logicalTo": "2026-11-15T00:00:00Z",
+      "requestStartDate": "2026-11-08",
+      "requestEndDateInclusive": "2026-11-15",
+      "expectedRainHours": 168,
+      "validRainHours": 168,
+      "status": "COMPLETE",
+      "knownSumMm": 168.0,
+      "totalMm": 168.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-boundary-null.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 167,
+      "status": "PARTIAL",
+      "knownSumMm": 167.0,
+      "totalMm": null,
+      "advanceCheckpoint": false,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-boundary-absent.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 167,
+      "status": "PARTIAL",
+      "knownSumMm": 167.0,
+      "totalMm": null,
+      "advanceCheckpoint": false,
+      "expectedInstantPointsPerVariable": 168
+    },
+    {
+      "payload": "fixtures/era5-unused-null.json",
+      "logicalFrom": "2026-11-01T00:00:00Z",
+      "logicalTo": "2026-11-08T00:00:00Z",
+      "requestStartDate": "2026-11-01",
+      "requestEndDateInclusive": "2026-11-08",
+      "expectedRainHours": 168,
+      "validRainHours": 168,
+      "status": "COMPLETE",
+      "knownSumMm": 168.0,
+      "totalMm": 168.0,
+      "advanceCheckpoint": true,
+      "expectedInstantPointsPerVariable": 168
+    }
+  ],
+  "archive90DayPlan": "fixtures/archive-90-day-plan.json",
+  "paginationExample": "fixtures/pagination-late-commit.json"
+}

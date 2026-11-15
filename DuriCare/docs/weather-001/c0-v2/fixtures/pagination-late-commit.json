@@ -1,0 +1,59 @@
+{
+  "status": "SYNTHETIC_TWO_SESSION_SCHEDULE_NOT_POSTGRES_EXECUTION",
+  "knownAt": "2026-11-14T12:00:00Z",
+  "page1At": "2026-11-14T12:00:00Z",
+  "page2At": "2026-11-14T12:00:03Z",
+  "limit": 1,
+  "captures": [
+    {
+      "captureId": "00000000-0000-4000-8000-000000000011",
+      "valueId": "00000000-0000-4000-8000-000000000021",
+      "slotEnd": "2026-11-14T11:00:00Z",
+      "variable": "precipitation",
+      "value": 1.0,
+      "fetchedAt": "2026-11-14T11:55:00Z",
+      "committedAt": "2026-11-14T11:55:01Z"
+    },
+    {
+      "captureId": "00000000-0000-4000-8000-000000000012",
+      "valueId": "00000000-0000-4000-8000-000000000022",
+      "slotEnd": "2026-11-14T11:00:00Z",
+      "variable": "precipitation",
+      "value": 2.0,
+      "fetchedAt": "2026-11-14T11:59:59Z",
+      "committedAt": "2026-11-14T12:00:02Z"
+    },
+    {
+      "captureId": "00000000-0000-4000-8000-000000000013",
+      "valueId": "00000000-0000-4000-8000-000000000023",
+      "slotEnd": "2026-11-14T12:00:00Z",
+      "variable": "precipitation",
+      "value": 3.0,
+      "fetchedAt": "2026-11-14T11:56:00Z",
+      "committedAt": "2026-11-14T11:56:01Z"
+    }
+  ],
+  "expectedSnapshot": {
+    "id": "00000000-0000-4000-8000-000000000031",
+    "actorRef": "USER:10001",
+    "farmId": 10001,
+    "locationRevision": 1,
+    "knownAt": "2026-11-14T12:00:00Z",
+    "createdAt": "2026-11-14T12:00:00Z",
+    "expiresAt": "2026-11-15T12:00:00Z",
+    "orderedValueIds": [
+      "00000000-0000-4000-8000-000000000021",
+      "00000000-0000-4000-8000-000000000023"
+    ]
+  },
+  "expectedPage1": [
+    "00000000-0000-4000-8000-000000000021"
+  ],
+  "expectedPage2": [
+    "00000000-0000-4000-8000-000000000023"
+  ],
+  "expectedPinnedReceiptTotalMm": 4.0,
+  "expectedNewQueryAfterLateCommitTotalMm": 5.0,
+  "expectedOldCursorFailure": "400 query_snapshot_expired; no automatic reselect",
+  "databaseAcceptance": "T06/T09/T38 require real two-connection/barrier tests after C0 approval; NOT RUN"
+}

@@ -1,0 +1,47 @@
+{
+  "task": "WEATHER-001",
+  "owner": "CODEX_BE",
+  "phase": "IMPLEMENTED_LOCAL_REVIEW_CANDIDATE",
+  "base": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+  "branch": "be/WEATHER-001-history-persistence",
+  "worktree": "E:\\CTU\\LuanVan\\duricare-worktrees\\weather-001-history-persistence",
+  "approvedPacketSha256": "5c9f680599d66c050e4eeda69c7ee92c662710b5d19bc7b743894b322856c0e5",
+  "approvalReference": "HUMAN-APPROVAL.json; HUMAN D01-D08 C0-v2 approval in this chat",
+  "normativePacketEdited": false,
+  "sharedDocsRevision": "3903e3a3adc3e5a7dd74583012bdda32c618b995",
+  "observedRemoteMain": {
+    "atUtc": "2026-11-14 11:12:36 UTC",
+    "transport": "Connected GitHub MCP get_commit(main), fresh final task verification",
+    "backend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+    "docs": "69a5db9bcf0e7e284387b12b1e3afd58a560222b",
+    "frontend": "dcc2d94a0d097cf56e9d6cd829d7cd4ad5491198",
+    "chosenBackend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+    "driftAgainstImplementationEntry": false
+  },
+  "flagsDefault": {
+    "WEATHER_HISTORY_ENABLED": false,
+    "WEATHER_COLLECTOR_ENABLED": false,
+    "WEATHER_BACKFILL_ENABLED": false,
+    "WEATHER_AI_EVIDENCE_ENABLED": false
+  },
+  "testSummary": {
+    "PASS": 1329,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 2
+  },
+  "newWeather": {
+    "counts": {
+      "PASS": 79,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "postgresPass": 45
+  },
+  "externalServicesUsed": false,
+  "gitIndex": 0,
+  "commitPushDeployAuthorized": false,
+  "protectedWorkspaceExactEquality": "FAIL: outside-task deltas recorded; original 41 staged paths/diff remain exact",
+  "reportEvidence": "E:\\CTU\\LuanVan\\verification\\weather-001-implementation-2026-11-14"
+}

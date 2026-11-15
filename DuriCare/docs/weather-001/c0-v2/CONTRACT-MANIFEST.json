@@ -1,0 +1,115 @@
+{
+  "task": "WEATHER-001",
+  "packet": "C0-v2",
+  "status": "PROPOSED_NOT_APPROVED",
+  "supersedes": "d85ac625a5540d4213be2a4718a5ee395d53cc864b5a5cee6aa1cd1ca6495ff9",
+  "findings": [
+    "F1 archive preceding-hour read-ahead",
+    "F2 pagination commit visibility"
+  ],
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "hashAlgorithm": "SHA-256 of UTF-8 sorted path + TAB + raw-file-sha256 + LF for every listed file; manifest itself excluded",
+  "packetSha256": "5c9f680599d66c050e4eeda69c7ee92c662710b5d19bc7b743894b322856c0e5",
+  "files": [
+    {
+      "path": "API-ADDENDUM.md",
+      "bytes": 15142,
+      "sha256": "2ed491c87d57ad22e9fbf59ba461efe7fd8c051f81af793eba57d5e8e0e6fe9c"
+    },
+    {
+      "path": "FIXTURE-MANIFEST.json",
+      "bytes": 5813,
+      "sha256": "0159c195d251490f416fc24e6e6d1b35e4524645bdf6187a26675200dec0c0c6"
+    },
+    {
+      "path": "PROVIDER-SEMANTICS.md",
+      "bytes": 7613,
+      "sha256": "9e698795e056d49b3dbddf23bb9cbd950f031527d63a95cad2f17014da9c930e"
+    },
+    {
+      "path": "SCHEMA-PROPOSAL.sql",
+      "bytes": 17811,
+      "sha256": "aa8fb7bdb5c7b0328773da844af4aa4c7d89377e13529fa3bc6b6a83c4e69cf2"
+    },
+    {
+      "path": "SHARED-TASK-RECORD.json",
+      "bytes": 6316,
+      "sha256": "e872865c5aa80884bc29072dca0c2da25bf04732051d0ea3f52edad11d46bd93"
+    },
+    {
+      "path": "WEATHER-001-ACCEPTANCE-MATRIX.md",
+      "bytes": 10573,
+      "sha256": "01a1eca8f85e9dae37da0fbf37f72fd28ad1858a506ebf2d253df3bd99c85a5f"
+    },
+    {
+      "path": "WEATHER-001-CONTRACT.md",
+      "bytes": 18318,
+      "sha256": "6a3e71c86c3ef985297d1e6ca183abb0548e4e459677c97cbae83f6cabca5b3a"
+    },
+    {
+      "path": "WEATHER-001-RELEASE-RUNBOOK.md",
+      "bytes": 11898,
+      "sha256": "eeb077ed9490c30a93ce2bb7a943e6a200e43f4b706e5dbd287c1e7c2366f924"
+    },
+    {
+      "path": "examples.json",
+      "bytes": 41798,
+      "sha256": "0cacd6a820845d919fcaacd15eb46a1fd1102747eea459c843aac38d7adb0362"
+    },
+    {
+      "path": "fixtures/archive-90-day-plan.json",
+      "bytes": 4591,
+      "sha256": "82ab31b8e4393c362bde6a303dc3dd72847ef81f8d8054dc8bac462a9b917959"
+    },
+    {
+      "path": "fixtures/era5-adjacent.json",
+      "bytes": 12030,
+      "sha256": "06accd19228687f0a508c6cf0a0a836c0d09cea471f0fb296c0e8e87f124a412"
+    },
+    {
+      "path": "fixtures/era5-boundary-absent.json",
+      "bytes": 11970,
+      "sha256": "faa013b750590ec4a1b790b185f548c64b16c9ac5a25309ff20e33d27cca6b0f"
+    },
+    {
+      "path": "fixtures/era5-boundary-null.json",
+      "bytes": 12031,
+      "sha256": "f7fb8c1de64d0d7f4c418a7e50708080cd4e7e88baeba9982aa24bc1d8f98fb5"
+    },
+    {
+      "path": "fixtures/era5-one-day.json",
+      "bytes": 3390,
+      "sha256": "ef2a5bf7a2a250021cbdd0aebdc9b10a71d497ea0caf57eae7bed81b4f52a51a"
+    },
+    {
+      "path": "fixtures/era5-synthetic.json",
+      "bytes": 12030,
+      "sha256": "0c74a71fea96c8add3abc6f583a9b833e71b5e01b6a22b23442d3296bad8652a"
+    },
+    {
+      "path": "fixtures/era5-unused-null.json",
+      "bytes": 12031,
+      "sha256": "f43b64a7d961acb2244985d38ad9da060cf4815fcd97fc01f966b61507b72798"
+    },
+    {
+      "path": "fixtures/forecast-synthetic.json",
+      "bytes": 10907,
+      "sha256": "26723614eec66394cf6c8195c3a0612f3a40da62e0214f59dee05b358ba690d6"
+    },
+    {
+      "path": "fixtures/pagination-late-commit.json",
+      "bytes": 1970,
+      "sha256": "6be63835098c995b6ce5b4aa94c168cc11f0eb57a2e651fc79722d3158e08052"
+    }
+  ],
+  "excluded": "SOURCE-INSPECTION.md, REMEDIATION-RESPONSE.md, reports and docs follow-up are evidence, not additional normative decisions. No application implementation included."
+}

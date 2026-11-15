@@ -34,6 +34,16 @@ public class AgentConversationService implements IAgentConversationService {
     private final org.springframework.transaction.support.TransactionTemplate transactions;
     private final org.springframework.transaction.support.TransactionTemplate preparation;
     private final ctu.project.DuriCare.knowledge.governance.GovernedRetrievalRuntime governedRuntime;
+    private boolean weatherEvidenceEnabled;
+    private org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.device.weather.IWeatherHistoryService> weatherServices;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void configureWeatherEvidence(ctu.project.DuriCare.device.weather.WeatherSettings settings,
+            org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.device.weather.IWeatherHistoryService> weatherServices) {
+        this.weatherEvidenceEnabled = settings.aiEvidence();
+        this.weatherServices = weatherServices;
+        if (weatherEvidenceEnabled && transactions == null) throw new IllegalStateException("WEATHER_EVIDENCE_REQUIRES_TRANSACTION_MANAGER");
+    }
 
     public AgentConversationService(AgentConversationRepository conversations, AgentMessageRepository messages, UserRepository users, CurrentUserContext currentUser,
                                     ZoneRepository zones, AgentChatService chat, AgentMemory memory, AgentRateLimiter rateLimit, ObjectMapper json, ApiHistoryLimits historyLimits) {
@@ -66,7 +76,7 @@ public class AgentConversationService implements IAgentConversationService {
 
     @Override
     public AgentAskResponse ask(AgentAskRequest request) {
-        if (governedRuntime != null && governedRuntime.enabled()) return askGoverned(request);
+        if (governedRuntime != null && governedRuntime.enabled() || weatherEvidenceEnabled) return askGoverned(request);
         // Preserve the original transaction, locking and legacy call path when OFF.
         return transactions == null ? askLegacy(request) : transactions.execute(status -> askLegacy(request));
     }
@@ -138,7 +148,7 @@ public class AgentConversationService implements IAgentConversationService {
         var result = chat.ask(request.question(), prepared.history(), prepared.context(), recorder);
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         try {
-            return chat.admit(result, bundle -> {
+            java.util.function.Function<String, AgentAskResponse> persist = bundle -> {
                 var conversation = owned(prepared.conversationId(), prepared.userId(), true);
                 Instant completed = Instant.now();
                 saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, prepared.started(), null);
@@ -153,9 +163,21 @@ public class AgentConversationService implements IAgentConversationService {
                 assistant.setLatencyMs(elapsed);
                 assistant.setCreatedAt(completed);
                 messages.saveAndFlush(assistant);
+                if (weatherEvidenceEnabled) {
+                    if (recorder.weatherCaptureIncomplete()) throw ctu.project.DuriCare.device.weather.WeatherFailure.unavailable();
+                    if (!recorder.weatherReceiptIds().isEmpty()) {
+                        var weather = weatherServices.getIfAvailable();
+                        if (weather == null) throw ctu.project.DuriCare.device.weather.WeatherFailure.unavailable();
+                        for (var receipt : recorder.weatherReceiptIds()) weather.linkReceipt(receipt, "CHAT_MESSAGE", assistant.getId().toString());
+                    }
+                }
                 conversation.setUpdatedAt(completed);
                 return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot());
-            });
+            };
+            // Weather-only mode also commits preparation/receipts before model input.
+            // Gate B remains the existing admit path whenever governed evidence is enabled.
+            return weatherEvidenceEnabled && !chat.governedEnabled()
+                    ? transactions.execute(status -> chat.admit(result, persist)) : chat.admit(result, persist);
         } catch (ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected rejected) {
             return new AgentAskResponse(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.REFUSAL, result.modelUsed(), prepared.conversationId(), recorder.snapshot());
         }

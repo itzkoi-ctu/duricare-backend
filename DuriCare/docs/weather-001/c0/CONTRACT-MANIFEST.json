@@ -1,0 +1,75 @@
+{
+  "task": "WEATHER-001",
+  "packet": "C0-v1",
+  "status": "PROPOSED_NOT_APPROVED",
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "hashAlgorithm": "SHA-256 of UTF-8 sorted path + TAB + raw-file-sha256 + LF for every listed file; manifest itself excluded to avoid circularity",
+  "packetSha256": "d85ac625a5540d4213be2a4718a5ee395d53cc864b5a5cee6aa1cd1ca6495ff9",
+  "files": [
+    {
+      "path": "API-ADDENDUM.md",
+      "bytes": 10117,
+      "sha256": "98012885209dc1b7cc8a7bc0484e0261b84faf9dddc2c37c03c919fee7b5c48c"
+    },
+    {
+      "path": "FIXTURE-MANIFEST.json",
+      "bytes": 779,
+      "sha256": "565afbc15d1e7a6021c77fa9ad670a37cdb907888ed0772573033ac7d4da76cb"
+    },
+    {
+      "path": "PROVIDER-SEMANTICS.md",
+      "bytes": 5674,
+      "sha256": "4a1996aceede54a72035b70bb2a0eef6f3ce21b31559f6c983c71c0e2e7a17ef"
+    },
+    {
+      "path": "SCHEMA-PROPOSAL.sql",
+      "bytes": 13889,
+      "sha256": "7136787063b593eb03f2f45ec5887a41d1248f2c5a49f0929910d5e1f40098a4"
+    },
+    {
+      "path": "SHARED-TASK-RECORD.json",
+      "bytes": 4708,
+      "sha256": "999107fc47dcb89508deb99a3f127531788f84dcc76d2cce9928e76a673efe00"
+    },
+    {
+      "path": "WEATHER-001-ACCEPTANCE-MATRIX.md",
+      "bytes": 9361,
+      "sha256": "7ca19fee68946ff8bc28ff3f3ea324b57c2d81341ffb836a33b54fe2b9efc496"
+    },
+    {
+      "path": "WEATHER-001-CONTRACT.md",
+      "bytes": 15362,
+      "sha256": "2085000f0a03f603f6f0c91d585ac200de199f6402a44cd86ae214180894242e"
+    },
+    {
+      "path": "WEATHER-001-RELEASE-RUNBOOK.md",
+      "bytes": 8679,
+      "sha256": "4c40813f02767be2d31bb0a3414fa4288c1b8ea9a54b2c8458719af1cc7bae06"
+    },
+    {
+      "path": "examples.json",
+      "bytes": 38909,
+      "sha256": "44bfa80df6924c38b9a1e10d5fad9f531ce4e6dd3919146ba44319663bb96212"
+    },
+    {
+      "path": "fixtures/era5-synthetic.json",
+      "bytes": 10590,
+      "sha256": "d16b93ea2f7be88e3b3c58ac5f77d5a7bbd0150f618300a2bd5f850cf2689509"
+    },
+    {
+      "path": "fixtures/forecast-synthetic.json",
+      "bytes": 10907,
+      "sha256": "26723614eec66394cf6c8195c3a0612f3a40da62e0214f59dee05b358ba690d6"
+    }
+  ],
+  "excluded": "SOURCE-INSPECTION.md, reports, docs follow-up and verification outputs are evidence, not additional normative decisions. No application implementation is included."
+}

@@ -1,0 +1,121 @@
+{
+  "task": "WEATHER-001",
+  "owner": "CODEX_BE",
+  "phase": "C0_PROPOSAL_ONLY",
+  "contractVersion": "WEATHER-001-v1",
+  "contractApproval": "PENDING_HUMAN_EXACT_C0_V2_D01_D08",
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "worktree": "E:\\CTU\\LuanVan\\duricare-worktrees\\weather-001-history-persistence",
+  "branch": "be/WEATHER-001-history-persistence",
+  "chosenBackend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+  "observedMainAtEntry": {
+    "backend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+    "docs": "69a5db9bcf0e7e284387b12b1e3afd58a560222b",
+    "frontend": "2b0ed8e7b55595b614e1f1b8c9dca8accb7de5fb"
+  },
+  "observedMainAtReview": {
+    "backend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+    "docs": "69a5db9bcf0e7e284387b12b1e3afd58a560222b",
+    "frontend": "dcc2d94a0d097cf56e9d6cd829d7cd4ad5491198"
+  },
+  "remoteReviewAtUtc": "2026-11-14 06:26:17 UTC",
+  "remoteTransport": "Connected GitHub MCP get_commit main, get_file_contents immutable refs",
+  "frontendConsumerDrift": "Main advanced; five inspected weather consumer files byte-identical at both immutable SHAs. No FE implementation.",
+  "sharedDocs": {
+    "root": "E:\\CTU\\LuanVan\\verification\\gov-p0-next-phase-readiness\\inputs\\approved-shared-packet",
+    "revision": "3903e3a3adc3e5a7dd74583012bdda32c618b995",
+    "approvalScope": "Inherited previously HUMAN-approved general shared context; does not approve this new API/schema. Latest docs main observed only.",
+    "verifiedLocalFiles": {
+      "API_CONTRACT.md": "01ac0bc6fcebff09c06624709d8c3be96423427ffc281b868b2e47a5c8e0ead9",
+      "API_SCHEMAS.md": "ee99d0ee58e625ba8936a20c8ccfd1e39f8db0efd13ac9ce0ac1e95b3fa8895f",
+      "BACKEND_GUIDE.md": "bc7a4f135db9ffd37fdab9cc5f8afd86610a50c8b7411df26dfb8ae0f2b0bcfa",
+      "CURRENT_STATUS.md": "6c89de996a1aeb835b342ab3ed0aa8b8cf4c14856a21acae84522cf652b701eb",
+      "DATABASE.md": "5e54b08a3bdb34299e52d61ca4dd705b04166a43e4297a4c6e5e84592d9a309a",
+      "FRONTEND_GUIDE.md": "10b6e50ab18c528e49e0035966bc275bacd3ab0898ba20554d25e1bf8c5c4c0c",
+      "GITHUB_MCP.md": "53a99c6b023b22518341d5a716f837713d283ce8061610a65633c35d63e10b78",
+      "GITHUB_WORKFLOW.md": "b7148749f6502b7478cd869052adabbebfb52f6798d5f476341bf94e92e85458",
+      "IOT_INGESTION.md": "85f2862f05658e1e3de54fd6e5f70ceda4e7ecf90171ff88e4f3e7906774864e",
+      "PROJECT_OVERVIEW.md": "c54b6cf39d04617c5eb9d3db789c05a3b580407ded5b4fd4694ae142f2b0495d",
+      "TASKS.md": "e606cc4202e842337c5f258c3a73247cf676cc5d76140b74b92ef53b4910ed6c",
+      "WORKFLOW.md": "1b1abd35d629394bb36341ba5d2f13ea477fbf4a4eb582f350a33bd8b158c940",
+      "thesis/DESIGN_DECISIONS.md": "1e7f9b1ae21d9ccb93ad894dd6b6a7b612437681347d63abb5b61b499b35cd00",
+      "thesis/EVALUATION.md": "aa361b1a2489cfdd75a08eb5eca4c54c341807cc7e1a2e2b848e90755bc73e79",
+      "thesis/FEATURE_LOG.md": "2facfa6490d98993ce0728a7997d4f4af6eca2d32e327c2cb3552160fa1516ac",
+      "thesis/PROJECT_CHRONOLOGY.md": "89c27010b7802d494514b35c026a0450c6efd4db04d5404ae5f52588feb16e1f",
+      "thesis/TEST_RESULTS.md": "63d50ac6a117fa1155ea898f5b144b11a11f43b04f8610ed1b2d4cc731938b33",
+      "thesis/evidence/README.md": "cea261f6d31381ec3b5faa9250d6b8867971eb55b518300454abec461a352968"
+    },
+    "architectureProof": {
+      "path": "E:\\CTU\\LuanVan\\verification\\weather-001-c0-2026-11-14\\inputs\\shared\\ARCHITECTURE.md",
+      "rawSha256": "7d76fc12ed6d743c2d0401cbe130da95ace467ccc5941f7fd17dfa2a28f5245a",
+      "gitBlobSha": "c99facacecaf3dc60e6464ef8bcc70ea780f4450",
+      "revision": "3903e3a3adc3e5a7dd74583012bdda32c618b995"
+    }
+  },
+  "worktreeProvisioningApproval": "HUMAN async answer: Cho phép tạo worktree (đề xuất), 2026-11-14",
+  "permittedAfterContractApproval": "A-F backend implementation and offline/disposable tests under this contract; no fresh approval needed for those local actions",
+  "notGranted": [
+    "commit",
+    "stage",
+    "push",
+    "PR",
+    "merge",
+    "deployment",
+    "real database migration/backfill",
+    "real provider testing",
+    "enablement",
+    "frontend implementation",
+    "canonical docs mutation"
+  ],
+  "actualRuntime": "NOT_INSPECTED",
+  "newDependencies": [],
+  "newFlags": {
+    "WEATHER_HISTORY_ENABLED": false,
+    "WEATHER_COLLECTOR_ENABLED": false,
+    "WEATHER_BACKFILL_ENABLED": false,
+    "WEATHER_AI_EVIDENCE_ENABLED": false
+  },
+  "newFlagsState": "PROPOSED_NOT_IMPLEMENTED; no env edits",
+  "acceptance": "T01-T44 NOT RUN at C0-v2; fixture/model consistency checks are not runtime acceptance",
+  "otherAgentContractLoading": "NOT VERIFIED; no concurrent FE task or task-to-task messaging authorized",
+  "normativeManifest": "CONTRACT-MANIFEST.json (external digest, no circular self hash)",
+  "packetRevision": "C0-v2",
+  "supersedesPacket": "d85ac625a5540d4213be2a4718a5ee395d53cc864b5a5cee6aa1cd1ca6495ff9",
+  "remediationAuthority": "HUMAN supplied independent review REQUEST CHANGES F1/F2,2026-11-14. Proposal amendment only, no D01-D08 approval or A-F start.",
+  "observedMainAtRemediation": {
+    "backend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+    "docs": "69a5db9bcf0e7e284387b12b1e3afd58a560222b",
+    "frontend": "dcc2d94a0d097cf56e9d6cd829d7cd4ad5491198"
+  },
+  "remoteRemediationAtUtc": "2026-11-14 08:05:39 UTC",
+  "schemaTableCount": 10,
+  "archiveLogicalDaysMax": 7,
+  "archiveInclusiveRequestDatesMax": 8,
+  "paginationMechanism": "Persist complete bounded ordered selected IDs before page1; no reselect or open DB transaction across requests",
+  "querySnapshotBounds": {
+    "maxEntries": 3000,
+    "maxJsonBytes": 524288,
+    "maxPerActor": 5,
+    "maxPerFarm": 20,
+    "maxCluster": 100,
+    "ttlSeconds": 86400,
+    "maxExpiredDeletedPerCall": 10
+  },
+  "retentionException": "Only expired transient wx_query_snapshot rows may be deleted by pinned restricted function; acquisition/audit/evidence retained",
+  "artifactCheckScope": "Synthetic/offline document checks only; PG two-connection MVCC/role/startup behavior NOT RUN",
+  "remoteFinalAtUtc": "2026-11-14 08:08:39 UTC",
+  "remoteFinalObserved": {
+    "duricare-backend": "24ded99ad8418e057db190bee45b931d0bda2ef2",
+    "duricare-docs": "69a5db9bcf0e7e284387b12b1e3afd58a560222b",
+    "duricare-frontend": "dcc2d94a0d097cf56e9d6cd829d7cd4ad5491198"
+  }
+}

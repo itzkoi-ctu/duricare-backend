@@ -22,9 +22,9 @@ public class WeatherTool {
 
     @Tool(
             name = "getWeather",
-            description = "Get the current weather and next 48-hour rainfall forecast for the "
+            description = "LEGACY_CALENDAR_2D: Get current model weather and a two-calendar-day precipitation sum for the "
                     + "location of one specific DuriCare zone. Use this tool when reasoning about "
-                    + "whether irrigation is needed, or when the user asks about current weather "
+                    + "current model conditions. The amount is not rolling next48h or historical measured rain; use getWeatherEvidence for exact windows when available. Use when the user asks about current weather "
                     + "conditions or rain forecast for a specific zone. The zoneCode must identify "
                     + "the requested zone, for example ZONE-01. Do not use this tool for historical "
                     + "sensor data, care logs, or general gardening advice without a specific zone.")

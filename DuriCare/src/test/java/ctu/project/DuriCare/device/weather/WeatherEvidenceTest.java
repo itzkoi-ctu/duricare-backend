@@ -1,0 +1,87 @@
+package ctu.project.DuriCare.device.weather;
+
+import ctu.project.DuriCare.agent.tool.*;
+import ctu.project.DuriCare.agent.config.*;
+import ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder;
+import ctu.project.DuriCare.agent.service.*;
+import ctu.project.DuriCare.auth.*;
+import ctu.project.DuriCare.device.repository.ZoneRepository;
+import org.junit.jupiter.api.*;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.*;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.ai.deepseek.DeepSeekChatOptions;
+import io.micrometer.observation.ObservationRegistry;
+import java.time.*;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static ctu.project.DuriCare.device.weather.WeatherTypes.*;
+import static ctu.project.DuriCare.device.weather.WeatherRequests.*;
+
+class WeatherEvidenceTest {
+    ZoneRepository zones=mock(ZoneRepository.class);CurrentUserContext users=new CurrentUserContext(zones);IWeatherHistoryService service=mock(IWeatherHistoryService.class);
+    @BeforeEach void setup(){when(zones.findFarmIdByCode("TEST-WX")).thenReturn(Optional.of(1L));when(zones.findFarmIdByCode("OTHER-WX")).thenReturn(Optional.of(2L));}
+    CurrentUserContext.Scope owner(){return users.withIdentity(new CurrentUserContext.Identity("TEST-owner@weather.invalid",Role.OWNER,1L,false));}
+    EvidenceReceipt receipt(){
+        var now=Instant.parse("2026-11-14T12:00:00Z");var loc=new Location(UUID.randomUUID(),1,1,10,105,true);var past=new Window(now.minusSeconds(86400),now);var future=new Window(now,now.plusSeconds(48*3600));
+        var history=WeatherAggregator.summarize(loc,true,Kind.HISTORICAL_FORECAST,past,now,now,List.of());var forecast=WeatherAggregator.summarize(loc,true,Kind.FORECAST,future,now,now,List.of());
+        return new EvidenceReceipt(UUID.randomUUID(),now,1,1,"a".repeat(64),now,List.of(history,forecast),List.of(),"WX-SUM-1","b".repeat(64));
+    }
+    @Test void authorizedZonesShareFarmReceiptAndForeignZoneDeniesBeforeQuery(){
+        var receipt=receipt();when(service.evidence(eq(1L),any(),any())).thenReturn(receipt);var tool=new WeatherEvidenceTool(users,zones,service);
+        try(var scope=owner()){
+            var result=tool.getWeatherEvidence("TEST-WX");assertEquals(receipt.receiptId(),result.receiptId());assertEquals(2,result.windows().size());assertEquals(Kind.HISTORICAL_FORECAST,result.windows().get(0).source().kind());assertEquals(Kind.FORECAST,result.windows().get(1).source().kind());assertNull(result.windows().get(0).totalMm());
+            assertEquals(CurrentUserContext.TOOL_REFUSAL,tool.getWeatherEvidence("OTHER-WX").error());
+        }verify(service,times(1)).evidence(eq(1L),any(),any());verify(service,never()).evidence(eq(2L),any(),any());
+    }
+    @Test void receiptFailureReturnsUnavailableWithoutNumbersOrLegacyFallback(){
+        when(service.evidence(anyLong(),any(),any())).thenThrow(WeatherFailure.unavailable());var tool=new WeatherEvidenceTool(users,zones,service);
+        try(var scope=owner()){var result=tool.getWeatherEvidence("TEST-WX");assertEquals("WEATHER_UNAVAILABLE",result.error());assertNull(result.receiptId());assertTrue(result.windows().isEmpty());}
+    }
+    @Test void recorderCapturesOnlyScopedReceiptIdentitiesNotPayloadOrInventedIds(){
+        var recorder=new ToolInvocationRecorder("TEST-WX");UUID id=UUID.randomUUID();
+        recorder.record("getWeatherEvidence","{\"zoneCode\":\"TEST-WX\"}","{\"zoneCode\":\"TEST-WX\",\"receiptId\":\""+id+"\",\"receiptSha256\":\""+"a".repeat(64)+"\"}");
+        assertEquals(List.of(id),recorder.weatherReceiptIds());assertFalse(recorder.weatherCaptureIncomplete());
+        recorder.record("getWeatherEvidence","{\"zoneCode\":\"TEST-WX\"}","{\"zoneCode\":\"OTHER-WX\",\"receiptId\":\""+UUID.randomUUID()+"\",\"receiptSha256\":\""+"a".repeat(64)+"\"}");assertTrue(recorder.weatherCaptureIncomplete());assertEquals(1,recorder.weatherReceiptIds().size());
+    }
+    @Test void existingRegistryIncludesExactlyOneNewCallbackWhenProvided(){
+        var tool=new WeatherEvidenceTool(users,zones,service);
+        @SuppressWarnings("unchecked") var provider=(org.springframework.beans.factory.ObjectProvider<WeatherEvidenceTool>)mock(org.springframework.beans.factory.ObjectProvider.class);when(provider.getIfAvailable()).thenReturn(tool);
+        var registry=new DuriCareToolRegistry(mock(SensorDataTool.class),mock(WeatherTool.class),mock(KnowledgeSearchTool.class),mock(CareHistoryTool.class),mock(AlertTool.class),mock(ZoneProfileTool.class),mock(MoistureTrendTool.class),mock(SoilProfileTool.class),users,provider);
+        assertSame(tool,registry.getWeatherEvidence());assertEquals(1,registry.getCallbacks().stream().filter(c->c.getToolDefinition().name().equals("getWeatherEvidence")).count());
+    }
+    ChatResponse answer(String text){return new ChatResponse(List.of(new Generation(new AssistantMessage(text))),ChatResponseMetadata.builder().model("TEST-weather-model").build());}
+    ChatResponse call(){return new ChatResponse(List.of(new Generation(AssistantMessage.builder().content("").toolCalls(List.of(new AssistantMessage.ToolCall(UUID.randomUUID().toString(),"function","getWeatherEvidence","{\"zoneCode\":\"TEST-WX\"}"))).build())),ChatResponseMetadata.builder().model("TEST-weather-model").build());}
+    @Test void weatherInstructionsAndReceiptSurviveGemini429FallbackWithoutRealModel(){
+        var primary=mock(ChatModel.class);var fallback=mock(ChatModel.class);when(primary.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());when(fallback.getOptions()).thenReturn(DeepSeekChatOptions.builder().build());
+        when(service.evidence(eq(1L),any(),any())).thenReturn(receipt());var secured=new AuthorizedToolCallback(org.springframework.ai.support.ToolCallbacks.from(new WeatherEvidenceTool(users,zones,service))[0],users);
+        var g=ChatClient.builder(new GeminiQuotaGuard(primary,false),ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
+        var d=ChatClient.builder(fallback,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
+        when(primary.call(any(Prompt.class))).thenThrow(new com.google.genai.errors.ApiException(429,"RESOURCE_EXHAUSTED","TEST quota"));when(fallback.call(any(Prompt.class))).thenReturn(call(),answer("TEST insufficient model-derived weather coverage"));
+        var chat=new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users);chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));var recorder=new ToolInvocationRecorder("TEST-weather");
+        try(var scope=owner()){var result=chat.ask("TEST weather",List.of(),null,recorder);assertTrue(result.modelUsed().startsWith("deepseek/"));}
+        assertEquals(1,recorder.weatherReceiptIds().size());var requests=org.mockito.ArgumentCaptor.forClass(Prompt.class);verify(fallback,times(2)).call(requests.capture());
+        assertTrue(requests.getAllValues().stream().allMatch(p->p.getInstructions().stream().anyMatch(m->m.getText()!=null&&m.getText().contains("WEATHER-001 EVIDENCE"))));
+        var responseData=requests.getAllValues().get(1).getInstructions().stream()
+                .filter(m->m instanceof org.springframework.ai.chat.messages.ToolResponseMessage)
+                .map(m->(org.springframework.ai.chat.messages.ToolResponseMessage)m)
+                .flatMap(m->m.getResponses().stream()).map(org.springframework.ai.chat.messages.ToolResponseMessage.ToolResponse::responseData)
+                .collect(java.util.stream.Collectors.joining("\n"));
+        assertTrue(responseData.contains("HISTORICAL_FORECAST"));
+    }
+    @Test void schedulerAdditionalWeatherToolReceiptTravelsWithAssessmentResult(){
+        var primary=mock(ChatModel.class);when(primary.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
+        var saved=receipt();when(service.evidence(eq(1L),any(),any())).thenReturn(saved);var secured=new AuthorizedToolCallback(org.springframework.ai.support.ToolCallbacks.from(new WeatherEvidenceTool(users,zones,service))[0],users);
+        var client=ChatClient.builder(primary,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
+        when(primary.call(any(Prompt.class))).thenReturn(call(),answer("{\"needsAlert\":true,\"severity\":\"WARNING\",\"explanation\":\"TEST fixture evidence\"}"));
+        var chat=new AgentChatService(client,client,"TEST-model","TEST-model",users);chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));
+        var guidance=new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("TEST-WX-KB","TEST trusted guidance","TEST approved source",ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.A,"https://example.invalid/TEST",1,1,1);
+        try(var scope=owner()){var result=chat.assess("TEST scheduler additional weather",List.of(guidance));assertTrue(result.value().needsAlert());assertTrue(WeatherJson.json(result).contains(saved.receiptId().toString()),"Every additional scheduler tool receipt must reach the save boundary");}
+        verify(service).evidence(eq(1L),any(),any());
+    }
+}

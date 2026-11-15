@@ -35,6 +35,19 @@ public class AgenticAlertScheduler {
     private final AssessmentEvidenceService evidenceService;
     private final AssessmentGroundingCheck groundingCheck;
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
+    private org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.device.weather.IWeatherHistoryService> weatherServices;
+    private org.springframework.transaction.support.TransactionTemplate weatherPersistence;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void configureWeatherEvidence(ctu.project.DuriCare.device.weather.WeatherSettings settings,
+            org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.device.weather.IWeatherHistoryService> services,
+            org.springframework.beans.factory.ObjectProvider<org.springframework.transaction.PlatformTransactionManager> managers) {
+        if (!settings.aiEvidence()) return;
+        var manager = managers.getIfAvailable();
+        if (manager == null) throw new IllegalStateException("WEATHER_EVIDENCE_REQUIRES_TRANSACTION_MANAGER");
+        this.weatherServices = services;
+        this.weatherPersistence = new org.springframework.transaction.support.TransactionTemplate(manager);
+    }
 
     @Value("${agentic-alert.max-age-hours:12}")
     private long maxAgeHours = 12;
@@ -148,6 +161,10 @@ public class AgenticAlertScheduler {
             log.debug("Skipping zone {}: AGENTIC alert appeared during assessment", zone.getCode());
             return;
         }
+        if (result.weatherCaptureIncomplete()) throw ctu.project.DuriCare.device.weather.WeatherFailure.unavailable();
+        var weatherReceipts = new java.util.LinkedHashSet<java.util.UUID>();
+        if (evidence.weatherReceiptId() != null) weatherReceipts.add(evidence.weatherReceiptId());
+        weatherReceipts.addAll(result.weatherReceiptIds());
         Alert alert = new Alert();
         alert.setZone(zone);
         alert.setAcquisitionEvidence(ctu.project.DuriCare.device.source.SourceEvidenceJson.snapshot(evidence.sensors()));
@@ -170,11 +187,21 @@ public class AgenticAlertScheduler {
         }
         alert.setCreatedAt(Instant.now());
         alert.setResolved(false);
-        if (result.evidence() == null) alertRepository.save(alert);
+        if (result.evidence() == null) {
+            if (weatherReceipts.isEmpty()) alertRepository.save(alert);
+            else {
+                if (weatherPersistence == null) throw new IllegalStateException("Weather evidence persistence is unavailable");
+                weatherPersistence.executeWithoutResult(status -> {
+                    alertRepository.saveAndFlush(alert);
+                    for (var receipt : weatherReceipts) linkWeather(receipt, alert);
+                });
+            }
+        }
         else try {
             agentChatService.admit(result, bundle -> {
                 alert.setKnowledgeEvidence(bundle);
                 alertRepository.saveAndFlush(alert);
+                for (var receipt : weatherReceipts) linkWeather(receipt, alert);
                 return true;
             });
         } catch (ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected rejected) {
@@ -189,6 +216,12 @@ public class AgenticAlertScheduler {
     private boolean preemptive(ctu.project.DuriCare.device.analytics.MoistureTrendResult trend) {
         return trend != null && trend.state() == ctu.project.DuriCare.device.analytics.MoistureTrendResult.State.DRYING
                 && trend.hoursToLower() != null && trend.hoursToLower() < horizonHours;
+    }
+
+    private void linkWeather(java.util.UUID receipt, Alert alert) {
+        var weather = weatherServices == null ? null : weatherServices.getIfAvailable();
+        if (weather == null || alert.getId() == null) throw ctu.project.DuriCare.device.weather.WeatherFailure.unavailable();
+        weather.linkReceipt(receipt, "ALERT", alert.getId().toString());
     }
 
     private String trendInstructions(ctu.project.DuriCare.device.analytics.MoistureTrendResult trend) {
