@@ -1,0 +1,19 @@
+{
+  "task": "OWNER-001",
+  "owner": "CODEX_BE",
+  "backendBase": "76ce8bde2b39550d1f17886c3b69d70a3cbe7e87",
+  "frontendReference": "a78a8fa23a53eece5bd4e4ce4aea3f690437d9dc",
+  "DOCS_REVISION": "69a5db9bcf0e7e284387b12b1e3afd58a560222b",
+  "DOCS_ROOT": "E:/CTU/LuanVan/verification/owner-001-contract-20261118/shared-docs-candidate",
+  "contractPath": "E:/CTU/LuanVan/verification/owner-001-contract-20261118/OWNER-001-PROPOSAL.md",
+  "contractManifestSha256": "7d50034f4cb429ee97cd6b30c76458ecf7336a63eebc38b9445214dd1cb51da2",
+  "humanApproval": "18 November 2026: Duyet MVP va worktree rieng (reply to the identified OWNER proposal/worktree request)",
+  "branch": "be/OWNER-001-account-management",
+  "implementationAuthorized": true,
+  "disposableDatabaseTestsAuthorized": true,
+  "gitPublicationAuthorized": false,
+  "productionMigrationAuthorized": false,
+  "deploymentAuthorized": false,
+  "frontendImplementationAuthorizedByThisRecord": false,
+  "farmVisualizationAndOwnerZoneMutation": "Separate proposed task; no new OWNER capabilities in this MVP"
+}

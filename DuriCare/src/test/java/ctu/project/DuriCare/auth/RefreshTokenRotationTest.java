@@ -22,6 +22,7 @@ class RefreshTokenRotationTest {
         user.setId(1L);
         user.setPasswordHash(new BCryptPasswordEncoder().encode("test-password"));
         when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(users.findIdByEmail(user.getEmail())).thenReturn(Optional.of(user.getId()));
         when(users.findByIdForUpdate(1L)).thenReturn(Optional.of(user));
         when(tokens.save(any())).thenAnswer(invocation -> {
             RefreshToken token = invocation.getArgument(0);

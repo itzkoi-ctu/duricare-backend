@@ -35,6 +35,10 @@ public class User {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean enabled = true;
 
+    // OWNER session epoch and administrative compare-and-set version. Explicit expansion only.
+    @Column(name = "owner_auth_version", nullable = false, columnDefinition = "bigint default 0")
+    private long ownerAuthVersion;
+
     public Long getFarmId() {
         return farm == null ? null : farm.getId();
     }

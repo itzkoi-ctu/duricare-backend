@@ -73,6 +73,7 @@ class AuthEndpointsTest {
         admin.setId(1L);
         admin.setPasswordHash(passwords.encode("test-password"));
         when(users.findByEmail(admin.getEmail())).thenReturn(Optional.of(admin));
+        when(users.findIdByEmail(admin.getEmail())).thenReturn(Optional.of(admin.getId()));
         when(users.findByIdForUpdate(1L)).thenReturn(Optional.of(admin));
     }
 

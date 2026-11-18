@@ -64,7 +64,8 @@ class ExpertHibernateMigrationTest {
             statement.execute(upgrade);
             statement.execute(upgrade);
         }
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=? AND NOT t.tgisinternal AND t.tgenabled='O'",
+        // This invariant concerns the three EXPERT guards, not other modules in the current model fixture.
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=? AND t.tgname IN ('expert_profile_account_guard','expert_account_role_guard','expert_audit_append_only') AND NOT t.tgisinternal AND t.tgenabled='O'",
                 Long.class, SCHEMA)).isEqualTo(3);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname=? AND c.contype='f' AND c.conrelid IN (?::regclass,?::regclass) AND c.convalidated",
                 Long.class, SCHEMA, SCHEMA + ".expert_profile", SCHEMA + ".expert_status_audit")).isEqualTo(6);

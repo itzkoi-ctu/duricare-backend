@@ -43,7 +43,12 @@ public class AuthService {
 
     @Transactional
     public LoginResult login(LoginRequest request) {
-        User user = users.findByEmail(normalize(request.email())).orElse(null);
+        // Share the user lock with refresh/logout and OWNER status changes. A completed disable
+        // cannot be followed by a login persisting an unrevoked session from stale account state.
+        String email = normalize(request.email());
+        User user = users.findIdByEmail(email)
+                .flatMap(users::findByIdForUpdate).orElse(null);
+        if (user != null && !email.equals(user.getEmail())) user = null;
         boolean matches = false;
         if (request.password().getBytes(StandardCharsets.UTF_8).length <= 72) {
             try {

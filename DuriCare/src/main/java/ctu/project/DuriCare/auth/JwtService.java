@@ -66,10 +66,14 @@ public class JwtService {
         }
         validateScope(user.getRole(), user.getFarmId());
         Instant now = Instant.now();
-        return Jwts.builder().issuer("duricare").subject(user.getEmail()).id(java.util.UUID.randomUUID().toString())
+        var builder = Jwts.builder().issuer("duricare").subject(user.getEmail()).id(java.util.UUID.randomUUID().toString())
                 .claim("role", user.getRole().name()).claim("farmId", user.getFarmId())
-                .issuedAt(Date.from(now)).expiration(Date.from(now.plus(accessMinutes, ChronoUnit.MINUTES)))
-                .signWith(key, Jwts.SIG.HS256).compact();
+                .issuedAt(Date.from(now)).expiration(Date.from(now.plus(accessMinutes, ChronoUnit.MINUTES)));
+        if (user.getRole() == Role.OWNER) {
+            if (user.getOwnerAuthVersion() < 0) throw new IllegalArgumentException("Invalid OWNER session version");
+            builder.claim("ownerAuthVersion", user.getOwnerAuthVersion());
+        }
+        return builder.signWith(key, Jwts.SIG.HS256).compact();
     }
 
     public Claims validateAccessToken(String token) {

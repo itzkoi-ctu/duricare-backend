@@ -26,6 +26,10 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Query("update RefreshToken t set t.revoked = true where t.familyId = :familyId")
     int revokeFamily(@Param("familyId") UUID familyId);
 
+    @Modifying(flushAutomatically = true)
+    @Query("update RefreshToken t set t.revoked = true where t.user.id = :userId and t.revoked = false")
+    int revokeUser(@Param("userId") Long userId);
+
     @Modifying
     @Query("delete from RefreshToken t where t.revoked = true and t.expiresAt < :cutoff")
     int deleteRetainedRevokedTokens(@Param("cutoff") Instant cutoff);
