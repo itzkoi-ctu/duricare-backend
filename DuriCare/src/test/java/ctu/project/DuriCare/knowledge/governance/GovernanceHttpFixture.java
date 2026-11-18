@@ -11,8 +11,8 @@ import java.util.*;
 /**
  * Deliberate synthetic schema construction, separate from guarded application startup.
  */
-final class GovernanceHttpFixture {
-    static void createModel(String schema) throws Exception {
+public final class GovernanceHttpFixture {
+    public static void createModel(String schema) throws Exception {
         if (!schema.matches("test_gov002_[abc]_" + "[a-f0-9]{32}"))
             throw new IllegalArgumentException("Unsafe fixture schema");
         try (var db = TestDatabaseGuard.connection(); var s = db.createStatement()) {
@@ -30,7 +30,7 @@ final class GovernanceHttpFixture {
         }
         try (var db = TestDatabaseGuard.connection(); var s = db.createStatement()) {
             s.execute("DROP TABLE " + schema + ".knowledge_review_decision," + schema + ".knowledge_review_assignment");
-            for (var file : List.of("expert-phase1a.sql", "knowledge-phase1b1.sql", "knowledge-gov002.sql", "knowledge-gov002.sql")) {
+            for (var file : List.of("expert-phase1a.sql", "knowledge-phase1b1.sql", "knowledge-gov002.sql", "knowledge-gov002.sql", "owner-expand.sql")) {
                 String text = new String(Objects.requireNonNull(GovernanceHttpFixture.class.getResourceAsStream("/db/" + file)).readAllBytes(), StandardCharsets.UTF_8).replace("__SCHEMA__", schema);
                 try {
                     s.execute(text);

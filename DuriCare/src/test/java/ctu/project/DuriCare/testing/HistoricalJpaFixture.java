@@ -28,5 +28,17 @@ public final class HistoricalJpaFixture {
         } finally {
             factory.destroy();
         }
+        // Current model now includes OWNER audit/epoch fields. Explicit fixture expansion supplies
+        // the constraints/triggers omitted by Hibernate's historical model construction above.
+        try (var connection = TestDatabaseGuard.connection(); var statement = connection.createStatement()) {
+            var resource = HistoricalJpaFixture.class.getResourceAsStream("/db/owner-expand.sql");
+            if (resource == null) throw new IllegalStateException("Missing OWNER fixture expansion");
+            try (resource) {
+                statement.execute(new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                        .replace("__SCHEMA__", schema));
+            }
+        } catch (java.sql.SQLException | java.io.IOException failure) {
+            throw new IllegalStateException("OWNER historical fixture expansion failed", failure);
+        }
     }
 }

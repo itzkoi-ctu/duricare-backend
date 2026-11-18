@@ -50,7 +50,7 @@ class ImportHttpIntegrationTest {
 
     static String sql(String file) throws Exception {
         return new String(Objects.requireNonNull(ImportHttpIntegrationTest.class.getResourceAsStream("/db/" + file)).readAllBytes(), StandardCharsets.UTF_8)
-                .replace("__SCHEMA__", SCHEMA);
+                .replace("\r\n", "\n").replace("__SCHEMA__", SCHEMA);
     }
 
     @DynamicPropertySource

@@ -39,6 +39,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         || !java.util.Objects.equals(user.getFarmId(), farmId == null ? null : farmId.longValue())) {
                     throw new JwtException("Account scope changed");
                 }
+                if (user.getRole() == Role.OWNER && !ownerVersionMatches(claims, user.getOwnerAuthVersion())) {
+                    throw new JwtException("Account session changed");
+                }
                 var authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), null,
                         List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole())));
                 authentication.setDetails(new CurrentUserContext.Identity(user.getEmail(), user.getRole(), user.getFarmId(), false));
@@ -51,5 +54,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private static boolean ownerVersionMatches(Claims claims, long version) {
+        if (version < 0) return false;
+        if (!claims.containsKey("ownerAuthVersion")) return version == 0; // Pre-expansion JWT bridge.
+        Object value = claims.get("ownerAuthVersion");
+        // Reject fractional/string/null/out-of-range values instead of coercing them to a long.
+        return (value instanceof Integer || value instanceof Long)
+                && ((Number) value).longValue() >= 0 && ((Number) value).longValue() == version;
     }
 }
