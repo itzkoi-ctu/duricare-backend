@@ -1,0 +1,423 @@
+{
+  "tables": [
+    [
+      "farm_visual_layout",
+      "r",
+      true,
+      false,
+      true
+    ],
+    [
+      "farm_visual_layout_operation",
+      "r",
+      true,
+      false,
+      true
+    ]
+  ],
+  "columns": [
+    [
+      "farm_visual_layout",
+      "farm_id",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout",
+      "version",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout",
+      "items",
+      "jsonb",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout",
+      "updated_at",
+      "timestamp with time zone",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout",
+      "updated_by",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout",
+      "last_operation_id",
+      "uuid",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "farm_id",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "operation_id",
+      "uuid",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "actor_id",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "request_sha256",
+      "character varying(64)",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "applied_version",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "applied_at",
+      "timestamp with time zone",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "farm_visual_layout_operation",
+      "applied_items",
+      "jsonb",
+      true,
+      "",
+      "",
+      null
+    ]
+  ],
+  "indexes": [
+    [
+      "farm_visual_layout",
+      "farm_visual_layout_pkey",
+      true,
+      true,
+      "CREATE UNIQUE INDEX farm_visual_layout_pkey ON __SCHEMA__.farm_visual_layout USING btree (farm_id)"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_farm_version",
+      true,
+      true,
+      "CREATE UNIQUE INDEX fv_head_farm_version ON __SCHEMA__.farm_visual_layout USING btree (farm_id, version)"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_pk",
+      true,
+      true,
+      "CREATE UNIQUE INDEX fv_operation_pk ON __SCHEMA__.farm_visual_layout_operation USING btree (farm_id, operation_id)"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_version_unique",
+      true,
+      true,
+      "CREATE UNIQUE INDEX fv_operation_version_unique ON __SCHEMA__.farm_visual_layout_operation USING btree (farm_id, applied_version)"
+    ]
+  ],
+  "policies": 0,
+  "triggers": [
+    [
+      "farm_visual_layout",
+      "fv_head_no_truncate",
+      "O",
+      "CREATE TRIGGER fv_head_no_truncate BEFORE TRUNCATE ON __SCHEMA__.farm_visual_layout FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.fv_head_step()"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_pair",
+      "O",
+      "CREATE CONSTRAINT TRIGGER fv_head_pair AFTER INSERT OR UPDATE ON __SCHEMA__.farm_visual_layout DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.fv_commit_pair()"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_step_rows",
+      "O",
+      "CREATE TRIGGER fv_head_step_rows BEFORE INSERT OR DELETE OR UPDATE ON __SCHEMA__.farm_visual_layout FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.fv_head_step()"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_pair",
+      "O",
+      "CREATE CONSTRAINT TRIGGER fv_operation_pair AFTER INSERT ON __SCHEMA__.farm_visual_layout_operation DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.fv_commit_pair()"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_receipt_immutable_rows",
+      "O",
+      "CREATE TRIGGER fv_receipt_immutable_rows BEFORE DELETE OR UPDATE ON __SCHEMA__.farm_visual_layout_operation FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.fv_receipt_immutable()"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_receipt_no_truncate",
+      "O",
+      "CREATE TRIGGER fv_receipt_no_truncate BEFORE TRUNCATE ON __SCHEMA__.farm_visual_layout_operation FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.fv_receipt_immutable()"
+    ]
+  ],
+  "functions": [
+    [
+      "fv_commit_pair",
+      "",
+      "trigger",
+      "plpgsql",
+      "f",
+      false,
+      false,
+      "v",
+      "u",
+      [
+        "search_path=pg_catalog"
+      ],
+      true,
+      "\nDECLARE h record; o record; present boolean;\nBEGIN\n EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I.farm WHERE id=$1)',TG_TABLE_SCHEMA) INTO present USING NEW.farm_id;\n IF NOT present THEN RETURN NEW; END IF;\n EXECUTE format('SELECT * FROM %I.farm_visual_layout WHERE farm_id=$1',TG_TABLE_SCHEMA) INTO h USING NEW.farm_id;\n IF h.version IS NULL THEN RAISE EXCEPTION 'FV_PAIR_MISSING' USING ERRCODE='23514'; END IF;\n EXECUTE format('SELECT * FROM %I.farm_visual_layout_operation WHERE farm_id=$1 AND operation_id=$2',TG_TABLE_SCHEMA) INTO o USING NEW.farm_id,h.last_operation_id;\n IF o.applied_version IS NULL OR ROW(h.version,h.updated_by,h.updated_at,h.items)\n IS DISTINCT FROM ROW(o.applied_version,o.actor_id,o.applied_at,o.applied_items)\n THEN RAISE EXCEPTION 'FV_PAIR_MISMATCH' USING ERRCODE='23514'; END IF;\n IF TG_TABLE_NAME='farm_visual_layout_operation' THEN\n  IF NEW.operation_id<>h.last_operation_id THEN RAISE EXCEPTION 'FV_ORPHAN_RECEIPT' USING ERRCODE='23514'; END IF;\n END IF;\n RETURN NEW;\nEND "
+    ],
+    [
+      "fv_head_step",
+      "",
+      "trigger",
+      "plpgsql",
+      "f",
+      false,
+      false,
+      "v",
+      "u",
+      [
+        "search_path=pg_catalog"
+      ],
+      true,
+      "\nDECLARE present boolean;\nBEGIN\n IF TG_OP='TRUNCATE' THEN RAISE EXCEPTION 'FV_HEAD_RESET_FORBIDDEN' USING ERRCODE='23514'; END IF;\n IF TG_OP='DELETE' THEN\n  EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I.farm WHERE id=$1)',TG_TABLE_SCHEMA) INTO present USING OLD.farm_id;\n  IF present THEN RAISE EXCEPTION 'FV_HEAD_RESET_FORBIDDEN' USING ERRCODE='23514'; END IF;\n  RETURN OLD;\n END IF;\n IF TG_OP='INSERT' THEN\n  IF NEW.version<>1 THEN RAISE EXCEPTION 'FV_HEAD_INITIAL_VERSION' USING ERRCODE='23514'; END IF;\n ELSE\n  IF OLD.version=9223372036854775807 THEN RAISE EXCEPTION 'FV_VERSION_EXHAUSTED' USING ERRCODE='23514'; END IF;\n  IF NEW.farm_id<>OLD.farm_id OR NEW.version<>OLD.version+1 THEN RAISE EXCEPTION 'FV_HEAD_VERSION_STEP' USING ERRCODE='23514'; END IF;\n END IF;\n RETURN NEW;\nEND "
+    ],
+    [
+      "fv_items_valid",
+      "items jsonb",
+      "boolean",
+      "plpgsql",
+      "f",
+      false,
+      true,
+      "i",
+      "u",
+      [
+        "search_path=pg_catalog"
+      ],
+      true,
+      "\nDECLARE item jsonb; key text; value numeric; seen bigint[]='{}'; zid bigint;\nBEGIN\n IF jsonb_typeof(items)<>'array' THEN RETURN false; END IF;\n IF jsonb_array_length(items)>200 OR octet_length(items::text)>65536 THEN RETURN false; END IF;\n FOR item IN SELECT * FROM jsonb_array_elements(items) LOOP\n  IF jsonb_typeof(item)<>'object' OR (SELECT count(*) FROM jsonb_object_keys(item))<>6\n     OR NOT (item ?& ARRAY['zoneId','x','y','width','height','zIndex']) THEN RETURN false; END IF;\n  FOREACH key IN ARRAY ARRAY['zoneId','x','y','width','height','zIndex'] LOOP\n   IF jsonb_typeof(item->key)<>'number' OR (item->>key)!~'^(0|[1-9][0-9]*)$' THEN RETURN false; END IF;\n   value=(item->>key)::numeric;\n   IF key='zoneId' THEN\n    IF value<1 OR value>9223372036854775807 THEN RETURN false; END IF;\n   ELSIF key IN ('width','height') THEN\n    IF value<1 OR value>10000 THEN RETURN false; END IF;\n   ELSIF key='zIndex' THEN\n    IF value<0 OR value>199 THEN RETURN false; END IF;\n   ELSE\n    IF value<0 OR value>9999 THEN RETURN false; END IF;\n   END IF;\n  END LOOP;\n  zid=(item->>'zoneId')::bigint;\n  IF zid=ANY(seen) THEN RETURN false; END IF;\n  seen=array_append(seen,zid);\n  IF (item->>'x')::integer+(item->>'width')::integer>10000 OR (item->>'y')::integer+(item->>'height')::integer>10000 THEN RETURN false; END IF;\n END LOOP;\n RETURN true;\nEND "
+    ],
+    [
+      "fv_receipt_immutable",
+      "",
+      "trigger",
+      "plpgsql",
+      "f",
+      false,
+      false,
+      "v",
+      "u",
+      [
+        "search_path=pg_catalog"
+      ],
+      true,
+      "\nDECLARE present boolean;\nBEGIN\n IF TG_OP='TRUNCATE' OR TG_OP='UPDATE' THEN RAISE EXCEPTION 'FV_RECEIPT_IMMUTABLE' USING ERRCODE='23514'; END IF;\n EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I.farm WHERE id=$1)',TG_TABLE_SCHEMA) INTO present USING OLD.farm_id;\n IF present THEN RAISE EXCEPTION 'FV_RECEIPT_IMMUTABLE' USING ERRCODE='23514'; END IF;\n RETURN OLD;\nEND "
+    ]
+  ],
+  "constraints": [
+    [
+      "farm_visual_layout",
+      "farm_visual_layout_farm_id_fkey",
+      "f",
+      true,
+      false,
+      false,
+      "FOREIGN KEY (farm_id) REFERENCES __SCHEMA__.farm(id) ON DELETE CASCADE"
+    ],
+    [
+      "farm_visual_layout",
+      "farm_visual_layout_pkey",
+      "p",
+      true,
+      false,
+      false,
+      "PRIMARY KEY (farm_id)"
+    ],
+    [
+      "farm_visual_layout",
+      "farm_visual_layout_updated_by_fkey",
+      "f",
+      true,
+      false,
+      false,
+      "FOREIGN KEY (updated_by) REFERENCES __SCHEMA__.app_user(id) ON DELETE RESTRICT"
+    ],
+    [
+      "farm_visual_layout",
+      "farm_visual_layout_version_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((version > 0))"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_farm_version",
+      "u",
+      true,
+      false,
+      false,
+      "UNIQUE (farm_id, version)"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_items_bound",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK (__SCHEMA__.fv_items_valid(items))"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_pair",
+      "t",
+      true,
+      true,
+      true,
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+    ],
+    [
+      "farm_visual_layout",
+      "fv_head_receipt_fk",
+      "f",
+      true,
+      true,
+      true,
+      "FOREIGN KEY (farm_id, last_operation_id) REFERENCES __SCHEMA__.farm_visual_layout_operation(farm_id, operation_id) DEFERRABLE INITIALLY DEFERRED"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "farm_visual_layout_operation_actor_id_fkey",
+      "f",
+      true,
+      false,
+      false,
+      "FOREIGN KEY (actor_id) REFERENCES __SCHEMA__.app_user(id) ON DELETE RESTRICT"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "farm_visual_layout_operation_applied_version_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((applied_version > 0))"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "farm_visual_layout_operation_farm_id_fkey",
+      "f",
+      true,
+      false,
+      false,
+      "FOREIGN KEY (farm_id) REFERENCES __SCHEMA__.farm_visual_layout(farm_id) ON DELETE CASCADE"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "farm_visual_layout_operation_request_sha256_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK (((request_sha256)::text ~ '^[0-9a-f]{64}$'::text))"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_items_bound",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK (__SCHEMA__.fv_items_valid(applied_items))"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_pair",
+      "t",
+      true,
+      true,
+      true,
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_pk",
+      "p",
+      true,
+      false,
+      false,
+      "PRIMARY KEY (farm_id, operation_id)"
+    ],
+    [
+      "farm_visual_layout_operation",
+      "fv_operation_version_unique",
+      "u",
+      true,
+      false,
+      false,
+      "UNIQUE (farm_id, applied_version)"
+    ]
+  ],
+  "publicGrants": 0,
+  "browserExposure": 0,
+  "publicFunctionGrants": 0,
+  "publicColumnGrants": 0,
+  "runtimeAccess": true
+}

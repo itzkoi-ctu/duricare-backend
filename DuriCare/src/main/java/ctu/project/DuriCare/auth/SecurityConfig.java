@@ -98,6 +98,10 @@ public class SecurityConfig {
                                 "/api/admin/knowledge/publications", "/api/admin/knowledge/publications/**",
                                 "/api/admin/knowledge/publication-jobs/**",
                                 "/api/admin/knowledge/publication-operations/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v2/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,"/api/v2/farms/*/layout/operations/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/api/v2/farms/*/layout").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,"/api/v2/farms/*/layout").hasAnyRole("ADMIN","OWNER")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 // Created here so Boot cannot also register it as a standalone servlet filter.

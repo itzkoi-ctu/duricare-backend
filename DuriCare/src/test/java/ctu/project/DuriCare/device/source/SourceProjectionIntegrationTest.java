@@ -67,7 +67,7 @@ class SourceProjectionIntegrationTest extends SourceDatabaseFixture {
         var accounts = repos.getRepository(UserRepository.class);
         mappings = repos.getRepository(IotLabStreamMappingRepository.class);
         users = new CurrentUserContext(zones);
-        var target = new SourceRoutingService(streams, assignments, providers, sensors, users, accounts, new SourceSchemaCheck(new JdbcTemplate(ds), emf),
+        var target = new SourceRoutingService(streams, assignments, providers, repos.getRepository(SourceNodeRepository.class), sensors, users, accounts, new SourceSchemaCheck(new JdbcTemplate(ds), emf),
                 new SourceIdentityProperties(true, false), mappings, new MqttRoutingValidator("durian/+/sensors"), new Clock() {
             public ZoneId getZone() {
                 return ZoneOffset.UTC;
@@ -300,4 +300,13 @@ class SourceProjectionIntegrationTest extends SourceDatabaseFixture {
     void closeFactory() {
         if (factory != null) factory.destroy();
     }
+    @Test void retiredNodeCannotBeAssigned() throws Exception {
+        sql("UPDATE source_node SET retired_at='2026-10-26Z' WHERE id=(SELECT node_id FROM source_stream WHERE id="+streamId+")");
+        try(var scope=users.withIdentity(new CurrentUserContext.Identity("test-projection@example.invalid",Role.ADMIN,null,false))){
+            assertThatThrownBy(()->routing.assign(streamId,new SourceDtos.AssignmentRequest(sensorId,1L,"C","100",null,"TEST retirement")))
+                .isInstanceOf(SourceIdentityException.class).hasMessageContaining("SOURCE_NODE_RETIRED");
+        }
+        assertThat(number("SELECT count(*) FROM source_assignment WHERE source_stream_id="+streamId)).isEqualTo(1);
+    }
+
 }
