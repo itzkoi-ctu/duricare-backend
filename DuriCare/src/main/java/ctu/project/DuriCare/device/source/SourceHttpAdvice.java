@@ -5,7 +5,7 @@ import org.springframework.http.*;
 
 import java.util.Map;
 
-@RestControllerAdvice(assignableTypes = {SourceAdminController.class, ZoneSourceController.class})
+@RestControllerAdvice(assignableTypes = {SourceAdminController.class, ZoneSourceController.class, SourceDiscoveryController.class})
 @org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 public class SourceHttpAdvice {
     @ExceptionHandler(SourceIdentityException.class)

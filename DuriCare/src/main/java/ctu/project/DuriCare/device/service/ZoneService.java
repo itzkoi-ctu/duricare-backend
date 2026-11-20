@@ -31,6 +31,7 @@ public class ZoneService implements IZoneService {
     private final TreeRepository treeRepository;
     private final SensorRepository sensorRepository;
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
+    private final ctu.project.DuriCare.device.farmvisual.FarmVisualSettings farmVisual;
 
     @Override
     @Transactional
@@ -81,6 +82,12 @@ public class ZoneService implements IZoneService {
     @Transactional
     public ZoneResponse update(Long id, ZoneRequest request) {
         Zone zone = findZone(id);
+        if (farmVisual.enabled()) {
+            if (!java.util.Objects.equals(zone.getCode(), request.code()))
+                throw new ctu.project.DuriCare.device.farmvisual.FarmVisualFailure(409,"FV_ZONE_CODE_CHANGE_REQUIRES_COORDINATION");
+            if (zone.getFarm()==null || !java.util.Objects.equals(zone.getFarm().getId(), request.farmId()))
+                throw new ctu.project.DuriCare.device.farmvisual.FarmVisualFailure(409,"FV_ZONE_TRANSFER_REQUIRES_COORDINATION");
+        }
         Farm farm = findFarm(request.farmId());
         ensureCodeAvailable(request.code(), id);
         applyRequest(zone, request, farm);

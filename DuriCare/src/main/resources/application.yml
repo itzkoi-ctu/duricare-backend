@@ -285,3 +285,7 @@ auth:
 source-identity:
   metadata-enabled: false
   scoped-writer-enabled: false
+
+# FARM-VIS requires reviewed explicit expansion before opt-in.
+farm-visual:
+  enabled: ${FARM_VIS_ENABLED:false}

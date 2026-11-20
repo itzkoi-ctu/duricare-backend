@@ -1,0 +1,156 @@
+{
+  "status": "SYNTHETIC_CONTRACT_EXAMPLES_NOT_RUNTIME",
+  "catalogCanonicalUtf8": "FVC1\n4\n41:ZONE-A\n42:ZONE-B\n",
+  "catalogSha256": "efab17053c8f79f16b29fa1ea30508a95ee848934284250716d27742a6ec1bb1",
+  "actorId": 11,
+  "farmId": 4,
+  "request": {
+    "operationId": "cc16eb38-cb12-42a5-a145-71bd6cc49031",
+    "expectedVersion": "0",
+    "expectedZoneCatalogHash": "efab17053c8f79f16b29fa1ea30508a95ee848934284250716d27742a6ec1bb1",
+    "items": [
+      {
+        "zoneId": 41,
+        "x": 1000,
+        "y": 1000,
+        "width": 3000,
+        "height": 2000,
+        "zIndex": 0
+      }
+    ]
+  },
+  "canonicalRequestUtf8": "FVR1\n4\n11\n0\nefab17053c8f79f16b29fa1ea30508a95ee848934284250716d27742a6ec1bb1\n41,1000,1000,3000,2000,0\n",
+  "requestSha256": "7bc72013039ff80e8ca0dce12f9efe948013bff4735f7596fd9dcac723f96288",
+  "receipt": {
+    "contractVersion": "FARM-VIS-001-v1",
+    "farmId": 4,
+    "layoutId": 4,
+    "operationId": "cc16eb38-cb12-42a5-a145-71bd6cc49031",
+    "requestSha256": "7bc72013039ff80e8ca0dce12f9efe948013bff4735f7596fd9dcac723f96288",
+    "actorId": 11,
+    "appliedVersion": "1",
+    "appliedAt": "2026-11-19T10:00:00Z",
+    "view": "APPLIED_SNAPSHOT",
+    "items": [
+      {
+        "zoneId": 41,
+        "x": 1000,
+        "y": 1000,
+        "width": 3000,
+        "height": 2000,
+        "zIndex": 0
+      }
+    ]
+  },
+  "neverSaved": {
+    "exists": false,
+    "version": "0",
+    "items": [],
+    "unplacedZoneIds": [
+      41,
+      42
+    ],
+    "omittedPlacementCount": 0
+  },
+  "conflict": {
+    "http": 409,
+    "body": {
+      "error": "farm_visual_error",
+      "code": "FV_LAYOUT_VERSION",
+      "fieldErrors": []
+    }
+  },
+  "afterLaterSave": "GET exact operation returns appliedVersion \"1\"; current layout may be version \"2\"; neither response claims the other is current",
+  "streamPreviouslyClosed": {
+    "latestAssignmentVersion": 7,
+    "currentAssignment": null,
+    "acquisitionSupport": "REGISTRY_ONLY"
+  },
+  "customRoutingContract": {
+    "grammar": "THREE_LEVEL_EXACT_ZONE",
+    "namespace": "orchard",
+    "messageKind": "metrics",
+    "zoneFilter": "+",
+    "zoneCaseSensitive": true,
+    "publisherAuthentication": "NOT_ESTABLISHED_BY_TOPIC_VALIDATION",
+    "legacyUnsignedAccepted": true,
+    "sourceMetadataEnabled": true,
+    "scopedWriterEnabled": false
+  },
+  "largeVersion": {
+    "description": "SYNTHETIC model vector, not DB/FE runtime evidence",
+    "request": {
+      "operationId": "87e3b8ad-b40e-489c-ad71-351578ed7643",
+      "expectedVersion": "9007199254740992",
+      "expectedZoneCatalogHash": "efab17053c8f79f16b29fa1ea30508a95ee848934284250716d27742a6ec1bb1",
+      "items": [
+        {
+          "zoneId": 41,
+          "x": 1000,
+          "y": 1000,
+          "width": 3000,
+          "height": 2000,
+          "zIndex": 0
+        }
+      ]
+    },
+    "canonicalRequestUtf8": "FVR1\n4\n11\n9007199254740992\nefab17053c8f79f16b29fa1ea30508a95ee848934284250716d27742a6ec1bb1\n41,1000,1000,3000,2000,0\n",
+    "requestSha256": "46c17b93ac37c4476504727c5869354bbdbc0a827bab46e06bf7e59ee5b5ba9d",
+    "appliedVersion": "9007199254740993",
+    "receipt": {
+      "contractVersion": "FARM-VIS-001-v1",
+      "farmId": 4,
+      "layoutId": 4,
+      "operationId": "87e3b8ad-b40e-489c-ad71-351578ed7643",
+      "requestSha256": "46c17b93ac37c4476504727c5869354bbdbc0a827bab46e06bf7e59ee5b5ba9d",
+      "actorId": 11,
+      "appliedVersion": "9007199254740993",
+      "appliedAt": "2026-11-19T10:00:00Z",
+      "view": "APPLIED_SNAPSHOT",
+      "items": [
+        {
+          "zoneId": 41,
+          "x": 1000,
+          "y": 1000,
+          "width": 3000,
+          "height": 2000,
+          "zIndex": 0
+        }
+      ]
+    }
+  },
+  "versionPolicy": {
+    "wire": "CANONICAL_DECIMAL_STRING",
+    "internalSql": "BIGINT",
+    "neverSaved": "0",
+    "firstSaved": "1",
+    "bigintMax": "9223372036854775807",
+    "newSaveAtMax": {
+      "http": 409,
+      "code": "FV_VERSION_EXHAUSTED"
+    },
+    "oldExactReplayAtMax": "RETURNS_ORIGINAL_RECEIPT",
+    "lifetimeBusinessSaveQuota": null,
+    "receiptDeletion": "ONLY_SUCCESSFUL_OWNING_FARM_DELETION",
+    "automaticReceiptExpiryOrEviction": false
+  },
+  "malformedVersionExamples": [
+    0,
+    1,
+    null,
+    true,
+    "",
+    "00",
+    "01",
+    "+1",
+    "-1",
+    " 1",
+    "1 ",
+    "1\n",
+    "1.0",
+    "1e3",
+    "１",
+    "9223372036854775808",
+    "10000000000000000000"
+  ]
+}

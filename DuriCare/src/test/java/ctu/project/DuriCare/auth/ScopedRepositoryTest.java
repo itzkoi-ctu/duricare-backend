@@ -76,7 +76,7 @@ class ScopedRepositoryTest {
         foreign.setZone(other);
         when(trees.findById(20L)).thenReturn(Optional.of(foreign));
         try (var scope = users.withIdentity(new CurrentUserContext.Identity("owner@test.invalid", Role.OWNER, 1L, false))) {
-            new ZoneService(zones, farms, trees, sensors, users).getAll();
+            new ZoneService(zones, farms, trees, sensors, users, new ctu.project.DuriCare.device.farmvisual.FarmVisualSettings(false)).getAll();
             var service = new CareLogService(care, zones, trees, users);
             service.getAll(null);
             assertThatThrownBy(() -> service.create(new CareLogRequest(10L, 20L, "WATER", "test", "test", null)))

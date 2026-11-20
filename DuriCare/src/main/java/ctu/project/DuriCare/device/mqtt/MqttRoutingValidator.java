@@ -47,6 +47,9 @@ public class MqttRoutingValidator {
         return levels[1].equals(payloadZone) ? null : Rejection.TOPIC_ZONE_MISMATCH;
     }
 
+    /** Validated subscription grammar only; no credentials or connectivity claim. */
+    public String topicFilter() { return topicFilter; }
+
     private static boolean literal(String value) {
         return value != null && !value.isBlank() && !unsafeCharacters(value)
                 && value.indexOf('/') < 0 && value.indexOf('+') < 0 && value.indexOf('#') < 0;

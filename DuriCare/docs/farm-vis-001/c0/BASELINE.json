@@ -1,0 +1,50 @@
+{
+  "task": "FARM-VIS-001",
+  "phase": "C0-v2",
+  "status": "PROPOSED_SUCCESSOR_AWAITING_EXACT_PACKET_APPROVAL",
+  "owner": "CODEX_BE",
+  "issue": "Not created",
+  "commit": "Not created",
+  "PR": "Not created",
+  "branch": "be/FARM-VIS-001-visual-layout",
+  "worktree": "E:\\CTU\\LuanVan\\duricare-worktrees\\farm-vis-001-visual-layout",
+  "observedAtUtc": "2026-11-19T07:07:52.712731+00:00",
+  "transport": "Connected GitHub MCP get_commit sha=main; immutable get_file_contents docs",
+  "observedMain": {
+    "backend": "0b9aefecda845a8bd85de522be3eb235e547aa0b",
+    "frontend": "71b472f894ba6b47098922d712bcfcbdcc7cbc9a",
+    "docs": "0675e008d694c425422ea2fd4f3474ef7825d78e"
+  },
+  "chosenBackendBaseline": "0b9aefecda845a8bd85de522be3eb235e547aa0b",
+  "DOCS_REVISION": "0675e008d694c425422ea2fd4f3474ef7825d78e",
+  "DOCS_ROOT": "Immutable GitHub MCP repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/",
+  "driftAgainstUserReference": "NONE for all three",
+  "sharedDocsMeaning": "HUMAN-supplied reference for preparing C0; latest main is not approval of new FARM-VIS API/schema",
+  "authority": {
+    "C0": "HUMAN FARM-VIS-001 prompt authorizes worktree/branch and contract proposal",
+    "implementation": "NOT GRANTED until exact C0 digest approved",
+    "production": "NOT GRANTED",
+    "gitPublication": "NOT GRANTED"
+  },
+  "policiesExplicitlyLoaded": [
+    "E:/CTU/LuanVan/DURICARE-BASELINE-POLICY.md",
+    "E:/CTU/LuanVan/UI-DESIGN-FIDELITY-POLICY.md"
+  ],
+  "design": {
+    "status": "PROPOSED",
+    "manifestSha256": "2ab5a21f5bea26951fa311a32b971263f0ba7d262e6147ce1354d675d7441f9a",
+    "sourcePath": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-design",
+    "artifactHashesVerified": 35
+  },
+  "protectedOriginalBackend": {
+    "stagedEntries": 41,
+    "stagedDiffSha256": "9b6792890c3a7820667852e85a204f30ea69603af2e794abae1bc43b5890f4bb"
+  },
+  "approvalsForLaterAgents": "Both agents must load the same eventual HUMAN-approved C0 digest; no approval is inferred here",
+  "remediation": {
+    "previousNormativeSha256": "84faad7a66522683d4bee9f7906d1ebc64991731788e39c9cb748c03f653d56d",
+    "humanScope": "Remove lifetime save cap, use exact decimal-string BIGINT versions, retain receipts; C0 proposal/evidence only; A-E NOT GRANTED",
+    "evidenceId": "EVD-FARM-VIS-001-C0V2-20261119",
+    "previousObservedAtUtcIsHistorical": true
+  }
+}

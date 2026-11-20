@@ -1,0 +1,847 @@
+{
+  "task": "FARM-VIS-001",
+  "phase": "C0",
+  "backendBaseline": "0b9aefecda845a8bd85de522be3eb235e547aa0b",
+  "backendSources": [
+    {
+      "path": "AGENTS.md",
+      "sha256LF": "4524af147ded500e5aec59afd727912a171e4dfc541c30265d35040bd876f4b4",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/AGENTS.md",
+      "sha256LF": "3e73ecd265839e813dfd1a66a1f69654bf388afb83874a09a2f73ba4d3e09c78",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/SKILL.md",
+      "sha256LF": "086e88f0befe68041edddb695ff581c7d8c0abf78a550b81c46b160877e311ac",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/pom.xml",
+      "sha256LF": "511614400facd1db22f77761ff1423c0b1a6f4c2e84c4546163f1ef9c618317b",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/resources/application.yml",
+      "sha256LF": "900a76697099692b8803df0a756c9c5793d128b5b42c1bc5379dada796d0f83f",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/resources/db/iot-004-expand.sql",
+      "sha256LF": "bfff9d20a2888ed92b5bbee459dfba11819dcf2538caf2fc739c63d62174f241",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/controller/FarmController.java",
+      "sha256LF": "95b462dc266130b5b2fea14bb262081e4a24be3b7684bfe5f9d722683ab22365",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/controller/ZoneController.java",
+      "sha256LF": "3996ca15b986834dc06269fcd1966dbb2035cd59bd0938cde394ff48d870cd91",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/service/ZoneService.java",
+      "sha256LF": "e6651c32bf074f4c86a8f96d6324cb452dfb67c45707329370522783cabedc46",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/service/FarmService.java",
+      "sha256LF": "a69d1954db663b9c95fe337768dfdbc0868e695762c1e050bd4f770c47d576a0",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/dto/ZoneRequest.java",
+      "sha256LF": "f53272dadabbc17e0aecf75b8b1292afbf3fc66b89d4eb62d9b3740584072f11",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/dto/ZoneResponse.java",
+      "sha256LF": "2f527e2bce329cc45dec7ede35020d8c0d41aaccda296e91d4649b94c4ef0cc1",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/dto/ZoneOverviewResponse.java",
+      "sha256LF": "0bdb0e30c136105074d514b329e424d3f27fdb48dc23d545df89c734c7a0191f",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/dto/OverviewResponse.java",
+      "sha256LF": "d9b59f12f71a5bf6a9fd78d1e4a8091194b271caeb78624d7ee1b9d952ac8203",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/dto/TreeResponse.java",
+      "sha256LF": "61a611607664541ffaf3e30afeda89d3b1251ee3bfebbac5af8174184ad2009f",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/entity/Farm.java",
+      "sha256LF": "fbdd09b02c2cde4632ef80575df73d111cfeaf108df9fec570ce52fa94b4ad8c",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/entity/Zone.java",
+      "sha256LF": "00a62148c9a958b60649d7d523f1693c668bd232f2b2b45f924dc372ba7b8cb7",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/entity/Tree.java",
+      "sha256LF": "dbe4dae875926ee43f6f095f59fbf3d663cb06265fe4d42c96f3bab3767bf14c",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/entity/Sensor.java",
+      "sha256LF": "773f4e6686186d18eadb2d0cff344633ded0fdca8d486df21791cb7e393b7ed8",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/repository/FarmRepository.java",
+      "sha256LF": "5be7df35571b1ec5bd51177cbdb941d5b38aad32bb10f9f5ecda97b10f8cbbf7",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/repository/ZoneRepository.java",
+      "sha256LF": "45ff0aebea2809f1b0934ccca737dbfd88343792c5a5fd88c410c39db975f3b3",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/repository/TreeRepository.java",
+      "sha256LF": "51dee8c1c08ec8fc02515af36a62d22053be919f8dd4b69e27f2c0e4015b7ddb",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/repository/SensorRepository.java",
+      "sha256LF": "836bf86033d50383facdcf59538f541247ab440823cb81eed1b4e6577d547acf",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceAdminController.java",
+      "sha256LF": "3db1ce3ab02eea4e25b9aea0a8043463626067715f8117aae85bf2d81d3a69d6",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/ZoneSourceController.java",
+      "sha256LF": "c204a8946f0b8516e30db78e446cda5645a4849fd517e88ea0790def7317dd5e",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceDtos.java",
+      "sha256LF": "67071a86d67b27535a9447bcdd3361a514bd6350a8af4f00d421f5832b09f7ba",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceRoutingService.java",
+      "sha256LF": "3cf46870985cfe2294754559075ef6c1b1e86edd9bfefd877f366391676f7e5b",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceRegistryService.java",
+      "sha256LF": "4a3ffed278402f276d7cbe651ed1993de327af8148aaca363cf4f3fff513cbc4",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceReadingQueryService.java",
+      "sha256LF": "ed32addc143dd24c0b86d2711994ce86241879ea3ea716f6730222ba2f1ebb1e",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceIdentityStartup.java",
+      "sha256LF": "6ea3a376f62f58c97f202b225b0e79b6374b3b2aacfdb5ac7131f060e49b2095",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceIdentityProperties.java",
+      "sha256LF": "3c7c004b6f94f9bb9cb670e6db34b9901879cfb5f36027a86ab87ab014c6b4f5",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceSchemaGenerationSafety.java",
+      "sha256LF": "3a08af9c8f44d3a8cef7ffe6b49040e785bc9dc92157063306c21f7a9db5a4d2",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceSchemaCheck.java",
+      "sha256LF": "d88f4d5598d4175f42bc51239432287e79fd153e584d3b4fdadd371f54e31f81",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceStream.java",
+      "sha256LF": "4adfbe5e2779d743a2752a51e5c5b73fdbd3bd3c6c9c0896287f7f9cb7a0b257",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceAssignment.java",
+      "sha256LF": "e6dde935844d464720f08cab25f2233d651b35b7238876e905d9b65f33767d05",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceProvider.java",
+      "sha256LF": "16e656addd39e1f6366d7656edbeef2e3d8541d76a78faf1795180a6ae9061d1",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceNode.java",
+      "sha256LF": "612b6d3dc10a664d1663486653e3f4ab71e0453a21d64d51316828c9346e4e87",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceStreamRepository.java",
+      "sha256LF": "a24042754660506c53eeaca5e420a5e94d7054e31cd7633a01c32813de2392cf",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceAssignmentRepository.java",
+      "sha256LF": "1ad6d70e56a09ca9fdbc513785906d480cfb3a8fb1662bc6a6b6e900736de3b5",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/SourceHttpAdvice.java",
+      "sha256LF": "265e3cbe30e05e2d31391e4832ed39213d12976519b66a1917e40740c83986ee",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/IdempotentReadingWriter.java",
+      "sha256LF": "1dbbba11f5cc20c279a7386fcf7c6ab745d168fa2cdf0ff9750377e3aa54178c",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/mqtt/MqttRoutingValidator.java",
+      "sha256LF": "3222f16b25b85d2b644709513469d40cbb49e3b278b2dfef046ba58bebe1562e",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/mqtt/MqttConfig.java",
+      "sha256LF": "956715ceb38693c84e0aa85560475dd07026638eec90fffb3f44435d8e053652",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/mqtt/MqttMessageListener.java",
+      "sha256LF": "eaa626d0cf80c2968b1a1e532a7628a3cd1e216493f34e1dbbe56bbf55dc9002",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/mqtt/MqttIdentityAdapter.java",
+      "sha256LF": "ae3e208d78c83a783cda352fd7281b3621dd2cac24333cef4589d59860ab3182",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/service/SensorIngestService.java",
+      "sha256LF": "52325a08f7bed9af33385112b249710fc750237161d190975334764fb4e0b7dd",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabDatabaseSafety.java",
+      "sha256LF": "30b18a3aa3f7fb8c1f700205ce166a27e2a32a174df3e6b45e5aefe5a2b52d17",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/SoilSensorDatabaseCompatibility.java",
+      "sha256LF": "86be56f25f9f875f6896b7aed7a8f76364d523824fc80f4c14465b32a240cce4",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabSourceBindingService.java",
+      "sha256LF": "c33d7c7abfcdb508fd8c97b2fc1ed1f2a4d6726ff7d1144f6737f761e5abb4ff",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabReadingWriter.java",
+      "sha256LF": "f4498eb832360c61f75989da66f3296225352462c252464f24a1e8c715a45bde",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabIngestService.java",
+      "sha256LF": "905d20bd39cd913c84b0c114058dcac15200efc90bf885be62b1c7c3f530252e",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/auth/CurrentUserContext.java",
+      "sha256LF": "c5a9e5083d5168dad43d50699d1d246a98df8da384965d4e86881744c9ea3482",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/auth/SecurityConfig.java",
+      "sha256LF": "d91ba0d4a7de6d49a6f1d102645a3dfb22b97e5c811c2c7b00cf2dc36308f28b",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/auth/JwtAuthenticationFilter.java",
+      "sha256LF": "64a13eb11f3c20aaf2f85457f8011f5bbb8521294f383db2cf1c9d43bdb18cc0",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/agent/conversation/ConversationDatabasePrivacy.java",
+      "sha256LF": "5bcbd4f0a49b6d72a53031d87707b67d800e221f5412b766a85a20e4db8103a5",
+      "matchesPinnedBaselineLF": true,
+      "readScope": "Inspected relevant methods/fields and startup/validation statements; not full application behavior verification"
+    }
+  ],
+  "sharedDocs": [
+    {
+      "path": "PROJECT_OVERVIEW.md",
+      "githubBlobSha": "b9ba9e8ac12c7ee2c2ca5d1830de0c9464023e22",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "af89190b1f3db8201723c9be2fef9fe3756a123e90ddbb62ee0e81ffbc9c80a7",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/PROJECT_OVERVIEW.md"
+    },
+    {
+      "path": "CURRENT_STATUS.md",
+      "githubBlobSha": "9344b299df79d186d4daf865f66045d13005a15d",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "80916c77ad02700299d6de76cc97124a5a9531f7303d493687c122cd026c4d90",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/CURRENT_STATUS.md"
+    },
+    {
+      "path": "DATABASE.md",
+      "githubBlobSha": "8d59791ff01883a302240a776863bc93252c7b15",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "e1a3118f19926e690f591276bbb9f4ee224285d93eb59af2ed51af02fc4c044e",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/DATABASE.md"
+    },
+    {
+      "path": "API_CONTRACT.md",
+      "githubBlobSha": "d2ac2c03dd3e6eda961a7930baa9f8578ee38220",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "7fd6daa6f0924fd542e1e1edeab14fd28ac7a4eb970a2fe45f5407976b663f2c",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/API_CONTRACT.md"
+    },
+    {
+      "path": "API_SCHEMAS.md",
+      "githubBlobSha": "f1638e7275d93e7a0f918ce28afda7a7360f1737",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "82a42c9307a24bbeed0e3678c15e405e1c335753a58942d4b5fc9cb3daa6046b",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/API_SCHEMAS.md"
+    },
+    {
+      "path": "BACKEND_GUIDE.md",
+      "githubBlobSha": "fe096f47fdd8dadd139c9e3ab1c93640765232ee",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "bea6fc701f03aabbf22fff32d14952c02c665b54cbe63887c024618277c4e399",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/BACKEND_GUIDE.md"
+    },
+    {
+      "path": "IOT_INGESTION.md",
+      "githubBlobSha": "09a1f1340c824a586271344d0206e2ec7efebd60",
+      "readScope": "Full domain document",
+      "sha256": "85f2862f05658e1e3de54fd6e5f70ceda4e7ecf90171ff88e4f3e7906774864e",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/IOT_INGESTION.md"
+    },
+    {
+      "path": "WORKFLOW.md",
+      "githubBlobSha": "f292755e576d6dcce210b14d3d2a9f0854d82934",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "1b1abd35d629394bb36341ba5d2f13ea477fbf4a4eb582f350a33bd8b158c940",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/WORKFLOW.md"
+    },
+    {
+      "path": "GITHUB_WORKFLOW.md",
+      "githubBlobSha": "9011e7155951a963b1b808ce741d5fec278039e2",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "b7148749f6502b7478cd869052adabbebfb52f6798d5f476341bf94e92e85458",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/GITHUB_WORKFLOW.md"
+    },
+    {
+      "path": "GITHUB_MCP.md",
+      "githubBlobSha": "1c800e8439e96fe434c165f2d3c563b738461dd3",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "53a99c6b023b22518341d5a716f837713d283ce8061610a65633c35d63e10b78",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/GITHUB_MCP.md"
+    },
+    {
+      "path": "thesis/FEATURE_LOG.md",
+      "githubBlobSha": "974a0939fa005d625ebd05c2451ec12f6f61e1e5",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "503a3a817d3931482a97d1e0a041400c844d5df663dc841986fd8b58f71e91df",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/thesis/FEATURE_LOG.md"
+    },
+    {
+      "path": "thesis/evidence/README.md",
+      "githubBlobSha": "9ff91483cd5c9c7fc55114cc2d5fde37ecd7354e",
+      "readScope": "Relevant current/role/domain/workflow sections; historical unrelated appendices not exhaustively reviewed",
+      "sha256": "4873138a5feaa1bfa9f1b69d731de9ac28e14bcb13c289730f2b7dcf9d8fde02",
+      "immutableUri": "repo://itzkoi-ctu/duricare-docs/sha/0675e008d694c425422ea2fd4f3474ef7825d78e/contents/thesis/evidence/README.md"
+    }
+  ],
+  "sourceConflicts": [
+    "Older SKILL/startup comments say ddl-auto update, actual YAML validate + SourceSchemaGenerationSafety is authoritative",
+    "Historical IOT_INGESTION snapshot lacks newer exact topic validation; current MqttRoutingValidator/registry source governs proposal",
+    "Design ha label is not a verified area unit invariant in current backend/FE ZoneForm",
+    "Node retirement is not rechecked by baseline SourceRoutingService; proposed narrow check is a real D04/D05 delta"
+  ],
+  "frontendReadOnly": {
+    "revision": "71b472f894ba6b47098922d712bcfcbdcc7cbc9a",
+    "transport": "GitHub MCP immutable get_file_contents",
+    "paths": [
+      "src/components/ZoneForm.tsx",
+      "src/api/zones.ts",
+      "src/api/farms.ts"
+    ],
+    "edits": 0
+  },
+  "design": {
+    "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-design",
+    "status": "PROPOSED, not approval",
+    "manifestSha256": "2ab5a21f5bea26951fa311a32b971263f0ba7d262e6147ce1354d675d7441f9a",
+    "verification": [
+      {
+        "path": "COVERAGE.md",
+        "matches": true
+      },
+      {
+        "path": "DESIGN-QA.json",
+        "matches": true
+      },
+      {
+        "path": "DESIGN-QA.md",
+        "matches": true
+      },
+      {
+        "path": "desktop.html",
+        "matches": true
+      },
+      {
+        "path": "desktop.initial.stitch.html",
+        "matches": true
+      },
+      {
+        "path": "desktop.initial.stitch.png",
+        "matches": true
+      },
+      {
+        "path": "desktop.png",
+        "matches": true
+      },
+      {
+        "path": "desktop.preview.png",
+        "matches": true
+      },
+      {
+        "path": "desktop.stitch.html",
+        "matches": true
+      },
+      {
+        "path": "desktop.stitch.png",
+        "matches": true
+      },
+      {
+        "path": "desktop.viewport.png",
+        "matches": true
+      },
+      {
+        "path": "FARM-VIS-001-HANDOFF.md",
+        "matches": true
+      },
+      {
+        "path": "forms-desktop.html",
+        "matches": true
+      },
+      {
+        "path": "forms-desktop.png",
+        "matches": true
+      },
+      {
+        "path": "forms-desktop.preview.png",
+        "matches": true
+      },
+      {
+        "path": "forms-desktop.stitch.html",
+        "matches": true
+      },
+      {
+        "path": "forms-desktop.stitch.png",
+        "matches": true
+      },
+      {
+        "path": "forms-desktop.viewport.png",
+        "matches": true
+      },
+      {
+        "path": "forms-mobile.html",
+        "matches": true
+      },
+      {
+        "path": "forms-mobile.png",
+        "matches": true
+      },
+      {
+        "path": "forms-mobile.preview.png",
+        "matches": true
+      },
+      {
+        "path": "forms-mobile.stitch.html",
+        "matches": true
+      },
+      {
+        "path": "forms-mobile.stitch.png",
+        "matches": true
+      },
+      {
+        "path": "forms-mobile.viewport.png",
+        "matches": true
+      },
+      {
+        "path": "index.html",
+        "matches": true
+      },
+      {
+        "path": "mobile-375.png",
+        "matches": true
+      },
+      {
+        "path": "mobile.html",
+        "matches": true
+      },
+      {
+        "path": "mobile.initial.stitch.html",
+        "matches": true
+      },
+      {
+        "path": "mobile.png",
+        "matches": true
+      },
+      {
+        "path": "mobile.preview.png",
+        "matches": true
+      },
+      {
+        "path": "mobile.stitch.html",
+        "matches": true
+      },
+      {
+        "path": "mobile.stitch.png",
+        "matches": true
+      },
+      {
+        "path": "mobile.viewport.png",
+        "matches": true
+      },
+      {
+        "path": "render-review.mjs",
+        "matches": true
+      },
+      {
+        "path": "SOURCE-VERIFICATION.json",
+        "matches": true
+      }
+    ],
+    "artifactInventory": [
+      {
+        "name": "COVERAGE.md",
+        "bytes": 4163,
+        "sha256": "1aef02f41e0f44b5df40f0a82cd1bf10318e1909ad041454602f96f44ccd2450"
+      },
+      {
+        "name": "DESIGN-QA.json",
+        "bytes": 2564,
+        "sha256": "0a0151584c2ccf3a6f85ff7695c0a4eb35f5ad3468886e969e4806d6adbaa386"
+      },
+      {
+        "name": "DESIGN-QA.md",
+        "bytes": 3259,
+        "sha256": "21a51b754aaf2144a04c15c25c871873de2163bedd72d511990b61ca41a46ca5"
+      },
+      {
+        "name": "desktop.html",
+        "bytes": 73550,
+        "sha256": "875bd892c3ad341522265267f24d93d5d3e87c471ac06066824a6c6a6d1f96a4"
+      },
+      {
+        "name": "desktop.initial.stitch.html",
+        "bytes": 40078,
+        "sha256": "a09e241331da073f5aec107e2cd5c713408289abe39e0c24d65cfe4033b46e41"
+      },
+      {
+        "name": "desktop.initial.stitch.png",
+        "bytes": 596664,
+        "sha256": "0d3fb7e53d6b8e54967519c3be55731fe305daceefd189b55dc1702e90dea72b",
+        "pixelWidth": 2560,
+        "pixelHeight": 2594
+      },
+      {
+        "name": "desktop.png",
+        "bytes": 182124,
+        "sha256": "9ffad4581943357423c3a2bdea0118fd072465a34910341b5ac6e4bad3c49a9c",
+        "pixelWidth": 1440,
+        "pixelHeight": 1262
+      },
+      {
+        "name": "desktop.preview.png",
+        "bytes": 299646,
+        "sha256": "333bf87a30311154fb100902fd56597288cba5fbeef8318297d86addc624c4f9",
+        "pixelWidth": 1280,
+        "pixelHeight": 1122
+      },
+      {
+        "name": "desktop.stitch.html",
+        "bytes": 38363,
+        "sha256": "996291569e8d48f12510cb32dd440f818cd1efa3dc36b8815d62639dd988d64d"
+      },
+      {
+        "name": "desktop.stitch.png",
+        "bytes": 538365,
+        "sha256": "5a826df2b991b660a4b7629c6ff5a594bf8138560823a6708daae09f2f3cd6c1",
+        "pixelWidth": 2560,
+        "pixelHeight": 2562
+      },
+      {
+        "name": "desktop.viewport.png",
+        "bytes": 154920,
+        "sha256": "44c43bdb1ef646180615087fe6f2d113873237cecb58363ebbdf6c2e9ea67980",
+        "pixelWidth": 1440,
+        "pixelHeight": 1000
+      },
+      {
+        "name": "FARM-VIS-001-HANDOFF.md",
+        "bytes": 7932,
+        "sha256": "21e7cc878519a4397cb11a7e4c2187d7c33d958c1d2d80331c0ec29a94b79fbe"
+      },
+      {
+        "name": "forms-desktop.html",
+        "bytes": 100461,
+        "sha256": "b43e8627ad2a23aec940aa51e4db15241c5b0db80fae8014d8f36a8bc35f9bfa"
+      },
+      {
+        "name": "forms-desktop.png",
+        "bytes": 598739,
+        "sha256": "979c70aa7fa4ba3dd95ea69c7d2f3eb65768d7f7cb2fa5358a2bdb6132aba5ea",
+        "pixelWidth": 1800,
+        "pixelHeight": 3605
+      },
+      {
+        "name": "forms-desktop.preview.png",
+        "bytes": 483178,
+        "sha256": "4582063e4569ac60239d808abfd4b4fb4b4cfc01f5ed475726517b3dcada014e",
+        "pixelWidth": 960,
+        "pixelHeight": 1923
+      },
+      {
+        "name": "forms-desktop.stitch.html",
+        "bytes": 60356,
+        "sha256": "0fdc4971ee5cabe96e539175fb82f9b87a92e34fa6ccef2318b515a82ea6d2f3"
+      },
+      {
+        "name": "forms-desktop.stitch.png",
+        "bytes": 1716416,
+        "sha256": "064d81c8df0167695b37811357e7147e2405e435c3ab63078440bcb82bbc8514",
+        "pixelWidth": 2560,
+        "pixelHeight": 8456
+      },
+      {
+        "name": "forms-desktop.viewport.png",
+        "bytes": 272194,
+        "sha256": "45137333c30a6fd187f709a8809f65217762ffdcf4b3b8a881f1b4ed49cfebb8",
+        "pixelWidth": 1800,
+        "pixelHeight": 1100
+      },
+      {
+        "name": "forms-mobile.html",
+        "bytes": 89792,
+        "sha256": "efaef421787dfdec5b78c4c12af74bf1f6fa6f2daeaec852607eca1e65204f45"
+      },
+      {
+        "name": "forms-mobile.png",
+        "bytes": 456827,
+        "sha256": "f13f376682012b58cd62742f72cb5ab900941fb4c5517d6c522258dfc845e36d",
+        "pixelWidth": 1600,
+        "pixelHeight": 3044
+      },
+      {
+        "name": "forms-mobile.preview.png",
+        "bytes": 415647,
+        "sha256": "84657623f960904bc72dca3fefe578d04dc417abe266db5e55733912b6e9fb69",
+        "pixelWidth": 960,
+        "pixelHeight": 1826
+      },
+      {
+        "name": "forms-mobile.stitch.html",
+        "bytes": 54915,
+        "sha256": "0436529c182ab1a231526021a8573df417a3649246b8b67f35e60b73c150c33c"
+      },
+      {
+        "name": "forms-mobile.stitch.png",
+        "bytes": 1400786,
+        "sha256": "603d69f1c954daa3b53b893fb4b29118e48dceb8b76421467e0ee0057ee56ca4",
+        "pixelWidth": 2560,
+        "pixelHeight": 7970
+      },
+      {
+        "name": "forms-mobile.viewport.png",
+        "bytes": 220081,
+        "sha256": "c5cda4e3873d0f96bdaac3d7e7200802cf49d1ca714fa729e3599d4fb475edce",
+        "pixelWidth": 1600,
+        "pixelHeight": 1100
+      },
+      {
+        "name": "index.html",
+        "bytes": 3956,
+        "sha256": "7c2c00915bbf1a66f10985ae656fcf59f3dc2fe2e39fcb9d1da4defe95950f1e"
+      },
+      {
+        "name": "mobile-375.png",
+        "bytes": 75413,
+        "sha256": "9ad616559a6b6b0f946fb277000730f78c0f9dee0fca876a26286dc9beaf1418",
+        "pixelWidth": 375,
+        "pixelHeight": 1176
+      },
+      {
+        "name": "mobile.html",
+        "bytes": 53903,
+        "sha256": "d8ab2c57b955766eb21a4fa3ea426e7de6f028d0c004bb54ec5a20dc6c5af1de"
+      },
+      {
+        "name": "mobile.initial.stitch.html",
+        "bytes": 23504,
+        "sha256": "2e33c560ca0b3d5d9c2485aae50c917ca94e5e84df875285877a4a08e6151a45"
+      },
+      {
+        "name": "mobile.png",
+        "bytes": 73834,
+        "sha256": "afb6dd5b1475f3993ecc32ef9b51870e84e39308fac4355b8e81b9e6f193f5df",
+        "pixelWidth": 390,
+        "pixelHeight": 1176
+      },
+      {
+        "name": "mobile.preview.png",
+        "bytes": 64945,
+        "sha256": "c18b9649c7f6c3fd4a97bacec5f6f5990ce9849c9be537e639fa26bd56ec609b",
+        "pixelWidth": 390,
+        "pixelHeight": 1176
+      },
+      {
+        "name": "mobile.stitch.html",
+        "bytes": 23504,
+        "sha256": "2e33c560ca0b3d5d9c2485aae50c917ca94e5e84df875285877a4a08e6151a45"
+      },
+      {
+        "name": "mobile.stitch.png",
+        "bytes": 208857,
+        "sha256": "db997d1c0f0e6da0f1dc12b95e1981439cf41fba74727d3cbc99129212745e8f",
+        "pixelWidth": 780,
+        "pixelHeight": 2328
+      },
+      {
+        "name": "mobile.viewport.png",
+        "bytes": 67523,
+        "sha256": "f30c2c7f5560e7d3be293312798eac35d3d5e92d7a308e6d0966c85812685de0",
+        "pixelWidth": 390,
+        "pixelHeight": 844
+      },
+      {
+        "name": "render-review.mjs",
+        "bytes": 7254,
+        "sha256": "cc496870c2c9b2c937302a6eda78b5c0c2c428507ba26e92dada50cdcde9a850"
+      },
+      {
+        "name": "SOURCE-VERIFICATION.json",
+        "bytes": 1571,
+        "sha256": "eabb97398f2c4241ea28b19635122ae3eec1f31260170a8b4ba82244b2380a89"
+      }
+    ],
+    "screens": [
+      {
+        "label": "desktop",
+        "name": "projects/12367919978060270881/screens/ba0ea3c0714846a591445a3eabe19ce1",
+        "id": "ba0ea3c0714846a591445a3eabe19ce1",
+        "title": "DuriCare — Sơ đồ vườn — Bố trí khu vực — Desktop",
+        "htmlResource": "projects/12367919978060270881/files/90b7640d231b48aca634e709ce5535f0",
+        "imageResource": "projects/12367919978060270881/files/df28cd2f539a48afadbbacd0d95a29de",
+        "stitchScreenshotWidth": "2560",
+        "stitchScreenshotHeight": "2562"
+      },
+      {
+        "label": "mobile",
+        "name": "projects/12367919978060270881/screens/4276c070c3e5412ebbcb8500898e41b8",
+        "id": "4276c070c3e5412ebbcb8500898e41b8",
+        "title": "DuriCare — Sơ đồ vườn — Mobile",
+        "htmlResource": "projects/12367919978060270881/files/dd6bc43f066b4e9d9208842983a96eb9",
+        "imageResource": "projects/12367919978060270881/files/c5b0d81850024c9fbcb2d0e7f718cfc0",
+        "stitchScreenshotWidth": "780",
+        "stitchScreenshotHeight": "2328"
+      },
+      {
+        "label": "forms-desktop",
+        "name": "projects/12367919978060270881/screens/3b74f8b9a9794181aef367906c156081",
+        "id": "3b74f8b9a9794181aef367906c156081",
+        "title": "DuriCare — Sơ đồ vườn — Biểu mẫu và trạng thái desktop",
+        "htmlResource": "projects/12367919978060270881/files/2147c3ccf7794faeafd2bf831d985149",
+        "imageResource": "projects/12367919978060270881/files/47eb97879a8a4f74881098ca44b544b2",
+        "stitchScreenshotWidth": "2560",
+        "stitchScreenshotHeight": "8456"
+      },
+      {
+        "label": "forms-mobile",
+        "name": "projects/12367919978060270881/screens/09adbdb3fa274661bc5a6cfe0622a055",
+        "id": "09adbdb3fa274661bc5a6cfe0622a055",
+        "title": "DuriCare — Sơ đồ vườn — Biểu mẫu và trạng thái mobile 390px",
+        "htmlResource": "projects/12367919978060270881/files/48bcf033bdac40ab9166dfda38b86b69",
+        "imageResource": "projects/12367919978060270881/files/8393f8e0d0ab4fe29b0e3149583f78f0",
+        "stitchScreenshotWidth": "2560",
+        "stitchScreenshotHeight": "7970"
+      }
+    ]
+  },
+  "notes": [
+    "Source hashes prove content binding, not execution",
+    "All new API/schema behavior PROPOSED",
+    "No source edits or app/PG tests at C0",
+    "Optional Postman api-documentation skill read from installed1.5.0 after stale catalog1.3.0 path was missing; local artifacts only, no workspace publication"
+  ]
+}

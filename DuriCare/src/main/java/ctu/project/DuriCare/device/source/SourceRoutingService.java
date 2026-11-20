@@ -18,6 +18,7 @@ public class SourceRoutingService implements ISourceRoutingService {
     private final SourceStreamRepository streams;
     private final SourceAssignmentRepository assignments;
     private final SourceProviderRepository providers;
+    private final SourceNodeRepository nodes;
     private final SensorRepository sensors;
     private final CurrentUserContext users;
     private final UserRepository accounts;
@@ -40,6 +41,11 @@ public class SourceRoutingService implements ISourceRoutingService {
 
     public SourceDtos.AssignmentResponse assign(Long id, SourceDtos.AssignmentRequest r) {
         var s = lock(id);
+        if (s.getNodeId()!=null) {
+            var node=nodes.lockForAssignment(s.getNodeId()).orElseThrow(() -> SourceIdentityException.conflict("SOURCE_NODE_RETIRED"));
+            if (node.getRetiredAt()!=null || !java.util.Objects.equals(node.getProviderId(),s.getProviderId()))
+                throw SourceIdentityException.conflict("SOURCE_NODE_RETIRED");
+        }
         SourceRegistryService.identifier(r.reason(), 1000);
         var sensor = sensors.findById(r.sensorId()).orElseThrow(() -> new ResourceNotFoundException("Sensor not found"));
         if (sensor.getZone() == null || sensor.getZone().getFarm() == null || sensor.getType() != s.getSensorType())

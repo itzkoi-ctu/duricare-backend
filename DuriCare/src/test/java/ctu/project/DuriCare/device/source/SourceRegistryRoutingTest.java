@@ -31,7 +31,7 @@ class SourceRegistryRoutingTest {
     void setup() {
         when(users.getCurrentUser()).thenReturn(new CurrentUserContext.Identity("test@example.invalid", Role.ADMIN, null, false));
         registry = new SourceRegistryService(providers, nodes, streams, users, schema, new SourceIdentityProperties(true, false), mqtt, clock);
-        routing = new SourceRoutingService(streams, assignments, providers, sensors, users, accounts, schema, new SourceIdentityProperties(true, false), mappings, mqtt, clock);
+        routing = new SourceRoutingService(streams, assignments, providers, nodes, sensors, users, accounts, schema, new SourceIdentityProperties(true, false), mappings, mqtt, clock);
         var p = new SourceProvider();
         p.setId(1L);
         p.setAdapterKind("MQTT");
@@ -168,7 +168,7 @@ class SourceRegistryRoutingTest {
     void registryAndRoutingUseConfiguredCustomTopicContract() {
         mqtt = new ctu.project.DuriCare.device.mqtt.MqttRoutingValidator("orchard/+/telemetry");
         registry = new SourceRegistryService(providers, nodes, streams, users, schema, new SourceIdentityProperties(true, false), mqtt, clock);
-        routing = new SourceRoutingService(streams, assignments, providers, sensors, users, accounts, schema, new SourceIdentityProperties(true, false), mappings, mqtt, clock);
+        routing = new SourceRoutingService(streams, assignments, providers, nodes, sensors, users, accounts, schema, new SourceIdentityProperties(true, false), mappings, mqtt, clock);
         when(streams.saveAndFlush(any())).thenAnswer(i -> {
             SourceStream s = i.getArgument(0);
             s.setId(10L);
