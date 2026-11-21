@@ -27,6 +27,8 @@ public class AgentChatService {
     private final ctu.project.DuriCare.auth.CurrentUserContext currentUser;
     private final GovernedGateService gates;
     private final GovernedRetrievalRuntime governedRuntime;
+    private enum ChatProvider { DEEPSEEK, GEMINI }
+    private final ChatProvider chatPrimary;
     private boolean weatherEvidenceEnabled;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -42,10 +44,17 @@ public class AgentChatService {
         this(gemini, deepseek, geminiModel, deepseekModel, currentUser, null, null);
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
     public AgentChatService(@Qualifier("chatClient") ChatClient gemini, @Qualifier("deepSeekChatClient") ChatClient deepseek,
                             @Value("${spring.ai.google.genai.chat.model}") String geminiModel, @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
                             ctu.project.DuriCare.auth.CurrentUserContext currentUser, GovernedGateService gates, GovernedRetrievalRuntime governedRuntime) {
+        this(gemini, deepseek, geminiModel, deepseekModel, currentUser, gates, governedRuntime, "deepseek");
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AgentChatService(@Qualifier("chatClient") ChatClient gemini, @Qualifier("deepSeekChatClient") ChatClient deepseek,
+                            @Value("${spring.ai.google.genai.chat.model}") String geminiModel, @Value("${spring.ai.deepseek.chat.options.model}") String deepseekModel,
+                            ctu.project.DuriCare.auth.CurrentUserContext currentUser, GovernedGateService gates, GovernedRetrievalRuntime governedRuntime,
+                            @Value("${agent.chat.primary-provider:deepseek}") String chatPrimaryProvider) {
         this.gemini = gemini;
         this.deepseek = deepseek;
         this.geminiModel = geminiModel;
@@ -53,6 +62,11 @@ public class AgentChatService {
         this.currentUser = currentUser;
         this.gates = gates;
         this.governedRuntime = governedRuntime;
+        try {
+            this.chatPrimary = ChatProvider.valueOf(chatPrimaryProvider.strip().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException | NullPointerException invalid) {
+            throw new IllegalArgumentException("AGENT_CHAT_PRIMARY_PROVIDER must be deepseek or gemini");
+        }
     }
 
     public record Result<T>(T value, String modelUsed, GovernedEvidence evidence,
@@ -98,14 +112,14 @@ public class AgentChatService {
         if (governed != null) toolContext.put(GovernedEvidence.CONTEXT_KEY, governed);
         if (recorder != null)
             toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, recorder);
-        // Build one immutable history snapshot outside execute, replayed identically on Gemini 429.
+        // Both providers receive the same trusted context and immutable history on quota fallback.
         var instructions = new java.util.ArrayList<org.springframework.ai.chat.messages.Message>();
         instructions.addAll(history);
         instructions.add(new org.springframework.ai.chat.messages.UserMessage(question));
         var snapshot = java.util.List.copyOf(instructions);
         Result<String> result;
         try {
-            result = execute(client -> {
+            result = executeChat(client -> {
                 beforeDispatch(governed);
                 log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
                 var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
@@ -126,6 +140,15 @@ public class AgentChatService {
         if (evidence.hasNoKnowledge()) {
             log.warn("Agent grounding guard path=ask modelUsed={} reason=no_knowledge_hits", result.modelUsed());
             return new Result<>(CitationEvidence.NO_KNOWLEDGE, result.modelUsed());
+        }
+        if (evidence.hasUnsupportedCitations(result.value())) {
+            log.warn("Agent grounding guard path=ask modelUsed={} reason=unverified_citation", result.modelUsed());
+            if (governed != null) {
+                // Preserve Gate B refusal semantics: no forged draft or evidence is persisted.
+                governed.discard();
+                return new Result<>(GovernedEvidence.REFUSAL, result.modelUsed(), governed);
+            }
+            return new Result<>(CitationEvidence.UNVERIFIED_CITATION, result.modelUsed());
         }
         if (governed != null) {
             try {
@@ -197,6 +220,17 @@ public class AgentChatService {
         }
         // Outside the catch: a failed fallback is propagated, never retried here.
         return answered(request.apply(deepseek), "deepseek", deepseekModel);
+    }
+
+    private <T> Result<T> executeChat(Function<ChatClient, ResponseEntity<ChatResponse, T>> request) {
+        if (chatPrimary == ChatProvider.GEMINI) return execute(request);
+        try {
+            return answered(request.apply(deepseek), "deepseek", deepseekModel);
+        } catch (DeepSeekChatErrorHandler.ChatQuotaExceeded quota) {
+            log.warn("Agent DeepSeek chat HTTP 429; retrying same chat request once via Gemini");
+        }
+        // Outside the catch: fallback failure propagates, including 429/503; no ping-pong.
+        return answered(request.apply(gemini), "gemini", geminiModel);
     }
 
     private <T> Result<T> answered(ResponseEntity<ChatResponse, T> response, String provider, String configuredModel) {

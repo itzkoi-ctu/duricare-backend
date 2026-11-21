@@ -63,7 +63,7 @@ class WeatherEvidenceTest {
         var g=ChatClient.builder(new GeminiQuotaGuard(primary,false),ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
         var d=ChatClient.builder(fallback,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
         when(primary.call(any(Prompt.class))).thenThrow(new com.google.genai.errors.ApiException(429,"RESOURCE_EXHAUSTED","TEST quota"));when(fallback.call(any(Prompt.class))).thenReturn(call(),answer("TEST insufficient model-derived weather coverage"));
-        var chat=new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users);chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));var recorder=new ToolInvocationRecorder("TEST-weather");
+        var chat=new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users,null,null,"gemini");chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));var recorder=new ToolInvocationRecorder("TEST-weather");
         try(var scope=owner()){var result=chat.ask("TEST weather",List.of(),null,recorder);assertTrue(result.modelUsed().startsWith("deepseek/"));}
         assertEquals(1,recorder.weatherReceiptIds().size());var requests=org.mockito.ArgumentCaptor.forClass(Prompt.class);verify(fallback,times(2)).call(requests.capture());
         assertTrue(requests.getAllValues().stream().allMatch(p->p.getInstructions().stream().anyMatch(m->m.getText()!=null&&m.getText().contains("WEATHER-001 EVIDENCE"))));
@@ -83,5 +83,24 @@ class WeatherEvidenceTest {
         var guidance=new ctu.project.DuriCare.agent.knowledge.KnowledgeHit("TEST-WX-KB","TEST trusted guidance","TEST approved source",ctu.project.DuriCare.agent.knowledge.KnowledgeEntry.Tier.A,"https://example.invalid/TEST",1,1,1);
         try(var scope=owner()){var result=chat.assess("TEST scheduler additional weather",List.of(guidance));assertTrue(result.value().needsAlert());assertTrue(WeatherJson.json(result).contains(saved.receiptId().toString()),"Every additional scheduler tool receipt must reach the save boundary");}
         verify(service).evidence(eq(1L),any(),any());
+    }
+
+    @Test void deepSeekContinuationQuotaRetainsBothWeatherAuditReceiptsOnGeminiFallback(){
+        var primary=mock(ChatModel.class);var fallback=mock(ChatModel.class);
+        when(primary.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
+        when(fallback.getOptions()).thenReturn(DeepSeekChatOptions.builder().build());
+        var first=receipt();var second=receipt();when(service.evidence(eq(1L),any(),any())).thenReturn(first,second);
+        var secured=new AuthorizedToolCallback(org.springframework.ai.support.ToolCallbacks.from(new WeatherEvidenceTool(users,zones,service))[0],users);
+        var g=ChatClient.builder(new GeminiQuotaGuard(primary,false),ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
+        var d=ChatClient.builder(fallback,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
+        when(fallback.call(any(Prompt.class))).thenReturn(call()).thenThrow(new DeepSeekChatErrorHandler.ChatQuotaExceeded());
+        when(primary.call(any(Prompt.class))).thenReturn(call(),answer("TEST stored weather coverage unavailable"));
+        var chat=new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users);
+        chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));
+        var recorder=new ToolInvocationRecorder("TEST-weather");
+        try(var scope=owner()){assertTrue(chat.ask("TEST weather",List.of(),null,recorder).modelUsed().startsWith("gemini/"));}
+        assertEquals(List.of(first.receiptId(),second.receiptId()),recorder.weatherReceiptIds());
+        verify(service,times(2)).evidence(eq(1L),any(),any());
+        verify(fallback,times(2)).call(any(Prompt.class));verify(primary,times(2)).call(any(Prompt.class));
     }
 }

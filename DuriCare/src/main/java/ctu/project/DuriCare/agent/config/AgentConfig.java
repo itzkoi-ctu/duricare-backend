@@ -16,6 +16,8 @@ import org.springframework.ai.model.deepseek.autoconfigure.DeepSeekChatPropertie
 import org.springframework.core.retry.RetryPolicy;
 import org.springframework.core.retry.RetryTemplate;
 import ctu.project.DuriCare.agent.service.GeminiQuotaGuard;
+import ctu.project.DuriCare.agent.service.DeepSeekChatErrorHandler;
+import org.springframework.web.client.RestClient;
 
 @Configuration
 @EnableConfigurationProperties(DeepSeekChatProperties.class)
@@ -33,7 +35,7 @@ public class AgentConfig {
                                          @Value("${spring.ai.deepseek.api-key}") String apiKey,
                                          DuriCareToolRegistry tools, org.springframework.beans.factory.ObjectProvider<GovernedDispatchAdvisor> governed,
                                          @Value("${knowledge.governed-retrieval.enabled:false}") boolean reader) {
-        var model = deepSeekModel(properties, DeepSeekApi.builder().apiKey(apiKey).build());
+        var model = deepSeekModel(properties, deepSeekApi(apiKey, RestClient.builder()));
         return configuredClient(clientBuilder(model), tools, reader?governed.getObject():null);
     }
 
@@ -43,12 +45,17 @@ public class AgentConfig {
         if (!Thinking.DISABLED.equals(options.getThinking()) || options.getReasoningEffort() != null) {
             throw new IllegalStateException("DeepSeek requires thinking.type=disabled and reasoning-effort unset");
         }
-        // Keep spring.ai.model.chat=google-genai: construct only the fallback chat model here.
+        // Keep Google auto-configuration for scheduler/embedding; chat routing selects this client independently.
         return DeepSeekChatModel.builder()
                 .deepSeekApi(api)
                 .options(options)
                 .retryTemplate(new RetryTemplate(RetryPolicy.withMaxRetries(0)))
                 .build();
+    }
+
+    static DeepSeekApi deepSeekApi(String apiKey, RestClient.Builder rest) {
+        return DeepSeekApi.builder().apiKey(apiKey).restClientBuilder(rest)
+                .responseErrorHandler(new DeepSeekChatErrorHandler()).build();
     }
 
     private ChatClient.Builder clientBuilder(ChatModel model) {

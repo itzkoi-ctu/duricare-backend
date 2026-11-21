@@ -120,6 +120,8 @@ api:
     message-max-records: ${API_HISTORY_MESSAGE_MAX_RECORDS:500}
 
 agent:
+  chat:
+    primary-provider: ${AGENT_CHAT_PRIMARY_PROVIDER:deepseek}
   force-gemini-429: ${AGENT_FORCE_GEMINI_429:false}
   rate-limit-per-minute: ${AGENT_RATE_LIMIT_PER_MINUTE:10}
   memory:
