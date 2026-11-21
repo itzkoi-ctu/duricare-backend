@@ -1,5 +1,6 @@
 package ctu.project.DuriCare.agent.knowledge;
 
+import java.text.Normalizer;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -15,13 +16,21 @@ public class CitationEvidence {
     public static final String UNKNOWN_SOURCE = "chưa xác định nguồn";
     public static final String NO_KNOWLEDGE = "Hiện chưa có căn cứ trong cơ sở tri thức phù hợp để đánh giá câu hỏi này. "
             + "Tôi chưa thể đưa ra ngưỡng hoặc khuyến nghị canh tác. Cần bổ sung tài liệu phù hợp với giai đoạn và chủ đề trước khi đánh giá.";
-    private static final Pattern CITATION = Pattern.compile("Căn cứ:\\s*([^\\r\\n]+?)\\s*\\(tầng\\s+[^)]+\\)", Pattern.CASE_INSENSITIVE);
-    private final Set<String> sources = ConcurrentHashMap.newKeySet();
+    public static final String UNVERIFIED_CITATION = "Tôi chưa thể xác minh tên nguồn và tầng của trích dẫn trong câu trả lời này. "
+            + "Vui lòng hỏi lại để tra cứu nguồn phù hợp; tôi chưa đưa ra khuyến nghị từ trích dẫn chưa được xác minh.";
+    private static final Pattern HEADER = Pattern.compile("Căn cứ:", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern CITATION = Pattern.compile("Căn cứ:\\h*([^\\r\\n]+)\\h*\\(tầng\\h+([^\\r\\n)]+)\\)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private record Attribution(String source, String tier) { }
+    private final Set<Attribution> sources = ConcurrentHashMap.newKeySet();
     private final java.util.concurrent.atomic.AtomicInteger retrievals = new java.util.concurrent.atomic.AtomicInteger();
 
     public void record(List<KnowledgeHit> hits) {
         retrievals.incrementAndGet();
-        for (var hit : hits) sources.add(hit.sourceName() == null ? UNKNOWN_SOURCE : hit.sourceName());
+        for (var hit : hits) {
+            boolean unknown = hit.sourceName() == null || hit.sourceName().isBlank();
+            var tier = unknown || hit.tier() == null ? KnowledgeEntry.Tier.UNKNOWN : hit.tier();
+            sources.add(new Attribution(normalize(unknown ? UNKNOWN_SOURCE : hit.sourceName()), tier.name().toLowerCase(Locale.ROOT)));
+        }
     }
 
     public boolean hasNoKnowledge() {
@@ -30,11 +39,29 @@ public class CitationEvidence {
 
     public void check(String answer, String modelUsed) {
         if (answer == null) return;
-        var matcher = CITATION.matcher(answer);
+        var matcher = CITATION.matcher(Normalizer.normalize(answer, Normalizer.Form.NFC));
         while (matcher.find()) {
-            String source = matcher.group(1).replace("**", "").trim();
-            if (sources.stream().noneMatch(s -> s.equalsIgnoreCase(source)))
-                log.warn("Agent grounding warning reason=citation_not_in_tool_output modelUsed={} sourceName={}", modelUsed, source);
+            if (!sources.contains(new Attribution(normalize(matcher.group(1)), normalize(matcher.group(2)))))
+                log.warn("Agent grounding warning reason=citation_not_in_tool_output modelUsed={} sourceName={} tier={}", modelUsed, matcher.group(1).trim(), matcher.group(2).trim());
         }
+    }
+
+    /** Checks explicit attribution only; not claim relevance, entailment or missing citations. */
+    public boolean hasUnsupportedCitations(String answer) {
+        if (answer == null) return false;
+        String text = Normalizer.normalize(answer, Normalizer.Form.NFC);
+        long headers = HEADER.matcher(text).results().count();
+        int parsed = 0;
+        var matcher = CITATION.matcher(text);
+        while (matcher.find()) {
+            parsed++;
+            if (!sources.contains(new Attribution(normalize(matcher.group(1)), normalize(matcher.group(2))))) return true;
+        }
+        // A malformed citation must not bypass the pair check by failing the parser.
+        return headers != parsed;
+    }
+
+    private static String normalize(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFC).replace("**", "").strip().toLowerCase(Locale.ROOT);
     }
 }

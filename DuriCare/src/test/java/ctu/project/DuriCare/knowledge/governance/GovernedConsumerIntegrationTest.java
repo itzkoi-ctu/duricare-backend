@@ -31,6 +31,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "agent.chat.primary-provider=gemini", // Preserve existing Gemini-first fixture coverage; DeepSeek-first has dedicated tests.
         "knowledge.publication.api-enabled=true", "knowledge.publication.worker-enabled=true", "knowledge.governed-retrieval.enabled=true", "knowledge.publication.activation-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
         "knowledge.publication.embedding-model-revision=TEST-fixed", "knowledge.publication.dimension=3", "spring.profiles.active=local", "jwt.allow-ephemeral-key=true", "admin.seed-enabled=false",
         "knowledge.ingest-on-startup=false", "iotlab.enabled=false",

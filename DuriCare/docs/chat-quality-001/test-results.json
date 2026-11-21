@@ -1,0 +1,1274 @@
+{
+  "scope": "offline scripted boundary tests; no real-model accuracy claim",
+  "baseline": {
+    "tests": 30,
+    "passed": 20,
+    "failures": 10,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focusedBeforeFinalMinorEdits": {
+    "tests": 90,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 90
+  },
+  "sandboxBroadAttempt": {
+    "tests": 1392,
+    "failures": 6,
+    "errors": 50,
+    "skipped": 512,
+    "passed": 824
+  },
+  "hostInProcessBroadAttempt": {
+    "tests": 1392,
+    "failures": 1,
+    "errors": 5,
+    "skipped": 512,
+    "passed": 874
+  },
+  "finalBroad": {
+    "tests": 1392,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 512,
+    "passed": 880
+  },
+  "finalInputCount": 623,
+  "finalInputHashesUnchanged": true,
+  "suites": [
+    {
+      "name": "ctu.project.DuriCare.agent.config.AgentToolDiagnosticsLiveTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.conversation.AgentConversationServiceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.conversation.AgentHistoryServiceTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.conversation.AgentMemoryTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.conversation.AgentRateLimiterTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.conversation.ConversationApiTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.conversation.ToolInvocationRecorderTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.CitationAttributionTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.GovernedEvidenceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.GovernedQueryAdapterTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.GovernedRawPageTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.GovernedRetrievalTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.KnowledgeConfigurationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.KnowledgeIngestServiceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.KnowledgeRankingTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.knowledge.ReviewerMalformedPointRefillTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.scheduler.AgenticAlertSchedulerTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.scheduler.GovernedAlertDisplayTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.service.AgentChatServiceTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.service.AssessmentEvidenceServiceTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.service.AssessmentGroundingCheckTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.service.ChatQualityScenariosTest",
+      "tests": "30",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.AlertToolTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.CareHistoryToolTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.KnowledgeSearchToolTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.SoilProfileToolTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.WeatherChatBoundaryTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.WeatherToolTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.agent.tool.ZoneProfileToolTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.AdminSeedRunnerTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.AgentFarmScopingTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.AuthEndpointsTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.ExpertFoundationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.FarmAuthorizationTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.FarmVisualSecurityTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.JwtServiceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.RefreshTokenRotationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.ScopedRepositoryTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.SecurityConfigTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.auth.UserSummaryTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.config.ApiHistoryApiTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.config.ApiHistoryLimitsTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.config.HistoryHttpSmokeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.config.HistoryRepositoryIntegrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.alert.AlertCleanupServiceTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.alert.AlertControllerTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineLiveTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.alert.HardAlertRuleEngineTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.analytics.MoistureBacktestTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.analytics.MoistureTrendAnalyzerTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.analytics.MoistureTrendServiceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.controller.OverviewControllerTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.farmvisual.FarmVisualIntegrationTest",
+      "tests": "41",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "41"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.farmvisual.FarmVisualProtocolTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.farmvisual.FarmVisualZoneCompatibilityTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabAlertServiceTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabClientTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabDatabaseIntegrationTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "18"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabHealthServiceTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabIngestServiceTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabLiveTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabMappingServiceTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabMultiStationRoutingTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabPollerTest",
+      "tests": "26",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabRecoveryLiveTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabRoutingRepositoryIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabSaveOnlyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabSecurityTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowDiagnosticLiveTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "2"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.IotLabTimeWindowTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.iotlab.ObservationResultParserTest",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.mqtt.MqttMessageListenerTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.mqtt.MqttRoutingValidatorTest",
+      "tests": "35",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.OverviewServiceTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.OverviewWeatherPoolIntegrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.ReadingDisplayMetadataTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.SensorReadingHistoryTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.WeatherConcurrencyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.WeatherServiceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.service.WeatherTransportTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.AcquisitionAdapterTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceAcquisitionIntegrationTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "14"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceAddressingIntegrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceBindingTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceDiagnosticsApiTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceDiscoveryIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceDiscoveryUnitTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceEvidenceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceHardAlertCompatibilityTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourcePreflightIntegrationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "2"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceProjectionIntegrationTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "8"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceQueryJpaTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceRegistryRoutingTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceSchemaGenerationSafetyTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceSchemaMigrationTest",
+      "tests": "19",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "19"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.source.SourceSchemaStartupIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherApiTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherArchiveIntegrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherBatchWriteIntegrationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "2"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherConsumerIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "3"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherCoreTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherEvidenceIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "3"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherEvidenceTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherFoundationIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherHttpPoolIntegrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherHttpTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherLegacyRoleIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherLimitsIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherQueryIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherReadinessIntegrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherSchedulerIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherSnapshotConcurrencyIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherStartupTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherWorkerIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9"
+    },
+    {
+      "name": "ctu.project.DuriCare.device.weather.WeatherWriteFailureTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.DuriCareApplicationTests",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.evaluation.EvaluationExecutionTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.evaluation.EvaluationMetricsTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.evaluation.EvaluationPacketTest",
+      "tests": "37",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.evaluation.EvaluationRetrievalTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.expert.ExpertHibernateMigrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.expert.ExpertMigrationTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "11"
+    },
+    {
+      "name": "ctu.project.DuriCare.expert.ExpertPhase1AIntegrationTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "16"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernanceIdentityIntegrationTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "8"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernanceMigrationTest",
+      "tests": "29",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "29"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernanceStartupIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "3"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernanceValidationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowAccessTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowMigrationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "6"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernedCompatibilityTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "2"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernedConsumerIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernedGateIntegrationTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "7"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.GovernedRuntimeTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.ImportHttpIntegrationTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "21"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.ImportMigrationIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "3"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.ImportStartupIntegrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeDecisionIntegrationTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "18"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeDraftIntegrationTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "18"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeHibernateMigrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeReviewIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeSubmissionIntegrationTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "7"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationBindingConfigTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationBindingPgTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "6"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationBindingTest",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextIntegrationTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "8"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationDisposableQdrantTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "6"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationEmbeddingWireTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationFoundationTest",
+      "tests": "20",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationIntegrationTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "16"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationManifestLocationTest",
+      "tests": "40",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationMigrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationProviderAdaptersTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationStartupIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "5"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerIntegrationTest",
+      "tests": "23",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "23"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerMigrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerStartupTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "4"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.ReviewerBindingManifestBoundaryTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.governance.ReviewerGovernedCitationBudgetTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportAdmissionPgTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "15"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportBoundaryTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportDocxHyphenTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportExtractionTest",
+      "tests": "33",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportFormatLimitsTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportNoFetchTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportPreviewBoundaryTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportProcessTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.knowledge.importing.ImportTopologyTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ctu.project.DuriCare.owner.OwnerHttpSmokeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "name": "ctu.project.DuriCare.owner.OwnerIntegrationTest",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "24"
+    },
+    {
+      "name": "ctu.project.DuriCare.owner.OwnerMigrationTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "12"
+    },
+    {
+      "name": "ctu.project.DuriCare.testing.TestDatabaseGuardTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}
