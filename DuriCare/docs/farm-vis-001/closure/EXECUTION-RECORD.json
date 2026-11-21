@@ -1,0 +1,206 @@
+{
+  "recordVersion": "FV-CLOSURE-EXECUTION-1",
+  "task": "FARM-VIS-001-CLOSURE",
+  "approval": "NOT_GRANTED",
+  "authorization": "Preparation/local/disposable/read-only S0 only; this record requires separate exact HUMAN approval before mutations",
+  "backendMain": "70335189c962f08426c72c588ea12f72d65a0868",
+  "frontendMain": "2499b250151b14203d3a686baa66527b3ddf146e",
+  "approvedContractSha256": "fd3d3a313f6392a9aeac90416818e42a732c02f613365678e278c3d26374c61b",
+  "docsRevision": "0675e008d694c425422ea2fd4f3474ef7825d78e",
+  "targetApi": "https://duricare-api.koictu.id.vn",
+  "targetWeb": "https://duricare.koictu.id.vn",
+  "projectRef": "zvuwxyflrtvbgpjlnbxi",
+  "schema": "public",
+  "farmId": 4,
+  "foreignFarmId": 3,
+  "imageTag": "duricare-backend:release-44677679370",
+  "imageId": "sha256:3a748462e0f2767489b08ed9e1de6e1de5d32d2cac39b15a069e462229f9d9e1",
+  "containerObservedAtPreparation": "ba1b51a4260f8f9c3c0581bb31bef097751fb5bafae14e0415418941a94e0583",
+  "composeFiles": [
+    "/opt/duricare/duricare-backend/DuriCare/compose.backend.yml",
+    "/opt/duricare/releases/44677679370/compose.image.yml",
+    "/opt/duricare/import-config/compose.import.yml",
+    "/opt/duricare/releases/44677679370/compose.knowledge.yml"
+  ],
+  "mounts": [
+    [
+      "/opt/duricare/import-config/root.crt",
+      "/home/duricare/.postgresql/root.crt",
+      false
+    ],
+    [
+      "/opt/duricare/import-config/topology.json",
+      "/etc/duricare/import/topology.json",
+      false
+    ],
+    [
+      "/opt/duricare/import-private/replica-1",
+      "/var/lib/duricare/knowledge-import/replica-1",
+      true
+    ],
+    [
+      "/opt/duricare/rag-binding/acceptance.json",
+      "/etc/duricare/rag/acceptance.json",
+      false
+    ]
+  ],
+  "readOnlyMountFileHashes": {
+    "/home/duricare/.postgresql/root.crt": "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7",
+    "/etc/duricare/import/topology.json": "20fd87a8344cdae0ed9da11db1b7b6fb03789c70f4feb1c3d0929eb0d8b1c023",
+    "/etc/duricare/rag/acceptance.json": "902bf3c4c4c30a2b359cecb7ae48617014b955f72426a13ba0d18eb21649a692"
+  },
+  "networks": [
+    "duricare_default",
+    "duricare_import_egress_v6"
+  ],
+  "protectedRuntimeSettings": {
+    "FARM_VIS_ENABLED": "true",
+    "SPRING_JPA_HIBERNATE_DDL_AUTO": "validate",
+    "SPRING_SQL_INIT_MODE": "never",
+    "KNOWLEDGE_IMPORT_ENABLED": "true",
+    "KNOWLEDGE_PUBLICATION_WORKER_ENABLED": "true",
+    "KNOWLEDGE_PUBLICATION_ACTIVATION_ENABLED": "true",
+    "KNOWLEDGE_GOVERNED_RETRIEVAL_ENABLED": "true",
+    "KNOWLEDGE_PUBLICATION_BINDINGS_ENABLED": "true",
+    "IOTLAB_ENABLED": "false"
+  },
+  "composeFileHashes": {
+    "/opt/duricare/duricare-backend/DuriCare/compose.backend.yml": "f2825bc998accb6f0af8c64e32c31a66de21dc7bf47ba274794c089831781782",
+    "/opt/duricare/releases/44677679370/compose.image.yml": "38ff7eb07211789dcbc6e32ca5e394843ad322269530247d700b8e5312f03eba",
+    "/opt/duricare/import-config/compose.import.yml": "35b714fb12da01572d403ceb59d6b49d8f95d85182547dfff09c0cca24138bc5",
+    "/opt/duricare/releases/44677679370/compose.knowledge.yml": "02d1a278f6b3df1a1f43041279c4e0e24001c5a01565f05229c81a0bc374f909"
+  },
+  "baselineEnvFileSha256": "90256eaf5d5bddcb3f9f1e8fed17a35e65c33f6a5f88c7899831f78d984ec662",
+  "inputHashes": {
+    "acceptance_runner.py": "a8c76f76af483157038184c6c25d491178d0603a6e52f9e13ed015741d7c3a84",
+    "operator_runtime.py": "c79f0b96c10cbf070cb5ad4562f34544b6dc9b5b6a925a9dbfaed0d73c801ce8",
+    "S0-READONLY.sql": "47eb13117a7cc15058dd5bdcad7519e01caf7521ee57f07527c1e3615dd446df",
+    "RUNBOOK.md": "b067e8f30ccba3ec6a9532a38b30e3547b05b10e1fa4aa644496c08fb73dd3e9",
+    "FLOW-AND-SCOPE.md": "128e59f98ea16110663d6d792dc053c391ae2eeea6a42239865d95500a190b27"
+  },
+  "observedResourceBindings": [
+    {
+      "path": "db/iot-004-expand.sql",
+      "bytes": 24071,
+      "sha256": "bfff9d20a2888ed92b5bbee459dfba11819dcf2538caf2fc739c63d62174f241",
+      "sha256LF": "bfff9d20a2888ed92b5bbee459dfba11819dcf2538caf2fc739c63d62174f241"
+    },
+    {
+      "path": "application.yml",
+      "bytes": 10053,
+      "sha256": "56472a99b2729cca7c0aaef723e0010186f06a8fdbe85cf17223f13bc0a0cd94",
+      "sha256LF": "56472a99b2729cca7c0aaef723e0010186f06a8fdbe85cf17223f13bc0a0cd94",
+      "sourceIdentitySection": "source-identity:\n  metadata-enabled: false\n  scoped-writer-enabled: false\n"
+    },
+    {
+      "path": "ctu/project/DuriCare/device/source/SourceSchemaCheck.class",
+      "bytes": 10264,
+      "sha256": "a242c764cb0e257723d275eda80969761d91fbb525b612b4a38610245918889f",
+      "sha256LF": "c37bfecfc11a0071244fb9f09d3536de2817d1c8c1781c62cfd56815566d2462"
+    },
+    {
+      "path": "ctu/project/DuriCare/device/source/SourceIdentityProperties.class",
+      "bytes": 2206,
+      "sha256": "6c3d6830cd836c62957e9dd7842dbba30d0b0fc8015426dfac31e51540a542b6",
+      "sha256LF": "6c3d6830cd836c62957e9dd7842dbba30d0b0fc8015426dfac31e51540a542b6"
+    }
+  ],
+  "runtimeSeconds": 1200,
+  "windowStarts": "One shared operator ledger immediately before env mutation after public/read-only preflight; startup and API/token entry consume it; no window opened by chat",
+  "windowEnforcement": "Same-host Linux operator state pins monotonic + Unix deadline; API runner uses remaining time + SIGALRM, no reset/implicit renewal",
+  "restoreSafetyBudgetSeconds": 180,
+  "restoreDoesNotExtendAcceptance": true,
+  "applicationHttpCap": 70,
+  "totalOperatorApplicationHttpCeiling": 120,
+  "httpAllocations": {
+    "runnerIncludingPreflight": 70,
+    "startupReadiness": 30,
+    "manualUiReadVerification": 10,
+    "oneReadbackRecovery": 3
+  },
+  "providerRequestsByHarness": 0,
+  "providerHardCapForWholeBackend": "NOT CLAIMED; existing background features remain in baseline state",
+  "operationA": "4d7b0401-5e4b-4874-83ee-219f55ac5a01",
+  "operationB": "4d7b0401-5e4b-4874-83ee-219f55ac5a02",
+  "negativeOperation": "4d7b0401-5e4b-4874-83ee-219f55ac5a03",
+  "fixtureCode": "TEST-FVC-20261121-8F4A",
+  "syntheticConfigRef": "test-fvc-20261121-8f4a",
+  "fixtureLimits": {
+    "zone": 1,
+    "representativeTree": 1,
+    "logicalSensors": 3,
+    "provider": 1,
+    "node": 0,
+    "stream": 1,
+    "assignment": 1,
+    "newLayoutReceipts": 2,
+    "readings": 0,
+    "iotlabBinding": 0
+  },
+  "fixturePredicates": {
+    "farmId": 4,
+    "providerAdapterKind": "MQTT",
+    "configRefMustNotBe": [
+      "legacy-mqtt",
+      "legacy-iotlab"
+    ],
+    "streamSensorType": "TEMPERATURE",
+    "sensorUnit": "C",
+    "deriveIds": "201 receipts plus fresh exact fixture sensors; never hardcode Sensor.id",
+    "topic": "actual routing namespace / exact new fixture Zone code / messageKind; require zoneFilter +",
+    "acquisitionSupportBeforeAndAfter": "REGISTRY_ONLY",
+    "reactivatePolling": false,
+    "latestAssignmentVersion": "JSON number; initial0 on NEW stream, retain1 after close"
+  },
+  "preflightPredicates": [
+    "same image digest/entrypoint/four Compose files/mount paths and hashes/networks",
+    "no source override at baseline; source flags false in pinned image; no hidden source properties",
+    "SourceSchemaCheck catalog mirror PASS and fresh source data preflight; no missing/truncated/timeout findings",
+    "registry0 nodes0 streams0 assignments0 and bound IoTLab mappings0; exact fixture code absent",
+    "ADMIN /api/auth/me current enabled ADMIN and OWNER /api/auth/me current OWNER farm4",
+    "fresh nonempty current layout items/version/catalog, support capacity <=199 existing Zones",
+    "source routing ready true and scopedWriter false before HTTP business mutation"
+  ],
+  "operatorAllowedMutations": [
+    "append exact marked two-boolean env block; recreate same image with all existing overrides",
+    "ADMIN harmless full snapshot operationA and B; replay and changed-body rejection; original geometry retained",
+    "one synthetic Zone/provider/stream; one metadata-only assignment then versioned disable; retain all fixture/audit",
+    "on failure only reviewed hash-checked removal of appended env block and same-image recreate by operator"
+  ],
+  "baselineMetadataState": "OFF",
+  "finalIntendedMetadataState": "ON_PERSISTENT_IF_HUMAN_APPROVES_THIS_EXACT_RECORD",
+  "finalScopedWriterState": false,
+  "preserveOtherFlags": "FARM_VIS/import/knowledge gates and IOTLAB disabled unchanged",
+  "finalChecks": [
+    "original geometry, two new immutable receipts/headB; no replay/time/version increments",
+    "new fixture Zone unplaced; synthetic registry unassigned; one closed assignment latestVersion1, zero fixture readings",
+    "mapping/progress/checkpoints/BLOCKED/fingerprints unchanged; no live binding; legacy uniqueness retained",
+    "actual container flags/image/mounts/env invariant and fresh authenticated routingContract confirm true/false",
+    "bounded UI drawer refresh evidence still required; API runner cannot certify UI"
+  ],
+  "stopConditions": [
+    "unexpected auth success or mutation result",
+    "image/schema/config/data drift",
+    "non-REGISTRY_ONLY fixture",
+    "timeout/unknown outcome",
+    "wrong receipt hash/identity",
+    "request/time limit",
+    "any unforeseen prerequisite correction"
+  ],
+  "forbidden": [
+    "migration rerun",
+    "iot-004-switch.sql",
+    "legacy unique removal",
+    "firmware/broker/network/credential changes",
+    "real MQTT/IoTLab/LLM/embedding/Telegram request",
+    "direct SQL repair/cleanup",
+    "stage/commit/push/PR/merge/deploy by agent"
+  ],
+  "classificationApprovalRequestedOnce": {
+    "liveLostResponseInjection": "NOT AUTHORIZED; local harness + PG recovery only, LIVE NOT RUN",
+    "actualImageRollback": "Release task, NOT RUN here",
+    "physicalTelemetryLifecycle": "FARM-VIS-002 scope, NOT RUN",
+    "sourceMetadata": "Required metadata-only acceptance, not device-online telemetry"
+  },
+  "approvalStorage": "Separate approval reference artifact pins this unchanged record hash; do not change approval field to fabricate consent"
+}

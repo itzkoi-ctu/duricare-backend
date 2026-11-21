@@ -1,0 +1,417 @@
+{
+  "recordedAtUtc": "2026-11-21T17:13:51.098930+00:00",
+  "humanApproval": "2026-11-22: oke duy\u1ec6t push di",
+  "backendBase": "70335189c962f08426c72c588ea12f72d65a0868",
+  "backendBranch": "codex/farm-vis-001-closure",
+  "docsBase": "0675e008d694c425422ea2fd4f3474ef7825d78e",
+  "docsBranch": "docs/FARM-VIS-001-closure",
+  "archiveSha256": "a09445b830bd77024116dee85e723708b15509c6e0858cba1a4c5104c3d4701c",
+  "memberCount": 68,
+  "docsBaseReferenceExceptions": [
+    {
+      "path": "thesis/TEST_RESULTS.md",
+      "actualGitBlobSha256": "b0981c5047fd1c2584eeaeab7ec9a1a57d914b5d76ddb4df3ba47260e6b58685",
+      "reviewedReferenceSha256": "8ba2342406046d98e3193d3329d7cf4f0d72eb2db83b2399a6f36b3db15614b3",
+      "difference": "reference contains exactly one additional trailing LF; approved candidate bytes unchanged",
+      "publicationFormatting": "Remove that single redundant trailing LF from publication copy only; strict whitespace check rejects new blank line at EOF. All reviewed text and original sealed bytes remain unchanged."
+    }
+  ],
+  "actualGitBasePatchReconstruction": "PASS check/apply/reverse-check and exact seven published file hashes; one documented EOF-only normalization",
+  "docsPublicationFiles": [
+    {
+      "path": "CURRENT_STATUS.md",
+      "approvedSha256": "95367a673ed24cea0fbdb421fc7ac455bedadbfe21dae9f29b63494bb4e9ac1b",
+      "publishedSha256": "95367a673ed24cea0fbdb421fc7ac455bedadbfe21dae9f29b63494bb4e9ac1b"
+    },
+    {
+      "path": "API_CONTRACT.md",
+      "approvedSha256": "a66710e81d45fa281c18be62d2f9b9a476b6356bb99a8e22482d84e3a30b895a",
+      "publishedSha256": "a66710e81d45fa281c18be62d2f9b9a476b6356bb99a8e22482d84e3a30b895a"
+    },
+    {
+      "path": "BACKEND_GUIDE.md",
+      "approvedSha256": "7cfc4727b58e6dc91c186dc562510fc7e66a441b1743efc338ec33bf885d0bb1",
+      "publishedSha256": "7cfc4727b58e6dc91c186dc562510fc7e66a441b1743efc338ec33bf885d0bb1"
+    },
+    {
+      "path": "DATABASE.md",
+      "approvedSha256": "28598010b4692cd2af31adedbcf748958c982627ea2f598b785078f4bb74b482",
+      "publishedSha256": "28598010b4692cd2af31adedbcf748958c982627ea2f598b785078f4bb74b482"
+    },
+    {
+      "path": "thesis/FEATURE_LOG.md",
+      "approvedSha256": "04b310f286a70cd65b377a7bf6597b3acccb70480ca5dddd33e02879394dd954",
+      "publishedSha256": "04b310f286a70cd65b377a7bf6597b3acccb70480ca5dddd33e02879394dd954"
+    },
+    {
+      "path": "thesis/TEST_RESULTS.md",
+      "approvedSha256": "42443afb558a0a5987834e490453c2bc4f5169dc3586c585422212b32cbeac8b",
+      "publishedSha256": "c9e7d2363768a0ed341a8595b2d32ab5b52bcc4ac0fee1bb6e9db5d378013d3b"
+    },
+    {
+      "path": "thesis/evidence/README.md",
+      "approvedSha256": "7935d1269fdb72e6e64e4490e858bb11884be4f75e4308b3097400628c735043",
+      "publishedSha256": "7935d1269fdb72e6e64e4490e858bb11884be4f75e4308b3097400628c735043"
+    }
+  ],
+  "members": [
+    {
+      "path": "api-only-v5/execution-packet/EXECUTION-RECORD.json",
+      "sha256": "bf21b680afe8e7d86095f11cc4af7b835db93ed5094972250444f656e53ce207",
+      "bytes": 14190
+    },
+    {
+      "path": "api-only-v5/execution-packet/EXECUTION-REVIEW.md",
+      "sha256": "afc7d687f1c019190f60b5cb7e6947c405bb58108a63e7deb5ff520f279e54cf",
+      "bytes": 1907
+    },
+    {
+      "path": "api-only-v5/execution-packet/FLOW-AND-SCOPE.md",
+      "sha256": "128e59f98ea16110663d6d792dc053c391ae2eeea6a42239865d95500a190b27",
+      "bytes": 3816
+    },
+    {
+      "path": "api-only-v5/execution-packet/RUNBOOK.md",
+      "sha256": "51577ee5baf972ec384ffb21c9fa00bfe4fa34fb4066bb1da790d9da22c9bb70",
+      "bytes": 6180
+    },
+    {
+      "path": "api-only-v5/execution-packet/S0-READONLY.sql",
+      "sha256": "47eb13117a7cc15058dd5bdcad7519e01caf7521ee57f07527c1e3615dd446df",
+      "bytes": 2452
+    },
+    {
+      "path": "api-only-v5/execution-packet/acceptance_runner.py",
+      "sha256": "ccb4cade20727608cfc9b80421ac7d7d15d496ccffdf4155c4237b6a7be24b60",
+      "bytes": 18628
+    },
+    {
+      "path": "api-only-v5/execution-packet/api_only_acceptance.py",
+      "sha256": "b36cfc0cdfc4c1af0d579535929644b8617b1c35537e3eb9cd30e5b2b52074d3",
+      "bytes": 11027
+    },
+    {
+      "path": "api-only-v5/execution-packet/test_api_only.py",
+      "sha256": "870b2dec924d6e9416873ab7049bce9b9317b11e71182e733aff01c2fd5dd429",
+      "bytes": 11218
+    },
+    {
+      "path": "api-only-v5/execution-packet/test_runner.py",
+      "sha256": "35e1f14d182e52f575b801367d3a3d4528c4bf6ae4e910b086507b51a0d6a264",
+      "bytes": 11800
+    },
+    {
+      "path": "api-only-v5/execution-packet/test_transport_deadline.py",
+      "sha256": "62585de9b429c11ca22a2d2639cbab9ed9667159314ce441d9a881f2384c2393",
+      "bytes": 9700
+    },
+    {
+      "path": "api-only-v5/execution-packet/test_user_agent.py",
+      "sha256": "b6e4a7c43bf5ac83b5f771c60b5cd034ac16ea2aa35926a588e25b6d98f3c21e",
+      "bytes": 4184
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/EXECUTION-RECORD.json",
+      "sha256": "661e4bb63ca08f7158eb941be790367787c12c1d46d6704b92535da35b3295f4",
+      "bytes": 9926
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/EXECUTION-REVIEW.md",
+      "sha256": "1f7c18b7a599c4c46a551517b37d5a68f35bc930dbf8355825de9d28c7199e49",
+      "bytes": 2904
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/FARM-VIS-001-CLOSURE-REPORT.md",
+      "sha256": "86412cb8c7ab6ad4e1b184f31ecdfd87d93ad93354642b4d67e4d28fd0f140fc",
+      "bytes": 7401
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/FLOW-AND-SCOPE.md",
+      "sha256": "128e59f98ea16110663d6d792dc053c391ae2eeea6a42239865d95500a190b27",
+      "bytes": 3816
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/RUNBOOK.md",
+      "sha256": "b067e8f30ccba3ec6a9532a38b30e3547b05b10e1fa4aa644496c08fb73dd3e9",
+      "bytes": 9133
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/S0-READONLY.sql",
+      "sha256": "47eb13117a7cc15058dd5bdcad7519e01caf7521ee57f07527c1e3615dd446df",
+      "bytes": 2452
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/acceptance_runner.py",
+      "sha256": "a8c76f76af483157038184c6c25d491178d0603a6e52f9e13ed015741d7c3a84",
+      "bytes": 18278
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/operator_runtime.py",
+      "sha256": "c79f0b96c10cbf070cb5ad4562f34544b6dc9b5b6a925a9dbfaed0d73c801ce8",
+      "bytes": 7690
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/test_operator_runtime.py",
+      "sha256": "237fd7047ec46e2479616f85b482b5f35164c6b60e6bfb739907606d907cc79f",
+      "bytes": 4926
+    },
+    {
+      "path": "initial-candidate/DuriCare/docs/farm-vis-001/closure/test_runner.py",
+      "sha256": "292ebd4a1d5a9a3e44605193a24780937f51edae31048ffc3ffc2babb556cfa9",
+      "bytes": 11794
+    },
+    {
+      "path": "initial-candidate/DuriCare/src/test/java/ctu/project/DuriCare/device/source/SourceClosureConfigurationTest.java",
+      "sha256": "b82da1961cb15dab87a44287b6f05d303f8cecfc6a73adcd49aaf9a0c5135746",
+      "bytes": 3249
+    },
+    {
+      "path": "initial-candidate/DuriCare/src/test/java/ctu/project/DuriCare/device/source/SourceClosureFixtureIntegrationTest.java",
+      "sha256": "13450676a43b8647c0123fa44654e08059b62179b5955547fc6fe964ba63a9c5",
+      "bytes": 3685
+    },
+    {
+      "path": "initial-preparation-FINAL-SEAL.json",
+      "sha256": "e33b1b8ef5f3d90a3099d2512f9263ed23c7439af33155c9e3b5d7465cb686df",
+      "bytes": 10262
+    },
+    {
+      "path": "precision-tail-recovery/ACTUAL-TAIL-RECEIPTS.json",
+      "sha256": "e6c208cc14d260e3fabbb0fc73d4302e9a17e4313634b556ecc10106e2ae1827",
+      "bytes": 5756
+    },
+    {
+      "path": "precision-tail-recovery/FINAL-PRECISION-TAIL-TESTS.log",
+      "sha256": "804ebf51bbd489ecf48a6f1a768389e959a5826c1b87d9ff2b88b1965dc4c62b",
+      "bytes": 971
+    },
+    {
+      "path": "precision-tail-recovery/FINAL-SCOPED-ACCEPTANCE-SEAL.json",
+      "sha256": "4ac32b5146362c0e9630c03deae416863d2ae26ff3297a52ce9b384b9c2f9b57",
+      "bytes": 6512
+    },
+    {
+      "path": "precision-tail-recovery/POST-EXECUTION-READONLY.sql",
+      "sha256": "47eb13117a7cc15058dd5bdcad7519e01caf7521ee57f07527c1e3615dd446df",
+      "bytes": 2452
+    },
+    {
+      "path": "precision-tail-recovery/POST-EXECUTION-REPORT.md",
+      "sha256": "bacc5c80a3bb061089708f2ca85d47d2b7b079222c1ee82dad9ea27e444003ab",
+      "bytes": 11524
+    },
+    {
+      "path": "precision-tail-recovery/POSTGRES-JDBC-PRECISION.json",
+      "sha256": "53fa628af07644015c679b24d83f3518fabd089c5e507fb7260428b950e98c4b",
+      "bytes": 1472
+    },
+    {
+      "path": "precision-tail-recovery/SQL-POST-EXECUTION-COMPARISON.json",
+      "sha256": "0d288d89a1fda55f38bcda8d69f374c4439dc7f3826b7f4c3e69a3124e57f352",
+      "bytes": 2190
+    },
+    {
+      "path": "precision-tail-recovery/SQL-POST-EXECUTION-OPERATOR.json",
+      "sha256": "7505333a649f46d5b3d872d4dd311bf09d907f858ad148217787a81915a34cad",
+      "bytes": 1215
+    },
+    {
+      "path": "precision-tail-recovery/TimestampRoundTripProbe.java",
+      "sha256": "3fb5f09248135f551b3fca8d36f5af2c7611a533d156263439d0ec93c087fbfa",
+      "bytes": 2066
+    },
+    {
+      "path": "precision-tail-recovery/VERIFY-COMPLETED-TAIL-READONLY.py",
+      "sha256": "6c6923b90217e1fa62656612a4e6991190cf8efb6a1dcaa01676b295233ad83e",
+      "bytes": 4089
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/APPROVAL.json",
+      "sha256": "380ed1e65fe8ac849a94001f4ee5a631630b7c617cad21fa5b53cdd582f56734",
+      "bytes": 357
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/CONTINUATION.json",
+      "sha256": "66b6f238db3b8e09f5b044fe44a927b7cf7587ba6999b98d0fdcde5edbff6255",
+      "bytes": 1225
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/OFFLINE-TESTS.log",
+      "sha256": "9c6487ae0c765822a0ba70bf014f826ae9de86ef5c757a3efd12c8bc9fbf55f7",
+      "bytes": 1193
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/PRECISION-TESTS.log",
+      "sha256": "0a95284f741d8c648a48c27d15a9b2c1d2759af2858978a98a7017eb2981e1b9",
+      "bytes": 971
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/REVIEW.md",
+      "sha256": "7ffe1cf8b52c25ea4d6b504f87b854af65a3561ba0c47c67ff236c530ded8471",
+      "bytes": 3510
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/SHA256SUMS",
+      "sha256": "9bcd4fd880ea5a01de4e8a554a9cd567676056cab08dc62fb2e0e08acc092d99",
+      "bytes": 665
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/complete_tail.py",
+      "sha256": "c823b2936e2a07c9b6ebcfe5ba0a68fb808507626753c86747e4c40d156fef08",
+      "bytes": 8952
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/precision_tail.py",
+      "sha256": "a76b112d00b5cb0f424c6c3e05768701ec6b85b60b6e00fa198cd5323de57502",
+      "bytes": 6896
+    },
+    {
+      "path": "precision-tail-recovery/approved-tail/test_complete_tail.py",
+      "sha256": "e3496c1227e52a25124ef0cd00dc011f9315ab070bd933faa99baa827965f1ea",
+      "bytes": 8622
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/API_CONTRACT.md",
+      "sha256": "a66710e81d45fa281c18be62d2f9b9a476b6356bb99a8e22482d84e3a30b895a",
+      "bytes": 40205
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/BACKEND_GUIDE.md",
+      "sha256": "7cfc4727b58e6dc91c186dc562510fc7e66a441b1743efc338ec33bf885d0bb1",
+      "bytes": 31378
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/CURRENT_STATUS.md",
+      "sha256": "95367a673ed24cea0fbdb421fc7ac455bedadbfe21dae9f29b63494bb4e9ac1b",
+      "bytes": 69123
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/DATABASE.md",
+      "sha256": "28598010b4692cd2af31adedbcf748958c982627ea2f598b785078f4bb74b482",
+      "bytes": 17997
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/MANIFEST.json",
+      "sha256": "563c98433c110cc6f46892657eda3f426f76564cb35d7e52035fcf840757ff68",
+      "bytes": 4353
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/delta-from-preparation.patch",
+      "sha256": "9b73f0b362753268ed040fc9ef79acce166c1b25bceaa032a03f8623db37c9e1",
+      "bytes": 20176
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/full-candidate.patch",
+      "sha256": "dd3a7f4aa9c26423457a02b0669aea8c4c1248984ed13e7160a0b068eb98531f",
+      "bytes": 12362
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/thesis/FEATURE_LOG.md",
+      "sha256": "04b310f286a70cd65b377a7bf6597b3acccb70480ca5dddd33e02879394dd954",
+      "bytes": 93279
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/thesis/TEST_RESULTS.md",
+      "sha256": "42443afb558a0a5987834e490453c2bc4f5169dc3586c585422212b32cbeac8b",
+      "bytes": 73630
+    },
+    {
+      "path": "precision-tail-recovery/post-execution-docs-verified/thesis/evidence/README.md",
+      "sha256": "7935d1269fdb72e6e64e4490e858bb11884be4f75e4308b3097400628c735043",
+      "bytes": 58071
+    },
+    {
+      "path": "precision-tail-recovery/precision_tail.py",
+      "sha256": "a76b112d00b5cb0f424c6c3e05768701ec6b85b60b6e00fa198cd5323de57502",
+      "bytes": 6896
+    },
+    {
+      "path": "precision-tail-recovery/test_precision_tail.py",
+      "sha256": "565a6e1d0f8051f82655af79e05973d2c5a67d5190f5843e40e5d960ffa66b0c",
+      "bytes": 6870
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/ADMIN-UI-APPROVAL.json",
+      "sha256": "0642899f9fb11d99e498bd90d4d4b07455f7ea7bb12116bd7e062babb91fdca5",
+      "bytes": 701
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/ADMIN-UI-EXECUTION.json",
+      "sha256": "b31f89f31c19e7d4fffb4ca44ad3ab7cbbb82308eebf63a056886e37a0439eef",
+      "bytes": 1819
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/ADMIN-UI-PROPOSAL.md",
+      "sha256": "e2da43c89fdb92d47ecb5d1db5e03844e9b38c4b3155b1c98e6516ffe7de2870",
+      "bytes": 4008
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/OWNER-UI-EVIDENCE.json",
+      "sha256": "a96ad832c22c97596b82dc9ca07d3c65236d8526ce2cdd9c4075a0f0488e2cb3",
+      "bytes": 2217
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/OWNER-UI-REVIEW-RECEIPT.json",
+      "sha256": "d0c8e42f8402f5675c5946888df9f7b757ee8c73e21164458ea4be60d8b38871",
+      "bytes": 1025
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/admin-source-drawer-ready.jpg",
+      "sha256": "c7b597c45d6a27785dc9eb1e2ce471620101c7caebe0e2af6a04ff35aea4d39a",
+      "bytes": 25338
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/admin-source-form-top.jpg",
+      "sha256": "bd999d268a5534033e86142afcbb5a95a8861fb1742151a56c091654812d7a62",
+      "bytes": 47040
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/admin-stream1-detail-dom.txt",
+      "sha256": "3e106c6887e70af76d4df76941569b2b8fcb6d6dc8f113c53af17b632aceb0e0",
+      "bytes": 6206
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/admin-stream1-registry-only.jpg",
+      "sha256": "ebfe1373a45b399350438e697122c4afbc14f411fba6a2227b28847f8b7e8bfb",
+      "bytes": 51871
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/owner-farm4-readonly.jpg",
+      "sha256": "1a17237942c9a89cfbc3e7948450dd3255a6f5d423203b3fefe0e8c383dffdc5",
+      "bytes": 24408
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/owner-farm4-top.jpg",
+      "sha256": "241cea9b1f5ab6600d1d09021f6443fc6a766d444b49327ff72e883df3e88210",
+      "bytes": 34310
+    },
+    {
+      "path": "precision-tail-recovery/ui-readonly/owner-farm4-unplaced-fixture.jpg",
+      "sha256": "c1b1296ae3ed5bda2791753b53ef5d00653401a254be5ac0febc9634973a47dd",
+      "bytes": 23550
+    },
+    {
+      "path": "precision-tail-recovery/verify_post_sql.py",
+      "sha256": "16eadb70598ca6fc3810eaf5edb70f0b747890097d68fc1c2c99f169aaa78223",
+      "bytes": 2444
+    }
+  ],
+  "renderedReport": "LF rendering of exact reviewed report; sealed raw bytes preserved inside ZIP",
+  "applicationOrSchemaChanges": false,
+  "publicationReadme": "navigation/provenance packaging only; no contract or runtime change",
+  "patchArchive": {
+    "path": "docs-thesis-patches.zip",
+    "sha256": "5e4dca1e923973fd846c8094eac40a4d69b1d959d8622c895756a49bf4c00088",
+    "members": [
+      {
+        "path": "docs-thesis.patch",
+        "sha256": "dd3a7f4aa9c26423457a02b0669aea8c4c1248984ed13e7160a0b068eb98531f"
+      },
+      {
+        "path": "docs-thesis-git-base.patch",
+        "sha256": "dd3a7f4aa9c26423457a02b0669aea8c4c1248984ed13e7160a0b068eb98531f"
+      }
+    ],
+    "reason": "Unified diff context blank lines require a literal single space; storing patches as new text files triggers git diff --check. Exact patch bytes are preserved in this ZIP; their applied Markdown passed strict whitespace checks."
+  }
+}
