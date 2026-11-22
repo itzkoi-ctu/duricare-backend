@@ -1,0 +1,105 @@
+{
+  "scope": "Scripted model dispatch/guard verification, not model semantic accuracy",
+  "baseline": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 0
+  },
+  "initialFixed": {
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 30
+  },
+  "focusedAttempt": {
+    "tests": 63,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 62
+  },
+  "finalFocusedSubsetInBroad": {
+    "tests": 63,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 63
+  },
+  "broad": {
+    "tests": 1434,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 512,
+    "passed": 922
+  },
+  "selectedFinalSuites": {
+    "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest": {
+      "name": "ctu.project.DuriCare.agent.config.DeepSeekConfigurationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.agent.service.ChatLoopBudgetRegressionTest": {
+      "name": "ctu.project.DuriCare.agent.service.ChatLoopBudgetRegressionTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.agent.service.ChatRoundBudgetIntegrationTest": {
+      "name": "ctu.project.DuriCare.agent.service.ChatRoundBudgetIntegrationTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.agent.service.ChatRoundBudgetTest": {
+      "name": "ctu.project.DuriCare.agent.service.ChatRoundBudgetTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.agent.service.ChatRoutingConfigurationTest": {
+      "name": "ctu.project.DuriCare.agent.service.ChatRoutingConfigurationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.agent.service.DeepSeekPrimaryRoutingTest": {
+      "name": "ctu.project.DuriCare.agent.service.DeepSeekPrimaryRoutingTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest": {
+      "name": "ctu.project.DuriCare.agent.service.GovernedAgentConsumerTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "ctu.project.DuriCare.device.weather.WeatherEvidenceTest": {
+      "name": "ctu.project.DuriCare.device.weather.WeatherEvidenceTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  },
+  "sourceInputCount": 631,
+  "sourceStableDuringRun": true,
+  "notRun": [
+    "real providers",
+    "live endpoint",
+    "PostgreSQL disposable",
+    "deployment",
+    "expert semantic evaluation"
+  ]
+}
