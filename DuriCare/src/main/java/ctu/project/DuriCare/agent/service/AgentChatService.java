@@ -109,6 +109,7 @@ public class AgentChatService {
         var toolContext = new java.util.HashMap<String, Object>();
         toolContext.put(ctu.project.DuriCare.auth.CurrentUserContext.TOOL_CONTEXT_KEY, identity);
         toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
+        toolContext.put(ChatRoundBudget.CONTEXT_KEY, new ChatRoundBudget());
         if (governed != null) toolContext.put(GovernedEvidence.CONTEXT_KEY, governed);
         if (recorder != null)
             toolContext.put(ctu.project.DuriCare.agent.conversation.ToolInvocationRecorder.CONTEXT_KEY, recorder);
@@ -132,6 +133,10 @@ public class AgentChatService {
                 ChatResponse response = request.call().chatResponse();
                 return new ResponseEntity<>(response, response.getResult().getOutput().getText());
             });
+        } catch (ChatRoundBudget.Exhausted exhausted) {
+            if (governed != null) governed.discard();
+            log.warn("Agent chat stopped reason=model_round_limit limit={}", ChatRoundBudget.MAX_ROUNDS);
+            return new Result<>(ChatRoundBudget.REFUSAL, "chat-guard", governed);
         } catch (GovernedEvidence.Rejected rejected) {
             governed.discard();
             return new Result<>(GovernedEvidence.REFUSAL, "governed-gate", governed);
