@@ -225,7 +225,9 @@ class ApiHistoryApiTest {
                     .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].length()").value(5))
                     .andExpect(jsonPath("$[0].id").value(ID.toString())).andExpect(jsonPath("$[0].title").value("TEST-title"));
             mvc.perform(get(MESSAGES).header("Authorization", bearer(role))).andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[0].length()").value(7))
+                    .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[0].length()").value(8))
+                    .andExpect(jsonPath("$[0].citations.status").value("NONE"))
+                    .andExpect(jsonPath("$[0].citations.groups").isEmpty())
                     .andExpect(jsonPath("$[0].id").value(10)).andExpect(jsonPath("$[1].id").value(11))
                     .andExpect(jsonPath("$[0].role").value("USER")).andExpect(jsonPath("$[1].role").value("ASSISTANT"))
                     .andExpect(jsonPath("$[0].toolsUsed").isArray());

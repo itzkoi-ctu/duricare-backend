@@ -1,0 +1,549 @@
+{
+  "baseGuards" : [ [ "knowledge_publication", "korg_publication_required", "CREATE CONSTRAINT TRIGGER korg_publication_required AFTER INSERT OR UPDATE ON @@ORIGIN_SCHEMA@@.knowledge_publication DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_required()", "O" ], [ "knowledge_review_decision", "korg_decision_required", "CREATE CONSTRAINT TRIGGER korg_decision_required AFTER INSERT ON @@ORIGIN_SCHEMA@@.knowledge_review_decision DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_required()", "O" ], [ "knowledge_source_revision", "korg_revision_required", "CREATE CONSTRAINT TRIGGER korg_revision_required AFTER INSERT OR UPDATE ON @@ORIGIN_SCHEMA@@.knowledge_source_revision DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_required()", "O" ] ],
+  "companions" : {
+    "tables" : [ {
+      "rls" : true,
+      "kind" : "r",
+      "name" : "knowledge_decision_origin",
+      "columns" : [ {
+        "name" : "decision_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "revision_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "origin_hash",
+        "type" : "text",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "checked_origin",
+        "type" : "boolean",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "reviewed_at",
+        "type" : "timestamp with time zone",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      } ],
+      "indexes" : [ {
+        "live" : true,
+        "name" : "knowledge_decision_origin_pkey",
+        "ready" : true,
+        "valid" : true,
+        "unique" : true,
+        "primary" : true,
+        "exclusion" : false,
+        "definition" : "CREATE UNIQUE INDEX knowledge_decision_origin_pkey ON @@ORIGIN_SCHEMA@@.knowledge_decision_origin USING btree (decision_id)"
+      }, {
+        "live" : true,
+        "name" : "korg_decision_revision",
+        "ready" : true,
+        "valid" : true,
+        "unique" : false,
+        "primary" : false,
+        "exclusion" : false,
+        "definition" : "CREATE INDEX korg_decision_revision ON @@ORIGIN_SCHEMA@@.knowledge_decision_origin USING btree (revision_id)"
+      } ],
+      "forceRls" : false,
+      "triggers" : [ {
+        "name" : "korg_decision_guard",
+        "type" : 31,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_decision_guard BEFORE INSERT OR DELETE OR UPDATE ON @@ORIGIN_SCHEMA@@.knowledge_decision_origin FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      }, {
+        "name" : "korg_no_truncate",
+        "type" : 34,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_no_truncate BEFORE TRUNCATE ON @@ORIGIN_SCHEMA@@.knowledge_decision_origin FOR EACH STATEMENT EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      } ],
+      "privateAcl" : true,
+      "constraints" : [ {
+        "name" : "knowledge_decision_origin_checked_origin_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK (checked_origin)"
+      }, {
+        "name" : "knowledge_decision_origin_decision_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (decision_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_review_decision(id)"
+      }, {
+        "name" : "knowledge_decision_origin_origin_hash_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((origin_hash ~ '^[a-f0-9]{64}$'::text))"
+      }, {
+        "name" : "knowledge_decision_origin_pkey",
+        "type" : "p",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "PRIMARY KEY (decision_id)"
+      }, {
+        "name" : "knowledge_decision_origin_revision_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (revision_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_source_revision(id)"
+      } ],
+      "policyCount" : 0,
+      "ownerMatchesBaseline" : true,
+      "internalTriggersEnabled" : true
+    }, {
+      "rls" : true,
+      "kind" : "r",
+      "name" : "knowledge_origin_legacy_publication",
+      "columns" : [ {
+        "name" : "publication_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "manifest_hash",
+        "type" : "text",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      } ],
+      "indexes" : [ {
+        "live" : true,
+        "name" : "knowledge_origin_legacy_publication_pkey",
+        "ready" : true,
+        "valid" : true,
+        "unique" : true,
+        "primary" : true,
+        "exclusion" : false,
+        "definition" : "CREATE UNIQUE INDEX knowledge_origin_legacy_publication_pkey ON @@ORIGIN_SCHEMA@@.knowledge_origin_legacy_publication USING btree (publication_id)"
+      } ],
+      "forceRls" : false,
+      "triggers" : [ {
+        "name" : "korg_legacy_guard",
+        "type" : 31,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_legacy_guard BEFORE INSERT OR DELETE OR UPDATE ON @@ORIGIN_SCHEMA@@.knowledge_origin_legacy_publication FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      }, {
+        "name" : "korg_no_truncate",
+        "type" : 34,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_no_truncate BEFORE TRUNCATE ON @@ORIGIN_SCHEMA@@.knowledge_origin_legacy_publication FOR EACH STATEMENT EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      } ],
+      "privateAcl" : true,
+      "constraints" : [ {
+        "name" : "knowledge_origin_legacy_publication_manifest_hash_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((manifest_hash ~ '^[a-f0-9]{64}$'::text))"
+      }, {
+        "name" : "knowledge_origin_legacy_publication_pkey",
+        "type" : "p",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "PRIMARY KEY (publication_id)"
+      }, {
+        "name" : "knowledge_origin_legacy_publication_publication_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (publication_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_publication(id)"
+      } ],
+      "policyCount" : 0,
+      "ownerMatchesBaseline" : true,
+      "internalTriggersEnabled" : true
+    }, {
+      "rls" : true,
+      "kind" : "r",
+      "name" : "knowledge_publication_origin",
+      "columns" : [ {
+        "name" : "publication_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "revision_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "decision_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "manifest_hash",
+        "type" : "text",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "public_origin",
+        "type" : "jsonb",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "origin_hash",
+        "type" : "text",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "created_at",
+        "type" : "timestamp with time zone",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      } ],
+      "indexes" : [ {
+        "live" : true,
+        "name" : "knowledge_publication_origin_pkey",
+        "ready" : true,
+        "valid" : true,
+        "unique" : true,
+        "primary" : true,
+        "exclusion" : false,
+        "definition" : "CREATE UNIQUE INDEX knowledge_publication_origin_pkey ON @@ORIGIN_SCHEMA@@.knowledge_publication_origin USING btree (publication_id)"
+      }, {
+        "live" : true,
+        "name" : "korg_publication_revision",
+        "ready" : true,
+        "valid" : true,
+        "unique" : false,
+        "primary" : false,
+        "exclusion" : false,
+        "definition" : "CREATE INDEX korg_publication_revision ON @@ORIGIN_SCHEMA@@.knowledge_publication_origin USING btree (revision_id)"
+      } ],
+      "forceRls" : false,
+      "triggers" : [ {
+        "name" : "korg_no_truncate",
+        "type" : 34,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_no_truncate BEFORE TRUNCATE ON @@ORIGIN_SCHEMA@@.knowledge_publication_origin FOR EACH STATEMENT EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      }, {
+        "name" : "korg_publication_guard",
+        "type" : 31,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_publication_guard BEFORE INSERT OR DELETE OR UPDATE ON @@ORIGIN_SCHEMA@@.knowledge_publication_origin FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      } ],
+      "privateAcl" : true,
+      "constraints" : [ {
+        "name" : "knowledge_publication_origin_decision_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (decision_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_review_decision(id)"
+      }, {
+        "name" : "knowledge_publication_origin_manifest_hash_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((manifest_hash ~ '^[a-f0-9]{64}$'::text))"
+      }, {
+        "name" : "knowledge_publication_origin_origin_hash_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((origin_hash ~ '^[a-f0-9]{64}$'::text))"
+      }, {
+        "name" : "knowledge_publication_origin_pkey",
+        "type" : "p",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "PRIMARY KEY (publication_id)"
+      }, {
+        "name" : "knowledge_publication_origin_publication_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (publication_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_publication(id)"
+      }, {
+        "name" : "knowledge_publication_origin_revision_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (revision_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_source_revision(id)"
+      } ],
+      "policyCount" : 0,
+      "ownerMatchesBaseline" : true,
+      "internalTriggersEnabled" : true
+    }, {
+      "rls" : true,
+      "kind" : "r",
+      "name" : "knowledge_revision_origin",
+      "columns" : [ {
+        "name" : "revision_id",
+        "type" : "uuid",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "draft_save_sequence",
+        "type" : "bigint",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "metadata_hash",
+        "type" : "text",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "public_origin",
+        "type" : "jsonb",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "origin_hash",
+        "type" : "text",
+        "default" : null,
+        "notNull" : false,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "declaration",
+        "type" : "jsonb",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      }, {
+        "name" : "updated_at",
+        "type" : "timestamp with time zone",
+        "default" : null,
+        "notNull" : true,
+        "identity" : "",
+        "generated" : ""
+      } ],
+      "indexes" : [ {
+        "live" : true,
+        "name" : "knowledge_revision_origin_pkey",
+        "ready" : true,
+        "valid" : true,
+        "unique" : true,
+        "primary" : true,
+        "exclusion" : false,
+        "definition" : "CREATE UNIQUE INDEX knowledge_revision_origin_pkey ON @@ORIGIN_SCHEMA@@.knowledge_revision_origin USING btree (revision_id)"
+      } ],
+      "forceRls" : false,
+      "triggers" : [ {
+        "name" : "korg_no_truncate",
+        "type" : 34,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_no_truncate BEFORE TRUNCATE ON @@ORIGIN_SCHEMA@@.knowledge_revision_origin FOR EACH STATEMENT EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      }, {
+        "name" : "korg_revision_guard",
+        "type" : 31,
+        "enabled" : "O",
+        "function" : "korg_guard",
+        "definition" : "CREATE TRIGGER korg_revision_guard BEFORE INSERT OR DELETE OR UPDATE ON @@ORIGIN_SCHEMA@@.knowledge_revision_origin FOR EACH ROW EXECUTE FUNCTION @@ORIGIN_SCHEMA@@.korg_guard()",
+        "sameNamespace" : true
+      } ],
+      "privateAcl" : true,
+      "constraints" : [ {
+        "name" : "knowledge_revision_origin_draft_save_sequence_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((draft_save_sequence >= 0))"
+      }, {
+        "name" : "knowledge_revision_origin_metadata_hash_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((metadata_hash ~ '^[a-f0-9]{64}$'::text))"
+      }, {
+        "name" : "knowledge_revision_origin_origin_hash_check",
+        "type" : "c",
+        "deferred" : false,
+        "noInherit" : false,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "CHECK ((origin_hash ~ '^[a-f0-9]{64}$'::text))"
+      }, {
+        "name" : "knowledge_revision_origin_pkey",
+        "type" : "p",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "PRIMARY KEY (revision_id)"
+      }, {
+        "name" : "knowledge_revision_origin_revision_id_fkey",
+        "type" : "f",
+        "deferred" : false,
+        "noInherit" : true,
+        "validated" : true,
+        "deferrable" : false,
+        "definition" : "FOREIGN KEY (revision_id) REFERENCES @@ORIGIN_SCHEMA@@.knowledge_source_revision(id)"
+      } ],
+      "policyCount" : 0,
+      "ownerMatchesBaseline" : true,
+      "internalTriggersEnabled" : true
+    } ],
+    "functions" : [ {
+      "set" : false,
+      "kind" : "f",
+      "name" : "korg2_schema_problem",
+      "config" : [ "search_path=pg_catalog" ],
+      "strict" : false,
+      "bodyMd5" : "02dca8d82575890890ad4bda3f9757f3",
+      "returns" : "text",
+      "language" : "plpgsql",
+      "parallel" : "u",
+      "arguments" : "",
+      "leakproof" : false,
+      "privateAcl" : true,
+      "volatility" : "v",
+      "securityDefiner" : false,
+      "ownerMatchesBaseline" : true
+    }, {
+      "set" : false,
+      "kind" : "f",
+      "name" : "korg_guard",
+      "config" : [ "search_path=pg_catalog" ],
+      "strict" : false,
+      "bodyMd5" : "38f46fc4f7b325eb9a69d5bba9e026cc",
+      "returns" : "trigger",
+      "language" : "plpgsql",
+      "parallel" : "u",
+      "arguments" : "",
+      "leakproof" : false,
+      "privateAcl" : true,
+      "volatility" : "v",
+      "securityDefiner" : false,
+      "ownerMatchesBaseline" : true
+    }, {
+      "set" : false,
+      "kind" : "f",
+      "name" : "korg_public_hash",
+      "config" : [ "search_path=pg_catalog" ],
+      "strict" : false,
+      "bodyMd5" : "15f1e84782134faa86b61eb92d455286",
+      "returns" : "text",
+      "language" : "sql",
+      "parallel" : "u",
+      "arguments" : "v jsonb",
+      "leakproof" : false,
+      "privateAcl" : true,
+      "volatility" : "i",
+      "securityDefiner" : false,
+      "ownerMatchesBaseline" : true
+    }, {
+      "set" : false,
+      "kind" : "f",
+      "name" : "korg_required",
+      "config" : [ "search_path=pg_catalog" ],
+      "strict" : false,
+      "bodyMd5" : "35efb1c153a7b477087728f85c7b32be",
+      "returns" : "trigger",
+      "language" : "plpgsql",
+      "parallel" : "u",
+      "arguments" : "",
+      "leakproof" : false,
+      "privateAcl" : true,
+      "volatility" : "v",
+      "securityDefiner" : false,
+      "ownerMatchesBaseline" : true
+    }, {
+      "set" : false,
+      "kind" : "f",
+      "name" : "korg_schema_problem",
+      "config" : [ "search_path=pg_catalog" ],
+      "strict" : false,
+      "bodyMd5" : "231b2ee31c87efaa890b107ec1f3fda5",
+      "returns" : "text",
+      "language" : "plpgsql",
+      "parallel" : "u",
+      "arguments" : "mode text",
+      "leakproof" : false,
+      "privateAcl" : true,
+      "volatility" : "v",
+      "securityDefiner" : false,
+      "ownerMatchesBaseline" : true
+    } ]
+  },
+  "baseConstraints" : [ [ "knowledge_publication", "korg_publication_required", "t", "TRIGGER DEFERRABLE INITIALLY DEFERRED", true ], [ "knowledge_review_decision", "korg_decision_required", "t", "TRIGGER DEFERRABLE INITIALLY DEFERRED", true ], [ "knowledge_source_revision", "korg_revision_required", "t", "TRIGGER DEFERRABLE INITIALLY DEFERRED", true ] ]
+}

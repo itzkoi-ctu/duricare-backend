@@ -65,6 +65,7 @@ public class KnowledgeReviewService implements IKnowledgeReviewService {
         if (r.getStatus() != RevisionStatus.SUBMITTED) throw GovernanceException.conflict("invalid_transition");
         var owner = sources.findById(r.getSourceId()).orElseThrow(GovernanceException::missing).getOwnerUserId();
         access.candidate(request.reviewerUserId(), owner);
+        if (origins != null) origins.requireIndependentReviewer(id, request.reviewerUserId());
         String reason = GovernanceValidation.reason(request.reason());
         long old = r.getVersion();
         var a = newAssignment(r, request.reviewerUserId(), actor, reason, null);
@@ -88,6 +89,7 @@ public class KnowledgeReviewService implements IKnowledgeReviewService {
         if (Objects.equals(a.getReviewerUserId(), request.reviewerUserId()))
             throw new GovernanceException(400, "invalid_reviewer");
         access.candidate(request.reviewerUserId(), sources.findById(r.getSourceId()).orElseThrow(GovernanceException::missing).getOwnerUserId());
+        if (origins != null) origins.requireIndependentReviewer(id, request.reviewerUserId());
         String reason = GovernanceValidation.reason(request.reason());
         long old = r.getVersion();
         close(a, AssignmentStatus.REPLACED, actor, reason);
@@ -98,6 +100,11 @@ public class KnowledgeReviewService implements IKnowledgeReviewService {
         drafts.workflowEvent(r, actor, "REASSIGNED", RevisionStatus.IN_REVIEW, old, reason, next.getId());
         return detail(next);
     }
+
+    private OriginService origins;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void configureOrigins(OriginService origins) { this.origins = origins; }
 
     public DecisionResponse decide(UUID id, DecisionRequest request) {
         var actor = access.actor(Role.EXPERT, null);
@@ -133,6 +140,7 @@ public class KnowledgeReviewService implements IKnowledgeReviewService {
         d.setCheckedApplicability(valid.checkedApplicability());
         d.setChunkComments(valid.chunkComments());
         decisions.saveAndFlush(d);
+        if (origins != null) origins.review(r, d, request);
         long old = r.getVersion();
         close(a, AssignmentStatus.COMPLETED, actor, valid.reason());
         r.setStatus(valid.outcome());

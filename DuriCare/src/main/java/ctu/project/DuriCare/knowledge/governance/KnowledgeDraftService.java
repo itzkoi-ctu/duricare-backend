@@ -68,6 +68,11 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         this.workflowSchema = workflowSchema;
     }
 
+    private OriginService origins;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void configureOrigins(OriginService origins) { this.origins = origins; }
+
     User actor(boolean write) {
         var identity = context.getCurrentUser();
         if (identity.systemInvocation() || (identity.role() != Role.ADMIN && identity.role() != Role.EXPERT))
@@ -125,6 +130,7 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         revision.setUpdatedAt(now);
         revisions.saveAndFlush(revision);
         replaceChunks(revision.getId(), valid.chunks());
+        if (origins != null) origins.save(revision, request.origin());
         source.setLatestRevision(revision);
         sources.flush();
         event(source, revision, actor, "SOURCE_CREATED", null, Map.of("groups", List.of("metadata", "chunks")));
@@ -180,6 +186,7 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         revision.setUpdatedAt(clock.instant());
         revision.setDraftSaveSequence(revision.getDraftSaveSequence() + 1);
         revisions.flush();
+        if (origins != null) origins.save(revision, request.origin());
         source.setUpdatedAt(clock.instant());
         sources.flush();
         event(source, revision, actor, "DRAFT_SAVED", oldVersion,
@@ -219,7 +226,8 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         var r = lockedRevision(id, actor);
         expected(r, request == null ? null : request.version());
         if (r.getStatus() != RevisionStatus.DRAFT) throw GovernanceException.conflict("invalid_transition");
-        GovernanceValidation.submission(r.getMetadata(), chunkInputs(id), clock);
+        if (origins != null) origins.requireSubmission(r);
+        GovernanceValidation.submission(r.getMetadata(), chunkInputs(id), clock, origins != null && origins.expanded());
         long old = r.getVersion();
         r.setStatus(RevisionStatus.SUBMITTED);
         r.setSubmittedAt(clock.instant());
@@ -286,6 +294,7 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
         r.setUpdatedAt(clock.instant());
         revisions.saveAndFlush(r);
         replaceChunks(r.getId(), chunkInputs(base.getId()));
+        if (origins != null) origins.copy(base, r);
         source.setLatestRevision(r);
         source.setUpdatedAt(clock.instant());
         sources.flush();
@@ -352,11 +361,14 @@ public class KnowledgeDraftService implements IKnowledgeDraftService {
 
     RevisionResponse revisionDto(KnowledgeSourceRevision r) {
         var decision = decisions.findByRevisionId(r.getId()).orElse(null);
+        var origin = origins == null ? null : origins.declaration(r.getId());
         return new RevisionResponse(r.getId(), r.getSourceId(), r.getRevisionNumber(), r.getStatus(), r.getMetadata().title(),
                 r.getVersion(), r.getSubmittedAt(), r.getUpdatedAt(), r.getBaseRevisionId(), r.getMetadata(),
                 chunks.findByRevisionIdOrderByPosition(r.getId()).stream().map(c -> new ChunkResponse(c.getChunkId(), c.getPosition(), c.getTitle(),
                         c.getTopic(), c.getStage(), c.getContent(), c.getOriginalExcerpt(), c.getLocator(), c.getApplicabilityNotes(), c.getMeasurementNotes())).toList(),
-                r.getCreatedAt(), r.getClosedAt(), r.getTierPolicyVersion(), decision == null ? null : decision.getAssessedTier(), decision == null ? null : decision.getTierRationale(), assignments.findByRevisionIdAndStatus(r.getId(), AssignmentStatus.ACTIVE).map(this::assignmentDto).orElse(null), decision == null ? null : decisionDto(decision));
+                r.getCreatedAt(), r.getClosedAt(), r.getTierPolicyVersion(), decision == null ? null : decision.getAssessedTier(), decision == null ? null : decision.getTierRationale(), assignments.findByRevisionIdAndStatus(r.getId(), AssignmentStatus.ACTIVE).map(this::assignmentDto).orElse(null), decision == null ? null : decisionDto(decision),
+                origin, origin == null ? null : origin.originHash(),
+                origins == null ? "LEGACY" : origins.reviewStatus(r.getId()));
     }
 
     DecisionDetail decisionDto(KnowledgeReviewDecision d) {

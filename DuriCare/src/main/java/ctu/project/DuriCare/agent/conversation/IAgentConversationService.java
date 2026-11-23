@@ -12,4 +12,8 @@ public interface IAgentConversationService {
     List<MessageResponse> messages(UUID id);
 
     void delete(UUID id);
+
+    default ctu.project.DuriCare.knowledge.governance.GovernedKnowledgeRepository.Passage passage(UUID conversationId, Long messageId, UUID citationId, UUID chunkId) {
+        throw new ctu.project.DuriCare.device.exception.ResourceNotFoundException("Citation not found");
+    }
 }

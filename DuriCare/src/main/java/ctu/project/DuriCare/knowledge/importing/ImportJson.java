@@ -22,9 +22,27 @@ public final class ImportJson {
 
     public static <T> T read(byte[] bytes, Class<T> type) {
         if (bytes.length > ImportPolicy.JSON_BYTES) throw new ImportFailure(413, "request_too_large");
-        try { return JSON.readValue(bytes, type); }
+        try {
+            if (type == ImportDtos.PreviewSession.class || type == ImportDtos.ConfirmReceipt.class) {
+                var tree = JSON.readTree(bytes);
+                completeLegacyRevisionFields(tree);
+                return JSON.treeToValue(tree, type);
+            }
+            return JSON.readValue(bytes, type);
+        }
         catch (ImportFailure failure) { throw failure; }
         catch (RuntimeException invalid) { throw new ImportFailure(400, "invalid_request"); }
+    }
+    private static void completeLegacyRevisionFields(tools.jackson.databind.JsonNode node) {
+        if (node.isObject()) {
+            var object = (tools.jackson.databind.node.ObjectNode) node;
+            if (object.has("revisionNumber") && object.has("metadata") && object.has("chunks")) {
+                if (!object.has("origin")) object.putNull("origin");
+                if (!object.has("originHash")) object.putNull("originHash");
+                if (!object.has("originReviewStatus")) object.put("originReviewStatus", "LEGACY");
+            }
+        }
+        for (var child : node) completeLegacyRevisionFields(child);
     }
     public static String encode(Object value) { return canonical(value); }
     /** Wire-only lexical checks; the general codec also decodes retained receipts. */
@@ -42,7 +60,10 @@ public final class ImportJson {
             }
             var tree=JSON.readTree(bytes);checkUuid(tree,"requestId");
             for(String key:List.of("chunks","bindings"))if(tree.has(key)&&tree.get(key).isArray())for(var item:tree.get(key))checkUuid(item,"clientChunkKey");
-            var result=read(bytes,ImportDtos.ConfirmRequest.class);canonical(result);return result;
+            // A new optional origin member must preserve strict checks for existing required fields.
+            var object=(tools.jackson.databind.node.ObjectNode)tree;
+            if(!object.has("origin"))object.putNull("origin");
+            var result=read(JSON.writeValueAsBytes(object),ImportDtos.ConfirmRequest.class);canonical(result);return result;
         }catch(ImportFailure failure){throw failure;}catch(RuntimeException bad){throw new ImportFailure(400,"invalid_request");}
     }
     private static void checkUuid(tools.jackson.databind.JsonNode node,String key){
@@ -54,6 +75,7 @@ public final class ImportJson {
         value.put("importId", importId);
         value.put("actorId", actorId);
         var fields = record(request);
+        if (request.origin() == null || request.origin().isNull()) fields.remove("origin");
         value.putAll(fields);
         return digest("DURI-IMPORT-REQUEST-1", value);
     }
@@ -65,11 +87,13 @@ public final class ImportJson {
         var result = new LinkedHashMap<String,Object>();
         try {
             for (RecordComponent field : value.getClass().getRecordComponents()) result.put(field.getName(), field.getAccessor().invoke(value));
+            if (value instanceof ImportDtos.ConfirmRequest request && (request.origin() == null || request.origin().isNull())) result.remove("origin");
         } catch (ReflectiveOperationException invalid) { throw new IllegalStateException("Import record codec failed"); }
         return result;
     }
     private static String canonical(Object value) {
         if (value == null) return "null";
+        if (value instanceof tools.jackson.databind.JsonNode node) return canonical(JSON.convertValue(node, Object.class));
         if (value instanceof UUID || value instanceof Instant || value instanceof Enum<?>) return canonical(value.toString());
         if (value instanceof String s) {
             ImportPolicy.validUnicode(s);

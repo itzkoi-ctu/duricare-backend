@@ -33,6 +33,28 @@ public final class ImportDtos {
             @JsonProperty(required = true) Boolean reviewConfirmed,
             @JsonProperty(required = true) GovernanceDtos.Metadata metadata,
             @JsonProperty(required = true) List<ChunkInput> chunks,
+            @JsonProperty(required = true) List<Binding> bindings,
+            @JsonProperty(required = false) tools.jackson.databind.JsonNode origin) {
+        public ConfirmRequest(UUID requestId, Long version, Boolean reviewConfirmed, GovernanceDtos.Metadata metadata,
+                              List<ChunkInput> chunks, List<Binding> bindings) {
+            this(requestId, version, reviewConfirmed, metadata, chunks, bindings, null);
+        }
+
+        @com.fasterxml.jackson.annotation.JsonCreator(mode = com.fasterxml.jackson.annotation.JsonCreator.Mode.DELEGATING)
+        public static ConfirmRequest fromJson(tools.jackson.databind.JsonNode input) {
+            if (!input.isObject()) throw new ImportFailure(400, "invalid_request");
+            var fields = ((tools.jackson.databind.node.ObjectNode) input).deepCopy();
+            var origin = fields.remove("origin");
+            var legacy = ImportJson.JSON.treeToValue(fields, LegacyConfirmRequest.class);
+            return new ConfirmRequest(legacy.requestId(), legacy.version(), legacy.reviewConfirmed(), legacy.metadata(),
+                    legacy.chunks(), legacy.bindings(), origin);
+        }
+    }
+
+    private record LegacyConfirmRequest(@JsonProperty(required = true) UUID requestId,
+            @JsonProperty(required = true) Long version, @JsonProperty(required = true) Boolean reviewConfirmed,
+            @JsonProperty(required = true) GovernanceDtos.Metadata metadata,
+            @JsonProperty(required = true) List<ChunkInput> chunks,
             @JsonProperty(required = true) List<Binding> bindings) { }
 
     public record FieldError(@JsonProperty(required = true) String field,

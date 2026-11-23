@@ -1,0 +1,79 @@
+{
+  "task": "RAG-ORIGIN-001",
+  "atUtc": "2026-11-22T05:48:47.043417+00:00",
+  "worktree": "E:\\CTU\\LuanVan\\duricare-worktrees\\rag-origin-001",
+  "branch": "be/RAG-ORIGIN-001",
+  "base": "a2d43f2c31a767f9be8bb11f9023a401fa0da71f",
+  "worktreeAuthorization": "HUMAN selected “Cho phép tạo worktree và triển khai” for this exact path/branch",
+  "contractApproval": "HUMAN “duyệt” after D01–D08 approval request",
+  "approvedPacketSha256": "d088baf45717aa4e2cf601028a40a8104bb7cdcba447cdbefaadb8296eb97de3",
+  "contractRoot": "E:\\CTU\\LuanVan\\verification\\rag-origin-001-c0-2026-11-22\\packet",
+  "referenceDocsRevision": "0675e008d694c425422ea2fd4f3474ef7825d78e",
+  "referenceDocsRoot": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs",
+  "loadedSharedFiles": [
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\PROJECT_OVERVIEW.md",
+      "sha256": "af89190b1f3db8201723c9be2fef9fe3756a123e90ddbb62ee0e81ffbc9c80a7",
+      "bytes": 30302
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\CURRENT_STATUS.md",
+      "sha256": "80916c77ad02700299d6de76cc97124a5a9531f7303d493687c122cd026c4d90",
+      "bytes": 67139
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\IOT_INGESTION.md",
+      "sha256": "85f2862f05658e1e3de54fd6e5f70ceda4e7ecf90171ff88e4f3e7906774864e",
+      "bytes": 14102
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\DATABASE.md",
+      "sha256": "e1a3118f19926e690f591276bbb9f4ee224285d93eb59af2ed51af02fc4c044e",
+      "bytes": 16672
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\API_CONTRACT.md",
+      "sha256": "7fd6daa6f0924fd542e1e1edeab14fd28ac7a4eb970a2fe45f5407976b663f2c",
+      "bytes": 38949
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\BACKEND_GUIDE.md",
+      "sha256": "bea6fc701f03aabbf22fff32d14952c02c665b54cbe63887c024618277c4e399",
+      "bytes": 29879
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\WORKFLOW.md",
+      "sha256": "1b1abd35d629394bb36341ba5d2f13ea477fbf4a4eb582f350a33bd8b158c940",
+      "bytes": 21385
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\GITHUB_WORKFLOW.md",
+      "sha256": "b7148749f6502b7478cd869052adabbebfb52f6798d5f476341bf94e92e85458",
+      "bytes": 14567
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\GITHUB_MCP.md",
+      "sha256": "53a99c6b023b22518341d5a716f837713d283ce8061610a65633c35d63e10b78",
+      "bytes": 8803
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\thesis\\FEATURE_LOG.md",
+      "sha256": "503a3a817d3931482a97d1e0a041400c844d5df663dc841986fd8b58f71e91df",
+      "bytes": 91555
+    },
+    {
+      "path": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs\\thesis\\evidence\\README.md",
+      "sha256": "4873138a5feaa1bfa9f1b69d731de9ac28e14bcb13c289730f2b7dcf9d8fde02",
+      "bytes": 56608
+    }
+  ],
+  "observedMain": {
+    "backend": "a2d43f2c31a767f9be8bb11f9023a401fa0da71f",
+    "frontend": "2499b250151b14203d3a686baa66527b3ddf146e",
+    "docs": "b7d4812ee485d818b40e0a2c7d9e53c2a2ec4b24"
+  },
+  "realProviderAllowed": false,
+  "productionMigrationAllowed": false,
+  "commitPushDeployAllowed": false,
+  "taskIndexEntries": 0
+}

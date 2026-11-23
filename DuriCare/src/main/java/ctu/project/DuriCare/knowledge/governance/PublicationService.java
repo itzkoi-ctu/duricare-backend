@@ -89,6 +89,11 @@ public class PublicationService implements IPublicationService {
         return repo.head(source, false);
     }
 
+    private OriginService origins;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void configureOrigins(OriginService origins) { this.origins = origins; }
+
     public Receipt publish(UUID source, PublishRequest request) {
         Long actor = actor();
         if (request == null || request.revisionId() == null || !Boolean.TRUE.equals(request.disclosureConfirmed()))
@@ -121,7 +126,8 @@ public class PublicationService implements IPublicationService {
         var cs = chunks.findByRevisionIdOrderByPosition(r.getId());
         var input = cs.stream().map(c -> new GovernanceDtos.Chunk(c.getChunkId(), c.getTitle(), c.getTopic(), c.getStage(), c.getContent(), c.getOriginalExcerpt(), c.getLocator(), c.getApplicabilityNotes(), c.getMeasurementNotes())).toList();
         try {
-            GovernanceValidation.submission(r.getMetadata(), input, clock);
+            if (origins != null) origins.requireSubmission(r);
+            GovernanceValidation.submission(r.getMetadata(), input, clock, origins != null && origins.expanded());
         } catch (GovernanceException failure) {
             throw new PublicationException(400, "publication_ineligible");
         }
@@ -145,6 +151,7 @@ public class PublicationService implements IPublicationService {
         Instant now = clock.instant();
         var fingerprint = PublicationConfig.projection(config.fingerprint());
         repo.insertPublication(id, source, r.getId(), r.getRevisionNumber(), h.generation() + 1, r.getVersion(), (UUID) d.get("id"), tier, approval, manifest, fingerprint, actor, reason, cs.size(), now);
+        if (origins != null) origins.publish(id, r, (UUID) d.get("id"));
         repo.enqueue(id, "INDEX", null, null, now);
         var next = new Head(source, h.version() + 1, h.generation() + 1, h.activePublicationId(), id, now);
         repo.head(next);

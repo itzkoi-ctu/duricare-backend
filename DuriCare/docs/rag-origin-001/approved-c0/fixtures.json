@@ -1,0 +1,374 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "name": "vietgap-multiple-chunks",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "VERIFIED_CONTEXT",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000301",
+            "sourceId": "00000000-0000-4000-8000-000000000001",
+            "revisionId": "00000000-0000-4000-8000-000000000201",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000101",
+            "sourceTitle": "Sổ tay VietGAP tổng hợp",
+            "tier": "A",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXTERNAL_REFERENCE",
+            "authorState": "NAMED",
+            "publicAuthorName": "Đơn vị biên soạn tổng hợp",
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001010",
+                "locator": "tr. 25",
+                "contentHash": "f6779c77c1e84bc9c33f6e88803486056fdacf033083892d3ba9fa20489006dd",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000301/chunks/00000000-0000-4000-8000-000000001010"
+              },
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001011",
+                "locator": "tr. 26",
+                "contentHash": "136662081dc88e255936aa70b5306df303f4d84f1d4ea5eaeaa9b992e390a0f0",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000301/chunks/00000000-0000-4000-8000-000000001011"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "expert-guidance",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "VERIFIED_CONTEXT",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000302",
+            "sourceId": "00000000-0000-4000-8000-000000000002",
+            "revisionId": "00000000-0000-4000-8000-000000000202",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000102",
+            "sourceTitle": "Hướng dẫn của chuyên gia tổng hợp",
+            "tier": "B",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXPERT_AUTHORED",
+            "authorState": "NAMED",
+            "publicAuthorName": "Chuyên gia tổng hợp A",
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001020",
+                "locator": "tr. 25",
+                "contentHash": "d5185a9508e7bca99ead94a426a4ae221281d1706cbb57b2790077424bf6b740",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000302/chunks/00000000-0000-4000-8000-000000001020"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "mixed-classes",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "VERIFIED_CONTEXT",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000301",
+            "sourceId": "00000000-0000-4000-8000-000000000001",
+            "revisionId": "00000000-0000-4000-8000-000000000201",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000101",
+            "sourceTitle": "Sổ tay VietGAP tổng hợp",
+            "tier": "A",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXTERNAL_REFERENCE",
+            "authorState": "NAMED",
+            "publicAuthorName": "Đơn vị biên soạn tổng hợp",
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001010",
+                "locator": "tr. 25",
+                "contentHash": "f6779c77c1e84bc9c33f6e88803486056fdacf033083892d3ba9fa20489006dd",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000301/chunks/00000000-0000-4000-8000-000000001010"
+              },
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001011",
+                "locator": "tr. 26",
+                "contentHash": "136662081dc88e255936aa70b5306df303f4d84f1d4ea5eaeaa9b992e390a0f0",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000301/chunks/00000000-0000-4000-8000-000000001011"
+              }
+            ]
+          },
+          {
+            "citationId": "00000000-0000-4000-8000-000000000302",
+            "sourceId": "00000000-0000-4000-8000-000000000002",
+            "revisionId": "00000000-0000-4000-8000-000000000202",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000102",
+            "sourceTitle": "Hướng dẫn của chuyên gia tổng hợp",
+            "tier": "B",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXPERT_AUTHORED",
+            "authorState": "NAMED",
+            "publicAuthorName": "Chuyên gia tổng hợp A",
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001020",
+                "locator": "tr. 25",
+                "contentHash": "d5185a9508e7bca99ead94a426a4ae221281d1706cbb57b2790077424bf6b740",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000302/chunks/00000000-0000-4000-8000-000000001020"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "two-revisions",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "VERIFIED_CONTEXT",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000301",
+            "sourceId": "00000000-0000-4000-8000-000000000001",
+            "revisionId": "00000000-0000-4000-8000-000000000201",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000101",
+            "sourceTitle": "Sổ tay VietGAP tổng hợp",
+            "tier": "A",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXTERNAL_REFERENCE",
+            "authorState": "NAMED",
+            "publicAuthorName": "Đơn vị biên soạn tổng hợp",
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001010",
+                "locator": "tr. 25",
+                "contentHash": "f6779c77c1e84bc9c33f6e88803486056fdacf033083892d3ba9fa20489006dd",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000301/chunks/00000000-0000-4000-8000-000000001010"
+              },
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001011",
+                "locator": "tr. 26",
+                "contentHash": "136662081dc88e255936aa70b5306df303f4d84f1d4ea5eaeaa9b992e390a0f0",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000301/chunks/00000000-0000-4000-8000-000000001011"
+              }
+            ]
+          },
+          {
+            "citationId": "00000000-0000-4000-8000-000000000303",
+            "sourceId": "00000000-0000-4000-8000-000000000001",
+            "revisionId": "00000000-0000-4000-8000-000000000203",
+            "revisionNumber": 2,
+            "publicationId": "00000000-0000-4000-8000-000000000103",
+            "sourceTitle": "Sổ tay VietGAP tổng hợp",
+            "tier": "A",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXTERNAL_REFERENCE",
+            "authorState": "NAMED",
+            "publicAuthorName": "Đơn vị biên soạn tổng hợp",
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001030",
+                "locator": "tr. 25",
+                "contentHash": "bc8e003fd19543bae785693c7f93aceb89bf28e977c5867e9eb72ff62124090d",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000303/chunks/00000000-0000-4000-8000-000000001030"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "known-class-unknown-author",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "VERIFIED_CONTEXT",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000304",
+            "sourceId": "00000000-0000-4000-8000-000000000004",
+            "revisionId": "00000000-0000-4000-8000-000000000204",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000104",
+            "sourceTitle": "Sổ tay VietGAP tổng hợp",
+            "tier": "A",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXTERNAL_REFERENCE",
+            "authorState": "UNKNOWN",
+            "publicAuthorName": null,
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001040",
+                "locator": "tr. 25",
+                "contentHash": "2f59e485609ed22ce106cb47ff7d7cfdb2ce81c70f64e3cc00b7d06fe6a1a9e0",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000304/chunks/00000000-0000-4000-8000-000000001040"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "historical-v1-unknown-origin",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "LEGACY_REFERENCE",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000305",
+            "sourceId": "00000000-0000-4000-8000-000000000005",
+            "revisionId": "00000000-0000-4000-8000-000000000205",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000105",
+            "sourceTitle": "Sổ tay VietGAP tổng hợp",
+            "tier": "A",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "UNDETERMINED",
+            "authorState": "UNKNOWN",
+            "publicAuthorName": null,
+            "originStatus": "LEGACY_UNDETERMINED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001050",
+                "locator": "tr. 25",
+                "contentHash": "73739d8344f66133dc2009e1ebc1836bef1dec3434c32716a2d03fb3359cfec3",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000305/chunks/00000000-0000-4000-8000-000000001050"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "historical-null-evidence",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "NONE",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "no-eligible-citation",
+      "messageId": null,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "NONE",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [],
+        "claimLinks": []
+      }
+    },
+    {
+      "name": "expert-name-withheld",
+      "messageId": 122,
+      "citations": {
+        "schemaVersion": 1,
+        "status": "VERIFIED_CONTEXT",
+        "supportLevel": "RETRIEVED_CONTEXT",
+        "groups": [
+          {
+            "citationId": "00000000-0000-4000-8000-000000000306",
+            "sourceId": "00000000-0000-4000-8000-000000000006",
+            "revisionId": "00000000-0000-4000-8000-000000000206",
+            "revisionNumber": 1,
+            "publicationId": "00000000-0000-4000-8000-000000000106",
+            "sourceTitle": "Hướng dẫn của chuyên gia tổng hợp",
+            "tier": "B",
+            "year": 2026,
+            "sourceUrl": null,
+            "originClass": "EXPERT_AUTHORED",
+            "authorState": "WITHHELD",
+            "publicAuthorName": null,
+            "originStatus": "REVIEWED",
+            "chunks": [
+              {
+                "chunkId": "00000000-0000-4000-8000-000000001060",
+                "locator": "tr. 25",
+                "contentHash": "832969378a319f0a17be08d9cbe6c080d78c2aa56838c57bef917bee2c4c0bb2",
+                "detailPath": "/api/agent/conversations/00000000-0000-4000-8000-000000000900/messages/122/citations/00000000-0000-4000-8000-000000000306/chunks/00000000-0000-4000-8000-000000001060"
+              }
+            ]
+          }
+        ],
+        "claimLinks": []
+      }
+    }
+  ],
+  "manualOrImportInputDelta": {
+    "origin": {
+      "originClass": "EXPERT_AUTHORED",
+      "authorState": "NAMED",
+      "publicAuthorName": "Chuyên gia tổng hợp A",
+      "declarationConfirmed": true,
+      "displayAuthorized": true,
+      "authorshipEvidence": "Xác nhận tổng hợp về trách nhiệm tác giả, không phải dữ liệu thật.",
+      "displayAuthorizationEvidence": "Quyền hiển thị tên tổng hợp đã được xác nhận trong fixture.",
+      "originalExpertUserId": null
+    }
+  },
+  "passageExample": {
+    "sourceId": "00000000-0000-4000-8000-000000000001",
+    "revisionId": "00000000-0000-4000-8000-000000000201",
+    "publicationId": "00000000-0000-4000-8000-000000000101",
+    "chunkId": "00000000-0000-4000-8000-000000001010",
+    "locator": "tr. 25",
+    "contentHash": "f6779c77c1e84bc9c33f6e88803486056fdacf033083892d3ba9fa20489006dd",
+    "content": "Đoạn kiến thức tổng hợp 1.0. Nội dung dành cho kiểm thử xuất xứ.",
+    "contentKind": "APPROVED_KNOWLEDGE_CHUNK"
+  },
+  "errorExamples": [
+    {
+      "http": 410,
+      "body": {
+        "error": "citation_unavailable",
+        "code": "source_no_longer_eligible"
+      }
+    },
+    {
+      "http": 503,
+      "body": {
+        "error": "citation_unavailable",
+        "code": "citation_store_unavailable"
+      }
+    }
+  ]
+}

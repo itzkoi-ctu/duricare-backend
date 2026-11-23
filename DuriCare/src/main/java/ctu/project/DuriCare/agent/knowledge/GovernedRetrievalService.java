@@ -146,7 +146,7 @@ public class GovernedRetrievalService {
                     double similarity = Double.isFinite(h.similarity()) ? Math.max(0, Math.min(1, h.similarity())) : 0;
                     double weight = properties.getRank().getTierWeights().get(h.tier());
                     double finalScore = mode == KnowledgeProperties.Mode.SIMILARITY_ONLY ? similarity : properties.getRank().getSimilarityWeight() * similarity + properties.getRank().getTierWeight() * weight;
-                    return new KnowledgeHit(h.id(), h.content(), h.sourceName(), h.tier(), h.sourceUrl(), similarity, weight, finalScore, h.provenance());
+                    return new KnowledgeHit(h.id(), h.content(), h.sourceName(), h.tier(), h.sourceUrl(), similarity, weight, finalScore, h.provenance(), h.citationSnapshot());
                 }).filter(h -> properties.getMinFinalScore() == 0 || h.finalScore() >= properties.getMinFinalScore())
                 .sorted(Comparator.comparingDouble(KnowledgeHit::finalScore).reversed().thenComparing(GovernedRetrievalService::tie)).limit(properties.getRank().getReturn()).toList();
     }

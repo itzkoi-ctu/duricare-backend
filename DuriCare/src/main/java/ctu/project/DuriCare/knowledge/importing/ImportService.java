@@ -88,7 +88,7 @@ public final class ImportService {
             try{input.add(new GovernanceDtos.Chunk(null,c.title(),Topic.valueOf(c.topic()),c.stage()==null?null:GrowthStage.valueOf(c.stage()),c.content(),c.originalExcerpt(),c.locator(),c.applicabilityNotes(),c.measurementNotes()));}
             catch(IllegalArgumentException bad){throw new ImportFailure(400,"validation");}
         }
-        var valid=access.validate(new GovernanceDtos.CreateRequest(request.metadata(),input),clock);
+        var valid=access.validate(new GovernanceDtos.CreateRequest(request.metadata(),input,request.origin()),clock);
         UUID doc=UUID.randomUUID(),snapshot=UUID.randomUUID();GovernanceDtos.CreatedResponse created;
         try(var scope=provenance.confirming(new ImportProvenance.Pending(session,request,doc,snapshot))){created=drafts.create(valid);}
         catch(RuntimeException failure){throw failure;}catch(Exception failure){throw new ImportFailure(500,"internal_error");}

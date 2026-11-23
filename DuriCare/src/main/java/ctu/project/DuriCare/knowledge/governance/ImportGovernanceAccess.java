@@ -24,5 +24,6 @@ public class ImportGovernanceAccess {
         return new Revision(r,drafts.revisionSequence(id));}
     @Transactional(readOnly=true)
     public void requireReady(){drafts.importBaselineReady();workflow.requireReady();}
-    public CreateRequest validate(CreateRequest input,Clock clock){return GovernanceValidation.draft(input.metadata(),input.chunks(),clock);}
+    public CreateRequest validate(CreateRequest input,Clock clock){var valid=GovernanceValidation.draft(input.metadata(),input.chunks(),clock);
+        return new CreateRequest(valid.metadata(),valid.chunks(),input.origin());}
 }

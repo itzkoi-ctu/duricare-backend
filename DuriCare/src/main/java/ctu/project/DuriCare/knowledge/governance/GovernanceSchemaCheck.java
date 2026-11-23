@@ -45,6 +45,10 @@ public class GovernanceSchemaCheck {
     void requireReady() {
         if (!schema.matches("[a-z_][a-z0-9_]{0,62}")) throw unavailable();
         try {
+            boolean expanded = OriginCatalogBridge.expanded(jdbc, schema);
+            if (expanded) OriginSchema.require(jdbc, schema);
+            String verifier = expanded ? "korg_schema_problem" : "kg_schema_problem";
+            String bodyHash = expanded ? OriginCatalogBridge.bodyHash(schema, verifier) : expectedBodyHash;
             // Verify the verifier before execution; source comes from the same reviewed SQL resource.
             Boolean trusted = jdbc.queryForObject("""
                     SELECT count(*)=1 AND coalesce(bool_and(
@@ -58,10 +62,10 @@ public class GovernanceSchemaCheck {
                       AND has_function_privilege(current_user,p.oid,'EXECUTE')),false)
                     FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
                     JOIN pg_catalog.pg_language l ON l.oid=p.prolang
-                    WHERE n.nspname=? AND p.proname='kg_schema_problem'
-                    """, Boolean.class, schema, expectedBodyHash, schema);
+                    WHERE n.nspname=? AND p.proname=?
+                    """, Boolean.class, schema, bodyHash, schema, verifier);
             if (!Boolean.TRUE.equals(trusted)) throw unavailable();
-            Boolean ready = jdbc.queryForObject("SELECT " + schema + ".kg_schema_problem('ready') IS NULL", Boolean.class);
+            Boolean ready = jdbc.queryForObject("SELECT " + schema + "." + verifier + "('ready') IS NULL", Boolean.class);
             if (!Boolean.TRUE.equals(ready)) throw unavailable();
         } catch (DataAccessException failure) {
             throw unavailable();

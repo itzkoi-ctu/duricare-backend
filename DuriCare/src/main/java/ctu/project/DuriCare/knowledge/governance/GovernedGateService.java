@@ -50,6 +50,7 @@ public class GovernedGateService {
                     schema.requireReady();
                     repo.lockHeads(evidence.references());
                     if (!repo.eligible(evidence.references())) throw new GovernedEvidence.Rejected();
+                    if (!evidence.citationSnapshots().isEmpty() && !repo.snapshotsMatch(evidence)) throw new GovernedEvidence.Rejected();
                 } catch (RuntimeException unavailable) {
                     throw new GovernedEvidence.Rejected();
                 }

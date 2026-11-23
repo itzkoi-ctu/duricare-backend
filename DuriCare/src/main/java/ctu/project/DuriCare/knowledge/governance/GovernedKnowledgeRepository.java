@@ -16,6 +16,10 @@ public class GovernedKnowledgeRepository {
     private final PublicationRepository repo;
     private final PublicationSchema schema;
     private final PublicationConfig config;
+    private OriginService origins;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void configureOrigins(OriginService origins) { this.origins = origins; }
 
     public GovernedKnowledgeRepository(PublicationRepository repo, PublicationSchema schema, PublicationConfig config) {
         this.repo = repo;
@@ -49,7 +53,10 @@ public class GovernedKnowledgeRepository {
         var ids = publications.stream().distinct().toList();
         if (ids.size() > 64) throw new GovernedEvidence.Rejected();
         String placeholders = String.join(",", Collections.nCopies(ids.size(), "?"));
-        var rows = repo.jdbc().queryForList("SELECT p.*,r.id run_id FROM " + t("knowledge_publication") + " p JOIN " + t("knowledge_publication_head") + " h ON h.source_id=p.source_id AND h.active_publication_id=p.id JOIN " + t("knowledge_publication_run") + " r ON r.id=p.accepted_run_id AND r.publication_id=p.id JOIN " + t("knowledge_publication_job") + " j ON j.id=r.job_id AND j.publication_id=p.id WHERE p.id IN (" + placeholders + ") AND p.status='ACTIVE' AND r.status='SUCCEEDED' AND j.kind='INDEX' AND j.status='SUCCEEDED' AND " + t("kp_snapshot_valid") + "(p.id) AND " + t("kp_receipt_valid") + "(r.id)", ids.toArray());
+        boolean expanded = origins != null && origins.expanded();
+        String originColumns = expanded ? ",o.public_origin::text origin_public,o.origin_hash origin_hash,l.manifest_hash origin_legacy" : "";
+        String originJoins = expanded ? " LEFT JOIN " + t("knowledge_publication_origin") + " o ON o.publication_id=p.id AND o.manifest_hash=p.manifest_hash LEFT JOIN " + t("knowledge_origin_legacy_publication") + " l ON l.publication_id=p.id AND l.manifest_hash=p.manifest_hash" : "";
+        var rows = repo.jdbc().queryForList("SELECT p.*,r.id run_id" + originColumns + " FROM " + t("knowledge_publication") + " p JOIN " + t("knowledge_publication_head") + " h ON h.source_id=p.source_id AND h.active_publication_id=p.id JOIN " + t("knowledge_publication_run") + " r ON r.id=p.accepted_run_id AND r.publication_id=p.id JOIN " + t("knowledge_publication_job") + " j ON j.id=r.job_id AND j.publication_id=p.id" + originJoins + " WHERE p.id IN (" + placeholders + ") AND p.status='ACTIVE' AND r.status='SUCCEEDED' AND j.kind='INDEX' AND j.status='SUCCEEDED' AND " + t("kp_snapshot_valid") + "(p.id) AND " + t("kp_receipt_valid") + "(r.id)", ids.toArray());
         var result = new HashMap<UUID, Map<String, Object>>();
         for (var p : rows)
             if (PublicationWorkerVerification.equivalent(PublicationConfig.projection(config.fingerprint()), PublicationRepository.map(p.get("fingerprint").toString())))
@@ -69,7 +76,17 @@ public class GovernedKnowledgeRepository {
         var ref = new KnowledgeProvenance("GOVERNED", (UUID) p.get("id"), (UUID) p.get("run_id"), (UUID) p.get("source_id"), (UUID) p.get("revision_id"), ((Number) p.get("revision_number")).intValue(), UUID.fromString(c.get("chunkId").toString()), (String) c.get("locator"), p.get("manifest_hash").toString(), hash((String) c.get("content")), (String) m.get("tierPolicyVersion"));
         String url = (String) m.get("sourceUrl");
         if (url != null && !url.matches("(?i)^https?://.+")) throw new GovernedEvidence.Rejected();
-        return new KnowledgeHit(ref.hitId(), (String) c.get("content"), (String) m.get("sourceTitle"), KnowledgeEntry.Tier.valueOf((String) m.get("assessedTier")), url, score, 0, 0, ref);
+        return new KnowledgeHit(ref.hitId(), (String) c.get("content"), (String) m.get("sourceTitle"), KnowledgeEntry.Tier.valueOf((String) m.get("assessedTier")), url, score, 0, 0, ref,
+                snapshot(p,m,ref));
+    }
+
+    private KnowledgeCitationSnapshot snapshot(Map<String,Object> publication, Map<String,Object> manifest, KnowledgeProvenance ref) {
+        if (origins == null) return null;
+        if (publication.containsKey("origin_legacy") && publication.get("origin_public") == null && publication.get("origin_legacy") == null)
+            throw new GovernedEvidence.Rejected();
+        var origin = publication.get("origin_public");
+        return origins.publicSnapshot(ref,manifest,origin == null ? null : PublicationRepository.map(origin.toString()),
+                (String) publication.get("origin_hash"));
     }
 
     public List<KnowledgeHit> validate(List<Candidate> candidates, GrowthStage stage, KnowledgeEntry.Topic topic) {
@@ -116,6 +133,53 @@ public class GovernedKnowledgeRepository {
 
     public boolean eligible(Collection<KnowledgeProvenance> references) {
         return validReferences(references).containsAll(references);
+    }
+
+    public boolean snapshotsMatch(GovernedEvidence evidence) {
+        if (evidence.citationSnapshots().isEmpty()) return true;
+        var rows = active(evidence.references().stream().map(KnowledgeProvenance::publicationId).toList());
+        for (var saved : evidence.citationSnapshots()) {
+            var p = rows.get(saved.reference().publicationId());
+            if (p == null) return false;
+            var current = chunks(p).stream().filter(c -> saved.reference().chunkId().toString().equals(c.get("chunkId")))
+                    .map(c -> hit(p,c,0).citationSnapshot()).findFirst().orElse(null);
+            if (!saved.equals(current)) return false;
+        }
+        return true;
+    }
+
+    public List<KnowledgeCitationSnapshot> historicalSnapshots(Collection<KnowledgeProvenance> references) {
+        if (references.isEmpty()) return List.of();
+        if (references.size()>64 || origins==null) throw new GovernedEvidence.Rejected();
+        var ids=references.stream().map(KnowledgeProvenance::publicationId).distinct().toList();
+        String placeholders=String.join(",",Collections.nCopies(ids.size(),"?"));
+        var rows=repo.jdbc().queryForList("SELECT p.*,p.accepted_run_id run_id FROM " + t("knowledge_publication") + " p WHERE p.id IN ("+placeholders+")",ids.toArray());
+        var publications=new HashMap<UUID,Map<String,Object>>();
+        rows.forEach(row->publications.put((UUID)row.get("id"),row));
+        var result=new ArrayList<KnowledgeCitationSnapshot>();
+        for (var reference:references) {
+            var p=publications.get(reference.publicationId());
+            if (p==null) throw new GovernedEvidence.Rejected();
+            var c=chunks(p).stream().filter(chunk->reference.chunkId().toString().equals(chunk.get("chunkId"))).findFirst().orElseThrow(GovernedEvidence.Rejected::new);
+            if (!reference.equals(hit(p,c,0).provenance())) throw new GovernedEvidence.Rejected();
+            result.add(origins.publicSnapshot(reference,PublicationRepository.map(p.get("manifest").toString()),null,null));
+        }
+        return List.copyOf(result);
+    }
+
+    public record Passage(UUID sourceId, UUID revisionId, UUID publicationId, UUID chunkId,
+                          String locator, String contentHash, String content, String contentKind) { }
+
+    public Passage passage(KnowledgeProvenance reference) {
+        var rows=active(List.of(reference.publicationId()));
+        var p=rows.get(reference.publicationId());
+        if (p==null) return null;
+        for (var c:chunks(p)) {
+            var h=hit(p,c,0);
+            if (reference.equals(h.provenance())) return new Passage(reference.sourceId(),reference.revisionId(),reference.publicationId(),
+                    reference.chunkId(),reference.locator(),reference.contentHash(),h.content(),"APPROVED_KNOWLEDGE_CHUNK");
+        }
+        return null;
     }
 
     public String citations(Collection<KnowledgeProvenance> references) {
