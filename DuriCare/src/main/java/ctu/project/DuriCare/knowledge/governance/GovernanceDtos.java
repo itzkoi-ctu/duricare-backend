@@ -34,14 +34,16 @@ public final class GovernanceDtos {
         }
     }
 
-    public record CreateRequest(Metadata metadata, List<Chunk> chunks) {
+    public record CreateRequest(Metadata metadata, List<Chunk> chunks, tools.jackson.databind.JsonNode origin) {
+        public CreateRequest(Metadata metadata, List<Chunk> chunks) { this(metadata, chunks, null); }
         @JsonAnySetter
         public void unknown(String key, Object value) {
             throw new IllegalArgumentException("Unknown governance field");
         }
     }
 
-    public record SaveRequest(Long version, Metadata metadata, List<Chunk> chunks) {
+    public record SaveRequest(Long version, Metadata metadata, List<Chunk> chunks, tools.jackson.databind.JsonNode origin) {
+        public SaveRequest(Long version, Metadata metadata, List<Chunk> chunks) { this(version, metadata, chunks, null); }
         @JsonAnySetter
         public void unknown(String key, Object value) {
             throw new IllegalArgumentException("Unknown governance field");
@@ -110,7 +112,13 @@ public final class GovernanceDtos {
                                   Tier assessedTier, String tierRationale,
                                   Boolean conflictOfInterestDeclared, Boolean checkedSource,
                                   Boolean checkedFaithfulness, Boolean checkedApplicability,
-                                  List<ChunkComment> chunkComments) {
+                                  List<ChunkComment> chunkComments, Boolean checkedOrigin, String originHash) {
+        public DecisionRequest(Long version, Long assignmentVersion, RevisionStatus outcome, String reason, Tier assessedTier,
+                               String tierRationale, Boolean conflictOfInterestDeclared, Boolean checkedSource,
+                               Boolean checkedFaithfulness, Boolean checkedApplicability, List<ChunkComment> chunkComments) {
+            this(version, assignmentVersion, outcome, reason, assessedTier, tierRationale, conflictOfInterestDeclared,
+                    checkedSource, checkedFaithfulness, checkedApplicability, chunkComments, null, null);
+        }
         @JsonAnySetter
         public void unknown(String key, Object value) {
             throw new IllegalArgumentException("Unknown governance field");
@@ -148,7 +156,15 @@ public final class GovernanceDtos {
                                    String title, long version, Instant submittedAt, Instant updatedAt,
                                    UUID baseRevisionId, Metadata metadata, List<ChunkResponse> chunks,
                                    Instant createdAt, Instant closedAt, String tierPolicyVersion,
-                                   Tier assessedTier, String tierRationale, Object activeAssignment, Object decision) {
+                                   Tier assessedTier, String tierRationale, Object activeAssignment, Object decision,
+                                   OriginDeclaration origin, String originHash, String originReviewStatus) {
+        public RevisionResponse(UUID id, UUID sourceId, int revisionNumber, RevisionStatus status, String title, long version,
+                                Instant submittedAt, Instant updatedAt, UUID baseRevisionId, Metadata metadata,
+                                List<ChunkResponse> chunks, Instant createdAt, Instant closedAt, String tierPolicyVersion,
+                                Tier assessedTier, String tierRationale, Object activeAssignment, Object decision) {
+            this(id, sourceId, revisionNumber, status, title, version, submittedAt, updatedAt, baseRevisionId, metadata,
+                    chunks, createdAt, closedAt, tierPolicyVersion, assessedTier, tierRationale, activeAssignment, decision, null, null, "LEGACY");
+        }
     }
 
     public record CreatedResponse(SourceResponse source, RevisionResponse revision) {

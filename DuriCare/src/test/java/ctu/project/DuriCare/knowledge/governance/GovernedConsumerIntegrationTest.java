@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "agent.chat.primary-provider=gemini", // Preserve existing Gemini-first fixture coverage; DeepSeek-first has dedicated tests.
-        "knowledge.publication.api-enabled=true", "knowledge.publication.worker-enabled=true", "knowledge.governed-retrieval.enabled=true", "knowledge.publication.activation-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
+        "agent.chat.primary-provider=gemini", "knowledge.publication.api-enabled=true", "knowledge.publication.worker-enabled=true", "knowledge.governed-retrieval.enabled=true", "knowledge.publication.activation-enabled=true", "knowledge.publication.embedding-model-id=TEST-model",
         "knowledge.publication.embedding-model-revision=TEST-fixed", "knowledge.publication.dimension=3", "spring.profiles.active=local", "jwt.allow-ephemeral-key=true", "admin.seed-enabled=false",
         "knowledge.ingest-on-startup=false", "iotlab.enabled=false",
         "spring.ai.vectorstore.qdrant.initialize-schema=false", "spring.security.user.password=TEST-unused",
@@ -525,7 +525,7 @@ class GovernedConsumerIntegrationTest {
             }
         });
         var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST grounded question"), adminToken, 200);
-        assertThat(response.propertyNames()).containsExactlyInAnyOrder("answer", "modelUsed", "conversationId", "toolsUsed");
+        assertThat(response.propertyNames()).containsExactlyInAnyOrder("answer", "modelUsed", "conversationId", "toolsUsed", "messageId", "citations");
         assertThat(response.path("answer").asText()).contains("Căn cứ đã xác minh:", "TEST — Nguồn tổng hợp", "tầng " + q.path("publication").path("assessedTier").asText(), publication(q).toString()).doesNotContain("TEST-PRIVATE", "http://localhost/api/knowledge", "https://");
         var conversation = UUID.fromString(response.path("conversationId").asText());
         assertThat(messages(conversation)).isEqualTo(2);

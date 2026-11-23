@@ -31,6 +31,12 @@ final class PublicationCatalogReadiness {
         String names = worker ? "'kp_canonical','kp_guard','kp_coherent','kp_snapshot_valid','kp_point_id','kp_receipt_valid'" : "'kp_canonical','kp_guard','kp_coherent'";
         String query = resource("db/publication-catalog-readonly.sql").replace("__SCHEMA__", schema).replace("__FUNCTIONS__", names);
         String expected = resource("db/knowledge-publication" + (worker ? "-worker" : "") + "-catalog.json").replace("__SCHEMA__", schema);
+        if (OriginCatalogBridge.expanded(jdbc, schema)) {
+            OriginSchema.require(jdbc, schema);
+            // The exact additional trigger is authenticated by the origin catalog.
+            query = query.replace("AND NOT t.tgisinternal)", "AND NOT t.tgisinternal AND NOT (c.relname='knowledge_publication' AND t.tgname='korg_publication_required'))");
+            query = query.replace("FROM pg_constraint x JOIN", "FROM (SELECT * FROM pg_constraint WHERE NOT (conname='korg_publication_required' AND contype='t')) x JOIN");
+        }
         String actual = jdbc.queryForObject(query, String.class);
         if (!PublicationCanonical.JSON.readTree(actual).equals(PublicationCanonical.JSON.readTree(expected)))
             throw unavailable();

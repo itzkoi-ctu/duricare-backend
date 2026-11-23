@@ -81,11 +81,15 @@ final class GovernanceValidation {
     }
 
     static void submission(Metadata metadata, List<Chunk> chunks, Clock clock) {
+        submission(metadata, chunks, clock, false);
+    }
+
+    static void submission(Metadata metadata, List<Chunk> chunks, Clock clock, boolean originValidated) {
         var normalized = draft(metadata, chunks, clock);
         metadata = normalized.metadata();
         chunks = normalized.chunks();
         var v = new GovernanceValidation();
-        if (metadata.authors() == null && metadata.publisher() == null)
+        if (!originValidated && metadata.authors() == null && metadata.publisher() == null)
             v.errors.add(new FieldError("metadata.authors", "required", "Cần tác giả hoặc đơn vị phát hành."));
         if (metadata.sourceUrl() == null && metadata.evidenceReference() == null)
             v.errors.add(new FieldError("metadata.evidenceReference", "required", "Cần URL hoặc tham chiếu bằng chứng."));

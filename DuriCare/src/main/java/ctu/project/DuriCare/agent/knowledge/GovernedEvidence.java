@@ -12,6 +12,7 @@ public final class GovernedEvidence {
     public static final String REFUSAL = "Nguồn tri thức đã thay đổi hoặc chưa thể xác minh. Vui lòng hỏi lại.";
     private final Map<String, KnowledgeProvenance> references = new LinkedHashMap<>();
     private final Map<String, KnowledgeHit> selected = new LinkedHashMap<>();
+    private final Map<String, KnowledgeCitationSnapshot> citationSnapshots = new LinkedHashMap<>();
     private boolean rejected;
     private int toolRounds;
     private final List<Diagnostic> diagnostics = new ArrayList<>();
@@ -36,6 +37,11 @@ public final class GovernedEvidence {
                 var old = references.putIfAbsent(key, p);
                 if (old != null && !old.equals(p)) reject();
                 selected.putIfAbsent(key, h);
+                if (h.citationSnapshot() != null) {
+                    if (!p.equals(h.citationSnapshot().reference())) reject();
+                    var previous = citationSnapshots.putIfAbsent(key, h.citationSnapshot());
+                    if (previous != null && !previous.equals(h.citationSnapshot())) reject();
+                }
             }
         if (references.size() > 64) reject();
     }
@@ -75,7 +81,17 @@ public final class GovernedEvidence {
 
     public synchronized Map<String, Object> bundle(Instant admittedAt) {
         if (rejected) throw new Rejected();
+        if (!citationSnapshots.isEmpty()) {
+            if (citationSnapshots.size() != references.size()) reject();
+            KnowledgeCitations.project(citationSnapshots(), new UUID(0,0), Long.MAX_VALUE);
+            return Map.of("schemaVersion", 2, "gateVersion", GATE_VERSION, "admittedAt", admittedAt.toString(),
+                    "references", references(), "citationSnapshots", citationSnapshots());
+        }
         return Map.of("schemaVersion", 1, "gateVersion", GATE_VERSION, "admittedAt", admittedAt.toString(), "references", references());
+    }
+
+    public synchronized List<KnowledgeCitationSnapshot> citationSnapshots() {
+        return List.copyOf(citationSnapshots.values());
     }
 
     public static final class Rejected extends RuntimeException {

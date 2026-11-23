@@ -1,0 +1,35 @@
+--- a/API_CONTRACT.md
++++ b/API_CONTRACT.md
+@@ -349,0 +350,4 @@
++
++## RAG ORIGIN 001 proposal on 22 November 2026
++
++RAG-ORIGIN-001 C0 proposes sibling origin declarations, origin review confirmation, structured fresh/history citations and a personal-conversation passage endpoint. See packet/API-DELTA.md. Contract approval and implementation remain pending.
+--- a/DATABASE.md
++++ b/DATABASE.md
+@@ -142,0 +143,4 @@
++
++## RAG ORIGIN 001 proposal on 22 November 2026
++
++RAG-ORIGIN-001 C0 proposes private revision/decision/publication origin companions, a frozen grandfather inventory and knowledge evidence v2. Existing manifest/vector identities remain intact. See packet/SCHEMA-PROPOSAL.md. Migration SQL and disposable tests are pending.
+--- a/CURRENT_STATUS.md
++++ b/CURRENT_STATUS.md
+@@ -641,0 +642,4 @@
++
++## RAG ORIGIN 001 proposal on 22 November 2026
++
++RAG-ORIGIN-001 CONTRACT READY FOR HUMAN REVIEW. C0 only. D01–D08 await exact packet approval. Application implementation, PostgreSQL tests, providers and TEST runtime acceptance are NOT RUN.
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -678,0 +679,4 @@
++
++## RAG ORIGIN 001 proposal on 22 November 2026
++
++RAG-ORIGIN-001 separates original content responsibility from uploader and reviewer. External VietGAP and expert-authored guidance share governed retrieval eligibility. Public display names need permission and revision-bound review. The current proposal exposes admitted context, with semantic claim support still unevaluated.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -538,0 +539,4 @@
++
++## RAG ORIGIN 001 proposal on 22 November 2026
++
++RAG-ORIGIN-001 evidence is stored in verification/rag-origin-001-c0-2026-11-22. Use FINAL-SEAL.json and normative-manifest.json to identify the exact packet. Artifact consistency PASS does not imply application or semantic readiness.

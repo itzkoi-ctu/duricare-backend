@@ -110,12 +110,13 @@ public class AgentConversationService implements IAgentConversationService {
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         Instant completed = Instant.now();
         saveMessage(conversation, AgentMessage.Role.USER, request.question(), null, "[]", null, now, null);
-        saveMessage(conversation, AgentMessage.Role.ASSISTANT, result.value(), result.modelUsed(),
+        var assistant = saveMessage(conversation, AgentMessage.Role.ASSISTANT, result.value(), result.modelUsed(),
                 json.writeValueAsString(recorder.snapshot()), elapsed, completed, recorder.acquisitionEvidenceJson());
         conversation.setUpdatedAt(completed);
         log.info("Agent conversation completed requestId={} conversationId={} modelUsed={} toolsUsed={} latencyMs={}",
                 requestId, conversation.getId(), result.modelUsed(), json.writeValueAsString(recorder.snapshot()), elapsed);
-        return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot());
+        return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot(),
+                assistant.getId(), ctu.project.DuriCare.agent.knowledge.KnowledgeCitations.none());
     }
 
     private record Prepared(UUID conversationId, Long userId, String context,
@@ -172,7 +173,8 @@ public class AgentConversationService implements IAgentConversationService {
                     }
                 }
                 conversation.setUpdatedAt(completed);
-                return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot());
+                return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot(),
+                        assistant.getId(), citations(bundle,conversation.getId(),assistant.getId()));
             };
             // Weather-only mode also commits preparation/receipts before model input.
             // Gate B remains the existing admit path whenever governed evidence is enabled.
@@ -180,6 +182,30 @@ public class AgentConversationService implements IAgentConversationService {
                     ? transactions.execute(status -> chat.admit(result, persist)) : chat.admit(result, persist);
         } catch (ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected rejected) {
             return new AgentAskResponse(ctu.project.DuriCare.agent.knowledge.GovernedEvidence.REFUSAL, result.modelUsed(), prepared.conversationId(), recorder.snapshot());
+        }
+    }
+
+    private ctu.project.DuriCare.knowledge.governance.KnowledgeCitationReader citationReader;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void configureCitations(ctu.project.DuriCare.knowledge.governance.KnowledgeCitationReader reader) { citationReader=reader; }
+
+    private ctu.project.DuriCare.agent.knowledge.KnowledgeCitations.Envelope citations(String bundle, UUID conversation, Long message) {
+        return citationReader==null ? ctu.project.DuriCare.agent.knowledge.KnowledgeCitations.none() : citationReader.envelope(bundle,conversation,message);
+    }
+
+    @Override
+    @Transactional(timeout=10)
+    public ctu.project.DuriCare.knowledge.governance.GovernedKnowledgeRepository.Passage passage(UUID conversationId, Long messageId, UUID citationId, UUID chunkId) {
+        var conversation=owned(conversationId,user().getId(),false);
+        if (conversation.getZoneCode()!=null) currentUser.assertZoneAccess(conversation.getZoneCode());
+        var message=messages.findById(messageId).filter(m->m.getConversation().getId().equals(conversationId)
+                && m.getRole()==AgentMessage.Role.ASSISTANT).orElseThrow(()->new ResourceNotFoundException("Citation not found"));
+        if (citationReader==null) throw new ResourceNotFoundException("Citation not found");
+        try { return citationReader.passage(message.getKnowledgeEvidence(),citationId,chunkId); }
+        catch (org.springframework.dao.DataAccessException | ctu.project.DuriCare.knowledge.governance.PublicationException
+                | ctu.project.DuriCare.agent.knowledge.GovernedEvidence.Rejected | IllegalArgumentException unavailable) {
+            throw new ctu.project.DuriCare.knowledge.governance.KnowledgeCitationReader.CitationUnavailable(503,"citation_store_unavailable");
         }
     }
 
@@ -209,7 +235,7 @@ public class AgentConversationService implements IAgentConversationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Conversation not found"));
     }
 
-    private void saveMessage(AgentConversation conversation, AgentMessage.Role role, String content,
+    private AgentMessage saveMessage(AgentConversation conversation, AgentMessage.Role role, String content,
                              String model, String tools, Long latency, Instant timestamp, String acquisitionEvidence) {
         var message = new AgentMessage();
         message.setConversation(conversation);
@@ -221,6 +247,7 @@ public class AgentConversationService implements IAgentConversationService {
         message.setLatencyMs(latency);
         message.setCreatedAt(timestamp);
         messages.save(message);
+        return message;
     }
 
     @Override
@@ -245,7 +272,7 @@ public class AgentConversationService implements IAgentConversationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Conversation history exceeds " + historyLimits.getMessageMaxRecords() + " messages.");
         }
-        return history.stream().map(this::message).toList();
+        return history.stream().map(value -> message(value, id)).toList();
     }
 
     @Override
@@ -261,10 +288,10 @@ public class AgentConversationService implements IAgentConversationService {
         return new ConversationSummary(value.getId(), value.getZoneCode(), value.getTitle(), value.getCreatedAt(), value.getUpdatedAt());
     }
 
-    private MessageResponse message(AgentMessage value) {
+    private MessageResponse message(AgentMessage value, UUID conversationId) {
         List<ToolInvocationRecorder.Invocation> tools = json.readValue(value.getToolsUsed(),
                 json.getTypeFactory().constructCollectionType(List.class, ToolInvocationRecorder.Invocation.class));
         return new MessageResponse(value.getId(), value.getRole(), value.getContent(), value.getModelUsed(),
-                tools, value.getLatencyMs(), value.getCreatedAt());
+                tools, value.getLatencyMs(), value.getCreatedAt(), citations(value.getKnowledgeEvidence(),conversationId,value.getId()));
     }
 }

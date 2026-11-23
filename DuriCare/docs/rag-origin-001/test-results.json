@@ -1,0 +1,246 @@
+{
+  "remediationFinalPostgres": {
+    "tests": 141,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 141
+  },
+  "remediationFinalOffline": {
+    "tests": 1528,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 573,
+    "passed": 955
+  },
+  "skipReasons": {
+    "Environment variable [DURICARE_LIVE_DIAGNOSTIC] does not exist": 1,
+    "SKIP database integration: IOTLAB_TEST_DB_URL is not configured; shared dev DB is forbidden": 561,
+    "Environment variable [DURICARE_LIVE_DB_TEST] does not exist": 1,
+    "Environment variable [IOTLAB_LIVE_TEST] does not exist": 3,
+    "Environment variable [IOTLAB_RECOVERY_LIVE_TEST] does not exist": 1,
+    "org.opentest4j.TestAbortedException: Assumption failed: Explicit disposable Qdrant fixture not configured\n\tat org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:340)\n\tat org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:127)\n\tat ctu.project.DuriCare.knowledge.governance.PublicationDisposableQdrantTest.connect(PublicationDisposableQdrantTest.java:26)\n": 6
+  },
+  "counting": "Separate overlapping executions; not additive unique coverage",
+  "priorEvidenceHistoricalNotRerun": {
+    "finalPostgres": {
+      "tests": 113,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 113
+    },
+    "finalOffline": {
+      "tests": 1502,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 571,
+      "passed": 931
+    },
+    "governancePostgresRegression": {
+      "tests": 278,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 277
+    },
+    "governanceCountingBasis": "Last complete execution per named suite on identical source, not one execution or a sum of duplicate cases",
+    "governanceSuites": [
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.GovernanceIdentityIntegrationTest",
+        "tests": "14",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.GovernanceMigrationTest",
+        "tests": "66",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-role-rerun"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.GovernanceStartupIntegrationTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.GovernanceWorkflowMigrationTest",
+        "tests": "19",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-role-rerun"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.GovernedEvidenceMigrationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-role-rerun"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.ImportMigrationIntegrationTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "import-privilege-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.ImportStartupIntegrationTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeDecisionIntegrationTest",
+        "tests": "28",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeDraftIntegrationTest",
+        "tests": "20",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeHibernateMigrationTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-role-rerun"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeReviewIntegrationTest",
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.KnowledgeSubmissionIntegrationTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.PublicationCatalogContextIntegrationTest",
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.PublicationIntegrationTest",
+        "tests": "16",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.PublicationMigrationTest",
+        "tests": "24",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "run": "governance-role-rerun"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerIntegrationTest",
+        "tests": "31",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerMigrationTest",
+        "tests": "10",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-role-rerun"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.PublicationWorkerStartupTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-regression-postgres"
+      },
+      {
+        "name": "ctu.project.DuriCare.knowledge.governance.OriginMigrationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "run": "governance-role-rerun"
+      }
+    ],
+    "governanceOriginalAttempt": {
+      "tests": 273,
+      "failures": 4,
+      "errors": 18,
+      "skipped": 1,
+      "passed": 250
+    },
+    "governanceRoleRerun": {
+      "tests": 130,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 129
+    },
+    "importPrivilegeRun": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 3
+    },
+    "postgresDatabaseTests": 93,
+    "offlineSkippedReasons": {
+      "Environment variable [DURICARE_LIVE_DIAGNOSTIC] does not exist": 1,
+      "SKIP database integration: IOTLAB_TEST_DB_URL is not configured; shared dev DB is forbidden": 559,
+      "Environment variable [DURICARE_LIVE_DB_TEST] does not exist": 1,
+      "Environment variable [IOTLAB_LIVE_TEST] does not exist": 3,
+      "Environment variable [IOTLAB_RECOVERY_LIVE_TEST] does not exist": 1,
+      "org.opentest4j.TestAbortedException: Assumption failed: Explicit disposable Qdrant fixture not configured\n\tat org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:340)\n\tat org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:127)\n\tat ctu.project.DuriCare.knowledge.governance.PublicationDisposableQdrantTest.connect(PublicationDisposableQdrantTest.java:26)\n": 6
+    },
+    "counting": "Execution totals reported separately. PostgreSQL includes baseline and expanded-schema variants; do not add overlapping suite totals as unique coverage.",
+    "contractSha256": "d088baf45717aa4e2cf601028a40a8104bb7cdcba447cdbefaadb8296eb97de3",
+    "frontendImplementation": "NOT RUN",
+    "StitchScreenshots": "NOT RUN",
+    "liveProvider": "NOT RUN",
+    "realDatabaseMigration": "NOT RUN",
+    "runtimeTestServer": "NOT RUN",
+    "semanticCitationSupport": "NOT RUN"
+  },
+  "realProvider": "NOT RUN",
+  "realMigration": "NOT RUN",
+  "frontend": "NOT RUN",
+  "semanticCitationSupport": "NOT RUN",
+  "mergedMainIntegration": "NOT RUN"
+}

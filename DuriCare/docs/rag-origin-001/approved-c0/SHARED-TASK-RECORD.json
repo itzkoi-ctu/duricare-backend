@@ -1,0 +1,33 @@
+{
+  "task": "RAG-ORIGIN-001",
+  "phase": "C0",
+  "status": "PROPOSED_FOR_HUMAN_REVIEW",
+  "backendBaseline": "a2d43f2c31a767f9be8bb11f9023a401fa0da71f",
+  "frontendBaseline": "2499b250151b14203d3a686baa66527b3ddf146e",
+  "docsObservedMain": "b7d4812ee485d818b40e0a2c7d9e53c2a2ec4b24",
+  "referenceDocsRoot": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\farm-vis-001-fe-handoff-20261120\\shared-docs",
+  "referenceDocsRevision": "0675e008d694c425422ea2fd4f3474ef7825d78e",
+  "normativeContract": "CONTRACT.md",
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "humanTechnicalApproval": "NOT_GRANTED",
+  "businessRequirementsApproval": "Attached HUMAN RAG-ORIGIN-001 prompt",
+  "backendOwner": "Codex",
+  "frontendOwner": "Antigravity",
+  "implementationAuthorized": false,
+  "migrationAuthorized": false,
+  "providerAuthorized": false,
+  "gitPublicationAuthorized": false,
+  "designApproval": "PENDING_STITCH_ORIGIN_SURFACES",
+  "approvedSharedContractRevision": "PENDING_EXACT_C0_APPROVAL",
+  "samePacketRequiredForBothOwners": true,
+  "canonicalDocsModified": false
+}

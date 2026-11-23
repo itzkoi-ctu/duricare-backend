@@ -1,0 +1,38 @@
+{
+  "task": "RAG-ORIGIN-001",
+  "atUtc": "2026-11-22T05:36:30.600593+00:00",
+  "approvalReference": "HUMAN message “duyệt” following D01–D08 exact-packet approval request and D07/hash clarification",
+  "approvedDecisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "packetRoot": "E:\\CTU\\LuanVan\\verification\\rag-origin-001-c0-2026-11-22\\packet",
+  "packetSha256": "d088baf45717aa4e2cf601028a40a8104bb7cdcba447cdbefaadb8296eb97de3",
+  "hashClarificationSha256": "0bf0cbe3ce96707ad7813e9e4d1c2f4f17ff28d3a9126c41969721b42193cd63",
+  "baseline": "a2d43f2c31a767f9be8bb11f9023a401fa0da71f",
+  "D07": {
+    "supportLevel": "RETRIEVED_CONTEXT",
+    "claimLinks": [],
+    "claimToPassageMapping": "DEFERRED"
+  },
+  "localBackendImplementation": true,
+  "offlineAndDisposableTests": true,
+  "worktreeProvisioning": "Separate permission requested under AGENTS.md",
+  "productionMigration": false,
+  "liveProviderCalls": false,
+  "deployment": false,
+  "stagingCommitPush": false,
+  "frontendOwner": "Antigravity",
+  "normativePacketEdited": false,
+  "verification": {
+    "normativeFiles": 11,
+    "sealedArtifacts": 56,
+    "hashes": "PASS"
+  }
+}

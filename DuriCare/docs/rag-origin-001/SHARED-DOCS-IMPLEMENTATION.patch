@@ -1,0 +1,43 @@
+--- a/API_CONTRACT.md
++++ b/API_CONTRACT.md
+@@ -349,0 +350,4 @@
++
++## RAG ORIGIN 001 backend candidate on 22 November 2026
++
++RAG-ORIGIN-001 backend candidate adds sibling origin declarations, reviewed origin hashes, structured ask/history citations and the personal-conversation passage endpoint. Source contract d088baf45717aa4e2cf601028a40a8104bb7cdcba447cdbefaadb8296eb97de3 was approved by HUMAN. See the task implementation report and API delta for exact roles, fields and errors.
+--- a/DATABASE.md
++++ b/DATABASE.md
+@@ -142,0 +143,4 @@
++
++## RAG ORIGIN 001 backend candidate on 22 November 2026
++
++RAG-ORIGIN-001 backend candidate adds private origin companions, frozen legacy publication inventory and evidence v2 through explicit reviewed SQL resources. Existing canonical publication/vector identities are retained. Local disposable tests are recorded in the task report. No real migration occurred in this task.
+--- a/CURRENT_STATUS.md
++++ b/CURRENT_STATUS.md
+@@ -641,0 +642,4 @@
++
++## RAG ORIGIN 001 backend candidate on 22 November 2026
++
++RAG-ORIGIN-001 backend candidate is ready for HUMAN review, uncommitted. Frontend/Stitch, real migration and runtime, provider calls and semantic claim support remain pending. Final exact test results and candidate hashes are in the task evidence packet.
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -678,0 +679,12 @@
++
++## RAG ORIGIN 001 backend candidate on 22 November 2026
++
++# Original knowledge attribution and evidence
++
++On 22 November 2026 the backend candidate implemented human-approved RAG-ORIGIN-001 at baseline a2d43f2c31a767f9be8bb11f9023a401fa0da71f. Original author responsibility is distinct from the account entering content and the assigned reviewer. An expert uploading VietGAP retains EXTERNAL_REFERENCE origin. An expert-authored interpretation uses EXPERT_AUTHORED, with independent permission to expose its public name. Review, Tier and publication eligibility remain independent.
++
++Revision, decision and publication companions bind original attribution without altering existing indexed manifests or embeddings. New message evidence freezes the public snapshot at admission. Historical evidence v1 keeps exact identities but unknown origin, avoiding inferred backfill from role or status. The message owner can open the exact approved knowledge chunk through a currently authorized publication. Original imported files remain temporary.
++
++The final local PostgreSQL execution reports 113 PASS and the separate offline execution reports 931 PASS / 571 SKIP. These are overlapping executed tests, not additive unique coverage or a claim of agronomic correctness. Fixtures are synthetic and model/vector/notification ports are fake. See test-results.json and ACCEPTANCE-EVIDENCE.md for named checks and boundaries.
++
++Claim-to-passage support is deferred by approved D07. The first delivery exposes admitted contexts supplied to AI, with empty claimLinks. Chưa đánh giá mức hỗ trợ của trích dẫn. Frontend, Stitch, real runtime acceptance, real migration/provider calls and deployment remain pending. Branch be/RAG-ORIGIN-001 is uncommitted for human review.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -538,0 +539,4 @@
++
++## RAG ORIGIN 001 backend candidate on 22 November 2026
++
++RAG-ORIGIN-001 implementation evidence resides in verification/rag-origin-001-implementation-2026-11-22. Pin MANIFEST.json, candidate.patch, FINAL-SEAL.json, final-postgres-v2/offline-v2 input hashes and XML reports. Read D07 semantic-support and runtime/design limitations before using academic conclusions.

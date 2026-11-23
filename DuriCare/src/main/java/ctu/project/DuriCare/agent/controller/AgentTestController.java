@@ -36,6 +36,16 @@ public class AgentTestController {
         return conversations.messages(id);
     }
 
+    @org.springframework.web.bind.annotation.GetMapping("/conversations/{conversationId}/messages/{messageId}/citations/{citationId}/chunks/{chunkId}")
+    public org.springframework.http.ResponseEntity<ctu.project.DuriCare.knowledge.governance.GovernedKnowledgeRepository.Passage> passage(
+            @org.springframework.web.bind.annotation.PathVariable UUID conversationId,
+            @org.springframework.web.bind.annotation.PathVariable Long messageId,
+            @org.springframework.web.bind.annotation.PathVariable UUID citationId,
+            @org.springframework.web.bind.annotation.PathVariable UUID chunkId) {
+        return org.springframework.http.ResponseEntity.ok().header("Cache-Control","no-store")
+                .body(conversations.passage(conversationId,messageId,citationId,chunkId));
+    }
+
     @org.springframework.web.bind.annotation.DeleteMapping("/conversations/{id}")
     @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void delete(@org.springframework.web.bind.annotation.PathVariable UUID id) {
