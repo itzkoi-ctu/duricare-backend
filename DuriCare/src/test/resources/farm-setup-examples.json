@@ -1,0 +1,620 @@
+{
+  "status": "PROPOSED_SYNTHETIC_NOT_APPLICATION_TESTS",
+  "contractVersion": "FARM-SETUP-001-v1",
+  "farms": [
+    {
+      "case": "name_only",
+      "request": {
+        "name": " Farm thử nghiệm "
+      },
+      "normalized": {
+        "name": "Farm thử nghiệm",
+        "location": null,
+        "area": null,
+        "latitude": null,
+        "longitude": null
+      },
+      "expected": 201
+    },
+    {
+      "case": "full_profile_unknown_unit",
+      "request": {
+        "name": "Farm B",
+        "location": "Vĩnh Long",
+        "area": 12.5,
+        "latitude": 10.2536,
+        "longitude": 105.9722
+      },
+      "expected": 201
+    },
+    {
+      "case": "half_pair",
+      "request": {
+        "name": "Farm C",
+        "latitude": 10.2536
+      },
+      "expected": 400
+    },
+    {
+      "case": "explicit_zero_coords",
+      "request": {
+        "name": "Farm D",
+        "latitude": 0,
+        "longitude": 0
+      },
+      "expected": 201
+    },
+    {
+      "case": "invalid_area",
+      "request": {
+        "name": "Farm E",
+        "area": 0
+      },
+      "expected": 400
+    },
+    {
+      "case": "duplicate_name_is_not_identity",
+      "requests": [
+        {
+          "name": "Same name"
+        },
+        {
+          "name": "Same name"
+        }
+      ],
+      "operationIds": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222"
+      ],
+      "expectedSeparateFarms": true
+    }
+  ],
+  "recovery": [
+    {
+      "case": "farm_committed_owner_conflict",
+      "farmId": 101,
+      "ownerHttp": 409,
+      "farmRetained": true,
+      "nextStep": "OWNER_ONLY"
+    },
+    {
+      "case": "lost_farm_response",
+      "operationId": "11111111-1111-4111-8111-111111111111",
+      "receipt404Means": "NO_COMMITTED_RECEIPT_VISIBLE_NOT_PROOF_OF_FAILURE",
+      "retryKey": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "case": "owner_password_lost",
+      "receiptGetRequiresPassword": false,
+      "passwordPersisted": false,
+      "automaticReset": false
+    }
+  ],
+  "owners": {
+    "sameFarmMultipleOwnersAllowed": true,
+    "farmIdRequired": true,
+    "positiveExistingFarmRequired": true,
+    "passwordFixture": "DO_NOT_RECORD_ANY_PASSWORD_VALUE",
+    "ownerFarmReassignment": false
+  },
+  "scopeRace": {
+    "firstFarm": 101,
+    "secondFarm": 102,
+    "lateFirstResponseMayReplaceSecond": false
+  },
+  "weather": {
+    "missingCoordinates": {
+      "overviewWeather": null,
+      "providerCalls": 0,
+      "enabledHistoryHttp": 400,
+      "enabledHistoryCode": "invalid_location"
+    },
+    "automaticEnrollment": false
+  },
+  "acceptanceIds": [
+    "FS01",
+    "FS02",
+    "FS03",
+    "FS04",
+    "FS05",
+    "FS06",
+    "FS07",
+    "FS08",
+    "FS09",
+    "FS10",
+    "FS11",
+    "FS12",
+    "FS13",
+    "FS14",
+    "FS15",
+    "FS16",
+    "FS17",
+    "FS18",
+    "FS19",
+    "FS20",
+    "FS21",
+    "FS22",
+    "FS23",
+    "FS24",
+    "FS25",
+    "FS26",
+    "FS27",
+    "FS28",
+    "FS29",
+    "FS30",
+    "FS31",
+    "FS32",
+    "FS33",
+    "FS34",
+    "FS35",
+    "FS36",
+    "FS37",
+    "FS38",
+    "FS39",
+    "FS40",
+    "FS41",
+    "FS42",
+    "FS43",
+    "FS44",
+    "FS45",
+    "FS46",
+    "FS47",
+    "FS48"
+  ],
+  "packetRevision": "C0-v2",
+  "textBoundaryFixtures": [
+    {
+      "case": "name_nul",
+      "field": "name",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\u0000A\"}",
+      "wireEncoding": "UTF-8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "name",
+          "code": "TEXT_NUL"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "name_high_surrogate",
+      "field": "name",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\ud800A\"}",
+      "wireEncoding": "UTF-8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "name",
+          "code": "TEXT_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "name_low_surrogate",
+      "field": "name",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\udfffA\"}",
+      "wireEncoding": "UTF-8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "name",
+          "code": "TEXT_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "name_valid_supplementary",
+      "field": "name",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\ud83c\\udf33A\"}",
+      "literalEquivalentWireBody": "{\"name\":\"Farm🌳A\"}",
+      "decodedUtf16Units": 7,
+      "expectedInputValidation": "ACCEPT",
+      "expectedCanonicalEquality": true,
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "name_literal_backslash_u0000",
+      "field": "name",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\\\u0000A\"}",
+      "expectedInputValidation": "ACCEPT",
+      "decodedContainsNul": false,
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "name_other_control_retained",
+      "field": "name",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\tA\"}",
+      "expectedInputValidation": "ACCEPT",
+      "blanketControlBan": false,
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "location_nul",
+      "field": "location",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm A\",\"location\":\"Farm\\u0000A\"}",
+      "wireEncoding": "UTF-8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "location",
+          "code": "TEXT_NUL"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "location_high_surrogate",
+      "field": "location",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm A\",\"location\":\"Farm\\ud800A\"}",
+      "wireEncoding": "UTF-8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "location",
+          "code": "TEXT_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "location_low_surrogate",
+      "field": "location",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm A\",\"location\":\"Farm\\udfffA\"}",
+      "wireEncoding": "UTF-8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "location",
+          "code": "TEXT_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "location_valid_supplementary",
+      "field": "location",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm A\",\"location\":\"Farm\\ud83c\\udf33A\"}",
+      "literalEquivalentWireBody": "{\"name\":\"Farm A\",\"location\":\"Farm🌳A\"}",
+      "decodedUtf16Units": 7,
+      "expectedInputValidation": "ACCEPT",
+      "expectedCanonicalEquality": true,
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "location_literal_backslash_u0000",
+      "field": "location",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm A\",\"location\":\"Farm\\\\u0000A\"}",
+      "expectedInputValidation": "ACCEPT",
+      "decodedContainsNul": false,
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "location_other_control_retained",
+      "field": "location",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm A\",\"location\":\"Farm\\nA\"}",
+      "expectedInputValidation": "ACCEPT",
+      "blanketControlBan": false,
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "both_fields_nul",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\u0000A\",\"location\":\"VL\\u0000Lab\"}",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "name",
+          "code": "TEXT_NUL"
+        },
+        {
+          "field": "location",
+          "code": "TEXT_NUL"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "overlong_utf8_nul",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBodyHex": "7b226e616d65223a224661726dc08041227d",
+      "wireEncoding": "MALFORMED_UTF8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "$request",
+          "code": "INVALID_JSON_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "utf8_surrogate",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBodyHex": "7b226e616d65223a224661726deda08041227d",
+      "wireEncoding": "MALFORMED_UTF8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "$request",
+          "code": "INVALID_JSON_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "incomplete_utf8",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBodyHex": "7b226e616d65223a224661726de2227d",
+      "wireEncoding": "MALFORMED_UTF8",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "$request",
+          "code": "INVALID_JSON_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "bad_json_unicode_escape",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\\u00GG\"}",
+      "wireEncoding": "UTF-8_INVALID_JSON",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "$request",
+          "code": "INVALID_JSON_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    },
+    {
+      "case": "unescaped_json_nul",
+      "paths": [
+        "KEYED_POST_FARM",
+        "KEYLESS_POST_FARM",
+        "FULL_PUT_FARM"
+      ],
+      "wireBody": "{\"name\":\"Farm\u0000A\"}",
+      "wireEncoding": "UTF-8_INVALID_JSON",
+      "expectedHttp": 400,
+      "expectedCode": "FS_VALIDATION",
+      "expectedFieldErrors": [
+        {
+          "field": "$request",
+          "code": "INVALID_JSON_UNICODE"
+        }
+      ],
+      "expectedEffects": {
+        "farmRowsCreated": 0,
+        "farmRowsUpdated": 0,
+        "receiptRowsCreated": 0,
+        "ownerRowsCreated": 0,
+        "ownerAuditRowsCreated": 0
+      },
+      "canonicalizationInvoked": false,
+      "repair": "FORBIDDEN",
+      "execution": "NOT RUN"
+    }
+  ],
+  "suffixAcceptanceIds": [
+    "FS03a",
+    "FS03b",
+    "FS03c",
+    "FS05a",
+    "FS05b",
+    "FS05c",
+    "FS13a",
+    "FS39a"
+  ],
+  "corsBinding": {
+    "responseHeaderExposureRequired": false,
+    "inputs": [
+      "HTTP_STATUS",
+      "PUBLIC_RESOURCE_BODY",
+      "LOCALLY_RETAINED_OPERATION_UUID",
+      "RECEIPT_JSON_BODY"
+    ],
+    "unexposedHeaders": [
+      "Location",
+      "X-Setup-Operation-Id",
+      "Idempotency-Replayed"
+    ],
+    "browserExecution": "NOT RUN",
+    "originsCredentialsChanged": false
+  }
+}

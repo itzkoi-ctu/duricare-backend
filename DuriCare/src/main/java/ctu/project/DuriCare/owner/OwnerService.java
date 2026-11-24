@@ -47,6 +47,16 @@ public class OwnerService implements IOwnerService {
     }
     @Override @Transactional
     public OwnerResponse create(CreateRequest request) {
+        return createInternal(request, null);
+    }
+    /** Internal keyed bridge: the caller encoded the password before opening the shared transaction. */
+    @Transactional
+    public OwnerResponse createPrepared(CreateRequest request, String encodedPassword) {
+        if (encodedPassword == null || !encodedPassword.matches("\\$2[aby]\\$[0-9]{2}\\$[./A-Za-z0-9]{53}"))
+            throw new IllegalArgumentException("Invalid prepared credential");
+        return createInternal(request, encodedPassword);
+    }
+    private OwnerResponse createInternal(CreateRequest request, String encodedPassword) {
         User actor = admin();
         if (request == null) throw bad("Invalid OWNER request");
         var normalized = new CreateRequest(request.email() == null ? null : request.email().strip().toLowerCase(Locale.ROOT),
@@ -57,7 +67,7 @@ public class OwnerService implements IOwnerService {
         var farm = farms.findById(normalized.farmId()).orElseThrow(() -> new ResourceNotFoundException("Farm not found"));
         if (users.findByEmail(normalized.email()).isPresent()) throw conflict("Email already exists");
         var user = new User(); user.setEmail(normalized.email()); user.setRole(Role.OWNER); user.setFarm(farm);
-        user.setPasswordHash(passwords.encode(normalized.initialPassword()));
+        user.setPasswordHash(encodedPassword == null ? passwords.encode(normalized.initialPassword()) : encodedPassword);
         users.saveAndFlush(user);
         audit(actor, user, "CREATE", "Account created by administrator", null, null);
         return dto(user);
