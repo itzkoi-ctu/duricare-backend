@@ -22,6 +22,7 @@ public class FarmService implements IFarmService {
     @Override
     @Transactional
     public FarmResponse create(FarmRequest request) {
+        request = ctu.project.DuriCare.device.setup.FarmSetupRules.normalize(request);
         Farm farm = new Farm();
         farm.setName(request.name());
         farm.setLocation(request.location());
@@ -46,6 +47,7 @@ public class FarmService implements IFarmService {
     @Override
     @Transactional
     public FarmResponse update(Long id, FarmRequest request) {
+        request = ctu.project.DuriCare.device.setup.FarmSetupRules.normalize(request);
         Farm farm = findFarm(id);
         farm.setName(request.name());
         farm.setLocation(request.location());
@@ -62,6 +64,7 @@ public class FarmService implements IFarmService {
     }
 
     private Farm findFarm(Long id) {
+        ctu.project.DuriCare.device.setup.FarmSetupRules.positiveId(id);
         return farmRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farm not found: " + id));
     }

@@ -1,0 +1,28 @@
+{
+  "task": "FARM-SETUP-001 BACKEND IMPLEMENTATION",
+  "owner": "CODEX_BE",
+  "branch": "be/FARM-SETUP-001",
+  "worktree": "E:/CTU/LuanVan/duricare-worktrees/farm-setup-001",
+  "backendRevision": "a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d",
+  "frontendReferenceRevision": "6fad89edc595dc4e036c9399a2bb61e47cadf0b0",
+  "DOCS_ROOT": "E:/CTU/LuanVan/duricare-worktrees/docs-rag-origin-chat-quality-20261123",
+  "DOCS_REVISION": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+  "approvedContractRoot": "E:/CTU/LuanVan/verification/farm-setup-001-c0-v2-2026-11-23/packet",
+  "approvedPacketSha256": "1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2",
+  "approvalReference": "HUMAN approved D01–D08 by exact hash in this chat, then authorized BACKEND IMPLEMENTATION and separate farm-setup-001 worktree provisioning",
+  "approvalEvidence": "E:/CTU/LuanVan/verification/farm-setup-001-backend-implementation-2026-11-23/APPROVAL.json",
+  "normativePacketModified": false,
+  "frontendImplementationAuthorizedToCodex": false,
+  "productionMigrationOrDeploymentAuthorized": false,
+  "stageCommitPushAuthorized": false,
+  "requiredInstructions": [
+    "E:/CTU/LuanVan/AGENTS.md",
+    "E:/CTU/LuanVan/DURICARE-BASELINE-POLICY.md",
+    "E:/CTU/LuanVan/UI-DESIGN-FIDELITY-POLICY.md",
+    "AGENTS.md",
+    "DuriCare/AGENTS.md",
+    "DuriCare/SKILL.md"
+  ],
+  "visualGate": "Approved C0 S01–S16 reference mapping still requires exact desktop/mobile designs before FE visual implementation",
+  "remainingRuntimeGate": "Real DB schema/role/exposed-schema inventory, transaction pooling/PgBouncer and deployment approval remain separate; disposable direct PostgreSQL evidence is not production acceptance"
+}

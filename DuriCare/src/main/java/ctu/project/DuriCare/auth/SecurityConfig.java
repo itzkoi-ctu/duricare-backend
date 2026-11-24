@@ -93,6 +93,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/swagger-ui/**").permitAll()
                         .requestMatchers("/api/admin/iotlab/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/owners", "/api/admin/owners/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/setup-operations", "/api/admin/setup-operations/**").hasRole("ADMIN")
+                        // Match only FarmController routes, never nested OWNER weather APIs.
+                        .requestMatchers("/api/farms", "/api/farms/*").hasRole("ADMIN")
                         .requestMatchers("/api/admin/knowledge/sources/*/publication-head",
                                 "/api/admin/knowledge/sources/*/publications",
                                 "/api/admin/knowledge/publications", "/api/admin/knowledge/publications/**",

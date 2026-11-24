@@ -1,0 +1,48 @@
+diff --git a/CURRENT_STATUS.md b/CURRENT_STATUS.md
+--- a/CURRENT_STATUS.md
++++ b/CURRENT_STATUS.md
+@@ -695,0 +696,4 @@
++
++## FARM-SETUP-001 — backend candidate (2026-11-24)
++
++FARM-SETUP-001 backend candidate at a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d, branch be/FARM-SETUP-001, implements exact HUMAN-approved C0-v2 1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2. Uncommitted, local/disposable evidence only; not deployed or production accepted. Focused122 PASS (79 PG-backed including one real loopback HTTP smoke),23 direct SQL probe PASS. Broad is not fully green:16 RAG-origin failures reproduce on the unchanged baseline; original fixture-role mismatches are reported separately, with targeted reruns. FE, visual/browser and real PgBouncer remain NOT RUN. See the full implementation report for exact named evidence and later regression outcomes.
+diff --git a/BACKEND_GUIDE.md b/BACKEND_GUIDE.md
+--- a/BACKEND_GUIDE.md
++++ b/BACKEND_GUIDE.md
+@@ -348,0 +349,4 @@
++
++## FARM-SETUP-001 — backend candidate (2026-11-24)
++
++FARM-SETUP-001 backend candidate at a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d, branch be/FARM-SETUP-001, implements exact HUMAN-approved C0-v2 1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2. Uncommitted, local/disposable evidence only; not deployed or production accepted. No new env flag. The JDBC-only private receipt expansion is explicit; startup remains validate/never and keyed requests fail503 before business writes when schema is absent/drifted. Real target/role/exposed-schema inventory, migration authority and coordinated compatible writers are release gates; never send new keyed callers to a key-ignoring old backend. Read the candidate migration/recovery runbook.
+diff --git a/API_CONTRACT.md b/API_CONTRACT.md
+--- a/API_CONTRACT.md
++++ b/API_CONTRACT.md
+@@ -386,0 +387,4 @@
++
++## FARM-SETUP-001 — backend candidate (2026-11-24)
++
++FARM-SETUP-001 backend candidate at a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d, branch be/FARM-SETUP-001, implements exact HUMAN-approved C0-v2 1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2. Uncommitted, local/disposable evidence only; not deployed or production accepted. Existing ADMIN Farm create/full PUT share partial-profile and strict text/Unicode validation. Farm/OWNER create accept optional UUIDv4 Idempotency-Key:201 fresh/200 historical snapshot replay. ADMIN actor-private GET /api/admin/setup-operations/{operationId} recovers a committed receipt;404 is nonterminal. OWNER still requires positive existing Farm and may share a Farm with other OWNERs; no new OWNER Farm/Zone write grant. FE uses status/body/localkey rather than unexposed response headers.
+diff --git a/DATABASE.md b/DATABASE.md
+--- a/DATABASE.md
++++ b/DATABASE.md
+@@ -178,0 +179,4 @@
++
++## FARM-SETUP-001 — backend candidate (2026-11-24)
++
++FARM-SETUP-001 backend candidate at a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d, branch be/FARM-SETUP-001, implements exact HUMAN-approved C0-v2 1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2. Uncommitted, local/disposable evidence only; not deployed or production accepted. Proposed-for-release migration creates only duricare_setup.admin_setup_operation plus exact checks/invoker functions/append-only trigger/service ACL and RLS. No new JPA entity, business-table/cardinality/unit rewrite, FK cascade, receipt expiry or key reuse. One bounded public snapshot per success, no password/digest. Existing owner/BYPASSRLS limitations require explicit deployment review; no DB-role switch is implied.
+diff --git a/thesis/FEATURE_LOG.md b/thesis/FEATURE_LOG.md
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -725,0 +726,4 @@
++
++## FARM-SETUP-001 — backend candidate (2026-11-24)
++
++FARM-SETUP-001 backend candidate at a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d, branch be/FARM-SETUP-001, implements exact HUMAN-approved C0-v2 1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2. Uncommitted, local/disposable evidence only; not deployed or production accepted. Motivation: ADMIN onboarding required shared create/recovery semantics for standalone and inline Farm creation, without null-Farm OWNER or deletion compensation. Implemented shared normalization, deterministic invalid-text400, atomic resource/audit/receipt, current ADMIN checks and history-safe recovery. New tests use synthetic offline/disposable fixtures. Challenges and preliminary failures, source binding, remaining baseline regression defects, deployment/browser/PgBouncer limits and exact candidate diff are recorded; no performance, live user or production acceptance claim.
+diff --git a/thesis/evidence/README.md b/thesis/evidence/README.md
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -574,0 +575,4 @@
++
++## FARM-SETUP-001 — backend candidate (2026-11-24)
++
++FARM-SETUP-001 backend candidate at a426ad1c6a1ecd5953ae98a5d01f4b08d4ba3e4d, branch be/FARM-SETUP-001, implements exact HUMAN-approved C0-v2 1e4244c79fc8f69dbb7c34f48deb8d8bf41fd61cea8706491c5b64a387c51aa2. Uncommitted, local/disposable evidence only; not deployed or production accepted. Evidence root E:/CTU/LuanVan/verification/farm-setup-001-backend-implementation-2026-11-23 contains separate HUMAN approval, exact named JUnit XML,16 sanitized loopback HTTP receipts, SQL probes, baseline comparison, full candidate patch and raw-source manifest. Original41 staged backend entries are preserved. Distinguish candidate PASS, known baseline FAIL, intentional SKIP and real-runtime/browser NOT RUN; do not cite source/static checks as runtime acceptance.

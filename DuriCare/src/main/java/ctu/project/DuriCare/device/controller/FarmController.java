@@ -24,11 +24,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FarmController {
     private final IFarmService farmService;
+    private final org.springframework.beans.factory.ObjectProvider<ctu.project.DuriCare.device.setup.IFarmSetupService> setup;
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public FarmResponse create(@RequestBody FarmRequest request) {
-        return farmService.create(request);
+    public org.springframework.http.ResponseEntity<?> create(@RequestBody FarmRequest request, @org.springframework.web.bind.annotation.RequestHeader org.springframework.http.HttpHeaders headers) {
+        var operation = ctu.project.DuriCare.device.setup.FarmSetupRules.operation(headers.get("Idempotency-Key"));
+        if (operation == null) return org.springframework.http.ResponseEntity.status(201).body(farmService.create(request));
+        var service = setup.getIfAvailable();
+        if (service == null) throw new ctu.project.DuriCare.device.setup.FarmSetupFailure(503, "FS_SCHEMA_NOT_READY");
+        return ctu.project.DuriCare.device.setup.FarmSetupController.applied(service.createFarm(operation, request));
     }
 
     @GetMapping("/{id}")
