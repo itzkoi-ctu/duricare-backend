@@ -1,0 +1,281 @@
+{
+  "tables": [
+    [
+      "operation",
+      "r",
+      true,
+      false
+    ]
+  ],
+  "aclSafe": true,
+  "columns": [
+    [
+      "actor_id",
+      "bigint",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "operation_id",
+      "uuid",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "contract_version",
+      "text",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "kind",
+      "text",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "request_sha256",
+      "bytea",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "reason",
+      "character varying(1000)",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "applied_at",
+      "timestamp with time zone",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "zone_id",
+      "bigint",
+      false,
+      "",
+      "",
+      null
+    ],
+    [
+      "sensor_id",
+      "bigint",
+      false,
+      "",
+      "",
+      null
+    ],
+    [
+      "before_snapshot",
+      "jsonb",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "after_snapshot",
+      "jsonb",
+      true,
+      "",
+      "",
+      null
+    ],
+    [
+      "effects",
+      "jsonb",
+      true,
+      "",
+      "",
+      null
+    ]
+  ],
+  "indexes": [
+    [
+      "operation_pkey",
+      true,
+      true,
+      "CREATE UNIQUE INDEX operation_pkey ON __SETUP_SCHEMA__.operation USING btree (actor_id, operation_id)"
+    ],
+    [
+      "zs_operation_actor_time",
+      true,
+      true,
+      "CREATE INDEX zs_operation_actor_time ON __SETUP_SCHEMA__.operation USING btree (actor_id, applied_at, operation_id)"
+    ],
+    [
+      "zs_operation_zone_time",
+      true,
+      true,
+      "CREATE INDEX zs_operation_zone_time ON __SETUP_SCHEMA__.operation USING btree (zone_id, applied_at, operation_id)"
+    ]
+  ],
+  "policies": [
+    [
+      "zs_runtime_insert",
+      "a",
+      true,
+      null,
+      "true",
+      true
+    ],
+    [
+      "zs_runtime_select",
+      "r",
+      true,
+      "true",
+      null,
+      true
+    ]
+  ],
+  "triggers": [
+    [
+      "zs_operation_immutable",
+      "O",
+      "CREATE TRIGGER zs_operation_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON __SETUP_SCHEMA__.operation FOR EACH STATEMENT EXECUTE FUNCTION __SETUP_SCHEMA__.immutable_operation()"
+    ]
+  ],
+  "functions": [
+    [
+      "immutable_operation",
+      "",
+      "trigger",
+      "plpgsql",
+      "f",
+      false,
+      false,
+      "v",
+      "u",
+      [
+        "search_path=pg_catalog"
+      ],
+      true,
+      "\n BEGIN RAISE EXCEPTION 'ZS_OPERATION_IMMUTABLE'; END\n "
+    ]
+  ],
+  "constraints": [
+    [
+      "operation_actor_id_fkey",
+      "f",
+      true,
+      false,
+      false,
+      "FOREIGN KEY (actor_id) REFERENCES __APP_SCHEMA__.app_user(id) ON DELETE RESTRICT"
+    ],
+    [
+      "operation_after_snapshot_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((jsonb_typeof(after_snapshot) = 'object'::text))"
+    ],
+    [
+      "operation_before_snapshot_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((jsonb_typeof(before_snapshot) = 'object'::text))"
+    ],
+    [
+      "operation_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((((kind = ANY (ARRAY['REGISTER_NODE'::text, 'REGISTER_STREAM'::text])) AND (zone_id IS NULL) AND (sensor_id IS NULL)) OR ((kind = ANY (ARRAY['ASSIGN'::text, 'REPLACE'::text, 'DISABLE'::text])) AND (zone_id IS NOT NULL) AND (sensor_id IS NOT NULL) AND (zone_id > 0) AND (sensor_id > 0))))"
+    ],
+    [
+      "operation_check1",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((((octet_length((before_snapshot)::text) + octet_length((after_snapshot)::text)) + octet_length((effects)::text)) <= 32768))"
+    ],
+    [
+      "operation_contract_version_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((contract_version = 'ZS-1'::text))"
+    ],
+    [
+      "operation_effects_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((jsonb_typeof(effects) = 'object'::text))"
+    ],
+    [
+      "operation_kind_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((kind = ANY (ARRAY['REGISTER_NODE'::text, 'REGISTER_STREAM'::text, 'ASSIGN'::text, 'REPLACE'::text, 'DISABLE'::text])))"
+    ],
+    [
+      "operation_operation_id_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK (((\"substring\"((operation_id)::text, 15, 1) = '4'::text) AND (\"substring\"((operation_id)::text, 20, 1) = ANY (ARRAY['8'::text, '9'::text, 'a'::text, 'b'::text]))))"
+    ],
+    [
+      "operation_pkey",
+      "p",
+      true,
+      false,
+      false,
+      "PRIMARY KEY (actor_id, operation_id)"
+    ],
+    [
+      "operation_reason_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((btrim((reason)::text) <> ''::text))"
+    ],
+    [
+      "operation_request_sha256_check",
+      "c",
+      true,
+      false,
+      false,
+      "CHECK ((octet_length(request_sha256) = 32))"
+    ]
+  ],
+  "roleBinding": true,
+  "sourceGuard": [
+    "21b1e742f8127d7053762c6c174451f1",
+    false,
+    [
+      "search_path=__APP_SCHEMA__, pg_catalog"
+    ]
+  ],
+  "runtimeAccess": true,
+  "browserExposure": false,
+  "policyRuntimeBinding": true
+}
