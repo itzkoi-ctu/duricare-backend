@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
  * ADMIN explicitly attests current configuration only. No reading or checkpoint backfill.
  */
 @Service
-@RequiredArgsConstructor
 public class IotLabSourceBindingService {
     private final SourceIdentityProperties properties;
     private final SourceSchemaCheck schema;
@@ -25,21 +24,41 @@ public class IotLabSourceBindingService {
     private final SensorRepository sensors;
     private final IotLabStreamMappingRepository mappings;
 
-    @Transactional
+    private final ZoneSourceRoutingCoordinator coordination;
+    public IotLabSourceBindingService(SourceIdentityProperties properties, SourceSchemaCheck schema, CurrentUserContext users, SourceStreamRepository streams, SourceNodeRepository nodes, SourceProviderRepository providers, SourceAssignmentRepository assignments, SensorRepository sensors, IotLabStreamMappingRepository mappings) {this(properties, schema, users, streams, nodes, providers, assignments, sensors, mappings,null);}
+    @org.springframework.beans.factory.annotation.Autowired
+    public IotLabSourceBindingService(SourceIdentityProperties properties, SourceSchemaCheck schema, CurrentUserContext users, SourceStreamRepository streams, SourceNodeRepository nodes, SourceProviderRepository providers, SourceAssignmentRepository assignments, SensorRepository sensors, IotLabStreamMappingRepository mappings, ZoneSourceRoutingCoordinator coordination) {
+        this.properties=properties;
+        this.schema=schema;
+        this.users=users;
+        this.streams=streams;
+        this.nodes=nodes;
+        this.providers=providers;
+        this.assignments=assignments;
+        this.sensors=sensors;
+        this.mappings=mappings;
+        this.coordination=coordination;
+    }
+
+    @Transactional(timeout=10, isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public void bind(Long mappingId, Long streamId, long expectedMappingVersion) {
         if (users.getCurrentUser().role() != Role.ADMIN) throw new ForbiddenException();
         if (!properties.metadataEnabled())
             throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE, "SOURCE_METADATA_DISABLED");
         schema.requireExpanded();
+        if (coordination!=null && coordination.enabled()) coordination.lock(java.util.List.of(streamId),null,mappingId);
         var s = streams.lock(streamId).orElseThrow(() -> new ResourceNotFoundException("Source stream not found"));
         var m = mappings.lock(mappingId).orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
+        if (coordination!=null && coordination.enabled()) {coordination.refresh(s);coordination.refresh(m);}
         users.assertZoneIdAccess(m.getZone().getId());
         if (m.getVersion() != expectedMappingVersion || m.getSourceStreamId() != null)
             throw SourceIdentityException.conflict("SOURCE_MAPPING_VERSION_OR_BOUND");
         var p = providers.findById(s.getProviderId()).orElseThrow();
         var n = s.getNodeId() == null ? null : nodes.findById(s.getNodeId()).orElse(null);
         var a = assignments.findBySourceStreamIdAndEffectiveToIsNull(streamId).orElseThrow(() -> SourceIdentityException.conflict("SOURCE_ASSIGNMENT_REQUIRED"));
+        if (coordination!=null && coordination.enabled()) {coordination.refresh(p);if(n!=null)coordination.refresh(n);coordination.refresh(a);}
         var target = sensors.findById(a.getSensorId()).orElseThrow();
+        if (coordination!=null && coordination.enabled()) coordination.refresh(target);
         if (!"IOTLAB_HTTP".equals(p.getAdapterKind()) || !"legacy-iotlab".equals(p.getConfigRef()) || p.getRetiredAt() != null || s.getRetiredAt() != null
                 || n == null || !"STATION".equals(n.getKind()) || n.getRetiredAt() != null
                 || !n.getExternalId().equals(m.getStationId().toString()) || !s.getExternalId().equals(m.getStreamId().toString())

@@ -1,0 +1,566 @@
+{
+  "scope": "Planned application/Java/PostgreSQL/UI/runtime acceptance.62 original IDs plus8 suffix IDs;70 NOT RUN at C0-v2. No SQL execution.",
+  "cases": [
+    {
+      "id": "ZS-T01",
+      "decision": "D06",
+      "name": "authAnonymous",
+      "protocolAndExpected": "Every old/new scoped endpoint without identity; expect401, no DB effect",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T02",
+      "decision": "D06",
+      "name": "roleNegatives",
+      "protocolAndExpected": "OWNER/EXPERT mutation or global discovery/receipt =>403; no resource detail",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T03",
+      "decision": "D06",
+      "name": "ownerOwnFarm",
+      "protocolAndExpected": "OWNER own status/history and existing diagnostic reads200",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T04",
+      "decision": "D06",
+      "name": "ownerForeignFarm",
+      "protocolAndExpected": "Foreign Zone/Sensor even with valid stream/assignment IDs =>403 before feature/schema detail",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T05",
+      "decision": "D01",
+      "name": "logicalProvisioning",
+      "protocolAndExpected": "Existing Zone creates one Tree and three original Sensor types/units; new wizard adds none",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T06",
+      "decision": "D01",
+      "name": "legacyAmbiguity",
+      "protocolAndExpected": "Duplicate logical zone/type Sensors or multiple Trees not arbitrarily resolved; readiness conflict retained",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T07",
+      "decision": "D01",
+      "name": "registryIdentity",
+      "protocolAndExpected": "Provider/node/stream uniqueness, immutable namespace, retired state; metadata registration no acquisition",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T08",
+      "decision": "D01",
+      "name": "iotlabRawIdRace",
+      "protocolAndExpected": "Two connections register one provider/raw ID at different stations; one commit, one409; independent providers allowed",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T09",
+      "decision": "D01",
+      "name": "mqttCapabilities",
+      "protocolAndExpected": "Default/custom/fixed-zone filter, 3 MQTT metrics; node/device/extra metric registry-only",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T10",
+      "decision": "D01",
+      "name": "inventoryNoNetwork",
+      "protocolAndExpected": "Instrument adapters; every inventory/detail/status request makes zero provider/broker/probe calls",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T11",
+      "decision": "D02",
+      "name": "assignmentCardinality",
+      "protocolAndExpected": "Two independent supported streams can feed one Sensor; one stream has one current target",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T12",
+      "decision": "D02",
+      "name": "latestClosedVersion",
+      "protocolAndExpected": "Closed newest row still supplies expectedVersion, exact state/ID; never reset0",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T13",
+      "decision": "D02",
+      "name": "sameStreamReplacement",
+      "protocolAndExpected": "Full config/unit/null expectation replaced atomically; identical current config no-op receipt",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T14",
+      "decision": "D02",
+      "name": "twoAdminAssign",
+      "protocolAndExpected": "Two physical connections/JPA proxies race same initial tokens; one wins, loser409 no partial audit",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T15",
+      "decision": "D02",
+      "name": "replaceSelectedOnly",
+      "protocolAndExpected": "OldA close/newB open; unrelatedC stays open; one switch timestamp, two stream locks",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T16",
+      "decision": "D02",
+      "name": "replaceRollback",
+      "protocolAndExpected": "Inject failure after each close/open/projection/binding/receipt and at deferred commit; all rollback",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T17",
+      "decision": "D02",
+      "name": "replaceRacesDisable",
+      "protocolAndExpected": "Concurrent REPLACE vs DISABLE with same old row; one winner and exact state/id/version loser",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T18",
+      "decision": "D02",
+      "name": "typeUnitTransport",
+      "protocolAndExpected": "Wrong Sensor type, exact unit, topic, payload metric support, external sensor ID =>400/409 before writes",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T19",
+      "decision": "D02",
+      "name": "retirementRace",
+      "protocolAndExpected": "Retire provider/node/stream after form load, block/release two connections; no open assignment to retired state",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T20",
+      "decision": "D02",
+      "name": "zoneSensorDeletionRace",
+      "protocolAndExpected": "Delete/change target after form load; deterministic404/409, no half state or leaked foreign target",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21",
+      "decision": "D02",
+      "name": "mqttChannelRace",
+      "protocolAndExpected": "With gate ON, every new and legacy MQTT admitting path obtains common Sensor FOR NO KEY UPDATE before separate fresh READ COMMITTED membership reads. Two different streams/UUIDs same exact channel: at most one admitted eligible route;409 ambiguity or explicit bounded lock failure with rollback. ZS-T21a–h define both orders/positive controls; NOT RUN.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T22",
+      "decision": "D02",
+      "name": "initialIotlabBind",
+      "protocolAndExpected": "Explicit exact disabled unbound mapping + expectedVersion bind/open in one tx; enabled/unmatched mapping rejected",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T23",
+      "decision": "D03",
+      "name": "mqttDisableContinues",
+      "protocolAndExpected": "Close assignment then unsigned valid MQTT still accepted by retained legacy path with unknown provenance",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T24",
+      "decision": "D03",
+      "name": "iotlabDisableFence",
+      "protocolAndExpected": "Bound mapping disabled; stale metadata writer version/closed assignment rejects new rows",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T25",
+      "decision": "D03",
+      "name": "reactivateExplicit",
+      "protocolAndExpected": "Enabled stays enabled, disabled stays disabled unless true; MQTT true rejected; BLOCKED not cleared",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T26",
+      "decision": "D03",
+      "name": "stopDeviceBrokerNotClaimed",
+      "protocolAndExpected": "UI effect/receipt explicitly deviceOrBrokerStopped=false; no unsubscribe/ACL/firmware side effects",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T27",
+      "decision": "D03",
+      "name": "inFlightHttp",
+      "protocolAndExpected": "Already dispatched request may finish; no stale metadata commit after close, pre-close rows retained",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T28",
+      "decision": "D03",
+      "name": "disableAudit",
+      "protocolAndExpected": "Reason/actor/selected row captured once; old keyless close audit unavailable rather than fabricated",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T29",
+      "decision": "D04",
+      "name": "historyPreserved",
+      "protocolAndExpected": "Full original reading columns and provenance IDs unchanged through assign/replace/disable",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T30",
+      "decision": "D04",
+      "name": "lateMeasurement",
+      "protocolAndExpected": "Same-target unseen old resultTime keeps provider timestamp and acceptance assignment; no event-time reparenting",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T31",
+      "decision": "D04",
+      "name": "replayOldDestination",
+      "protocolAndExpected": "Same stream/externalID exact replay returns original row/destination; conflicting content rejected",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T32",
+      "decision": "D04",
+      "name": "iotlabPendingBlocked",
+      "protocolAndExpected": "All checkpoint/pending/progress/cadence/failure/BLOCKED fields byte/JSON equivalent; no reset",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T33",
+      "decision": "D04",
+      "name": "mqttStaleRoute",
+      "protocolAndExpected": "Barrier after route lookup; close wins -> stale insert rejected/logged with no legacy error fallback",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T34",
+      "decision": "D04",
+      "name": "mqttMetricBoundary",
+      "protocolAndExpected": "One unsigned multi-metric message straddles switch; independent saves honest, no whole-message atomicity claim",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T35",
+      "decision": "D04",
+      "name": "sharedConsumers",
+      "protocolAndExpected": "Mixed sources latest/history/hourly/Hard consecutive-N/recovery/deterministic/Agentic regressions unchanged",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T36",
+      "decision": "D04",
+      "name": "iotlabHandoff",
+      "protocolAndExpected": "Latest current or closed assignment on another Sensor =>ZS_HANDOFF_REVIEW_REQUIRED; no pending data reroute",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T37",
+      "decision": "D05",
+      "name": "exactEvidenceTuple",
+      "protocolAndExpected": "Status uses exact assignment+stream+Sensor+Zone identity-v1, not merely latest by type/recordAt",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T38",
+      "decision": "D05",
+      "name": "legacyUnknownExcluded",
+      "protocolAndExpected": "Legacy/null provenance and previous assignment cannot prove new route receives data",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T39",
+      "decision": "D05",
+      "name": "receiptVsMeasurement",
+      "protocolAndExpected": "IoTLab old measure/new processing timestamps shown separately with INGEST_ROW_PROCESSING; no HTTP receipt claim",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T40",
+      "decision": "D05",
+      "name": "ageBoundaries",
+      "protocolAndExpected": "Fixed Clock: no row, 7199s,7200s,7201s,future timestamp; expected ZS-AGE-1 buckets",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T41",
+      "decision": "D05",
+      "name": "statusOrthogonal",
+      "protocolAndExpected": "Retired/disabled/registry-only with historical received rows retain both states; no ONLINE",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T42",
+      "decision": "D05",
+      "name": "statusStoreFailure",
+      "protocolAndExpected": "DB failure ->503 unavailable, never empty/NEVER_RECORDED success",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T43",
+      "decision": "D06",
+      "name": "ownerRedaction",
+      "protocolAndExpected": "No foreign current route/global version/actors/reasons/topic/configRef/external sensor leakage, including historic moved stream",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T44",
+      "decision": "D06",
+      "name": "adminSecretRedaction",
+      "protocolAndExpected": "DTOs/receipts/errors/logs exclude configRef, URLs, bindings, keys, raw payload and SQL causes",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T45",
+      "decision": "D06",
+      "name": "currentIdentity",
+      "protocolAndExpected": "Disabled ADMIN JWT401, nonADMIN domain403; stale OWNER epoch401; current actor rechecked on replay/GET/write",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T46",
+      "decision": "D06",
+      "name": "privateReceipt",
+      "protocolAndExpected": "Another ADMIN cannot read actor-private UUID or replay foreign receipt; own historic result allowed",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T47",
+      "decision": "D06",
+      "name": "inputUnicode",
+      "protocolAndExpected": "Valid UTF-8 supplementary scalar; reject NUL/unpaired surrogate/control identifiers/duplicate keys before SQL",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T48",
+      "decision": "D07",
+      "name": "canonicalBinding",
+      "protocolAndExpected": "Object order/whitespace produce same ZS-CANON-1 digest; changed kind/target/reason/body under UUID =>409",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T49",
+      "decision": "D07",
+      "name": "lostResponse",
+      "protocolAndExpected": "Drop HTTP response after commit; GET/replay exact receipt200, resource/assignment/receipt once",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T50",
+      "decision": "D07",
+      "name": "lateCommit404",
+      "protocolAndExpected": "Two connections: writer holds precommit; GET404 nonterminal, after commit200; same-key retry waits then exact replay",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T51",
+      "decision": "D07",
+      "name": "historicVsCurrent",
+      "protocolAndExpected": "Receipt after later close/replace stays historic; current refresh differs and is not overwritten",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T52",
+      "decision": "D07",
+      "name": "receiptRaces",
+      "protocolAndExpected": "Two replicas actor+UUID same/different body; xact lock and separate SELECT under READ COMMITTED; one receipt, no duplicate effect",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T53",
+      "decision": "D07",
+      "name": "timeoutsPooling",
+      "protocolAndExpected": "Pool exhaustion/lock timeout/deadlock/disconnect/commit uncertainty bounded; rollback/no session locks; statement pool unsupported",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T54",
+      "decision": "D03",
+      "name": "retiredCloseOnly",
+      "protocolAndExpected": "Retired stream with open row closes once through new guard; insert/reopen/delete/history edit still rejects; retired provider/node also closeable",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T55",
+      "decision": "D07",
+      "name": "registryRecovery",
+      "protocolAndExpected": "Node success/stream failure retains node; exact receipts recover each step; unique-name/look-alike conflict is not success",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T56",
+      "decision": "D07",
+      "name": "inputBounds",
+      "protocolAndExpected": "Body16KiB, receipt32KiB, reason1000, ID max/overflow, empty/null; failures have no resource/receipt/audit effects",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T57",
+      "decision": "D08",
+      "name": "disabledSchemaAbsent",
+      "protocolAndExpected": "New gateOFF no new-object lookup/DDL;503 after auth; source baseline expansion still required by JPA",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T58",
+      "decision": "D08",
+      "name": "enabledReadiness",
+      "protocolAndExpected": "ON missing/drifted schema/ACL/guard, metadataOFF/scopedON/FV OFF =>fail closed without repair",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T59",
+      "decision": "D08",
+      "name": "ddlAliases",
+      "protocolAndExpected": "Hibernate update/create/database+script actions and SQL init aliases refused; source metadata flag never authorizes DDL",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T60",
+      "decision": "D08",
+      "name": "migrationCompatibility",
+      "protocolAndExpected": "Disposable expansion checksum/catalog/old-image OFF/new-image OFF/ON; retain legacy uniqueness/projection-body hash",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T61",
+      "decision": "D08",
+      "name": "mixedWriterGate",
+      "protocolAndExpected": "Old keyless/metadataOFF writer can bypass new checks; enablement refused operationally until drained/compatible; one poller",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T62",
+      "decision": "D08",
+      "name": "rollbackAndUi",
+      "protocolAndExpected": "OFF/rollback preserves all data/receipts/checkpoints; UI01–15 desktop/mobile design + auth/conflict/recovery tests separately required",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21a",
+      "decision": "D02/D07",
+      "name": "newNewACommitsFirst",
+      "protocolAndExpected": "Two physical connections, different streams/UUIDs/ADMINs; pause A after Sensor lock and B before lock completes. B must wait, then fresh membership sees committed A; A201, B409/no receipt. Never let both execute a pre-lock admission query as authority.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21b",
+      "decision": "D02/D07",
+      "name": "newNewBCommitsFirst",
+      "protocolAndExpected": "Reverse controlled lock/commit order with same channel/Sensor; B201, A409/no losing assignment/receipt. Hold first until second blocked, release before2s deadline; otherwise separate bounded-timeout outcome, never two accepted routes.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21c",
+      "decision": "D02/D07",
+      "name": "newLegacyBothOrders",
+      "protocolAndExpected": "Repeat new ASSIGN vs legacy POST on different streams, both first-holder orders, same Sensor/topic. Legacy uses same helper/order. New loser ZS_MQTT_CHANNEL_AMBIGUOUS409; legacy loser SOURCE_MQTT_CHANNEL_AMBIGUOUS409; legacy never fabricates receipt.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21d",
+      "decision": "D02/D07",
+      "name": "independentProviderCollision",
+      "protocolAndExpected": "Use two valid distinct active MQTT provider identities with legacy-mqtt config and same eligible topic/Sensor; no provider-local lock escape. Repeat new/new and new/legacy with distinct UUIDs; only one eligible route commits.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21e",
+      "decision": "D02/D07",
+      "name": "legitimateMultiSourceControls",
+      "protocolAndExpected": "Same Sensor accepts independent bound IoTLab streams and one eligible MQTT route; no global Sensor uniqueness rejection. Same topic metrics on different Sensor IDs allowed. Separate valid Sensors use distinct admission row locks; no global process mutex.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21f",
+      "decision": "D02/D07",
+      "name": "replaceVersusAssign",
+      "protocolAndExpected": "Existing eligible oldA on Sensor. New REPLACE A->B races ASSIGN C (new and legacy variants). Both orderings: A close/B open atomic if replace wins, C conflicts; if competitor returns conflict/rolls back, replacement may proceed. Membership after selected close sees own write. No unselected close or two compatible routes.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21g",
+      "decision": "D02/D07",
+      "name": "allPathsAndDeterministicOrder",
+      "protocolAndExpected": "Record lock acquisition trace for new/legacy same-stream config/no-op and DISABLE, plus selected bound mutation. All take complete stream/provider/node/Zone/Sensor/mapping order; Sensors directly FOR NO KEY UPDATE, ascending IDs incl previous/requested targets. No late upgrade, cached pre-wait assignment, or nested unadapted service.",
+      "status": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "ZS-T21h",
+      "decision": "D02/D07",
+      "name": "rollbackDeferredAndBoundedWait",
+      "protocolAndExpected": "Inject loser failures after close/open/receipt and at final deferred commit; all business/receipt writes rollback and Sensor lock releases. Waiting contender fresh SELECT sees rollback, may succeed once. Separately exercise2s timeout/deadlock/pool loss, preserve uncertainty/key/body, no automatic retry or stale membership reuse.",
+      "status": "NOT RUN",
+      "evidence": null
+    }
+  ],
+  "staticChecks": "Separate CHECKS.json; not application tests"
+}

@@ -1,0 +1,461 @@
+{
+  "classification": "SYNTHETIC_UNEXECUTED_CONTRACT_EXAMPLES",
+  "fixtures": [
+    {
+      "id": "FX01",
+      "case": "REGISTER_NODE metadata only",
+      "request": {
+        "contractVersion": "ZS-1",
+        "operationId": "1b195d3c-62bd-48fe-9fa8-4471e1c2df6d",
+        "kind": "REGISTER_NODE",
+        "providerId": "102",
+        "nodeKind": "STATION",
+        "externalId": "9001",
+        "displayName": "TEST station",
+        "reason": "TEST station metadata"
+      },
+      "expected": "201 historical receipt, no provider call"
+    },
+    {
+      "id": "FX02",
+      "case": "REGISTER_STREAM metadata only",
+      "request": {
+        "contractVersion": "ZS-1",
+        "operationId": "a778081b-399f-4b7f-8a55-3d1571679b7e",
+        "kind": "REGISTER_STREAM",
+        "providerId": "101",
+        "externalId": "SOIL_MOISTURE",
+        "sensorType": "SOIL_MOISTURE",
+        "mqttTopic": "durian/TEST-ZS-A/sensors",
+        "reason": "TEST topic metadata"
+      },
+      "expected": "201, compatibility not online"
+    },
+    {
+      "id": "FX03",
+      "case": "ASSIGN",
+      "request": {
+        "contractVersion": "ZS-1",
+        "operationId": "ea630bac-14de-449e-bd8e-862d864975d7",
+        "kind": "ASSIGN",
+        "zoneCode": "TEST-ZS-A",
+        "sensorId": "501",
+        "newStreamId": "301",
+        "newExpectedVersion": "0",
+        "expectedCurrentAssignmentId": null,
+        "expectedCurrentState": "NONE",
+        "expectedUnit": "%",
+        "expectedExternalSensorId": null,
+        "mqttTopic": "durian/TEST-ZS-A/sensors",
+        "reason": "TEST initial topic assignment",
+        "reactivatePolling": false
+      },
+      "expected": "201 one assignment; MQTT remains unsigned"
+    },
+    {
+      "id": "FX04",
+      "case": "REPLACE",
+      "request": {
+        "contractVersion": "ZS-1",
+        "operationId": "7bc1f744-564c-4de5-8217-2aa2aa8aec5c",
+        "kind": "REPLACE",
+        "zoneCode": "TEST-ZS-A",
+        "sensorId": "501",
+        "newStreamId": "302",
+        "newExpectedVersion": "0",
+        "expectedCurrentAssignmentId": null,
+        "expectedCurrentState": "NONE",
+        "expectedUnit": "%",
+        "expectedExternalSensorId": null,
+        "mqttTopic": "durian/TEST-ZS-A/sensors",
+        "reason": "TEST replace selected source",
+        "reactivatePolling": false,
+        "oldStreamId": "301",
+        "oldAssignmentId": "701",
+        "oldExpectedVersion": "1"
+      },
+      "expected": "201 old701 closed/new stream302 opened; no unrelated close"
+    },
+    {
+      "id": "FX05",
+      "case": "DISABLE",
+      "request": {
+        "contractVersion": "ZS-1",
+        "zoneCode": "TEST-ZS-A",
+        "sensorId": "501",
+        "oldStreamId": "301",
+        "oldAssignmentId": "701",
+        "oldExpectedVersion": "1",
+        "operationId": "2aba464a-f874-4b37-a7fb-e426880c9587",
+        "kind": "DISABLE",
+        "reason": "TEST close selected assignment"
+      },
+      "expected": "201 receipt with legacyMqttMayContinue=true; not device stop"
+    },
+    {
+      "id": "FX06",
+      "case": "IoTLab initial explicit binding",
+      "request": {
+        "contractVersion": "ZS-1",
+        "operationId": "ea630bac-14de-449e-bd8e-862d864975d7",
+        "kind": "ASSIGN",
+        "zoneCode": "TEST-ZS-A",
+        "sensorId": "501",
+        "newStreamId": "303",
+        "newExpectedVersion": "0",
+        "expectedCurrentAssignmentId": null,
+        "expectedCurrentState": "NONE",
+        "expectedUnit": "%",
+        "expectedExternalSensorId": "801",
+        "mqttTopic": null,
+        "reason": "TEST initial topic assignment",
+        "reactivatePolling": false,
+        "mappingId": "901",
+        "expectedMappingVersion": "0",
+        "bindIfUnbound": true
+      },
+      "expected": "Only matching disabled unbound mapping; same transaction"
+    },
+    {
+      "id": "FX07",
+      "case": "Stale closed latest version",
+      "streamDetail": {
+        "id": "301",
+        "latestAssignmentVersion": 1,
+        "currentAssignment": null
+      },
+      "expected": "retain version1 + latest closed ID from scoped history; never infer0"
+    },
+    {
+      "id": "FX08",
+      "case": "Lost response / late commit",
+      "events": [
+        "POST op precommit held",
+        "GET404",
+        "commit",
+        "GET200",
+        "same body POST200"
+      ],
+      "expected": "404 nonterminal, one assignment/receipt; current separately refreshed"
+    },
+    {
+      "id": "FX09",
+      "case": "Changed body under UUID",
+      "request": {
+        "contractVersion": "ZS-1",
+        "operationId": "ea630bac-14de-449e-bd8e-862d864975d7",
+        "kind": "ASSIGN",
+        "zoneCode": "TEST-ZS-A",
+        "sensorId": "501",
+        "newStreamId": "301",
+        "newExpectedVersion": "0",
+        "expectedCurrentAssignmentId": null,
+        "expectedCurrentState": "NONE",
+        "expectedUnit": "%",
+        "expectedExternalSensorId": null,
+        "mqttTopic": "durian/TEST-ZS-A/sensors",
+        "reason": "TEST other intent",
+        "reactivatePolling": false
+      },
+      "priorRequest": {
+        "contractVersion": "ZS-1",
+        "operationId": "ea630bac-14de-449e-bd8e-862d864975d7",
+        "kind": "ASSIGN",
+        "zoneCode": "TEST-ZS-A",
+        "sensorId": "501",
+        "newStreamId": "301",
+        "newExpectedVersion": "0",
+        "expectedCurrentAssignmentId": null,
+        "expectedCurrentState": "NONE",
+        "expectedUnit": "%",
+        "expectedExternalSensorId": null,
+        "mqttTopic": "durian/TEST-ZS-A/sensors",
+        "reason": "TEST initial topic assignment",
+        "reactivatePolling": false
+      },
+      "expected": "409 ZS_OPERATION_BODY_CONFLICT"
+    },
+    {
+      "id": "FX10",
+      "case": "Future/old measurement distinction",
+      "row": {
+        "identityVersion": 1,
+        "sensorId": "501",
+        "streamId": "301",
+        "assignmentId": "701",
+        "receivedAt": "2026-11-24T02:59:00Z",
+        "recordAt": "2026-10-01T00:00:00Z",
+        "acceptedAt": "2026-11-24T02:59:00Z"
+      },
+      "observedAt": "2026-11-24T03:00:00Z",
+      "expected": "RECORDED_RECENTLY by processing age; old measurement not hidden"
+    },
+    {
+      "id": "FX11",
+      "case": "Legacy unknown",
+      "row": {
+        "identityVersion": 0,
+        "sourceStreamId": null,
+        "sourceAssignmentId": null,
+        "recordAt": "2026-11-24T03:00:00Z"
+      },
+      "expected": "does not prove recording by assignment701"
+    },
+    {
+      "id": "FX12",
+      "case": "Custom MQTT filter",
+      "filter": "orchard/+/telemetry",
+      "validTopic": "orchard/TEST-ZS-A/telemetry",
+      "invalidTopics": [
+        "orchard/test-zs-a/telemetry",
+        "orchard/+/telemetry",
+        "orchard/TEST-ZS-A/sensors"
+      ],
+      "expected": "exact case, namespace and kind; no wider wildcard grammar"
+    },
+    {
+      "id": "FX13",
+      "case": "Malformed text",
+      "values": [
+        "TEST\u0000bad",
+        "\ud800",
+        "\udfff"
+      ],
+      "expected": "400 before business SQL; no silent strip or replacement"
+    },
+    {
+      "id": "FX14",
+      "case": "Cross-farm prior stream",
+      "authorizedFarm": "101",
+      "authorizedZone": "TEST-ZS-A",
+      "historicalAssignmentId": "701",
+      "currentForeignFarm": "202",
+      "expected": "OWNER sees only local historic row, no foreign current destination or global version"
+    },
+    {
+      "id": "FX15",
+      "case": "Preserved IoTLab recovery",
+      "before": {
+        "enabled": false,
+        "pendingFrom": "2026-11-20T00:00:00.000Z",
+        "pendingTo": "2026-11-21T00:00:00.000Z",
+        "pendingEnd": "2026-11-20T12:00:00.000Z",
+        "blockedSince": "2026-11-23T00:00:00Z",
+        "lastResultTime": "2026-11-19T23:59:00Z"
+      },
+      "reactivatePolling": true,
+      "expected": "enabled=true only; preserve all pending/BLOCKED/progress values"
+    },
+    {
+      "id": "FX16",
+      "case": "Evidence age policy boundaries",
+      "observedAt": "2026-11-24T03:00:00Z",
+      "agesSeconds": [
+        null,
+        7199,
+        7200,
+        7201,
+        -1
+      ],
+      "expected": [
+        "NEVER_RECORDED",
+        "RECORDED_RECENTLY",
+        "RECORDED_RECENTLY",
+        "RECORDED_OLD",
+        "TIME_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "FX17",
+      "case": "newNewACommitsFirst",
+      "acceptanceId": "ZS-T21a",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Two physical connections, different streams/UUIDs/ADMINs; pause A after Sensor lock and B before lock completes. B must wait, then fresh membership sees committed A; A201, B409/no receipt. Never let both execute a pre-lock admission query as authority.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX18",
+      "case": "newNewBCommitsFirst",
+      "acceptanceId": "ZS-T21b",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Reverse controlled lock/commit order with same channel/Sensor; B201, A409/no losing assignment/receipt. Hold first until second blocked, release before2s deadline; otherwise separate bounded-timeout outcome, never two accepted routes.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX19",
+      "case": "newLegacyBothOrders",
+      "acceptanceId": "ZS-T21c",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Repeat new ASSIGN vs legacy POST on different streams, both first-holder orders, same Sensor/topic. Legacy uses same helper/order. New loser ZS_MQTT_CHANNEL_AMBIGUOUS409; legacy loser SOURCE_MQTT_CHANNEL_AMBIGUOUS409; legacy never fabricates receipt.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX20",
+      "case": "independentProviderCollision",
+      "acceptanceId": "ZS-T21d",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Use two valid distinct active MQTT provider identities with legacy-mqtt config and same eligible topic/Sensor; no provider-local lock escape. Repeat new/new and new/legacy with distinct UUIDs; only one eligible route commits.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX21",
+      "case": "legitimateMultiSourceControls",
+      "acceptanceId": "ZS-T21e",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Same Sensor accepts independent bound IoTLab streams and one eligible MQTT route; no global Sensor uniqueness rejection. Same topic metrics on different Sensor IDs allowed. Separate valid Sensors use distinct admission row locks; no global process mutex.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX22",
+      "case": "replaceVersusAssign",
+      "acceptanceId": "ZS-T21f",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Existing eligible oldA on Sensor. New REPLACE A->B races ASSIGN C (new and legacy variants). Both orderings: A close/B open atomic if replace wins, C conflicts; if competitor returns conflict/rolls back, replacement may proceed. Membership after selected close sees own write. No unselected close or two compatible routes.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX23",
+      "case": "allPathsAndDeterministicOrder",
+      "acceptanceId": "ZS-T21g",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Record lock acquisition trace for new/legacy same-stream config/no-op and DISABLE, plus selected bound mutation. All take complete stream/provider/node/Zone/Sensor/mapping order; Sensors directly FOR NO KEY UPDATE, ascending IDs incl previous/requested targets. No late upgrade, cached pre-wait assignment, or nested unadapted service.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "FX24",
+      "case": "rollbackDeferredAndBoundedWait",
+      "acceptanceId": "ZS-T21h",
+      "classification": "SYNTHETIC_DESIGN_SCHEDULE_NOT_EXECUTED",
+      "actors": [
+        "TEST-ADMIN-A",
+        "TEST-ADMIN-B"
+      ],
+      "operationIds": [
+        "87d26ee4-8791-4882-8c9e-3beb7c0dce70",
+        "b84055b5-2f63-41f0-abfc-f2025c9cbfec"
+      ],
+      "streams": [
+        "TEST-STREAM-A",
+        "TEST-STREAM-B"
+      ],
+      "topic": "durian/TEST-ZS-A/sensors",
+      "sensorId": "501",
+      "requiredAdmissionLock": "FOR NO KEY UPDATE",
+      "membershipRead": "Separate READ COMMITTED SQL statement after all waiting locks",
+      "protocolAndExpected": "Inject loser failures after close/open/receipt and at final deferred commit; all business/receipt writes rollback and Sensor lock releases. Waiting contender fresh SELECT sees rollback, may succeed once. Separately exercise2s timeout/deadlock/pool loss, preserve uncertainty/key/body, no automatic retry or stale membership reuse.",
+      "status": "NOT RUN"
+    }
+  ]
+}

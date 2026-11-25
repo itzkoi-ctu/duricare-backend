@@ -8,6 +8,10 @@ import java.util.Map;
 @RestControllerAdvice(assignableTypes = {SourceAdminController.class, ZoneSourceController.class, SourceDiscoveryController.class})
 @org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 public class SourceHttpAdvice {
+    @ExceptionHandler(ZoneSourceFailure.class)
+    public ResponseEntity<Map<String,String>> controlledRouting(ZoneSourceFailure e) {
+        return ResponseEntity.status(e.status()).body(Map.of("error",e.code()));
+    }
     @ExceptionHandler(SourceIdentityException.class)
     public ResponseEntity<Map<String, String>> identity(SourceIdentityException e) {
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("error", e.getReason() == null ? "SOURCE_ERROR" : e.getReason()));
