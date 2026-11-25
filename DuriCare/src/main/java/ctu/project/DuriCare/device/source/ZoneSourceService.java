@@ -42,6 +42,11 @@ public class ZoneSourceService implements IZoneSourceService {
         if(ids.size()!=1)throw new ForbiddenException();return ids.get(0);
     }
     @Override public Applied command(ZoneSourceCodec.Command command) {
+        try(var sqlDiagnostics=ZoneSourceSqlDiagnostics.suppressSqlCauses()) {
+            return applyCommand(command);
+        }
+    }
+    private Applied applyCommand(ZoneSourceCodec.Command command) {
         admin();configuration();
         long actor=db.transaction(true,()->actor(false));
         try {

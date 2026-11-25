@@ -49,7 +49,8 @@ public class IotLabMappingService implements IIotLabMappingService {
                                   Instant lastSuccessAt, String lastError, Instant pendingFrom, Instant pendingTo,
                                   Instant pendingEnd, IotLabMappingProgress.ErrorDetail lastErrorDetail,
                                   int consecutiveFailures, long emptyRuns, boolean stale, String state,
-                                  Instant blockedSince, Instant restartFrom, Long observedCadenceMillis) {
+                                  Instant blockedSince, Instant restartFrom, Long observedCadenceMillis,
+                                  Long version, Long providerId, Long sourceStreamId) {
     }
 
     public record Validation(Long streamId, Long stationId, String outcome, Long expectedSensorId,
@@ -238,6 +239,7 @@ public class IotLabMappingService implements IIotLabMappingService {
                 m.getExpectedSensorId(), m.getExpectedUnit(), m.getLastObservedUnit(), m.isEnabled(), m.getLastResultTime(), m.getLastSuccessAt(), m.getLastError(),
                 m.getPendingFrom(), m.getPendingTo(), m.getPendingEnd(), s.detail(), s.getConsecutiveFailures(), s.getEmptyRuns(),
                 stale, s.getBlockedSince() != null ? "BLOCKED" : m.isEnabled() ? "READY" : "DISABLED",
-                s.getBlockedSince(), s.getRestartFrom(), s.getObservedCadenceMillis());
+                s.getBlockedSince(), s.getRestartFrom(), s.getObservedCadenceMillis(),
+                m.getVersion(), m.getProviderId(), m.getSourceStreamId());
     }
 }
