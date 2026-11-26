@@ -338,10 +338,18 @@ class OriginImportIntegrationTest {
     @Test void nextRevisionInheritsOnlyVerifiedUnchangedChunksAndZeroChunkSaveWorks()throws Exception{
         var p=upload(aToken,"TEST next revision");var r=confirm(p,confirming(p),aToken,201);var c=r.path("created");String revision="/api/knowledge/revisions/"+c.path("revision").path("id").asString();
         // Use the normal workflow API, never change review state directly.
-        var save=saving(c);((ObjectNode)save.path("metadata")).put("authors","TEST author").put("evidenceReference","TEST evidence").put("provenanceNotes","TEST fixture");var edited=expect("PUT",revision,save,aToken,200);
+        var save=saving(c);
+        ((ObjectNode)save.path("metadata")).put("authors","TEST author").put("evidenceReference","TEST evidence").put("provenanceNotes","TEST fixture");
+        var origin=save.putObject("origin");
+        origin.put("originClass","EXTERNAL_REFERENCE").put("authorState","NAMED").put("publicAuthorName","TEST author");
+        origin.put("declarationConfirmed",true).put("displayAuthorized",true);
+        origin.put("authorshipEvidence","TEST imported fixture authorship").put("displayAuthorizationEvidence","TEST synthetic public name permission");
+        origin.putNull("originalExpertUserId");
+        var edited=expect("PUT",revision,save,aToken,200);
         var submitted=expect("POST",revision+"/submit",Map.of("version",edited.path("version").asLong()),aToken,200);
         var withdrawn=expect("POST",revision+"/withdraw",Map.of("version",submitted.path("version").asLong(),"reason","TEST next revision"),aToken,200);
         var next=expect("POST","/api/knowledge/sources/"+c.path("source").path("id").asString()+"/revisions",Map.of("baseRevisionId",withdrawn.path("id").asString(),"baseVersion",withdrawn.path("version").asLong()),aToken,201);
+        assertThat(next.path("origin").path("declarationConfirmed").asBoolean()).isFalse();
         var view=expect("GET","/api/knowledge/revisions/"+next.path("id").asString()+"/import-provenance",null,aToken,200);assertThat(view.path("status").asString()).isEqualTo("CURRENT");assertThat(view.path("snapshot").path("chunks").get(0).path("locatorStatus").asString()).isEqualTo("EXACT_SPAN");
         var empty=JSON.createObjectNode();empty.put("version",next.path("version").asLong());empty.set("metadata",next.path("metadata"));empty.putArray("chunks");expect("PUT","/api/knowledge/revisions/"+next.path("id").asString(),empty,aToken,200);
         assertThat(expect("GET","/api/knowledge/revisions/"+next.path("id").asString()+"/import-provenance",null,aToken,200).path("snapshot").path("chunks").size()).isZero();

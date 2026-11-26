@@ -44,7 +44,8 @@ import static org.mockito.Mockito.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class OriginLegacyIntegrationTest {
     // Explicit historical schema fixture only; guarded disposable datasource.
-    static final String SCHEMA = "test_gov002_c_" + UUID.randomUUID().toString().replace("-", "");
+    static String SCHEMA;
+    static final Set<String> SCHEMAS = new LinkedHashSet<>();
     static final JsonMapper JSON = JsonMapper.builder().build();
     static final List<Map<String, Object>> EVIDENCE = Collections.synchronizedList(new ArrayList<>());
     static final Path OUT = Path.of("target/rag-origin/legacy");
@@ -56,6 +57,9 @@ class OriginLegacyIntegrationTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) throws Exception {
+        // A dirty context gets a fresh pre-expansion fixture, never the prior cutover schema.
+        SCHEMA = "test_gov002_c_" + UUID.randomUUID().toString().replace("-", "");
+        SCHEMAS.add(SCHEMA);
         GovernanceHttpFixture.createModel(SCHEMA);
         try (var db = TestDatabaseGuard.connection(); var statement = db.createStatement()) {
             // Existing fixture explicitly creates ORM schema. Remove only the NEW
@@ -102,6 +106,8 @@ class OriginLegacyIntegrationTest {
 
     @BeforeEach
     void fixtures() throws Exception {
+        assertThat(jdbc.queryForObject("SELECT to_regclass(?) IS NULL", Boolean.class, SCHEMA + ".knowledge_revision_origin"))
+                .as("Each legacy case starts before origin expansion").isTrue();
         when(clock.instant()).thenReturn(Instant.parse("2026-10-18T00:00:00Z"));
         when(clock.getZone()).thenReturn(ZoneOffset.UTC);
         admin = account(Role.ADMIN, null);
@@ -615,12 +621,13 @@ class OriginLegacyIntegrationTest {
         Files.writeString(OUT.resolve("http-evidence.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(EVIDENCE));
         try (var db = TestDatabaseGuard.connection(); var s = db.createStatement()) {
             if (!SCHEMA.matches("test_gov002_c_[a-f0-9]{32}")) throw new IllegalStateException("Unsafe schema");
-            s.execute("DROP SCHEMA " + SCHEMA + " CASCADE");
+            for (String schema : SCHEMAS) s.execute("DROP SCHEMA " + schema + " CASCADE");
         }
-        Files.writeString(OUT.resolve("cleanup.txt"), "Dropped only " + SCHEMA + " from the separate local test database; development/shared DB unchanged.\n");
+        Files.writeString(OUT.resolve("cleanup.txt"), "Dropped only " + String.join(", ", SCHEMAS) + " from the separate local test database; development/shared DB unchanged.\n");
     }
 
     @Test
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.AFTER_METHOD)
     void expansionPinsPopulatedLegacyInventoryAndV1EvidenceNeverInventsOrigin() throws Exception {
         String url="https://example.invalid/Legacy?Q=AbC";
         var input=body();input.withObject("metadata").put("sourceUrl",url);
@@ -633,10 +640,13 @@ class OriginLegacyIntegrationTest {
         String v1=gates.admit(collector,b->b);
         assertThat(JSON.readTree(v1).path("schemaVersion").asInt()).isEqualTo(1);
         String before=jdbc.queryForObject("SELECT jsonb_agg(to_jsonb(p) ORDER BY id)::text FROM "+SCHEMA+".knowledge_publication p",String.class);
+        var frozenInventory=jdbc.queryForList("SELECT id,manifest_hash FROM "+SCHEMA+".knowledge_publication ORDER BY id");
+        assertThat(frozenInventory).anySatisfy(row -> assertThat(row.get("id")).isEqualTo(publication(publication)));
         jdbc.execute(sql("knowledge-origin-expand.sql"));
         jdbc.execute(sql("knowledge-origin-verifiers.sql"));
         assertThat(jdbc.queryForObject("SELECT jsonb_agg(to_jsonb(p) ORDER BY id)::text FROM "+SCHEMA+".knowledge_publication p",String.class)).isEqualTo(before);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_origin_legacy_publication",Long.class)).isEqualTo(1);
+        assertThat(jdbc.queryForList("SELECT publication_id AS id,manifest_hash FROM "+SCHEMA+".knowledge_origin_legacy_publication ORDER BY publication_id"))
+                .containsExactlyElementsOf(frozenInventory);
         new PublicationSchema(jdbc,SCHEMA,false).requireWorkerReady();
         var reader=new KnowledgeCitationReader(governedRows);
         UUID conversation=UUID.randomUUID();
