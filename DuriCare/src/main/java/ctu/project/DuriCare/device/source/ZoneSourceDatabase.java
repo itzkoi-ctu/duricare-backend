@@ -41,10 +41,16 @@ public class ZoneSourceDatabase {
         Boolean correct=jdbc.execute((ConnectionCallback<Boolean>) c -> !c.getAutoCommit() && c.getTransactionIsolation()==Connection.TRANSACTION_READ_COMMITTED);
         if(!Boolean.TRUE.equals(correct)) throw new ZoneSourceFailure(503,"ZS_STORE_UNAVAILABLE");
     }
+    Object transactionResource() {
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            throw new ZoneSourceFailure(503,"ZS_STORE_UNAVAILABLE");
+        Object resource=org.springframework.transaction.support.TransactionSynchronizationManager.getResource(source);
+        if(resource==null)throw new ZoneSourceFailure(503,"ZS_STORE_UNAVAILABLE");
+        return resource;
+    }
     void routingLimits() {
         isolation();
-        jdbc.execute("SET LOCAL lock_timeout='2s'");
-        jdbc.execute("SET LOCAL statement_timeout='5s'");
+        jdbc.queryForMap("SELECT set_config('lock_timeout','2s',true) AS lock_timeout, set_config('statement_timeout','5s',true) AS statement_timeout");
     }
     <T>T transaction(boolean readOnly,Supplier<T> work) {
         requirePoolBound();
@@ -55,12 +61,11 @@ public class ZoneSourceDatabase {
         try {
             return tx.execute(status->{
                 isolation();
-                jdbc.execute("SET LOCAL lock_timeout='2s'");
-                jdbc.execute("SET LOCAL statement_timeout='5s'");
-                jdbc.execute("SET LOCAL idle_in_transaction_session_timeout='10s'");
+                jdbc.queryForMap("SELECT set_config('lock_timeout','2s',true) AS lock_timeout, set_config('statement_timeout','5s',true) AS statement_timeout, set_config('idle_in_transaction_session_timeout','10s',true) AS idle_timeout");
                 return work.get();
             });
         } catch(org.springframework.dao.DataAccessException|TransactionException|jakarta.persistence.PersistenceException failure) {
+            ZoneSourceSqlDiagnostics.reportStoreFailure(failure);
             for(Throwable t=failure;t!=null;t=t.getCause()) if(t instanceof SQLException sql) {
                 String state=sql.getSQLState();
                 if("23505".equals(state)) throw ZoneSourceFailure.conflict("ZS_IDENTITY_CONFLICT");

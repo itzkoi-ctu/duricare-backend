@@ -24,6 +24,32 @@ final class ZoneSourceSqlDiagnostics {
         Integer previous=DEPTH.get();DEPTH.set(previous==null?1:previous+1);
         return ()->{if(previous==null)DEPTH.remove();else DEPTH.set(previous);};
     }
+    /** Only fixed categories leave this boundary: never messages, SQL, parameters or a Throwable. */
+    static void reportStoreFailure(Throwable failure) {
+        String category="STORE_UNAVAILABLE",state="NONE";
+        var seen=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable,Boolean>());
+        for(Throwable cause=failure;cause!=null&&seen.size()<16&&seen.add(cause);cause=cause.getCause()) {
+            if(cause instanceof org.springframework.transaction.TransactionTimedOutException)
+                category="TRANSACTION_TIMEOUT";
+            if(cause instanceof java.sql.SQLException sql) {
+                String raw=sql.getSQLState();
+                state=java.util.Set.of("23505","23503","23514","23502","42P01","42703","42883","3F000","42501","55P03","57014","40P01","40001","08000","08001","08003","08006","08007","08P01").contains(raw==null?"":raw)?raw:"OTHER";
+                category=switch(state) {
+                    case "23505" -> "IDENTITY_CONFLICT";
+                    case "23503","23514","23502" -> "INTEGRITY_CONFLICT";
+                    case "42P01","42703","42883","3F000","42501" -> "SCHEMA_OR_PRIVILEGE";
+                    case "55P03" -> "LOCK_NOT_AVAILABLE";
+                    case "57014" -> "STATEMENT_CANCELLED";
+                    case "40P01" -> "DEADLOCK";
+                    case "40001" -> "SERIALIZATION_FAILURE";
+                    case "08000","08001","08003","08006","08007","08P01" -> "CONNECTION_FAILURE";
+                    default -> category;
+                };
+                break;
+            }
+        }
+        LoggerFactory.getLogger(ZoneSourceSqlDiagnostics.class).warn("ZONE_SOURCE_STORE_FAILURE category={} sqlState={}",category,state);
+    }
     interface Scope extends AutoCloseable { @Override void close(); }
     private static final class SourceSqlFilter extends TurboFilter {
         @Override public FilterReply decide(Marker marker,Logger logger,Level level,String format,Object[] arguments,Throwable failure) {

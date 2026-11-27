@@ -42,14 +42,29 @@ public class IotLabSourceBindingService {
 
     @Transactional(timeout=10, isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public void bind(Long mappingId, Long streamId, long expectedMappingVersion) {
+        bindInternal(mappingId,streamId,expectedMappingVersion,null);
+    }
+
+    /** Internal composition only: the source operation already holds the complete lock set. */
+    @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY,
+            isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED,timeout=10)
+    public void bindPrepared(Long mappingId,Long streamId,long expectedMappingVersion,ZoneSourceRoutingCoordinator.Locked locked) {
+        if(coordination==null||!coordination.enabled())throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE,"SOURCE_METADATA_DISABLED");
+        coordination.requireBindingLocks(locked,streamId,mappingId);
+        bindInternal(mappingId,streamId,expectedMappingVersion,locked);
+    }
+
+    private void bindInternal(Long mappingId,Long streamId,long expectedMappingVersion,ZoneSourceRoutingCoordinator.Locked locked) {
         if (users.getCurrentUser().role() != Role.ADMIN) throw new ForbiddenException();
         if (!properties.metadataEnabled())
             throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE, "SOURCE_METADATA_DISABLED");
         schema.requireExpanded();
-        if (coordination!=null && coordination.enabled()) coordination.lock(java.util.List.of(streamId),null,mappingId);
-        var s = streams.lock(streamId).orElseThrow(() -> new ResourceNotFoundException("Source stream not found"));
-        var m = mappings.lock(mappingId).orElseThrow(() -> new ResourceNotFoundException("Mapping not found"));
-        if (coordination!=null && coordination.enabled()) {coordination.refresh(s);coordination.refresh(m);}
+        if (locked==null && coordination!=null && coordination.enabled()) coordination.lock(java.util.List.of(streamId),null,mappingId);
+        var s = locked==null ? streams.lock(streamId).orElseThrow(() -> new ResourceNotFoundException("Source stream not found"))
+                : coordination.refreshed(SourceStream.class,streamId);
+        var m = locked==null ? mappings.lock(mappingId).orElseThrow(() -> new ResourceNotFoundException("Mapping not found"))
+                : coordination.refreshed(IotLabStreamMapping.class,mappingId);
+        if (locked==null && coordination!=null && coordination.enabled()) {coordination.refresh(s);coordination.refresh(m);}
         users.assertZoneIdAccess(m.getZone().getId());
         if (m.getVersion() != expectedMappingVersion || m.getSourceStreamId() != null)
             throw SourceIdentityException.conflict("SOURCE_MAPPING_VERSION_OR_BOUND");

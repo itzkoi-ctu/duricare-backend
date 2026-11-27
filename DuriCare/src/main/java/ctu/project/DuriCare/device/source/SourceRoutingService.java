@@ -49,12 +49,14 @@ public class SourceRoutingService implements ISourceRoutingService {
         this.coordination=coordination;
     }
 
-    private SourceStream lock(Long id) {
+    private SourceStream lock(Long id, ZoneSourceRoutingCoordinator.Locked locked) {
         if (users.getCurrentUser().role() != Role.ADMIN) throw new ForbiddenException();
         if (!properties.metadataEnabled())
             throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE, "SOURCE_METADATA_DISABLED");
         schema.requireExpanded();
-        var s = streams.lock(id).orElseThrow(() -> new ResourceNotFoundException("Source stream not found"));
+        if(locked!=null&&!locked.streams().contains(id))throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
+        var s = locked==null ? streams.lock(id).orElseThrow(() -> new ResourceNotFoundException("Source stream not found"))
+                : coordination.refreshed(SourceStream.class,id);
         if (s.getRetiredAt() != null) throw SourceIdentityException.conflict("SOURCE_STREAM_RETIRED");
         return s;
     }
@@ -73,17 +75,16 @@ public class SourceRoutingService implements ISourceRoutingService {
     }
 
     private SourceDtos.AssignmentResponse assignInternal(Long id, SourceDtos.AssignmentRequest r, ZoneSourceRoutingCoordinator.Locked locked, java.time.Instant switchAt) {
-        var s = lock(id);
-        if (locked!=null) { coordination.refresh(s); if(s.getRetiredAt()!=null) throw SourceIdentityException.conflict("SOURCE_STREAM_RETIRED"); }
+        var s = lock(id,locked);
         if (s.getNodeId()!=null) {
-            var node=(locked==null ? nodes.lockForAssignment(s.getNodeId()) : nodes.findById(s.getNodeId())).orElseThrow(() -> SourceIdentityException.conflict("SOURCE_NODE_RETIRED"));
-            if (locked!=null) coordination.refresh(node);
+            var node=locked==null ? nodes.lockForAssignment(s.getNodeId()).orElseThrow(() -> SourceIdentityException.conflict("SOURCE_NODE_RETIRED"))
+                    : coordination.refreshed(SourceNode.class,s.getNodeId());
             if (node.getRetiredAt()!=null || !java.util.Objects.equals(node.getProviderId(),s.getProviderId()))
                 throw SourceIdentityException.conflict("SOURCE_NODE_RETIRED");
         }
         SourceRegistryService.identifier(r.reason(), 1000);
-        var sensor = sensors.findById(r.sensorId()).orElseThrow(() -> new ResourceNotFoundException("Sensor not found"));
-        if (locked!=null) coordination.refresh(sensor);
+        var sensor = locked==null ? sensors.findById(r.sensorId()).orElseThrow(() -> new ResourceNotFoundException("Sensor not found"))
+                : coordination.refreshed(ctu.project.DuriCare.device.entity.Sensor.class,r.sensorId());
         if (sensor.getZone() == null || sensor.getZone().getFarm() == null || sensor.getType() != s.getSensorType())
             throw SourceIdentityException.conflict("SOURCE_TARGET_MISMATCH");
         users.assertZoneIdAccess(sensor.getZone().getId());
@@ -92,8 +93,8 @@ public class SourceRoutingService implements ISourceRoutingService {
         long version = previous == null ? 0 : previous.getVersion();
         if (r.expectedVersion() == null || r.expectedVersion() != version)
             throw SourceIdentityException.conflict("SOURCE_ASSIGNMENT_VERSION");
-        var provider = providers.findById(s.getProviderId()).orElseThrow();
-        if (locked!=null) coordination.refresh(provider);
+        var provider = locked==null ? providers.findById(s.getProviderId()).orElseThrow()
+                : coordination.refreshed(SourceProvider.class,s.getProviderId());
         if (provider.getRetiredAt() != null) throw SourceIdentityException.conflict("SOURCE_PROVIDER_RETIRED");
         boolean iotlab = provider.getAdapterKind().equals("IOTLAB_HTTP");
         if (iotlab)
@@ -174,7 +175,7 @@ public class SourceRoutingService implements ISourceRoutingService {
     }
 
     private void disableInternal(Long id,long expectedVersion,ZoneSourceRoutingCoordinator.Locked locked,java.time.Instant switchAt) {
-        if (locked==null) lock(id);
+        if (locked==null) lock(id,null);
         else {
             if (users.getCurrentUser().role()!=Role.ADMIN) throw new ForbiddenException();
             if (!properties.metadataEnabled()) throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE,"SOURCE_METADATA_DISABLED");

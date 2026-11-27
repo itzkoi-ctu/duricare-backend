@@ -25,30 +25,52 @@ public class SourceSchemaCheck {
     public void requireExpanded() {
         String s = schema();
         try {
-            Boolean ready = jdbc.queryForObject("select exists(select 1 from pg_trigger where tgrelid=to_regclass(?) and tgname='source_reading_guard' and tgenabled='O') and exists(select 1 from pg_trigger where tgrelid=to_regclass(?) and tgname='source_assignment_guard' and tgenabled='O')", Boolean.class, s + ".sensor_reading", s + ".source_assignment");
-            if (!Boolean.TRUE.equals(ready)) throw new IllegalStateException();
-            Integer guards = jdbc.queryForObject("select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname=? and not t.tgisinternal and t.tgenabled='O' and ((t.tgname='source_identity_immutable' and c.relname in ('source_provider','source_node','source_stream')) or (t.tgname='source_registry_guard' and c.relname in ('source_provider','source_node','source_stream')) or (t.tgname='source_stream_guard' and c.relname='source_stream') or (t.tgname='source_assignment_guard' and c.relname='source_assignment') or (t.tgname='source_reading_guard' and c.relname='sensor_reading') or (t.tgname='source_location_guard' and c.relname in ('sensor','zone')) or (t.tgname='iotlab_source_mapping_guard' and c.relname='iotlab_stream_mapping'))", Integer.class, s);
-            Integer privateTables = jdbc.queryForObject("select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname=? and c.relrowsecurity and c.relname in ('source_provider','source_node','source_stream','source_assignment')", Integer.class, s);
-            if (guards == null || guards != 12 || privateTables == null || privateTables != 4)
-                throw new IllegalStateException();
-            Boolean nullableExpected = jdbc.queryForObject("select not attnotnull from pg_attribute where attrelid=to_regclass(?) and attname='expected_sensor_id' and not attisdropped", Boolean.class, s + ".iotlab_stream_mapping");
-            if (!Boolean.TRUE.equals(nullableExpected)) throw new IllegalStateException();
-            Boolean projectionCurrent = jdbc.queryForObject("select exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid=to_regclass(?) and t.tgname='iotlab_source_mapping_guard' and not p.prosecdef and p.pronargs=0 and p.prorettype='trigger'::regtype and md5(replace(p.prosrc,E'\\r\\n',E'\\n'))=?)", Boolean.class, s + ".iotlab_stream_mapping", PROJECTION_BODY_MD5);
-            if (!Boolean.TRUE.equals(projectionCurrent)) throw new IllegalStateException();
-            constraint("source_stream", "fk_source_stream_node", "FOREIGN KEY (node_id, provider_id) REFERENCES source_node(id, provider_id) ON DELETE RESTRICT");
-            constraint("source_stream", "uq_iotlab_stream_address", "UNIQUE (provider_id, iotlab_raw_stream_id)");
-            constraint("source_assignment", "fk_source_assignment_sensor", "FOREIGN KEY (sensor_id, zone_id, sensor_type) REFERENCES sensor(id, zone_id, type) ON DELETE RESTRICT");
-            constraint("source_assignment", "fk_source_assignment_zone", "FOREIGN KEY (zone_id, farm_id) REFERENCES zone(id, farm_id) ON DELETE RESTRICT");
-            constraint("sensor_reading", "fk_source_reading_assignment", "FOREIGN KEY (source_assignment_id, source_stream_id, sensor_id) REFERENCES source_assignment(id, source_stream_id, sensor_id) ON DELETE RESTRICT");
-            constraint("iotlab_stream_mapping", "fk_iotlab_source_stream", "FOREIGN KEY (source_stream_id, provider_id) REFERENCES source_stream(id, provider_id) ON DELETE RESTRICT");
-            for (String role : java.util.List.of("anon", "authenticated")) {
-                if (!Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from pg_roles where rolname=?)", Boolean.class, role)))
-                    continue;
-                for (String table : java.util.List.of("source_provider", "source_node", "source_stream", "source_assignment")) {
-                    if (Boolean.TRUE.equals(jdbc.queryForObject("select has_table_privilege(?,?,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or has_sequence_privilege(?,pg_get_serial_sequence(?,'id'),'USAGE,SELECT,UPDATE')", Boolean.class, role, s + "." + table, role, s + "." + table)))
-                        throw new IllegalStateException();
-                }
-            }
+            // One fresh catalog snapshot per invocation. No readiness cache crosses calls or transactions.
+            var state = jdbc.queryForMap("""
+                    WITH scope AS (SELECT ?::text AS s, ?::text AS projection_hash)
+                    SELECT
+                      EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass(s||'.sensor_reading') AND tgname='source_reading_guard' AND tgenabled='O')
+                        AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass(s||'.source_assignment') AND tgname='source_assignment_guard' AND tgenabled='O') AS ready,
+                      (SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+                        WHERE n.nspname=s AND NOT t.tgisinternal AND t.tgenabled='O' AND
+                        ((t.tgname='source_identity_immutable' AND c.relname IN ('source_provider','source_node','source_stream'))
+                        OR (t.tgname='source_registry_guard' AND c.relname IN ('source_provider','source_node','source_stream'))
+                        OR (t.tgname='source_stream_guard' AND c.relname='source_stream')
+                        OR (t.tgname='source_assignment_guard' AND c.relname='source_assignment')
+                        OR (t.tgname='source_reading_guard' AND c.relname='sensor_reading')
+                        OR (t.tgname='source_location_guard' AND c.relname IN ('sensor','zone'))
+                        OR (t.tgname='iotlab_source_mapping_guard' AND c.relname='iotlab_stream_mapping'))) AS guards,
+                      (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                        WHERE n.nspname=s AND c.relrowsecurity AND c.relname IN ('source_provider','source_node','source_stream','source_assignment')) AS private_tables,
+                      (SELECT NOT attnotnull FROM pg_attribute WHERE attrelid=to_regclass(s||'.iotlab_stream_mapping') AND attname='expected_sensor_id' AND NOT attisdropped) AS nullable_expected,
+                      EXISTS(SELECT 1 FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid
+                        WHERE t.tgrelid=to_regclass(s||'.iotlab_stream_mapping') AND t.tgname='iotlab_source_mapping_guard'
+                        AND NOT p.prosecdef AND p.pronargs=0 AND p.prorettype='trigger'::regtype
+                        AND md5(replace(p.prosrc,chr(13)||chr(10),chr(10)))=projection_hash) AS projection_current,
+                      (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid=to_regclass(s||'.source_stream') AND conname='fk_source_stream_node' AND convalidated) AS stream_node,
+                      (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid=to_regclass(s||'.source_stream') AND conname='uq_iotlab_stream_address' AND convalidated) AS stream_address,
+                      (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid=to_regclass(s||'.source_assignment') AND conname='fk_source_assignment_sensor' AND convalidated) AS assignment_sensor,
+                      (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid=to_regclass(s||'.source_assignment') AND conname='fk_source_assignment_zone' AND convalidated) AS assignment_zone,
+                      (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid=to_regclass(s||'.sensor_reading') AND conname='fk_source_reading_assignment' AND convalidated) AS reading_assignment,
+                      (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid=to_regclass(s||'.iotlab_stream_mapping') AND conname='fk_iotlab_source_stream' AND convalidated) AS mapping_stream,
+                      EXISTS(SELECT 1 FROM pg_roles r CROSS JOIN (VALUES ('source_provider'),('source_node'),('source_stream'),('source_assignment')) AS tables(name)
+                        WHERE r.rolname IN ('anon','authenticated') AND
+                        (has_table_privilege(r.rolname,s||'.'||tables.name,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                        OR has_sequence_privilege(r.rolname,pg_get_serial_sequence(s||'.'||tables.name,'id'),'USAGE,SELECT,UPDATE'))) AS browser_privileges
+                    FROM scope
+                    """, s, PROJECTION_BODY_MD5);
+            if (!Boolean.TRUE.equals(state.get("ready"))
+                    || ((Number)state.get("guards")).intValue()!=12
+                    || ((Number)state.get("private_tables")).intValue()!=4
+                    || !Boolean.TRUE.equals(state.get("nullable_expected"))
+                    || !Boolean.TRUE.equals(state.get("projection_current"))
+                    || !Boolean.FALSE.equals(state.get("browser_privileges"))) throw new IllegalStateException();
+            constraint(state, "stream_node", "FOREIGN KEY (node_id, provider_id) REFERENCES source_node(id, provider_id) ON DELETE RESTRICT");
+            constraint(state, "stream_address", "UNIQUE (provider_id, iotlab_raw_stream_id)");
+            constraint(state, "assignment_sensor", "FOREIGN KEY (sensor_id, zone_id, sensor_type) REFERENCES sensor(id, zone_id, type) ON DELETE RESTRICT");
+            constraint(state, "assignment_zone", "FOREIGN KEY (zone_id, farm_id) REFERENCES zone(id, farm_id) ON DELETE RESTRICT");
+            constraint(state, "reading_assignment", "FOREIGN KEY (source_assignment_id, source_stream_id, sensor_id) REFERENCES source_assignment(id, source_stream_id, sensor_id) ON DELETE RESTRICT");
+            constraint(state, "mapping_stream", "FOREIGN KEY (source_stream_id, provider_id) REFERENCES source_stream(id, provider_id) ON DELETE RESTRICT");
         } catch (RuntimeException e) {
             throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE, "SOURCE_SCHEMA_NOT_READY");
         }
@@ -65,8 +87,8 @@ public class SourceSchemaCheck {
         }
     }
 
-    private void constraint(String table, String name, String expected) {
-        String actual = jdbc.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conrelid=to_regclass(?) and conname=? and convalidated", String.class, schema() + "." + table, name);
+    private void constraint(java.util.Map<String,Object> state, String name, String expected) {
+        String actual = (String)state.get(name);
         if (actual == null || !normalize(actual).equals(normalize(expected))) throw new IllegalStateException();
     }
 
