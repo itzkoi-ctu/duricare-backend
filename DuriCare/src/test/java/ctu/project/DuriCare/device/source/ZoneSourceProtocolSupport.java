@@ -49,12 +49,13 @@ final class ZoneSourceProtocolSupport implements AutoCloseable {
         return f.root.queryForObject("SELECT jsonb_build_object("+String.join(",",bits)+")::text",String.class);
     }
     record Iot(long stream,long mapping,long assignment){}
-    Iot unboundIot(ZoneSourceIntegrationTest.Target t) {
+    Iot unboundIot(ZoneSourceIntegrationTest.Target t) {return unboundIot(t,SensorType.TEMPERATURE,"C",null);}
+    Iot unboundIot(ZoneSourceIntegrationTest.Target t,SensorType type,String unit,Long externalSensor) {
         long[] ids=new TransactionTemplate(f.manager).execute(tx->{
             var p=new SourceProvider();p.setCode("TEST-IOT-"+UUID.randomUUID());p.setAdapterKind("IOTLAB_HTTP");p.setConfigRef("legacy-iotlab");p.setCreatedAt(f.clock.instant());f.em.persist(p);f.em.flush();
             var n=new SourceNode();n.setProviderId(p.getId());n.setKind("STATION");n.setExternalId("101");n.setCreatedAt(f.clock.instant());f.em.persist(n);f.em.flush();
-            var s=new SourceStream();s.setProviderId(p.getId());s.setNodeId(n.getId());s.setExternalNamespace("NODE:"+n.getId());s.setExternalId(""+RAW_STREAM.incrementAndGet());s.setSensorType(SensorType.TEMPERATURE);s.setCreatedAt(f.clock.instant());f.em.persist(s);
-            var m=new IotLabStreamMapping();m.setStationId(101L);m.setStreamId(Long.parseLong(s.getExternalId()));m.setZone(f.em.find(Zone.class,t.zone()));m.setSensorType(SensorType.TEMPERATURE);m.setExpectedUnit("C");m.setEnabled(false);m.setPendingFrom(Instant.parse("2026-11-01T00:00:00Z"));m.setPendingTo(Instant.parse("2026-11-02T00:00:00Z"));m.setPendingEnd(Instant.parse("2026-11-03T00:00:00Z"));f.em.persist(m);f.em.flush();
+            var s=new SourceStream();s.setProviderId(p.getId());s.setNodeId(n.getId());s.setExternalNamespace("NODE:"+n.getId());s.setExternalId(""+RAW_STREAM.incrementAndGet());s.setSensorType(type);s.setCreatedAt(f.clock.instant());f.em.persist(s);
+            var m=new IotLabStreamMapping();m.setStationId(101L);m.setStreamId(Long.parseLong(s.getExternalId()));m.setZone(f.em.find(Zone.class,t.zone()));m.setSensorType(type);m.setExpectedUnit(unit);m.setExpectedSensorId(externalSensor);m.setEnabled(false);m.setPendingFrom(Instant.parse("2026-11-01T00:00:00Z"));m.setPendingTo(Instant.parse("2026-11-02T00:00:00Z"));m.setPendingEnd(Instant.parse("2026-11-03T00:00:00Z"));f.em.persist(m);f.em.flush();
             var g=IotLabMappingProgress.fresh(m.getId());g.setBlockedSince(f.clock.instant());g.setConsecutiveFailures(3);g.setEmptyRuns(4);g.setFailureSignature("TEST-blocked");f.em.persist(g);f.em.flush();return new long[]{s.getId(),m.getId(),m.getVersion()};});
         return new Iot(ids[0],ids[1],0);
     }
@@ -71,15 +72,17 @@ final class ZoneSourceProtocolSupport implements AutoCloseable {
     static final class Trace {
         final List<Map<String,Object>> events=Collections.synchronizedList(new ArrayList<>());
         volatile boolean active;
+        volatile long statementDelayMillis;
         volatile Predicate<String> failAfter;
         volatile Predicate<String> holdAfter;
         final AtomicBoolean fault=new AtomicBoolean(),hold=new AtomicBoolean(),lostCommit=new AtomicBoolean();
         final AtomicBoolean holdCommit=new AtomicBoolean();
         volatile CountDownLatch reached=new CountDownLatch(1),release=new CountDownLatch(1);
         volatile int heldPid;
-        void reset(){release.countDown();active=false;failAfter=null;holdAfter=null;fault.set(false);hold.set(false);lostCommit.set(false);holdCommit.set(false);events.clear();reached=new CountDownLatch(1);release=new CountDownLatch(1);heldPid=0;}
+        void reset(){release.countDown();active=false;statementDelayMillis=0;failAfter=null;holdAfter=null;fault.set(false);hold.set(false);lostCommit.set(false);holdCommit.set(false);events.clear();reached=new CountDownLatch(1);release=new CountDownLatch(1);heldPid=0;}
         void begin(){reset();active=true;}
         void after(String sql,int pid)throws SQLException {
+            if(active && statementDelayMillis>0)try{Thread.sleep(statementDelayMillis);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new SQLException("TEST_LATENCY_INTERRUPTED","XX005");}
             if(holdAfter!=null&&holdAfter.test(sql)&&hold.compareAndSet(false,true)){
                 heldPid=pid;reached.countDown();try{if(!release.await(4,TimeUnit.SECONDS))throw new SQLException("TEST_HOLD_TIMEOUT","XX002");}catch(InterruptedException e){Thread.currentThread().interrupt();throw new SQLException("TEST_INTERRUPTED","XX003");}
             }

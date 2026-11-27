@@ -56,7 +56,7 @@ class ZoneSourceProtocolRecoveryTest {
         try {
             var future=pool.submit(()->{try(var a=f.admin()){try{f.service.command(c);return "SUCCESS";}catch(ZoneSourceFailure e){return e.code();}}});
             assertThat(s.trace.reached.await(5,TimeUnit.SECONDS)).isTrue();int pid=s.trace.heldPid;
-            assertThat(f.root.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE pid=? AND datname=current_database() AND usename='test_zs_admin'",Long.class,pid)).isEqualTo(1);
+            assertThat(f.root.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE pid=? AND datname=current_database() AND usename=?",Long.class,pid,System.getenv("IOTLAB_TEST_DB_USERNAME"))).isEqualTo(1);
             assertThat(f.root.queryForObject("SELECT pg_terminate_backend(?)",Boolean.class,pid)).isTrue();s.trace.release.countDown();assertThat(future.get(5,TimeUnit.SECONDS)).isEqualTo("ZS_STORE_UNAVAILABLE");
             s.trace.holdAfter=null;assertThat(s.state()).isEqualTo(before);
             try(var a=f.admin()){assertThatThrownBy(()->f.service.operation(c.operationId())).isInstanceOf(ZoneSourceFailure.class).extracting("code").isEqualTo("ZS_OPERATION_NOT_FOUND");assertThat(f.service.command(c).replayed()).isFalse();}

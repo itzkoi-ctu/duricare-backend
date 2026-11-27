@@ -109,9 +109,10 @@ public class ZoneSourceService implements IZoneSourceService {
             var locks=coordination.lock(streams,sensorId,c.nullableId("mappingId"));
             var target=db.jdbc.queryForList("SELECT s.zone_id,z.code,z.farm_id,s.unit,s.type FROM "+db.app("sensor")+" s JOIN "+db.app("zone")+" z ON z.id=s.zone_id WHERE s.id=?",sensorId);
             if(target.size()!=1||!c.text("zoneCode").equals(target.get(0).get("code"))||!zoneId.equals(((Number)target.get(0).get("zone_id")).longValue())||number(targets.get(0),"farm_id")!=number(target.get(0),"farm_id"))throw ZoneSourceFailure.conflict("ZS_TARGET_MISMATCH");
-            before=map("streams",snapshots(streams));
-            var enabledBefore=pollStates(streams,c.nullableId("mappingId"));
-            if(c.body().containsKey("mappingId"))before.put("selectedMapping",mappingSnapshot(c.id("mappingId")));
+            var beforeState=snapshotState(streams,c.nullableId("mappingId"));
+            before=map("streams",beforeState.streams());
+            var enabledBefore=beforeState.pollStates();
+            if(c.body().containsKey("mappingId"))before.put("selectedMapping",beforeState.selectedMapping());
             Map<String,Object> newStream=null;Map<String,Object> latest=null;Long mapping=null;boolean bind=false;
             if(!c.kind().equals("DISABLE")) {
                 newStream=stream(c.id("newStreamId"));latest=latest(c.id("newStreamId"));
@@ -152,13 +153,14 @@ public class ZoneSourceService implements IZoneSourceService {
                 var result=routing.assignPrepared(c.id("newStreamId"),request,locks,at);
                 opened=latest==null||!Objects.equals(number(latest,"id"),result.id());
                 if(bind) {
-                    binding.bind(mapping,c.id("newStreamId"),c.id("expectedMappingVersion"));
+                    binding.bindPrepared(mapping,c.id("newStreamId"),c.id("expectedMappingVersion"),locks);
                     if(c.bool("reactivatePolling"))routing.assignPrepared(c.id("newStreamId"),new SourceDtos.AssignmentRequest(sensorId,result.version(),request.expectedUnit(),request.expectedExternalSensorId(),null,request.reason(),true),locks,at);
                 }
             }
-            after=map("streams",snapshots(streams));
-            if(c.body().containsKey("mappingId"))after.put("selectedMapping",mappingSnapshot(c.id("mappingId")));
-            pollChanged=!enabledBefore.equals(pollStates(streams,c.nullableId("mappingId")));
+            var afterState=snapshotState(streams,c.nullableId("mappingId"));
+            after=map("streams",afterState.streams());
+            if(c.body().containsKey("mappingId"))after.put("selectedMapping",afterState.selectedMapping());
+            pollChanged=!enabledBefore.equals(afterState.pollStates());
         }
         var receipt=map("operationId",c.operationId().toString(),"kind",c.kind(),"appliedAt",at.toString(),"reason",c.text("reason"),"resultSemantics","HISTORICAL_APPLIED","before",before,"after",after,
                 "effects",map("assignmentClosed",closed,"assignmentOpened",opened,"pollingStateChanged",pollChanged,"legacyMqttMayContinue",mqtt,"deviceOrBrokerStopped",false),"replayed",false);
@@ -183,24 +185,41 @@ public class ZoneSourceService implements IZoneSourceService {
     }
     private Map<String,Object> latest(long id) {var rows=db.jdbc.queryForList("SELECT id,version,sensor_id,effective_to FROM "+db.app("source_assignment")+" WHERE source_stream_id=? ORDER BY version DESC LIMIT 1",id);return rows.isEmpty()?null:rows.get(0);}
     private Map<String,Object> stream(long id) {var rows=db.jdbc.queryForList("SELECT s.*,p.adapter_kind,p.config_ref,p.retired_at AS provider_retired,n.retired_at AS node_retired,n.kind AS node_kind,n.external_id AS node_external FROM "+db.app("source_stream")+" s JOIN "+db.app("source_provider")+" p ON p.id=s.provider_id LEFT JOIN "+db.app("source_node")+" n ON n.id=s.node_id WHERE s.id=?",id);if(rows.size()!=1)throw new ZoneSourceFailure(404,"ZS_SOURCE_NOT_FOUND");return rows.get(0);}
-    private Map<Long,Boolean> pollStates(Set<Long> streams,Long selected) {
-        var result=new TreeMap<Long,Boolean>();
-        for(long stream:streams)for(var row:db.jdbc.queryForList("SELECT id,enabled FROM "+db.app("iotlab_stream_mapping")+" WHERE source_stream_id=?",stream))result.put(number(row,"id"),Boolean.TRUE.equals(row.get("enabled")));
-        if(selected!=null)for(var row:db.jdbc.queryForList("SELECT id,enabled FROM "+db.app("iotlab_stream_mapping")+" WHERE id=?",selected))result.put(number(row,"id"),Boolean.TRUE.equals(row.get("enabled")));
-        return result;
-    }
-    private Map<String,Object> mappingSnapshot(long id) {
-        var rows=db.jdbc.queryForList("SELECT id,version,enabled,provider_id,source_stream_id FROM "+db.app("iotlab_stream_mapping")+" WHERE id=?",id);
-        return rows.isEmpty()?null:publicRow(rows.get(0),false);
-    }
-    private List<Map<String,Object>> snapshots(Set<Long> streams) {
+    private record SnapshotState(List<Map<String,Object>> streams,Map<String,Object> selectedMapping,Map<Long,Boolean> pollStates) { }
+    /** One statement per phase; the before and after snapshots remain separate fresh reads. */
+    private SnapshotState snapshotState(Set<Long> streams,Long selected) {
+        String placeholders=String.join(",",Collections.nCopies(streams.size(),"?"));
+        var args=new ArrayList<Object>(streams);args.addAll(streams);args.add(selected);
+        var rows=db.jdbc.queryForList("""
+                SELECT 'assignment' AS kind,a.source_stream_id AS stream_id,a.id,a.version,a.sensor_id,a.zone_id,a.farm_id,
+                       a.effective_from,a.effective_to,a.expected_unit,a.expected_external_sensor_id,a.mqtt_topic,
+                       NULL::boolean AS enabled,NULL::bigint AS provider_id,NULL::bigint AS source_stream_id
+                  FROM (SELECT DISTINCT ON (source_stream_id) * FROM %s WHERE source_stream_id IN (%s)
+                        ORDER BY source_stream_id,version DESC) a
+                UNION ALL
+                SELECT 'mapping',m.source_stream_id,m.id,m.version,NULL::bigint,NULL::bigint,NULL::bigint,
+                       NULL::timestamptz,NULL::timestamptz,NULL::varchar,NULL::varchar,NULL::varchar,
+                       m.enabled,m.provider_id,m.source_stream_id
+                  FROM %s m WHERE m.source_stream_id IN (%s) OR m.id=?
+                """.formatted(db.app("source_assignment"),placeholders,db.app("iotlab_stream_mapping"),placeholders),args.toArray());
+        var assignments=new HashMap<Long,Map<String,Object>>();var mappings=new HashMap<Long,Map<String,Object>>();
+        var polling=new TreeMap<Long,Boolean>();Map<String,Object> selectedMapping=null;
+        for(var row:rows) {
+            boolean assignment="assignment".equals(row.get("kind"));var data=new LinkedHashMap<String,Object>();
+            var keys=assignment?List.of("id","version","sensor_id","zone_id","farm_id","effective_from","effective_to","expected_unit","expected_external_sensor_id","mqtt_topic")
+                    :List.of("id","version","enabled","provider_id","source_stream_id");
+            for(String key:keys)data.put(key,row.get(key));
+            var exposed=publicRow(data,assignment);
+            if(assignment)assignments.put(number(row,"stream_id"),exposed);
+            else {
+                if(row.get("stream_id") instanceof Number stream)mappings.put(stream.longValue(),exposed);
+                if(Objects.equals(selected,number(row,"id")))selectedMapping=exposed;
+                polling.put(number(row,"id"),Boolean.TRUE.equals(row.get("enabled")));
+            }
+        }
         var result=new ArrayList<Map<String,Object>>();
-        for(long id:streams) {
-            var rows=db.jdbc.queryForList("SELECT id,version,sensor_id,zone_id,farm_id,effective_from,effective_to,expected_unit,expected_external_sensor_id,mqtt_topic FROM "+db.app("source_assignment")+" WHERE source_stream_id=? ORDER BY version DESC LIMIT 1",id);
-            Map<String,Object> a=rows.isEmpty()?null:publicRow(rows.get(0),true);
-            var mappings=db.jdbc.queryForList("SELECT id,version,enabled,provider_id,source_stream_id FROM "+db.app("iotlab_stream_mapping")+" WHERE source_stream_id=?",id);
-            result.add(map("streamId",Long.toString(id),"assignment",a,"mapping",mappings.isEmpty()?null:publicRow(mappings.get(0),false)));
-        }return result;
+        for(long id:streams)result.add(map("streamId",Long.toString(id),"assignment",assignments.get(id),"mapping",mappings.get(id)));
+        return new SnapshotState(result,selectedMapping,polling);
     }
     private static Map<String,Object> publicRow(Map<String,Object> row,boolean assignment) {
         var r=new LinkedHashMap<String,Object>();

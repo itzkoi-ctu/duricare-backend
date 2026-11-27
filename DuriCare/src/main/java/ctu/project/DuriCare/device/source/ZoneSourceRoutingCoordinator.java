@@ -17,15 +17,35 @@ public class ZoneSourceRoutingCoordinator {
     public ZoneSourceRoutingCoordinator(ZoneSourceSettings settings,ZoneSourceDatabase db,CurrentUserContext users,EntityManager em) {
         this.settings=settings;this.db=db;this.users=users;this.em=em;
     }
-    public record Locked(Set<Long> streams,Set<Long> sensors) {
-        public void covers(long stream,long sensor) {
-            if(!streams.contains(stream)||!sensors.contains(sensor)) throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
+    /** Unforgeable, transaction-bound witness for locks actually acquired by this coordinator. */
+    public static final class Locked {
+        private final ZoneSourceRoutingCoordinator owner;
+        private final Object transaction;
+        private final Set<Long> streams,sensors,mappings;
+        private Locked(ZoneSourceRoutingCoordinator owner,Set<Long> streams,Set<Long> sensors,Set<Long> mappings) {
+            this.owner=owner;this.transaction=owner.db.transactionResource();
+            this.streams=Set.copyOf(streams);this.sensors=Set.copyOf(sensors);this.mappings=Set.copyOf(mappings);
         }
+        public Set<Long> streams() { requireCurrent();return streams; }
+        public Set<Long> sensors() { requireCurrent();return sensors; }
+        private void requireCurrent() {
+            if(owner.db.transactionResource()!=transaction)throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
+        }
+        public void covers(long stream,long sensor) {
+            requireCurrent();
+            if(!streams.contains(stream)||!sensors.contains(sensor))throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
+        }
+    }
+    public void requireBindingLocks(Locked locked,long stream,long mapping) {
+        if(locked==null||locked.owner!=this)throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
+        locked.requireCurrent();
+        if(!locked.streams.contains(stream)||!locked.mappings.contains(mapping))
+            throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
     }
     public boolean enabled() { return settings.enabled(); }
     public Instant now() { return db.jdbc.queryForObject("SELECT clock_timestamp()",Timestamp.class).toInstant(); }
     public <T>T refresh(T entity) { if(entity!=null)em.refresh(entity);return entity; }
-    <T>T refreshed(Class<T> type,long id) {return refresh(em.find(type,id));}
+    public <T>T refreshed(Class<T> type,long id) {return refresh(em.getReference(type,id));}
     public Locked lock(Collection<Long> requestedStreams,Long requestedSensor,Long extraMapping) {
         settings.requireEnabled();db.routingLimits();
         var user=users.getCurrentUser();
@@ -66,7 +86,7 @@ public class ZoneSourceRoutingCoordinator {
             var target=db.jdbc.queryForList("SELECT s.id FROM "+db.app("sensor")+" s JOIN "+db.app("iotlab_stream_mapping")+" m ON m.zone_id=s.zone_id AND m.sensor_type=s.type WHERE m.id=?",Long.class,id);
             if(target.size()!=1||!sensors.contains(target.get(0)))throw ZoneSourceFailure.conflict("ZS_MAPPING_CONFLICT");
         }
-        return new Locked(Set.copyOf(ids),Set.copyOf(sensors));
+        return new Locked(this,ids,sensors,mappingIds);
     }
     private void lockRow(String table,long id,String mode) {
         if(db.jdbc.queryForList("SELECT id FROM "+db.app(table)+" WHERE id=? FOR "+mode,id).size()!=1)throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
