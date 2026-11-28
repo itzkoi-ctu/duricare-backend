@@ -1,0 +1,271 @@
+{
+  "scope": "Synthetic fixtures only; not live execution records or grants",
+  "examples": [
+    {
+      "id": "request-valid",
+      "expected": "VALID",
+      "admissionAt": "2026-11-28T00:00:00.000Z",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "105",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      },
+      "canonicalSha256": "ea8e0333c212917e8bd226cf697908fefb0f5f17edfc4f6f816562c22a33f5c7"
+    },
+    {
+      "id": "request-large-id",
+      "expected": "VALID",
+      "admissionAt": "2026-11-28T00:00:00.000Z",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "9007199254740993",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      },
+      "canonicalSha256": "b4d2426d1cbf6dfc97b7e93e59722e9793b19cd8b1e4b77e47b925f1a5121cd6"
+    },
+    {
+      "id": "reject-extra",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "105",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF",
+        "enablePolling": true
+      }
+    },
+    {
+      "id": "reject-leading-zero",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "0105",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      }
+    },
+    {
+      "id": "reject-overflow",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "9223372036854775808",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      }
+    },
+    {
+      "id": "reject-number-id",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": 105,
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      }
+    },
+    {
+      "id": "reject-empty-window",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "105",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-01T15:20:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      }
+    },
+    {
+      "id": "reject-too-wide-window",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "105",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T15:20:00.000Z",
+        "to": "2026-11-03T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      }
+    },
+    {
+      "id": "reject-offset-time",
+      "expected": "INVALID",
+      "request": {
+        "contractVersion": "ITS-1",
+        "kind": "CAPTURE_SAMPLE",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "mappingId": "105",
+        "expectedMappingVersion": "7",
+        "sourceStreamId": "102",
+        "assignmentId": "202",
+        "expectedAssignmentVersion": "1",
+        "sensorId": "119",
+        "zoneCode": "TEST-SAMPLE",
+        "from": "2026-11-01T22:20:00.000+07:00",
+        "to": "2026-11-01T15:25:00.000Z",
+        "reason": "TEST explicit bounded source sample; polling stays OFF"
+      }
+    }
+  ],
+  "responseSample": {
+    "operationId": "11111111-1111-4111-8111-111111111111",
+    "replayed": false,
+    "resultSemantics": "HISTORICAL_SAMPLE",
+    "state": "TERMINAL",
+    "outcome": "LIMIT_REACHED",
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "deadlineAt": "2026-11-28T00:01:30.000Z",
+    "completedAt": "2026-11-28T00:00:05.000Z",
+    "target": {
+      "mappingId": "105",
+      "mappingVersion": "7",
+      "sourceStreamId": "102",
+      "assignmentId": "202",
+      "assignmentVersion": "1",
+      "sensorId": "119",
+      "zoneCode": "TEST-SAMPLE"
+    },
+    "window": {
+      "from": "2026-11-01T15:20:00.000Z",
+      "to": "2026-11-01T15:25:00.000Z"
+    },
+    "providerCount": 100,
+    "truncated": true,
+    "httpReservations": 2,
+    "statistics": {
+      "candidate": 10,
+      "inserted": 0,
+      "duplicate": 10,
+      "skipped": 0,
+      "collision": 0,
+      "error": 0
+    },
+    "items": [
+      {
+        "externalId": "TEST-OBS-0",
+        "outcome": "DUPLICATE",
+        "readingId": "500"
+      },
+      {
+        "externalId": "TEST-OBS-1",
+        "outcome": "DUPLICATE",
+        "readingId": "501"
+      },
+      {
+        "externalId": "TEST-OBS-2",
+        "outcome": "DUPLICATE",
+        "readingId": "502"
+      },
+      {
+        "externalId": "TEST-OBS-3",
+        "outcome": "DUPLICATE",
+        "readingId": "503"
+      },
+      {
+        "externalId": "TEST-OBS-4",
+        "outcome": "DUPLICATE",
+        "readingId": "504"
+      },
+      {
+        "externalId": "TEST-OBS-5",
+        "outcome": "DUPLICATE",
+        "readingId": "505"
+      },
+      {
+        "externalId": "TEST-OBS-6",
+        "outcome": "DUPLICATE",
+        "readingId": "506"
+      },
+      {
+        "externalId": "TEST-OBS-7",
+        "outcome": "DUPLICATE",
+        "readingId": "507"
+      },
+      {
+        "externalId": "TEST-OBS-8",
+        "outcome": "DUPLICATE",
+        "readingId": "508"
+      },
+      {
+        "externalId": "TEST-OBS-9",
+        "outcome": "DUPLICATE",
+        "readingId": "509"
+      }
+    ],
+    "safeErrorCode": null,
+    "pollingUnchanged": true,
+    "checkpointUnchanged": true
+  },
+  "responseNotes": "Synthetic illustrative prior reading IDs500..509 for TEST fixtures only; not actual database observations, runnable live commands or evidence of new ingestion."
+}

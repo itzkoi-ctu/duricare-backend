@@ -1,0 +1,38 @@
+-- PROPOSAL ONLY. Never place this file in resources/db or an init/migration runner.
+DO $refuse$ BEGIN RAISE EXCEPTION 'ITS_C0_PROPOSAL_NOT_EXECUTABLE'; END $refuse$;
+-- Comments below are normative storage requirements, not executable DDL.
+-- private schema: duricare_iotlab_sample, excluded from Data API exposure;
+-- RLS enabled, PUBLIC/anon/authenticated table/sequence/schema privileges revoked;
+-- exact runtime-role grants (no superuser/BYPASSRLS/CREATEROLE requirement).
+-- operation:
+-- PK(actor_id bigint,operation_id uuid v4 lower), canonical_body jsonb (<=4096 UTF8),
+-- request_sha256 bytea32, contract_version ITS-1, kind CAPTURE_SAMPLE,
+-- mapping_id/source_stream_id/assignment_id/sensor_id/zone_id/farm_id bigint,
+-- expected_mapping_version bigint>=0, expected_assignment_version bigint>0,
+-- UTC from_at/to_at, reason varchar500, created_at/deadline_at,
+-- state ADMITTED/RUNNING/TERMINAL/EXPIRED, outcome optional while nonterminal,
+-- reserved_http integer0..4, received_rows integer0..10,
+-- inserted/duplicate/skipped/collision/error counts0..10,
+-- provider_count bigint>=0 nullable, truncated boolean,
+-- claim_token uuid generated server-side private, bounded sanitized summary JSON.
+-- Identity/body/hash/target/window/created_at/deadline immutable after insertion.
+-- Only ADMITTED->RUNNING once; ADMITTED/RUNNING->TERMINAL or EXPIRED;
+-- no TERMINAL/EXPIRED restart, no widening deadline/budgets,
+-- counters monotonically increase within fixed bounds. Terminal summary immutable.
+-- item:
+-- FK(actor_id,operation_id)->operation ON DELETE RESTRICT;
+-- PK(actor_id,operation_id,provider_external_id varchar255);
+-- safe outcome enum, reading_id bigint nullable references sensor_reading restrict;
+-- metadata includes source IDs/recordAt/observedUnit/content hash, not raw token/error/provider body.
+-- INSERTED item + source-linked sensor_reading + operation counters same transaction;
+-- Deferred precommit validation rechecks current slot, actor, deadline and target before accepting the ledger write.
+-- committed items/readings immutable; repeated row ID validated, not counted twice.
+-- active_slot:
+-- PK(mapping_id), FK(actor_id,operation_id)->operation restrict,
+-- immutable active owner identity until terminal or expired+explicit successor admission.
+-- Claim/admission/row mutations use consistent source->mapping->operation/slot lock order.
+-- Slot expiry alone never renews an old run or sends provider HTTP. Explicit NEW operation required.
+-- Run/history retained indefinitely, no automatic TTL/archive/quota or prune hook from IotLabRunLogService.
+-- No existing mapping/progress/reading columns, normal-writer guards, functions or uniqueness are weakened.
+-- Exact executable additive DDL/catalog/readiness and limited-role privileges are implementation deliverables,
+-- must be verified in disposable PostgreSQL and reviewed before any real migration.

@@ -34,7 +34,17 @@ public class IdempotentReadingWriter {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Result write(Acquisition a) {
+    public Result write(Acquisition a) { return writeWithinTransaction(a, null); }
+
+    /** Only an internal unforgeable run permit can authorize a paused mapping, within the caller's ledger transaction. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Result writeSample(Acquisition a, ctu.project.DuriCare.device.iotlab.sample.SampleService.Permit permit) {
+        if (permit == null) throw new SourceIdentityException(HttpStatus.FORBIDDEN, "SOURCE_SAMPLE_PERMIT_REQUIRED");
+        permit.validate(a);
+        return writeWithinTransaction(a, permit);
+    }
+
+    private Result writeWithinTransaction(Acquisition a, ctu.project.DuriCare.device.iotlab.sample.SampleService.Permit permit) {
         if (!properties.metadataEnabled())
             throw new SourceIdentityException(HttpStatus.SERVICE_UNAVAILABLE, "SOURCE_METADATA_DISABLED");
         if (properties.scopedWriterEnabled()) schema.requireScoped();
@@ -64,7 +74,7 @@ public class IdempotentReadingWriter {
         }
         if (a.mappingId() != null) {
             var mapping = jdbc.queryForList("select version,source_stream_id,enabled from " + prefix + "iotlab_stream_mapping where id=? for update", a.mappingId());
-            if (mapping.size() != 1 || !Boolean.TRUE.equals(mapping.get(0).get("enabled"))
+            if (mapping.size() != 1 || (permit == null ? !Boolean.TRUE.equals(mapping.get(0).get("enabled")) : Boolean.TRUE.equals(mapping.get(0).get("enabled")))
                     || !Objects.equals(mapping.get(0).get("version"), a.mappingVersion())
                     || !Objects.equals(mapping.get(0).get("source_stream_id"), a.streamId()))
                 throw SourceIdentityException.conflict("SOURCE_STALE_MAPPING");

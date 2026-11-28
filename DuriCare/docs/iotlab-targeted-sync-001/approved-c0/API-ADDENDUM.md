@@ -1,0 +1,15 @@
+# Proposed additive API — ITS-1
+
+Authority CONTRACT.md D01–D08; no existing route is changed. This is not an extension of /api/admin/iotlab/sync?days=… and is not a scheduled synchronization.
+
+POST /api/v2/admin/iotlab/sample-operations accepts exactly the13 fields in API-CONTRACT.json and EXAMPLES.json. Bearer/session authorization uses existing ADMIN/CSRF conventions unchanged; no new credential or permission bypass. Actor identity comes from CurrentUserContext plus enabled-account row. sourceStreamId is a registry ID, mappingId an internal mapping ID, raw provider stream comes only from the route.
+
+Expected-version comparisons are exact canonical BIGINT strings. One canonical operation hash excludes only operationId. Duplicate/replay is checked before current-route business admission, with current enabled ADMIN required; existing historical receipt read does not imply a still-current route. First mutation remains subject to all target checks. GET is same-actor only, never leaks a different actor's request. Query parameters and extra body fields are rejected.
+
+Response IDs/versions nullable where absence is defined, otherwise decimal strings. item.readingId is nonnull only for a committed source-linked INSERTED or verified same-route DUPLICATE; legacy unprovenanced collisions have readingId=null and no invented source link. A historical sample may refer to an older current route; the response explicitly marks HISTORICAL_SAMPLE and current-state refresh is a separate source-status request.
+
+Replay returns200 terminal or202 nonterminal and does not reserve/send provider HTTP. New admitted execution returns201 on a persisted terminal result even for EMPTY or a bounded partial outcome; before-admission failures return typed4xx/503 without a run where no admission committed. Post-admission store uncertainty returns503 and the operationId; it cannot claim rollback/zero inserts. Known terminal provider failure may return201 with outcome FAILED and safe error code; POST2xx alone is not an ingest PASS.
+
+409: ITS_OPERATION_BODY_CONFLICT,ITS_TARGET_CHANGED,ITS_MAPPING_STATE_CONFLICT,ITS_MAPPING_BUSY,ITS_PENDING_OR_BLOCKED,ITS_VERSION_EXHAUSTED. 400: ITS_REQUEST_INVALID/ITS_WINDOW_INVALID. 413: ITS_BODY_TOO_LARGE. 503: ITS_DISABLED/ITS_SCHEMA_NOT_READY/ITS_RUNTIME_NOT_READY/ITS_STORE_UNAVAILABLE. Provider-derived terminal codes: ITS_AUTH_FAILED/ITS_HTTP_LIMIT/ITS_PROVIDER_REJECTED/ITS_PROVIDER_TIMEOUT/ITS_PROVIDER_RESPONSE_INVALID/ITS_EXPIRED/ITS_LEGACY_COLLISION/ITS_CONTENT_CONFLICT. No exception text or raw payload is exposed. Existing deny ordering remains401/403 before feature/catalog details.
+
+Deadline is90s from DB admission; API client budgets can be larger to read the reply but cannot extend execution. Request timeout is bounded by remaining deadline; no new provider request or row mutation after failed deadline validation, with deferred DB precommit checks as in D03. Physical commit acknowledgement/OS cancellation timing is not guaranteed. GET may derive EXPIRED with partial committed rows, without writing or reexecuting. Never relabel it COMPLETED without matching durable item results.

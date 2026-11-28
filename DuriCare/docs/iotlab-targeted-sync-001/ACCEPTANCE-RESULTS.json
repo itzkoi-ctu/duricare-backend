@@ -1,0 +1,489 @@
+{
+  "status": "BACKEND_LOCAL_ACCEPTANCE_WITH_NAMED_GATES",
+  "cases": [
+    {
+      "id": "ITS-T01",
+      "requirement": "ADMIN account revalidated at admission and each insert; disabled/demoted account denied",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "roleAndEnabledAccountCheckedBeforeFeatureAndTargets;accountChangeAfterFetchFencesAllWrites;edgeBetweenFetchAndWriteChangesFenceRemainingWork"
+    },
+    {
+      "id": "ITS-T02",
+      "requirement": "Anonymous401 and OWNER/EXPERT/system403 before feature/catalog target disclosure",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "SampleSecurityTest.anonymous401BeforeBody/nonAdmins403BeforeService;syntheticSystemIdentityCannotUseManualAuthority"
+    },
+    {
+      "id": "ITS-T03",
+      "requirement": "Same-actor receipt access only; other ADMIN operation remains private",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "changedBodyAndDifferentAdminCannotReplay;foreignActorReceipt404PrecedesDisabledFlagDisclosure"
+    },
+    {
+      "id": "ITS-T04",
+      "requirement": "FlagOFF makes no private-storage/network mutation after authorization",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "unsafeFlagsHaveNoPrivateWritesOrNetwork[off]"
+    },
+    {
+      "id": "ITS-T05",
+      "requirement": "Global pollingON rejects manual sample even if the new flagON",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "unsafeFlagsHaveNoPrivateWritesOrNetwork[global-on]"
+    },
+    {
+      "id": "ITS-T06",
+      "requirement": "metadataOFF/scopedWriterON/ZoneSourceOFF/FarmVisualOFF rejects readiness",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "unsafeFlagsHaveNoPrivateWritesOrNetwork[metadata-off,scoped-on,farm-off]; existing ZoneSourceStartupTest regression"
+    },
+    {
+      "id": "ITS-T07",
+      "requirement": "Exact catalog and limited-role/RLS/browser privileges fail closed without DDL repair",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Local exact catalog/limited role PASS, but full role-membership/Data API policy and actual deployment topology not verified."
+    },
+    {
+      "id": "ITS-T08",
+      "requirement": "Strict field set,body4096/depth8/duplicate JSON keys and malformed JSON rejected",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "SampleCodecTest.fieldAndDepthAndByteBounds;SampleSecurityTest.strictBodyAndNoQueryAndNoStoreErrors"
+    },
+    {
+      "id": "ITS-T09",
+      "requirement": "Canonical IDs/versions reject floats,numeric JSON,zeros,leading zeros,signs and overflow",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "SampleCodecTest.invalidDecimal/positiveIdsAndNumericJSON"
+    },
+    {
+      "id": "ITS-T10",
+      "requirement": "BIGINT beyond JS safe integer roundtrips unchanged",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "SampleCodecTest.exactBigintAndCanonicalReplay/approvedExamplesBindActualProductionCodec"
+    },
+    {
+      "id": "ITS-T11",
+      "requirement": "UUIDv4 lower and well-formed trimmed reason/control/surrogate bounds enforced",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "SampleCodecTest.invalidText; approvedExamplesBindActualProductionCodec"
+    },
+    {
+      "id": "ITS-T12",
+      "requirement": "Timestamp calendar,UTC-millisecond representation,24hour/30day/future bounds enforced",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "SampleCodecTest.invalidTimestamp;databaseAdmissionRejectsOutsideThirtyDaysOrFuture"
+    },
+    {
+      "id": "ITS-T13",
+      "requirement": "Canonical hash stable across key order; no implicit value/time normalization",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "everyTargetPinMismatchRefusesBeforeProvider;edgeUnboundWrongUnitOrMqttReferenceCannotBorrowMapping; servlet invalid target"
+    },
+    {
+      "id": "ITS-T14",
+      "requirement": "Exact mapping/stream/assignment/Sensor/Zone/type/unit/parents derived and checked",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "edgeUnboundWrongUnitOrMqttReferenceCannotBorrowMapping[mqtt]; exactly one derived rawstream; no selectable URL"
+    },
+    {
+      "id": "ITS-T15",
+      "requirement": "Unbound or enabled mapping rejected without implicit toggle",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "admissionRejectsStaleOrUnsafeRouteWithoutHTTP[enabled];edgeUnboundWrongUnitOrMqttReferenceCannotBorrowMapping[unbound]"
+    },
+    {
+      "id": "ITS-T16",
+      "requirement": "Retired source/provider/node and closed assignment rejected",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "admissionRejectsStaleOrUnsafeRouteWithoutHTTP[retired,closed];edgeRetiredParentRefusesBeforeProvider"
+    },
+    {
+      "id": "ITS-T17",
+      "requirement": "Pending/restartFrom/BLOCKED refuses without reset or checkpoint mutation",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "admissionRejectsStaleOrUnsafeRouteWithoutHTTP[pending,blocked];edgeEveryPendingOrRestartFieldRefuses"
+    },
+    {
+      "id": "ITS-T18",
+      "requirement": "Expected mapping/assignment versions CAS fail without provider calls",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "admissionRejectsStaleOrUnsafeRouteWithoutHTTP[version];everyTargetPinMismatchRefusesBeforeProvider"
+    },
+    {
+      "id": "ITS-T19",
+      "requirement": "Route/mapping move while waiting is caught by fresh postlock reads",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "sourceMovementWhileWaitingUsesFreshPostlockMembership"
+    },
+    {
+      "id": "ITS-T20",
+      "requirement": "Same mapping concurrent replicas admit only one active slot",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "concurrentReplayAndSecondOperationObserveDurableSlot"
+    },
+    {
+      "id": "ITS-T21",
+      "requirement": "Different mappings can proceed without global business mutex",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "independentReplicaGatesCanSampleDifferentMappingsConcurrently"
+    },
+    {
+      "id": "ITS-T22",
+      "requirement": "Existing same-JVM sync/mapping operation gate contention refuses safely",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "sameJvmLegacyGateContentionAbortsWithoutHttp"
+    },
+    {
+      "id": "ITS-T23",
+      "requirement": "No provider/network operation while SQL row/advisory locks or transaction held",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "physicalHttpSeesNoOpenBusinessTransaction"
+    },
+    {
+      "id": "ITS-T24",
+      "requirement": "ADMITTED/RUNNING crash does not auto-resume after restart",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Persisted ADMITTED/RUNNING replay has no resume in local tests; an actual process crash/restart experiment was not run."
+    },
+    {
+      "id": "ITS-T25",
+      "requirement": "Terminal same-UUID replay does no provider/ingestion I/O",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "emptyReplayHasNoProviderIOAndHistoricalResult;lostTerminalAcknowledgementRecoversTerminalWithoutCallingProvider"
+    },
+    {
+      "id": "ITS-T26",
+      "requirement": "Same-UUID changed body409 before I/O including concurrent requests",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "changedBodyAndDifferentAdminCannotReplay;concurrentReplayAndSecondOperationObserveDurableSlot"
+    },
+    {
+      "id": "ITS-T27",
+      "requirement": "404 during uncommitted admission is nonterminal and no new UUID auto-selected",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "get404DuringUncommittedAdmissionDoesNotMeanRollback"
+    },
+    {
+      "id": "ITS-T28",
+      "requirement": "Lost admission/terminal commit acknowledgement recovers same run byGET",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "lostAdmissionAcknowledgementNeverSendsHttp;lostReadingCommitAcknowledgementRetainsAtomicReceiptAndNeverReexecutes;lostTerminalAcknowledgementRecoversTerminalWithoutCallingProvider"
+    },
+    {
+      "id": "ITS-T29",
+      "requirement": "GET is read-only and derives EXPIRED without work/state rewrite",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "getDerivesExpiryWithoutWriteAndNewOperationReplacesOnlyExpiredSlot"
+    },
+    {
+      "id": "ITS-T30",
+      "requirement": "Explicit new operation can replace only terminal/expired slot under DB locks",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "getDerivesExpiryWithoutWriteAndNewOperationReplacesOnlyExpiredSlot;terminalSlotSuccessorKeepsAllOldItemsAndReceipt"
+    },
+    {
+      "id": "ITS-T31",
+      "requirement": "Old process after expiry/replacement cannot reserve HTTP or insert via old permit",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "getDerivesExpiryWithoutWriteAndNewOperationReplacesOnlyExpiredSlot;databaseDeferredDeadlineRollsBackReservationBeforeAnySend"
+    },
+    {
+      "id": "ITS-T32",
+      "requirement": "Forged permit/wrong actor/run/mapping/assignment/transaction rejected",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "edgeEvenTestOnlyReflectivePermitForgeryIsFenced;normalWriterStillRejectsPausedAndNoPublicPermitConstructor"
+    },
+    {
+      "id": "ITS-T33",
+      "requirement": "Normal writer still refuses paused mapping; normal legacy acquisition unchanged",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "normalWriterStillRejectsPausedAndNoPublicPermitConstructor;AcquisitionAdapterTest regression"
+    },
+    {
+      "id": "ITS-T34",
+      "requirement": "One request exactly rawstream and top10/skip0, no station call/other stream",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "emptyReplayHasNoProviderIOAndHistoricalResult"
+    },
+    {
+      "id": "ITS-T35",
+      "requirement": "Auth and observation requests each reserve a committed slot before send",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "physicalHttpSeesNoOpenBusinessTransaction;edgeLostReservationAcknowledgementCannotSendFollowingAuthentication"
+    },
+    {
+      "id": "ITS-T36",
+      "requirement": "401 reauth/retry counts within max4; fifth physical send refused",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "reauthenticationHasExactlyFourCommittedReservations;noResumeAndHttpReservationBudgetCannotWiden"
+    },
+    {
+      "id": "ITS-T37",
+      "requirement": "429/5xx/timeout does not auto-retry provider or choose another provider",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "rejectionCodesNeverRetryAndErrorBodiesArePrivate;networkTimeoutIsTerminalFailureWithoutRetry"
+    },
+    {
+      "id": "ITS-T38",
+      "requirement": "Response<=5MB enforced before unbounded accumulation/parse; malformed JSON refused",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "oversizedProviderBodyFailsWithoutRows;SampleCodecTest.bodySubscriberCancelsBeforeAccumulatingPastLimit"
+    },
+    {
+      "id": "ITS-T39",
+      "requirement": "Provider counts/rows/type/ID/stream/window/unit/nonfinite values strictly validated",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "edgeProviderEligibilityCannotCreateReading;providerCountMustBeJavascriptSafeInteger"
+    },
+    {
+      "id": "ITS-T40",
+      "requirement": "Token/error body/raw SQL and credentials absent from logs/results and safe codes",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "edgeProviderBodyIsAbsentFromCapturedLogsAndReceipt;rejectionCodesNeverRetryAndErrorBodiesArePrivate"
+    },
+    {
+      "id": "ITS-T41",
+      "requirement": "Deadline checked before I/O/mutation and at deferred precommit; late fetched response discarded, late commit acknowledgement recovered honestly",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "databaseDeferredDeadlineRollsBackReservationBeforeAnySend;edgeLateFetchedDataIsDiscardedAtDatabaseDeadline"
+    },
+    {
+      "id": "ITS-T42",
+      "requirement": "OS/JVM interruption yields bounded unknown/expiry,not a false exact kill guarantee",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "HTTP timeout, durable expiry and lost ACK covered; actual OS/JVM pause/interruption experiment not run."
+    },
+    {
+      "id": "ITS-T43",
+      "requirement": "One page count>10 yields LIMIT_REACHED/truncated,not full-window completeness",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "countAboveTenIsNeverFullWindowSuccess;mixedUnitsArePartialAndLargeCountIsTruncated"
+    },
+    {
+      "id": "ITS-T44",
+      "requirement": "Empty sample reportsEMPTY with zero rows and no fake latest telemetry",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "emptyReplayHasNoProviderIOAndHistoricalResult"
+    },
+    {
+      "id": "ITS-T45",
+      "requirement": "All true same-stream duplicates reportNO_NEW_ROWS and unchanged originals",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "insertsExactProvenanceAndDuplicateIsNoNewRows"
+    },
+    {
+      "id": "ITS-T46",
+      "requirement": "Legacy unprovenanced collision reportsLEGACY_COLLISION without backfill/relabel",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "legacyCollisionNeverBackfills"
+    },
+    {
+      "id": "ITS-T47",
+      "requirement": "Same-stream ID different content/unit/time reportsCONTENT_CONFLICT",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "currentContentConflictDoesNotOverwriteReading"
+    },
+    {
+      "id": "ITS-T48",
+      "requirement": "New insert has exact stream/assignment/Sensor/observed unit/recordAt provenance",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "insertsExactProvenanceAndDuplicateIsNoNewRows;transactionLocalUtcMakesSnapshotsStableAcrossPooledSessionZones"
+    },
+    {
+      "id": "ITS-T49",
+      "requirement": "Reading+item+counter atomicity at real write/final commit/deferred failures",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "ledgerRollbackAlsoRollsBackReading;actualDeferredReadingLedgerFailureRollsBackBoth;lostReadingCommitAcknowledgementRetainsAtomicReceiptAndNeverReexecutes"
+    },
+    {
+      "id": "ITS-T50",
+      "requirement": "Multiple rows partly committed yield truthfulPARTIAL/ABORTED after subsequent failure",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "routeChangeBetweenRowsYieldsTruthfulPartial;partialRunKeepsEarlierCommittedReadingAfterSecondWriteFailure"
+    },
+    {
+      "id": "ITS-T51",
+      "requirement": "Mapping/assignment/provider/account changes between fetch and save fence the writes",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "sourceMoveAfterFetchStopsMutationWithoutCheckpointChange;accountChangeAfterFetchFencesAllWrites;edgeBetweenFetchAndWriteChangesFenceRemainingWork"
+    },
+    {
+      "id": "ITS-T52",
+      "requirement": "Progress/checkpoint/cadence/health notifications and unrelated mappings remain byte-equivalent",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "mappingAndHealthRemainExactAfterSuccessfulSourceReading;emptyReplayHasNoProviderIOAndHistoricalResult"
+    },
+    {
+      "id": "ITS-T53",
+      "requirement": "No AI/alert/Telegram/MQTT hooks invoked by this sample path",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "mappingAndHealthRemainExactAfterSuccessfulSourceReading; standalone production sample service has no AI/alert/MQTT/notification collaborators"
+    },
+    {
+      "id": "ITS-T54",
+      "requirement": "Items immutable, terminal summary immutable, row duplicate in same run counted once",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "immutableHistoryAndCatalogDriftFailClosed;repeatedProviderRowWithinRunIsValidatedAndCountedOnce;repeatedProviderIdWithChangedContentIsPartialWithoutOverwrite"
+    },
+    {
+      "id": "ITS-T55",
+      "requirement": "Browser role/table/sequence grants forbidden; no Data API exposure or elevated role requirement",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Local anon/authenticated and ACL/RLS catalog checks covered; hosted Data API exposure and role membership require separate verification."
+    },
+    {
+      "id": "ITS-T56",
+      "requirement": "Private run receipts survive legacy run-log prune and old-image rollback without reexecute",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Actual legacy run-log prune preserves receipts; old-image rollback experiment not run."
+    },
+    {
+      "id": "ITS-T57",
+      "requirement": "API codes201/200/202/409/503 distinguish terminalsample vs transportunknown accurately",
+      "status": "PASS",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "mvcCodesRepresentPersistedOutcomesAndUnknownCommit;concurrentReplayAndSecondOperationObserveDurableSlot;lostReadingCommitAcknowledgementRetainsAtomicReceiptAndNeverReexecutes"
+    },
+    {
+      "id": "ITS-T58",
+      "requirement": "FE pending/unknown/replay keeps exact actor/UUID/body; no client autoPOST",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Frontend recovery UI not implemented/tested in this BE task."
+    },
+    {
+      "id": "ITS-T59",
+      "requirement": "Future ADMIN desktop/mobile light/dark/VI/EN show sample counts and historical/current split",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Stitch/desktop/mobile/light/dark/VI/EN future gate."
+    },
+    {
+      "id": "ITS-T60",
+      "requirement": "Separate exact live packet independently matches provider rows to committed IDs or reports no-new/legacy collision honestly",
+      "status": "NOT RUN",
+      "method": "Production Java/JDBC/JPA on disposable PostgreSQL17, localhost HTTP double and security/servlet tests; static resource/catalog clauses identified explicitly.",
+      "scope": "BACKEND_LOCAL_ONLY",
+      "evidence": "Real provider and cloud DB independently matched readback not authorized or run."
+    }
+  ],
+  "passCount": 52,
+  "notRunCount": 8,
+  "failCount": 0,
+  "note": "A composite case stays NOT RUN when part is not exercised. PASS is local backend verification, never hosted/runtime/FE acceptance. No performance or physical connectivity conclusion."
+}
