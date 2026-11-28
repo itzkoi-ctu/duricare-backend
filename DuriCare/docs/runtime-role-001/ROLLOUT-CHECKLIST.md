@@ -1,0 +1,20 @@
+# Operator successor checklist — not a live grant
+
+1. Match deployed image/commit, actual application database/schema, primary and proposed independent sample roles; capture metadata-only source catalogs and grants. Keep targeted flag OFF and all current services stable.
+2. Inspect existing role/schema collisions and default privileges. Review exact rendered role template and sample expansion, allowed source column grants/RLS, known invoker functions and no browser memberships/exposure. The role template refuses an existing role; no auto-repair or ownership change.
+3. Generate/store a strong independent login password operator-locally using a separately reviewed secret-safe channel; role template starts NOLOGIN. Never paste passwords into chat, SQL Editor history, command-line argv or Git. No postgres-login/SET ROLE shortcut.
+4. Test TLS verify-full using the exact CA/custom-role pooler JDBC route and expected database/current_user. Pin same database as primary and confirm no arbitrary cross-database or owner membership. Review connection budget (two extra sample connections) and no new background pollers.
+5. Under separately authorized hosted migration apply only reviewed role/grant/source-policy and additive private sample SQL. Preserve old catalogs/source owners/checkpoints/receipts. Read back under actual limited role and validate allowed denies, source guards and private catalog.
+6. Capture source-proof JSON via the exact metadata SQL from this commit, with search_path pg_catalog and normalization of app schema to __APP_SCHEMA__. Wrap format RR-1/schema/database/legacyRole/catalog, hash exact UTF8 bytes and review exact artifact. No synthetic fixture proof is reusable against production.
+7. Prepare private sample env file mode600 and read-only CA/proof mounts; inspect sanitized Compose metadata only, no expanded secrets. Confirm Boot primary datasource/manager unchanged, actual runtime role and no old private-schema access. Human performs separately approved recreate/deploy; agent does not deploy.
+8. First enablement requires queue/writer inventory and exact target/window/operation/budget record. Real provider requests are still separately approved. Check source-linked reading IDs and unchanged mapping/progress against actual provider response, not a legacy latest reading.
+9. Recovery uses same actor/UUID/body and GET, never a new UUID or reset. Rollback feature OFF and close owned pool after deadline/quiescence; retain receipts/data, inspect partial commits. No automatic drops/revokes/credential changes.
+
+Actual hosted secret setup, SQL, mounts, Java pooler/TLS, image restart/rollback and live provider acquisition are NOT RUN in this implementation task.
+
+
+## Offline source-proof preparation (not permission to run SQL)
+
+`python tools/sample_source_proof.py query --schema public --output source-catalog-readonly.sql` creates bounded read-only SQL from the exact packaged metadata resource. It performs no connection. Only after an approved operator successor, use a verified authenticated route and `psql -X -qAt -v ON_ERROR_STOP=1 -f source-catalog-readonly.sql` to capture its single JSON result locally. Keep credentials in operator-private environment/service settings. Do not paste credentials or raw business rows into review.
+
+After checking the actual schema/database/legacy receipt policy role, use `python tools/sample_source_proof.py wrap --schema public --database postgres --legacy-role postgres --catalog catalog.json --output source-proof.json`. This normalizes app-schema references exactly like Java, rejects duplicate keys/incomplete catalogs/role mismatch, bounds output, refuses overwriting and reports raw-byte SHA-256. Review the actual metadata and resulting hash before mounting the proof read-only. File creation/hash is not proof that the source is trusted or permission to enable runtime. No generic fixture catalog is suitable for production. The existing private sample catalog still requires its own readiness checks.

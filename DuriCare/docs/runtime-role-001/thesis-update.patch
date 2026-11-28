@@ -1,0 +1,26 @@
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -723,3 +723,13 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++## RUNTIME-ROLE-001 — isolated manual-sample runtime (2026-11-28)
++
++- Motivation: merged ITS-1 sample path requires a restricted role; deployed primary postgres has BYPASSRLS/CREATEROLE. A global username change breaks FarmVisual owner checks, import topology role hash and exact ZS policy binding.
++- Baseline: a75c75225595c9db3d9149a10181c8847ac9785e; branch be/IOTLAB-SAMPLE-RUNTIME-ROLE-001; approved C0 56cadab8ff509cb6ece65ff4aad2851f2308bcaefd59c420343a5e937bc46d4d. No implementation commit/PR assigned yet.
++- Implemented: independent owned Hikari/JDBC manager wrapped so Boot primary datasource does not back off; defaultOFF creates no pool or credential requirement. Sample actor/route/locks/fences/writer/ledger share the limited physical connection, with DataSource-bound permit. Reuse writer/parser core; normal writer manager/enabled predicate and ITS-1 API/caps unchanged.
++- Database/security: explicit NOLOGIN role/grants/source-RLS template, later operator-local password/login; original sample private schema template remains separate. No owner/membership/DDL privilege, legacy receipt schema grant or role-policy substitution. Sample metadata-only structural proof fingerprinted by SHA256 plus actual grants/role validation; legacy source catalogs unchanged.
++- Challenge: SQL row locks require update privilege on at least one column; grant UPDATE(id) only and test denial of business-column writes. Least privilege applies to this path, not the entire process with existing primary credentials. JVM/OS timing and unknown commit outcomes retain their original limits.
++- Verification: RR-IMPL-20261128 final report lists actual independent LOGIN/two-pool, physical PID trace, Boot ON/OFF, wrong-pool permit, source-proof drift, recovery/deferred fault and affected regression results. No static/hash result substituted for DB semantics; exploratory failed attempts retained.
++- State: Implemented/Tested local as final report; hosted independent role/TLS/pooler, password/mounts/migration, process crash/rollback and live provider NOT RUN. No hosted DB/config/restart or provider requests. Default flag OFF,41 staged entries preserved, task index0; publication needs exact diff review.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -572,3 +572,7 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++## RR-IMPL-20261128
++
++Local evidence for be/IOTLAB-SAMPLE-RUNTIME-ROLE-001 at base a75c75225595c9db3d9149a10181c8847ac9785e. Approved architecture C0 56cadab8ff509cb6ece65ff4aad2851f2308bcaefd59c420343a5e937bc46d4d. See runtime-role-001-implementation-20261128 report, candidate.patch, manifests, final test XML/log source-binding, matrix and seal. New SQL probes from C0 are historical; production-path Java tests are separately recorded. No hosted migration/credential/raw provider data in evidence. Synthetic local LOGIN credentials are private, never published. Shared thesis patch is proposed against revision8a3115ee23976b13f48b54662ed18940917a8d4f, not applied automatically.

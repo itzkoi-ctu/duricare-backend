@@ -40,7 +40,7 @@ public class IdempotentReadingWriter {
     @Transactional(propagation = Propagation.MANDATORY)
     public Result writeSample(Acquisition a, ctu.project.DuriCare.device.iotlab.sample.SampleService.Permit permit) {
         if (permit == null) throw new SourceIdentityException(HttpStatus.FORBIDDEN, "SOURCE_SAMPLE_PERMIT_REQUIRED");
-        permit.validate(a);
+        permit.validate(a,jdbc.getDataSource());
         return writeWithinTransaction(a, permit);
     }
 

@@ -1,0 +1,13 @@
+-- PROPOSAL ONLY. No production migration in this C0.
+DO $refuse$ BEGIN RAISE EXCEPTION 'RUNTIME_ROLE_001_C0_NOT_EXECUTABLE'; END $refuse$;
+-- Expected independent LOGIN duricare_sample_runtime, no membership/ownership/elevated flags.
+-- USAGE public; no CREATE.
+-- SELECT app_user,zone,sensor,source_provider,source_node,source_stream,source_assignment,
+--        iotlab_stream_mapping,iotlab_mapping_progress,sensor_reading.
+-- UPDATE(id) app_user,zone,sensor,source_provider,source_node,source_stream,iotlab_stream_mapping for locks.
+-- INSERT sensor_reading; USAGE,SELECT its actual sequence.
+-- Source RLS SELECT policies for this role only on source_provider,node,stream,assignment.
+-- Source RLS UPDATE policies for this role only on provider,node,stream (only id column granted).
+-- New sample schema grants/RLS from the approved additive sample template, after role/catalog preflight.
+-- No old private receipt grants/policy role changes. No app ownership/SET ROLE fallback.
+-- Exact executable SQL/prechecks/postchecks/rollback must be tested in successor implementation.

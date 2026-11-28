@@ -1,0 +1,128 @@
+{
+  "scope": "LOCAL_IMPLEMENTATION_ACCEPTANCE_WITH_NAMED_LIVE_GATES",
+  "cases": [
+    {
+      "id": "RR-T01",
+      "requirement": "OFF starts without sample credentials, no extra datasource auto-config side effects",
+      "status": "PASS",
+      "evidence": "RuntimeRoleConfigurationTest.disabledResourcesRequireNoCredentialsAndCreateNoPool; bootPrimaryDatasourceAndManagerRemainSingleWithSampleWrapperOff"
+    },
+    {
+      "id": "RR-T02",
+      "requirement": "primary pool/manager/bean names unchanged with sample ON/OFF",
+      "status": "PASS",
+      "evidence": "RuntimeRoleConfigurationTest.bootPrimaryRemainsSingleWithSamplePoolOnAndOwnedClose (Boot JDBC autoconfiguration, not a hosted full application startup)"
+    },
+    {
+      "id": "RR-T03",
+      "requirement": "actual independent limited LOGIN and membership/ownership/CREATE denial",
+      "status": "PASS",
+      "evidence": "RuntimeRoleIntegrationTest.independentAuthenticatedRoleHasNoOwnerMembershipAndPrimaryCatalogUnchanged; limited LOGIN, actual current_user; readiness verifies effective grants/ownership/role attributes"
+    },
+    {
+      "id": "RR-T04",
+      "requirement": "strict separation of primary and sample SQL transactions and actor/Zone reads",
+      "status": "PASS",
+      "evidence": "RuntimeRoleIntegrationTest.allBusinessSqlAndCommitUseOnlySampleBackendPids; one limited owned pool with two physical backend PIDs; production store uses JDBC routing rather than primary JPA"
+    },
+    {
+      "id": "RR-T05",
+      "requirement": "old writer, scheduled mapping/sync, normal enabled predicate unchanged",
+      "status": "PASS",
+      "evidence": "SampleIntegrationTest/RuntimeRoleIntegrationTest.normalWriterStillRejectsPausedAndNoPublicPermitConstructor; affected IoTLab regression; ordinary writer source changes only manual Permit DataSource argument"
+    },
+    {
+      "id": "RR-T06",
+      "requirement": "real permit bound to sample resource; wrong pool/actor/run/deadline denies",
+      "status": "PASS",
+      "evidence": "RuntimeRoleIntegrationTest.validPermitCannotCrossTransactionResources[foreign-writer,primary-transaction]; reflective forged actor/run/claim/mapping/assignment/transaction tests"
+    },
+    {
+      "id": "RR-T07",
+      "requirement": "ordered locks and fresh route reads across replicas",
+      "status": "PASS",
+      "evidence": "Inherited actual PostgreSQL ordered-lock waits, route change after lock, concurrent admission/replica-service tests re-executed on limited pool; same JVM synthetic replicas, not separate OS processes"
+    },
+    {
+      "id": "RR-T08",
+      "requirement": "actual reading/item/counter/deferred commit atomicity on limited pool",
+      "status": "PASS",
+      "evidence": "Inherited ledgerRollbackAlsoRollsBackReading, partialRunKeepsEarlierCommittedReadingAfterSecondWriteFailure, deferred source/actor/account/fence tests on independent limited LOGIN pool"
+    },
+    {
+      "id": "RR-T09",
+      "requirement": "lost admission/reservation/reading/terminal ACK recovery",
+      "status": "PASS",
+      "evidence": "Inherited lost admission/reservation/reading/terminal ACK tests with real commits and injected acknowledgement failure; historical GET/replay does not resend HTTP"
+    },
+    {
+      "id": "RR-T10",
+      "requirement": "source/actor retirement/version change and partial outcome",
+      "status": "PASS",
+      "evidence": "Inherited admissionRejectsStaleOrUnsafeRouteWithoutHTTP, accountChangeAfterFetchFencesAllWrites; overridden routeChangeBetweenRowsYieldsTruthfulPartial on dedicated JDBC path"
+    },
+    {
+      "id": "RR-T11",
+      "requirement": "legacy catalogs remain valid, old ZS policies stay unchanged",
+      "status": "PASS",
+      "evidence": "RuntimeRoleIntegrationTest.independentAuthenticatedRoleHasNoOwnerMembershipAndPrimaryCatalogUnchanged and changedSourcePolicyFailsProofButPrimaryCatalogStaysValid; original validators byte-identical"
+    },
+    {
+      "id": "RR-T12",
+      "requirement": "sample structural proof rejects unknown role/body/hash/extra grant",
+      "status": "PASS",
+      "evidence": "RuntimeRoleConfigurationTest.proofHashAndScopeAreExact/elevatedOrUnrelatedUserRejected; actualCatalogCanBeWrappedAndLoadedWithExactByteHash; source policy and extra business/unrelated table grant refusal; PROOF-HELPER-RESULTS.json"
+    },
+    {
+      "id": "RR-T13",
+      "requirement": "no browser grants; selective source RLS; no mapping write/knowledge access",
+      "status": "PASS",
+      "evidence": "Actual restricted-role source policies/template; SourceSchemaCheck browser grant and private sample catalog checks; sampleRoleCannotUpdateMappingOrReadLegacyReceipts; unrelatedTableGrantRefusedBySampleReadiness. Not a hostile-code isolation proof for the whole backend process"
+    },
+    {
+      "id": "RR-T14",
+      "requirement": "all original ITS-1 strict codec/budget/deadline/response tests",
+      "status": "PASS",
+      "evidence": "Existing SampleCodecTest/SampleSecurityTest and inherited 96 sample cases; strict codec/budget/deadline/response semantics retained"
+    },
+    {
+      "id": "RR-T15",
+      "requirement": "missing sample config or outage never falls back to primary",
+      "status": "PASS",
+      "evidence": "Missing config startup refuses without fallback; samplePoolOutageCannotFallBackToHealthyPrimary (closed-pool outage); no healthy primary write/provider call. Hosted transport outage is not exercised"
+    },
+    {
+      "id": "RR-T16",
+      "requirement": "pool close/shutdown and pre-enabled incomplete schema fails closed",
+      "status": "PASS",
+      "evidence": "Boot owned-close tests, disabled no allocation, exact private/source catalog drift refusal before HTTP; live enabled JVM startup/restart remains RR-T18/T19"
+    },
+    {
+      "id": "RR-T17",
+      "requirement": "import/RAG/FarmVisual/ZoneSource/auth affected regressions",
+      "status": "PASS",
+      "evidence": "Selected ImportTopologyTest, ImportStartupIntegrationTest, FarmVisualIntegrationTest, FarmAuthorizationTest, OriginLegacyIntegrationTest, OriginConsumerIntegrationTest; affected ZoneSource/IoTLab suite. Scoped regression, not entire-repository broad or live app acceptance"
+    },
+    {
+      "id": "RR-T18",
+      "requirement": "actual Java TLS verify-full/custom role pooler route",
+      "status": "NOT RUN",
+      "evidence": "Configuration asserts verify-full and CA/pool settings only. Actual Java TLS/custom-role Supabase pooler NOT RUN"
+    },
+    {
+      "id": "RR-T19",
+      "requirement": "image process restart/crash and previous-image rollback retaining data",
+      "status": "NOT RUN",
+      "evidence": "Local transaction/unknown-ACK tests are not OS process crash, Linux image restart or previous-image rollback. NOT RUN"
+    },
+    {
+      "id": "RR-T20",
+      "requirement": "actual bounded provider sample and independent reading readback",
+      "status": "NOT RUN",
+      "evidence": "Only localhost synthetic provider HTTP and disposable PostgreSQL used. Real provider sample and independent hosted readback NOT RUN"
+    }
+  ],
+  "pass": 17,
+  "notRun": 3,
+  "limitation": "PASS means the explicitly described local method; it does not close hosted/FE/process gates. C0 proposal retained unchanged."
+}

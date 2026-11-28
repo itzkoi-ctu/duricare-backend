@@ -27,10 +27,23 @@ public class SampleStore {
     private final ZoneSourceRoutingCoordinator routing;
     private final ZoneSourceCatalog sourceCatalog;
     private final SampleCatalog catalog;
+    private final SampleResources isolated;
+    private final SampleRouting isolatedRouting;
+    private final boolean routingEnabled;
+    @org.springframework.beans.factory.annotation.Autowired
+    public SampleStore(SampleResources isolated,CurrentUserContext users,SampleSettings settings,
+        SourceIdentityProperties identity,IotLabProperties polling,ZoneSourceSettings zoneSettings,SampleCatalog catalog){
+        this.isolated=isolated;this.users=users;this.settings=settings;this.identity=identity;this.polling=polling;this.catalog=catalog;
+        this.app=isolated.schema+".";this.jdbc=isolated.jdbc;this.manager=isolated.manager;
+        this.dataSource=isolated.allocated()?isolated.dataSource():null;this.isolatedRouting=isolated.allocated()?new SampleRouting(jdbc,app,users):null;
+        this.routing=null;this.sourceCatalog=null;this.routingEnabled=zoneSettings.enabled();
+    }
+    /** Existing explicit fixture constructor; not selected by Spring production wiring. */
     static final String OPS="duricare_iotlab_sample.operation",ITEMS="duricare_iotlab_sample.item",SLOTS="duricare_iotlab_sample.active_slot";
     public SampleStore(DataSource ds,PlatformTransactionManager manager,SourceSchemaCheck schema,CurrentUserContext users,
         SampleSettings settings,SourceIdentityProperties identity,IotLabProperties polling,ZoneSourceRoutingCoordinator routing,
         ZoneSourceCatalog sourceCatalog,SampleCatalog catalog){
+        this.isolated=null;this.isolatedRouting=null;this.routingEnabled=routing.enabled();
         this.dataSource=ds;this.jdbc=new JdbcTemplate(ds);this.manager=manager;this.app=schema.schema()+".";this.users=users;
         this.settings=settings;this.identity=identity;this.polling=polling;this.routing=routing;this.sourceCatalog=sourceCatalog;this.catalog=catalog;
     }
@@ -43,11 +56,11 @@ public class SampleStore {
     }
     void flags(){
         if(!settings.enabled())throw new SampleFailure(503,"ITS_DISABLED");
-        if(polling.isEnabled()||!identity.metadataEnabled()||identity.scopedWriterEnabled()||!routing.enabled()||!settings.farmVisualEnabled())throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");
+        if(polling.isEnabled()||!identity.metadataEnabled()||identity.scopedWriterEnabled()||!routingEnabled||!settings.farmVisualEnabled())throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");
     }
-    void ready(){if(!settings.enabled())throw new SampleFailure(503,"ITS_DISABLED");try{sourceCatalog.requireReady();catalog.requireReady(jdbc);}catch(ZoneSourceFailure|SourceIdentityException e){throw new SampleFailure(503,"ITS_SCHEMA_NOT_READY");}}
+    void ready(){if(!settings.enabled())throw new SampleFailure(503,"ITS_DISABLED");try{if(isolated==null)sourceCatalog.requireReady();else isolated.requireReady();catalog.requireReady(jdbc);}catch(ZoneSourceFailure|SourceIdentityException e){throw new SampleFailure(503,"ITS_SCHEMA_NOT_READY");}}
     <T>T tx(boolean readOnly,Supplier<T> work){
-        identity();
+        identity();if(isolated!=null)isolated.requireEnabled();
         try{
             var pool=dataSource instanceof com.zaxxer.hikari.HikariDataSource h?h:dataSource.unwrap(com.zaxxer.hikari.HikariDataSource.class);
             if(pool==null||pool.getConnectionTimeout()<=0||pool.getConnectionTimeout()>5000)throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");
@@ -57,9 +70,21 @@ public class SampleStore {
                 Boolean valid=jdbc.execute((ConnectionCallback<Boolean>)c->!c.getAutoCommit()&&c.getTransactionIsolation()==Connection.TRANSACTION_READ_COMMITTED);
                 if(!Boolean.TRUE.equals(valid))throw new SampleFailure(503,"ITS_STORE_UNAVAILABLE");
                 jdbc.queryForMap("SELECT set_config('TimeZone','UTC',true),set_config('lock_timeout','2s',true),set_config('statement_timeout','5s',true),set_config('idle_in_transaction_session_timeout','10s',true)");
+                if(isolated!=null)isolated.verifyConnection();
                 return work.get();
             });
         }catch(SQLException|org.springframework.dao.DataAccessException|TransactionException|jakarta.persistence.PersistenceException e){throw new SampleFailure(503,"ITS_STORE_UNAVAILABLE");}
+    }
+    IdempotentReadingWriter sampleWriter(IdempotentReadingWriter legacy){return isolated==null?legacy:isolated.writer();}
+    void requireTransaction(javax.sql.DataSource writerDataSource){
+        if(writerDataSource!=dataSource||!TransactionSynchronizationManager.isActualTransactionActive()||
+            TransactionSynchronizationManager.getResource(dataSource)==null)
+            throw new SampleFailure(503,"ITS_STORE_UNAVAILABLE");
+        if(isolated!=null&&TransactionSynchronizationManager.getResource(manager)==null){
+            // JDBC manager binds to DataSource, not to itself; verify the actual holder is transactional.
+            Object holder=TransactionSynchronizationManager.getResource(dataSource);
+            if(!(holder instanceof org.springframework.jdbc.datasource.ConnectionHolder c)||!c.isSynchronizedWithTransaction())throw new SampleFailure(503,"ITS_STORE_UNAVAILABLE");
+        }
     }
     Instant now(){return jdbc.queryForObject("SELECT clock_timestamp()",Timestamp.class).toInstant();}
     static Instant instant(Object v){return ((Timestamp)v).toInstant();}
@@ -89,13 +114,14 @@ public class SampleStore {
         return new Admission(true,a,c.operationId(),claim,c,target);
     });}
     private void lock(SampleCodec.Command c){
+        if(isolatedRouting!=null){isolatedRouting.lock(c);return;}
         try{routing.lock(List.of(c.id("sourceStreamId")),c.id("sensorId"),c.id("mappingId"));}
         catch(ZoneSourceFailure e){throw new SampleFailure(e.status()>=500?503:409,e.status()>=500?"ITS_STORE_UNAVAILABLE":"ITS_TARGET_CHANGED");}
         catch(SourceIdentityException|ctu.project.DuriCare.device.exception.ResourceNotFoundException e){throw SampleFailure.conflict("ITS_TARGET_CHANGED");}
     }
     /** Reads only after the coordinator's stream/parent/Zone/Sensor/mapping locks. */
     Map<String,Object> target(SampleCodec.Command c){
-        try{users.assertZoneAccess(c.text("zoneCode"));}catch(ctu.project.DuriCare.device.exception.ResourceNotFoundException e){throw SampleFailure.conflict("ITS_TARGET_CHANGED");}
+        try{if(isolatedRouting==null)users.assertZoneAccess(c.text("zoneCode"));else isolatedRouting.zone(c.text("zoneCode"));}catch(ctu.project.DuriCare.device.exception.ResourceNotFoundException e){throw SampleFailure.conflict("ITS_TARGET_CHANGED");}
         var rows=jdbc.queryForList("SELECT m.*,s.id AS sensor_id,s.unit AS sensor_unit,s.type AS sensor_type_live,z.code AS zone_code,z.farm_id,x.id AS assignment_id,x.version AS assignment_version,x.effective_to,x.expected_unit AS assignment_unit,x.expected_external_sensor_id,x.zone_id AS assignment_zone,x.farm_id AS assignment_farm,t.external_id AS stream_external,t.provider_id AS stream_provider,t.retired_at AS stream_retired,p.adapter_kind,p.config_ref,p.retired_at AS provider_retired,n.external_id AS station_external,n.kind AS node_kind,n.provider_id AS node_provider,n.retired_at AS node_retired,t.sensor_type AS stream_type,x.sensor_type AS assignment_type FROM "+app+"iotlab_stream_mapping m JOIN "+app+"sensor s ON s.id=? JOIN "+app+"zone z ON z.id=s.zone_id JOIN "+app+"source_assignment x ON x.source_stream_id=m.source_stream_id JOIN "+app+"source_stream t ON t.id=m.source_stream_id JOIN "+app+"source_provider p ON p.id=t.provider_id JOIN "+app+"source_node n ON n.id=t.node_id WHERE m.id=? AND x.id=?",c.id("sensorId"),c.id("mappingId"),c.id("assignmentId"));
         if(rows.size()!=1)throw SampleFailure.conflict("ITS_TARGET_CHANGED");var r=rows.get(0);
         if(Boolean.TRUE.equals(r.get("enabled")))throw SampleFailure.conflict("ITS_MAPPING_STATE_CONFLICT");

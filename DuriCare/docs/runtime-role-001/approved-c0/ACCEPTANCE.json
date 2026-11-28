@@ -1,0 +1,105 @@
+{
+  "scope": "PROPOSED_SUCCESSOR_TESTS",
+  "cases": [
+    {
+      "id": "RR-T01",
+      "requirement": "OFF starts without sample credentials, no extra datasource auto-config side effects",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T02",
+      "requirement": "primary pool/manager/bean names unchanged with sample ON/OFF",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T03",
+      "requirement": "actual independent limited LOGIN and membership/ownership/CREATE denial",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T04",
+      "requirement": "strict separation of primary and sample SQL transactions and actor/Zone reads",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T05",
+      "requirement": "old writer, scheduled mapping/sync, normal enabled predicate unchanged",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T06",
+      "requirement": "real permit bound to sample resource; wrong pool/actor/run/deadline denies",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T07",
+      "requirement": "ordered locks and fresh route reads across replicas",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T08",
+      "requirement": "actual reading/item/counter/deferred commit atomicity on limited pool",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T09",
+      "requirement": "lost admission/reservation/reading/terminal ACK recovery",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T10",
+      "requirement": "source/actor retirement/version change and partial outcome",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T11",
+      "requirement": "legacy catalogs remain valid, old ZS policies stay unchanged",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T12",
+      "requirement": "sample structural proof rejects unknown role/body/hash/extra grant",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T13",
+      "requirement": "no browser grants; selective source RLS; no mapping write/knowledge access",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T14",
+      "requirement": "all original ITS-1 strict codec/budget/deadline/response tests",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T15",
+      "requirement": "missing sample config or outage never falls back to primary",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T16",
+      "requirement": "pool close/shutdown and pre-enabled incomplete schema fails closed",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T17",
+      "requirement": "import/RAG/FarmVisual/ZoneSource/auth affected regressions",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T18",
+      "requirement": "actual Java TLS verify-full/custom role pooler route",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T19",
+      "requirement": "image process restart/crash and previous-image rollback retaining data",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "RR-T20",
+      "requirement": "actual bounded provider sample and independent reading readback",
+      "status": "NOT RUN"
+    }
+  ]
+}
