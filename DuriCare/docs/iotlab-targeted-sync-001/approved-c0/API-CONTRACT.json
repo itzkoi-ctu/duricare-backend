@@ -1,0 +1,138 @@
+{
+  "status": "PROPOSED_NOT_IMPLEMENTED",
+  "authority": "CONTRACT.md",
+  "version": "ITS-1",
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/v2/admin/iotlab/sample-operations",
+      "role": "ENABLED_ADMIN",
+      "sameActorReplay": true,
+      "unknownFields": "REJECT",
+      "bodyMaxBytes": 4096
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/admin/iotlab/sample-operations/{operationId}",
+      "role": "SAME_ENABLED_ADMIN",
+      "sideEffects": "NONE"
+    }
+  ],
+  "required": [
+    "contractVersion",
+    "kind",
+    "operationId",
+    "mappingId",
+    "expectedMappingVersion",
+    "sourceStreamId",
+    "assignmentId",
+    "expectedAssignmentVersion",
+    "sensorId",
+    "zoneCode",
+    "from",
+    "to",
+    "reason"
+  ],
+  "fields": {
+    "contractVersion": {
+      "const": "ITS-1"
+    },
+    "kind": {
+      "const": "CAPTURE_SAMPLE"
+    },
+    "operationId": {
+      "type": "uuid-v4-lower"
+    },
+    "mappingId": {
+      "type": "decimal-id"
+    },
+    "expectedMappingVersion": {
+      "type": "decimal-version"
+    },
+    "sourceStreamId": {
+      "type": "decimal-id"
+    },
+    "assignmentId": {
+      "type": "decimal-id"
+    },
+    "expectedAssignmentVersion": {
+      "type": "decimal-id"
+    },
+    "sensorId": {
+      "type": "decimal-id"
+    },
+    "zoneCode": {
+      "type": "trimmed-string",
+      "maxUtf16": 255
+    },
+    "from": {
+      "type": "utc-millisecond"
+    },
+    "to": {
+      "type": "utc-millisecond"
+    },
+    "reason": {
+      "type": "trimmed-string",
+      "maxUtf16": 500
+    }
+  },
+  "maxInt64": "9223372036854775807",
+  "limits": {
+    "pages": 1,
+    "pageSize": 10,
+    "httpSendReservations": 4,
+    "deadlineSeconds": 90,
+    "maxWindowSeconds": 86400,
+    "historyDays": 30,
+    "responseMaxBytes": 5000000
+  },
+  "states": [
+    "ADMITTED",
+    "RUNNING",
+    "TERMINAL",
+    "EXPIRED"
+  ],
+  "outcomes": [
+    "COMPLETED_SAMPLE",
+    "LIMIT_REACHED",
+    "EMPTY",
+    "NO_NEW_ROWS",
+    "LEGACY_COLLISION",
+    "PARTIAL",
+    "ABORTED",
+    "FAILED",
+    "EXPIRED"
+  ],
+  "responseFields": [
+    "operationId",
+    "replayed",
+    "resultSemantics",
+    "state",
+    "outcome",
+    "createdAt",
+    "deadlineAt",
+    "completedAt",
+    "target",
+    "window",
+    "providerCount",
+    "truncated",
+    "httpReservations",
+    "statistics",
+    "items",
+    "safeErrorCode",
+    "pollingUnchanged",
+    "checkpointUnchanged"
+  ],
+  "itemOutcomes": [
+    "INSERTED",
+    "DUPLICATE",
+    "SKIPPED_UNIT",
+    "SKIPPED_MALFORMED",
+    "SKIPPED_UNMAPPED",
+    "LEGACY_COLLISION",
+    "CONTENT_CONFLICT",
+    "REJECTED_WINDOW",
+    "ERROR"
+  ],
+  "interpretation": "HISTORICAL_SAMPLE; not a complete provider-window sync or evidence of physical connectivity"
+}

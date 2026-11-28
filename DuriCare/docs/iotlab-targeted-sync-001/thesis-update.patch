@@ -1,0 +1,29 @@
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -723,3 +723,14 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++## IOTLAB-TARGETED-SYNC-001 — bounded paused-mapping sample (2026-11-28)
++
++- Requirement/motivation: inspect one explicitly bound paused source without enabling global polling or changing unrelated mappings. Existing sync refuses global OFF and otherwise scans enabled mappings; normal source writer refuses paused mapping. Historical N assignment acceptance is prior evidence, not new acquisition.
++- Scope: branch `be/IOTLAB-TARGETED-SYNC-001`, baseline `d119597bb859978ad042440956da18ce2dafbb12`, approved C0 `ed30e1e378eb50163e347b72c5b0dd84382b81f53e0a306ac82aae50f143f8ae`. No implementation commit/PR exists yet.
++- Implemented: two additive actor-private ADMIN routes; strict ITS-1 canonical string IDs/versions; one derived rawstream/page10, <=4 physical HTTP reservations and 90s DB-checked deadline; unforgeable internal permit; atomic reading/item/counter transaction; immutable private operation/item/slot history; exact catalog/limited-role/RLS guards. Normal paused-writer refusal and existing uniqueness preserved. Default `IOTLAB_TARGETED_SYNC_ENABLED=false`.
++- Database/API impact: explicit additive operator-only SQL for private `duricare_iotlab_sample`; no automatic DDL, existing table/column changes, new dependencies or public browser access. Receipts retained indefinitely; storage/index growth remains an operational concern. Caller cannot supply provider endpoint/credentials or widen limits.
++- Design challenges: unknown commit results must remain unknown; replay never reruns provider; physical HTTP reservation includes auth/401; streaming body bounded before parse; source membership reread after waiting; transaction-local UTC protects persisted snapshots across pooled session zones. Actual physical commit ACK/OS cancellation timing cannot be guaranteed.
++- Verification: evidence `ITS-IMPL-20261128`, named test XML/logs, full candidate diff/reconstruction/seal and local acceptance matrix. New final focused suite 133 PASS (96 PostgreSQL/local-provider,32 unit,5 security); adapter regression11 PASS; additional final regression result is recorded in the delivery report, not inferred here. Helper/test setup failures retained with causes. No real IoTLab/LLM/alert/MQTT/provider call or hosted migration.
++- Status: Implemented and locally Tested; exact bytes/seal Verified as recorded in final evidence. Live role/pooler/Data API exposure, actual process-crash/old-image rollback, FE/mobile and separate provider acquisition remain Unresolved/NOT RUN. This is not full-window ingestion, physical sensor connectivity or complete phase closure.
++- Preservation/publication: original41 staged paths/cached diff retained; task index0; no stage/commit/push/merge/deploy. Shared docs revision `8a3115ee23976b13f48b54662ed18940917a8d4f` verified. This proposed thesis update is a separate patch for HUMAN review; dirty canonical docs checkout is not edited.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -572,3 +572,9 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++## ITS-IMPL-20261128 — local manual source sample implementation
++
++Candidate branch `be/IOTLAB-TARGETED-SYNC-001`, base `d119597bb859978ad042440956da18ce2dafbb12`; approved C0 `ed30e1e378eb50163e347b72c5b0dd84382b81f53e0a306ac82aae50f143f8ae`. Evidence directory: `iotlab-targeted-sync-001-implementation-20261128` under the approved Codex visualization root. See implementation report, full candidate.patch, CANDIDATE-MANIFEST.json, TEST-RESULTS.json, ACCEPTANCE-RESULTS.json, PROTECTED-VERIFICATION.json and FINAL-SEAL.json.
++
++Local disposable PostgreSQL17 + localhost HTTP provider double only. Distinguish Java/runtime protocol checks from static/hash checks. Historical assignment/cloud evidence is not rerun. Private LOCAL-FIXTURE-PRIVATE.json is excluded from public evidence/seal/patch and never published. Unexecuted helper templates are not execution evidence. New source-linked local rows are synthetic TEST data; no agricultural accuracy/physical connectivity claim. All real role/pooler/provider/FE/old-image gates remain as named in the report.

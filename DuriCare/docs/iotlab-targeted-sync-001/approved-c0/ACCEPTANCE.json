@@ -1,0 +1,365 @@
+{
+  "status": "ALL_RUNTIME_NOT_RUN_AT_C0",
+  "cases": [
+    {
+      "id": "ITS-T01",
+      "requirement": "ADMIN account revalidated at admission and each insert; disabled/demoted account denied",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T02",
+      "requirement": "Anonymous401 and OWNER/EXPERT/system403 before feature/catalog target disclosure",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T03",
+      "requirement": "Same-actor receipt access only; other ADMIN operation remains private",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T04",
+      "requirement": "FlagOFF makes no private-storage/network mutation after authorization",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T05",
+      "requirement": "Global pollingON rejects manual sample even if the new flagON",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T06",
+      "requirement": "metadataOFF/scopedWriterON/ZoneSourceOFF/FarmVisualOFF rejects readiness",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T07",
+      "requirement": "Exact catalog and limited-role/RLS/browser privileges fail closed without DDL repair",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T08",
+      "requirement": "Strict field set,body4096/depth8/duplicate JSON keys and malformed JSON rejected",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T09",
+      "requirement": "Canonical IDs/versions reject floats,numeric JSON,zeros,leading zeros,signs and overflow",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T10",
+      "requirement": "BIGINT beyond JS safe integer roundtrips unchanged",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T11",
+      "requirement": "UUIDv4 lower and well-formed trimmed reason/control/surrogate bounds enforced",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T12",
+      "requirement": "Timestamp calendar,UTC-millisecond representation,24hour/30day/future bounds enforced",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T13",
+      "requirement": "Canonical hash stable across key order; no implicit value/time normalization",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T14",
+      "requirement": "Exact mapping/stream/assignment/Sensor/Zone/type/unit/parents derived and checked",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T15",
+      "requirement": "Unbound or enabled mapping rejected without implicit toggle",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T16",
+      "requirement": "Retired source/provider/node and closed assignment rejected",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T17",
+      "requirement": "Pending/restartFrom/BLOCKED refuses without reset or checkpoint mutation",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T18",
+      "requirement": "Expected mapping/assignment versions CAS fail without provider calls",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T19",
+      "requirement": "Route/mapping move while waiting is caught by fresh postlock reads",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T20",
+      "requirement": "Same mapping concurrent replicas admit only one active slot",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T21",
+      "requirement": "Different mappings can proceed without global business mutex",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T22",
+      "requirement": "Existing same-JVM sync/mapping operation gate contention refuses safely",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T23",
+      "requirement": "No provider/network operation while SQL row/advisory locks or transaction held",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T24",
+      "requirement": "ADMITTED/RUNNING crash does not auto-resume after restart",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T25",
+      "requirement": "Terminal same-UUID replay does no provider/ingestion I/O",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T26",
+      "requirement": "Same-UUID changed body409 before I/O including concurrent requests",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T27",
+      "requirement": "404 during uncommitted admission is nonterminal and no new UUID auto-selected",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T28",
+      "requirement": "Lost admission/terminal commit acknowledgement recovers same run byGET",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T29",
+      "requirement": "GET is read-only and derives EXPIRED without work/state rewrite",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T30",
+      "requirement": "Explicit new operation can replace only terminal/expired slot under DB locks",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T31",
+      "requirement": "Old process after expiry/replacement cannot reserve HTTP or insert via old permit",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T32",
+      "requirement": "Forged permit/wrong actor/run/mapping/assignment/transaction rejected",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T33",
+      "requirement": "Normal writer still refuses paused mapping; normal legacy acquisition unchanged",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T34",
+      "requirement": "One request exactly rawstream and top10/skip0, no station call/other stream",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T35",
+      "requirement": "Auth and observation requests each reserve a committed slot before send",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T36",
+      "requirement": "401 reauth/retry counts within max4; fifth physical send refused",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T37",
+      "requirement": "429/5xx/timeout does not auto-retry provider or choose another provider",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T38",
+      "requirement": "Response<=5MB enforced before unbounded accumulation/parse; malformed JSON refused",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T39",
+      "requirement": "Provider counts/rows/type/ID/stream/window/unit/nonfinite values strictly validated",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T40",
+      "requirement": "Token/error body/raw SQL and credentials absent from logs/results and safe codes",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T41",
+      "requirement": "Deadline checked before I/O/mutation and at deferred precommit; late fetched response discarded, late commit acknowledgement recovered honestly",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T42",
+      "requirement": "OS/JVM interruption yields bounded unknown/expiry,not a false exact kill guarantee",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T43",
+      "requirement": "One page count>10 yields LIMIT_REACHED/truncated,not full-window completeness",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T44",
+      "requirement": "Empty sample reportsEMPTY with zero rows and no fake latest telemetry",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T45",
+      "requirement": "All true same-stream duplicates reportNO_NEW_ROWS and unchanged originals",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T46",
+      "requirement": "Legacy unprovenanced collision reportsLEGACY_COLLISION without backfill/relabel",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T47",
+      "requirement": "Same-stream ID different content/unit/time reportsCONTENT_CONFLICT",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T48",
+      "requirement": "New insert has exact stream/assignment/Sensor/observed unit/recordAt provenance",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T49",
+      "requirement": "Reading+item+counter atomicity at real write/final commit/deferred failures",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T50",
+      "requirement": "Multiple rows partly committed yield truthfulPARTIAL/ABORTED after subsequent failure",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T51",
+      "requirement": "Mapping/assignment/provider/account changes between fetch and save fence the writes",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T52",
+      "requirement": "Progress/checkpoint/cadence/health notifications and unrelated mappings remain byte-equivalent",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T53",
+      "requirement": "No AI/alert/Telegram/MQTT hooks invoked by this sample path",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T54",
+      "requirement": "Items immutable, terminal summary immutable, row duplicate in same run counted once",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T55",
+      "requirement": "Browser role/table/sequence grants forbidden; no Data API exposure or elevated role requirement",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T56",
+      "requirement": "Private run receipts survive legacy run-log prune and old-image rollback without reexecute",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T57",
+      "requirement": "API codes201/200/202/409/503 distinguish terminalsample vs transportunknown accurately",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T58",
+      "requirement": "FE pending/unknown/replay keeps exact actor/UUID/body; no client autoPOST",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T59",
+      "requirement": "Future ADMIN desktop/mobile light/dark/VI/EN show sample counts and historical/current split",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    },
+    {
+      "id": "ITS-T60",
+      "requirement": "Separate exact live packet independently matches provider rows to committed IDs or reports no-new/legacy collision honestly",
+      "status": "NOT RUN",
+      "method": "Planned production-path Java/disposable PostgreSQL/local-provider-double integration; FE or live where explicitly named, separately authorized."
+    }
+  ]
+}
