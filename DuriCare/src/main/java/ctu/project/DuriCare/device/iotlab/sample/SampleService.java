@@ -19,7 +19,8 @@ public class SampleService implements ISampleService {
         private final SampleStore store;
         private final SampleStore.Admission admission;
         private Permit(SampleStore store,SampleStore.Admission a){this.store=store;this.admission=a;}
-        public void validate(IdempotentReadingWriter.Acquisition value){
+        public void validate(IdempotentReadingWriter.Acquisition value,javax.sql.DataSource writerDataSource){
+            store.requireTransaction(writerDataSource);
             if(!TransactionSynchronizationManager.isActualTransactionActive())throw new SampleFailure(503,"ITS_STORE_UNAVAILABLE");
             var c=admission.command();
             if(value.streamId()!=c.id("sourceStreamId")||value.assignmentId()!=c.id("assignmentId")||value.sensorId()!=c.id("sensorId")||!Objects.equals(value.mappingId(),c.id("mappingId"))||!Objects.equals(value.mappingVersion(),c.id("expectedMappingVersion"))||!"IOTLAB".equals(value.source())||value.externalId()==null||value.recordAt().isBefore(c.from())||value.recordAt().isAfter(c.to())||!"PROVIDER_RESULT_TIME".equals(value.timeBasis())||!"PROVIDER_AUTH".equals(value.assurance()))throw SampleFailure.conflict("ITS_TARGET_CHANGED");
@@ -76,7 +77,7 @@ public class SampleService implements ISampleService {
                 if(collision!=null){store.item(a,row.id(),collision,null,precision(time),parsed.unit(),hash);return null;}
             }
             var c=a.command();Instant n=store.now();var acquired=new IdempotentReadingWriter.Acquisition(c.id("sourceStreamId"),c.id("assignmentId"),c.id("sensorId"),"IOTLAB",row.id(),parsed.value(),time,n,n,UUID.randomUUID(),"PROVIDER_RESULT_TIME","PROVIDER_AUTH",parsed.unit(),c.id("mappingId"),c.id("expectedMappingVersion"));
-            var result=writer.writeSample(acquired,new Permit(store,a));
+            var result=store.sampleWriter(writer).writeSample(acquired,new Permit(store,a));
             store.item(a,row.id(),result.inserted()?"INSERTED":"DUPLICATE",result.readingId(),precision(time),parsed.unit(),hash);return null;
         });
     }

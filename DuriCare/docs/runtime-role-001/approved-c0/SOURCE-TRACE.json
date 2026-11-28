@@ -1,0 +1,41 @@
+{
+  "inspectedCommit": "d174323ec6cd592b9e522fd4d3a8174146067c63",
+  "mainMerge": "a75c75225595c9db3d9149a10181c8847ac9785e",
+  "sources": [
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/ZoneSourceCatalog.java",
+      "sha256": "ddb7e52182ed360385329238997bbc7d9e1286f9ab8d8d57fb6b1ebda8387cd1"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/source/ZoneSourceRoutingCoordinator.java",
+      "sha256": "0f48c8a65860dfe0fc8978316559d10a5106c51696305aa2742924e4356d6983"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/farmvisual/FarmVisualCatalog.java",
+      "sha256": "c291f6f05271bfe7494a577db3dde7af9da3fae561ce9eef79a529249f26c948"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/knowledge/importing/ImportAdmission.java",
+      "sha256": "868ae6710356c8c25b9967e828c00b2a34e57e40574ba65ad45b68f15c7661cd"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleStore.java",
+      "sha256": "6e5afa762452aa9cc8034a608023af17e60643ef2f450014a7e7f4891e860c6c"
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleService.java",
+      "sha256": "1a613156f67e1813d907a11af8bdb35d394cc117bdf7c4303192bbf996e6a0ce"
+    },
+    {
+      "path": "DuriCare/src/main/resources/db/zone-source-catalog-query.sql",
+      "sha256": "ac39245bd1240aa00c8131d651af22c179040d540a224b48372981d97de18c76"
+    },
+    {
+      "path": "DuriCare/src/main/resources/db/iotlab-sample-expand.sql",
+      "sha256": "54e8d06450bc403ccfa7be0f9756c908063c6a39374ab6fa8b005a79f11e5280"
+    }
+  ],
+  "sharedRevision": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+  "inventory": "../VPS-DB-INVENTORY.json",
+  "sqlProbes": "../LOCAL-PROBE-RESULTS.json"
+}
