@@ -1,0 +1,20 @@
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -723,3 +723,7 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++
++### RAG-ORIGIN-PUBLIC-001 — implemented and local tested,2026-11-29
++Requirement:fix exact catalog rejection on public/Supabase after origin rollout failure and separately approved preservation recovery. Basec771d2c0b02009f7e7b4edc9d5b36ff605453255; branchbe/RAG-ORIGIN-PUBLIC-001. Implemented:qualified schema normalization, exact schema-bound packaged body hashes for5functions, existing transaction-local deparser context, new-object-only ACL cleanup and JAR-based operator renderer. API/embedding/vector/model/env/MQTT unchanged. Baseline reproduction2expectedFAIL; focused24PASS; latest related suites129PASS; broadoffline1147PASS/876SKIP; operator8PASS; package/resource bindingPASS. Earlier106PASS/23ERROR topology fixture corrected and full23import rerunPASS; all attempts retained. PostgreSQL17.11local, owner non-superuser, Supabase-style default ACL simulation. Supabase17.6/public live migration, PgBouncer and renewed corpus/runtime/semantic acceptanceNOT RUN. No cloud calls or writes for fix task;41protected staged entries preserved. EvidenceRAG-ORIGIN-PUBLIC-001-20261129; commit/PR none until separately approved.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -572,3 +572,7 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++
++### RAG-ORIGIN-PUBLIC-001-20261129
++Location:rag-origin-public-001-20261129 under approved evidence root. BASELINE.json, baseline-red.json, focused-exact.json, origin-regression.json, import-rerun.json, broad-offline.json, RESULTS.json, OPERATOR-VERIFICATION.json, PACKAGE-VERIFICATION.json, candidate.patch, CANDIDATE-MANIFEST.json, ARTIFACT-VERIFICATION.json and FINAL-SEAL.json. Candidate includes docs/rag-origin-public-001 report/rollout/renderer and thesis-update.patch proposal. Do not sum overlapping tests; read latest per-suite aggregation. Fixture private credential excluded; no provider credentials used. Live origin rollout remains a future gate.

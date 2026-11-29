@@ -909,4 +909,17 @@ END LOOP;
 RETURN NULL;
 END $origin_bridge$;
 REVOKE ALL ON FUNCTION __SCHEMA__.korg2_schema_problem() FROM PUBLIC;
+DO $origin_verifier_privacy$
+DECLARE f text; role_name text;
+BEGIN
+ FOREACH f IN ARRAY ARRAY['korg_schema_problem(text)','korg2_schema_problem()'] LOOP
+  EXECUTE 'REVOKE ALL ON FUNCTION __SCHEMA__.'||f||' FROM PUBLIC';
+  FOR role_name IN
+   SELECT DISTINCT r.rolname FROM pg_proc p
+   CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+   JOIN pg_roles r ON r.oid=a.grantee
+   WHERE p.oid=to_regprocedure('__SCHEMA__.'||f) AND a.grantee<>p.proowner
+  LOOP EXECUTE 'REVOKE ALL ON FUNCTION __SCHEMA__.'||f||' FROM '||quote_ident(role_name); END LOOP;
+ END LOOP;
+END $origin_verifier_privacy$;
 COMMIT;

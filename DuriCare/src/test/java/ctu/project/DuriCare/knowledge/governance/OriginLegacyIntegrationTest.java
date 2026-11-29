@@ -669,6 +669,31 @@ class OriginLegacyIntegrationTest {
         assertThatThrownBy(()->jdbc.update("UPDATE "+SCHEMA+".knowledge_source_revision SET status='SUBMITTED',version=version+1,submitted_at=clock_timestamp(),updated_at=clock_timestamp(),submitted_by=(SELECT owner_user_id FROM "+SCHEMA+".knowledge_source WHERE id=source_id),tier_policy_version='DURI-1B-v1' WHERE id=?::uuid",rid))
                 .hasMessageContaining("origin_submission_required");
         assertThat(jdbc.queryForObject("SELECT status FROM "+SCHEMA+".knowledge_source_revision WHERE id=?::uuid",String.class,rid)).isEqualTo("DRAFT");
+
+        // Rehearse the observed preservation recovery and a fresh forward expansion.
+        // This test has a real nonempty publication inventory and keeps all base rows.
+        String stablePublications=jdbc.queryForObject("SELECT jsonb_agg(to_jsonb(p) ORDER BY id)::text FROM "+SCHEMA+".knowledge_publication p",String.class);
+        String stableRevisions=jdbc.queryForObject("SELECT jsonb_agg(to_jsonb(r) ORDER BY id)::text FROM "+SCHEMA+".knowledge_source_revision r",String.class);
+        String held=SCHEMA+"_held";
+        assertThat(held).matches("test_gov002_c_[a-f0-9]{32}_held");
+        jdbc.execute("CREATE SCHEMA "+held);SCHEMAS.add(held);
+        jdbc.execute("DROP TRIGGER korg_revision_required ON "+SCHEMA+".knowledge_source_revision");
+        jdbc.execute("DROP TRIGGER korg_decision_required ON "+SCHEMA+".knowledge_review_decision");
+        jdbc.execute("DROP TRIGGER korg_publication_required ON "+SCHEMA+".knowledge_publication");
+        for(String table:List.of("knowledge_revision_origin","knowledge_decision_origin","knowledge_publication_origin","knowledge_origin_legacy_publication"))
+            jdbc.execute("ALTER TABLE "+SCHEMA+"."+table+" SET SCHEMA "+held);
+        for(String function:List.of("korg_public_hash(jsonb)","korg_guard()","korg_required()","korg_schema_problem(text)","korg2_schema_problem()"))
+            jdbc.execute("ALTER FUNCTION "+SCHEMA+"."+function+" SET SCHEMA "+held);
+        assertThat(new OriginService(jdbc,SCHEMA).expanded()).isFalse();
+        new GovernanceSchemaCheck(jdbc,SCHEMA).requireReady();
+        new GovernanceWorkflowSchema(jdbc,SCHEMA).requireReady();
+        jdbc.execute(sql("knowledge-origin-expand.sql"));
+        jdbc.execute(sql("knowledge-origin-verifiers.sql"));
+        OriginSchema.require(jdbc,SCHEMA);
+        assertThat(jdbc.queryForObject("SELECT jsonb_agg(to_jsonb(p) ORDER BY id)::text FROM "+SCHEMA+".knowledge_publication p",String.class)).isEqualTo(stablePublications);
+        assertThat(jdbc.queryForObject("SELECT jsonb_agg(to_jsonb(r) ORDER BY id)::text FROM "+SCHEMA+".knowledge_source_revision r",String.class)).isEqualTo(stableRevisions);
+        assertThat(jdbc.queryForList("SELECT publication_id AS id,manifest_hash FROM "+held+".knowledge_origin_legacy_publication ORDER BY publication_id")).containsExactlyElementsOf(frozenInventory);
+        assertThat(jdbc.queryForList("SELECT publication_id AS id,manifest_hash FROM "+SCHEMA+".knowledge_origin_legacy_publication ORDER BY publication_id")).containsExactlyElementsOf(frozenInventory);
     }
 
 }
