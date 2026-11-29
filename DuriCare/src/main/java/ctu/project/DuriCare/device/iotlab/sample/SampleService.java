@@ -34,7 +34,7 @@ public class SampleService implements ISampleService {
         try{return executeOnce(c);}catch(SampleFailure e){throw e.operation(c.operationId());}
     }
     private Response executeOnce(SampleCodec.Command c){
-        var a=store.admit(c);
+        var a=store.admit(c,transport::preflight);
         if(!a.fresh()){var body=store.read(c.operationId(),true);return new Response(Set.of("ADMITTED","RUNNING").contains(body.get("state"))?202:200,body);}
         boolean entered=false;String failure=null;
         try{

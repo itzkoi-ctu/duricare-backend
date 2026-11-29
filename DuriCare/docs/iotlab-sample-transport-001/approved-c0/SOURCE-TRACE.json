@@ -1,0 +1,221 @@
+{
+  "remoteMainVerifiedViaGitHubMcp": "215a462cb1451523f5836b03155ec92089a31072",
+  "remoteCheckDate": "2026-11-29 Asia/Bangkok",
+  "localOriginMain": "3ee78ba002cbe999f14c08b08aa37d2ad07cf73f",
+  "localTrackingDiffersFromRemote": true,
+  "action": "No automatic pull/rebase/merge; pin verified immutable215a462 for proposed worktree",
+  "sources": [
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleTransport.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "7aa1b97253d81096710e84c61c96aea3372ec33f3abb719a1e73751127c8fa33",
+      "linesLoaded": 96,
+      "hits": [
+        {
+          "line": 25,
+          "text": "    // Package-private local-double seam. Production construction always requires verified HTTPS."
+        },
+        {
+          "line": 32,
+          "text": "        URI u;try{u=URI.create(s);}catch(RuntimeException e){throw new SampleFailure(503,\"ITS_RUNTIME_NOT_READY\");}"
+        },
+        {
+          "line": 34,
+          "text": "        if((!\"https\".equals(u.getScheme())&&!loop)||u.getHost()==null||u.getUserInfo()!=null||u.getFragment()!=null)throw new SampleFailure(503,\"ITS_RUNTIME_NOT_READY\");return u;"
+        },
+        {
+          "line": 60,
+          "text": "        try{properties.validateForUse();}catch(RuntimeException e){throw new SampleFailure(503,\"ITS_RUNTIME_NOT_READY\");}"
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleService.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "7c76c88940fd07cf6d405348de396e5ac95f2176723a010115b78e3180c71e54",
+      "linesLoaded": 92,
+      "hits": [
+        {
+          "line": 60,
+          "text": "    private static String safe(String code){return Set.of(\"ITS_AUTH_FAILED\",\"ITS_HTTP_LIMIT\",\"ITS_PROVIDER_REJECTED\",\"ITS_PROVIDER_TIMEOUT\",\"ITS_PROVIDER_RESPONSE_INVALID\",\"ITS_EXPIRED\",\"ITS_LEGACY_COLLISION\",\"ITS_CONTENT_CONFLICT\",\"ITS_TARGET_CHANGED\",\"ITS_RUNTIME_NOT_READY\",\"ITS_REQUEST_INTERRUPTED\").contains(code)?code:\"ITS_TARGET_CHANGED\";}"
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleStore.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "0dbc20bf7f80afea97c233e16393c88b70cee7f4642ba94fc1df6641102d5bd7",
+      "linesLoaded": 196,
+      "hits": [
+        {
+          "line": 59,
+          "text": "        if(polling.isEnabled()||!identity.metadataEnabled()||identity.scopedWriterEnabled()||!routingEnabled||!settings.farmVisualEnabled())throw new SampleFailure(503,\"ITS_RUNTIME_NOT_READY\");"
+        },
+        {
+          "line": 66,
+          "text": "            if(pool==null||pool.getConnectionTimeout()<=0||pool.getConnectionTimeout()>5000)throw new SampleFailure(503,\"ITS_RUNTIME_NOT_READY\");"
+        },
+        {
+          "line": 107,
+          "text": "        if(c.to().isAfter(n)||c.from().isBefore(n.minus(Duration.ofDays(30))))throw new SampleFailure(400,\"ITS_WINDOW_INVALID\");"
+        },
+        {
+          "line": 177,
+          "text": "        else if(failure!=null)outcome=inserted+dup>0?\"PARTIAL\":Set.of(\"ITS_TARGET_CHANGED\",\"ITS_RUNTIME_NOT_READY\").contains(failure)?\"ABORTED\":\"FAILED\";"
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleSettings.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "d19904cc103e540e7725e12962209796585fc4ef351c7c242e5bb00b45e35f0a",
+      "linesLoaded": 12,
+      "hits": []
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleController.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "3efc6c3a3b2ed20f0969057d823ca7f99180aebd3495d22d6f790dc4a4d6f745",
+      "linesLoaded": 31,
+      "hits": []
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleResources.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "a19a79e8d086fe76030ce5a98b7e96ef41fb4dcb931ffad92831ef8e42c014cf",
+      "linesLoaded": 71,
+      "hits": [
+        {
+          "line": 44,
+          "text": "    /** Local fixture seam is package-private; production always enforces verified TLS and exact role. */"
+        },
+        {
+          "line": 54,
+          "text": "        if(!database.equals(actual.get(\"database\"))||!role.equals(actual.get(\"role\"))||!Boolean.TRUE.equals(actual.get(\"safe\"))||!Boolean.TRUE.equals(actual.get(\"no_memberships\")))throw new SampleFailure(503,\"ITS_RUNTIME_NOT_READY\");"
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/sample/SampleCodec.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "2e675e3eaf4551d562392f05892f206c8ce1eb48db12dc20461e326f0dd7254a",
+      "linesLoaded": 73,
+      "hits": [
+        {
+          "line": 47,
+          "text": "        if(!from.isBefore(to)||java.time.Duration.between(from,to).compareTo(java.time.Duration.ofHours(24))>0)"
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/src/main/java/ctu/project/DuriCare/device/iotlab/IotLabProperties.java",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "c8f093055fd97fd793332bfa892423877cf4fe2c5045df58c14531e9ed920250",
+      "linesLoaded": 70,
+      "hits": []
+    },
+    {
+      "path": "DuriCare/src/main/resources/db/iotlab-sample-expand.sql",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "54e8d06450bc403ccfa7be0f9756c908063c6a39374ab6fa8b005a79f11e5280",
+      "linesLoaded": 173,
+      "hits": [
+        {
+          "line": 50,
+          "text": " safe_error_code text CHECK(safe_error_code IS NULL OR safe_error_code IN('ITS_AUTH_FAILED','ITS_HTTP_LIMIT','ITS_PROVIDER_REJECTED','ITS_PROVIDER_TIMEOUT','ITS_PROVIDER_RESPONSE_INVALID','ITS_EXPIRED','ITS_LEGACY_COLLISION','ITS_CONTENT_CONFLICT','ITS_TARGET_CHANGED','ITS_RUNTIME_NOT_READY','ITS_REQUEST_INTERRUPTED','ITS_STORE_UNAVAILABLE')),"
+        },
+        {
+          "line": 53,
+          "text": " CHECK(from_at<to_at AND to_at-from_at<=interval '24 hours' AND from_at>=created_at-interval '30 days' AND to_at<=created_at),"
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/docs/iotlab-targeted-sync-001/approved-c0/CONTRACT.md",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "295bb933252b179578a53c0c19cac75a94a5a92c810fcbd668340d93fefa4a72",
+      "linesLoaded": 54,
+      "hits": [
+        {
+          "line": 25,
+          "text": "Before each physical send, commit a durable reservation on the run row; refuse reservation beyond4 or deadline. Do not send if reservation commit acknowledgement is unknown. Reservation is a conservative upper bound, not proof a packet left the host. Enforce bounded response size5MB during body accumulation before parsing (the current unbounded ofString handler cannot be used unchanged for this path), token TTL/shape checks, verified TLS/no redirect, validated server-configured endpoints, connect timeout<=5seconds, per request timeout<=min(15seconds,remaining). No lock/transaction held across network I/O. Before each row mutation and at its deferred precommit ledger check, recheck DB-time deadline, current slot and permit. An exact physical WAL-flush/acknowledgement instant cannot be bounded through a JVM/OS stall: no new I/O/mutation after a failed deadline check, late fetched results are discarded, and a commit whose final validation passed just before deadline may become visible or acknowledged later. Such an acknowledgement is recovered from the durable ledger rather than claimed rolled back."
+        }
+      ]
+    },
+    {
+      "path": "DuriCare/docs/runtime-role-001/approved-c0/CONTRACT.md",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "d64fb6ba07552ae64f808a15c98f472fd1a6e96d5c5ad742bd9f630943bf163d",
+      "linesLoaded": 39,
+      "hits": []
+    },
+    {
+      "path": "DuriCare/pom.xml",
+      "revision": "215a462cb1451523f5836b03155ec92089a31072",
+      "sha256": "511614400facd1db22f77761ff1423c0b1a6f4c2e84c4546163f1ef9c618317b",
+      "linesLoaded": 223,
+      "hits": []
+    }
+  ],
+  "sharedInputs": {
+    "DOCS_ROOT": "E:\\CTU\\LuanVan\\duricare-worktrees\\docs-rag-origin-chat-quality-20261123",
+    "DOCS_REVISION": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+    "loaded": [
+      {
+        "path": "PROJECT_OVERVIEW.md",
+        "commitSha256": "2a49c50befcd4439d9092d426f72a577e76c9d7efb6378e6bc9e5aaca44abf85",
+        "linesLoaded": 309
+      },
+      {
+        "path": "CURRENT_STATUS.md",
+        "commitSha256": "676b491f3f47675a10657ba6f4e5bfb63a1afa355c43aeaf037246cce7d4beb0",
+        "linesLoaded": 695
+      },
+      {
+        "path": "IOT_INGESTION.md",
+        "commitSha256": "85f2862f05658e1e3de54fd6e5f70ceda4e7ecf90171ff88e4f3e7906774864e",
+        "linesLoaded": 73
+      },
+      {
+        "path": "DATABASE.md",
+        "commitSha256": "c8a1ca1474a52d790576a5621101d24b5072c546aab237e3432a9a926f393cb3",
+        "linesLoaded": 178
+      },
+      {
+        "path": "API_CONTRACT.md",
+        "commitSha256": "53ccc3fff73c54d6498a39466d7139697f731883dd8a3e5788004df5a9830c73",
+        "linesLoaded": 386
+      },
+      {
+        "path": "BACKEND_GUIDE.md",
+        "commitSha256": "775caad5ac16d66d89a49c127e723ee663aec211dc81fcad9b76556ae7c3903b",
+        "linesLoaded": 348
+      },
+      {
+        "path": "WORKFLOW.md",
+        "commitSha256": "1b1abd35d629394bb36341ba5d2f13ea477fbf4a4eb582f350a33bd8b158c940",
+        "linesLoaded": 122
+      },
+      {
+        "path": "GITHUB_WORKFLOW.md",
+        "commitSha256": "b7148749f6502b7478cd869052adabbebfb52f6798d5f476341bf94e92e85458",
+        "linesLoaded": 97
+      },
+      {
+        "path": "GITHUB_MCP.md",
+        "commitSha256": "53a99c6b023b22518341d5a716f837713d283ce8061610a65633c35d63e10b78",
+        "linesLoaded": 81
+      },
+      {
+        "path": "thesis/FEATURE_LOG.md",
+        "commitSha256": "9c17711bb167d945f348b28006d0dae6e9323beee823f55be22ef05ccdb879b8",
+        "linesLoaded": 725
+      },
+      {
+        "path": "thesis/evidence/README.md",
+        "commitSha256": "d9596fa389516d2457a93fa5f88b93fd23b128366086dfd2d622366f7b6a268f",
+        "linesLoaded": 574
+      }
+    ]
+  }
+}

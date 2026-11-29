@@ -1,0 +1,69 @@
+{
+  "focused": {
+    "PASS": 204,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "focusedSuites": [
+    {
+      "suite": "ctu.project.DuriCare.device.iotlab.sample.RuntimeRoleConfigurationTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ctu.project.DuriCare.device.iotlab.sample.SampleCodecTest",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ctu.project.DuriCare.device.iotlab.sample.SampleTransportPolicyTest",
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ctu.project.DuriCare.device.iotlab.sample.SampleTransportSecurityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ctu.project.DuriCare.device.source.SampleHttpPolicyIntegrationTest",
+      "tests": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "broadOffline": {
+    "PASS": 1147,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 869
+  },
+  "jarProbe": {
+    "jarSha256": "bde7a17a8c90a5d2bb1ad45791c99542b2c06cee821e530732c12494649dd213",
+    "windowsPackagedSpringPolicyDefaultOff": "PASS",
+    "linuxJre17PackagedSpringPolicyDefaultOff": "PASS",
+    "fullApplicationStartup": "NOT RUN",
+    "network": "none for Linux probe; no application datasource/provider created",
+    "newDependencies": 0,
+    "probeNotPartOfRepository": true
+  },
+  "notAdditive": true,
+  "newOnlyTests": 50,
+  "gates": {
+    "actualProvider": "NOT_RUN",
+    "newHostedReading": "NOT_RUN",
+    "fullApplicationImageStartup": "NOT_RUN",
+    "fullOlderHistory30Oct": "NOT_SUPPORTED_BY_THIS_CHANGE",
+    "FE": "NOT_RUN"
+  }
+}

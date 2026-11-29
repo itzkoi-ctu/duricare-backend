@@ -1,0 +1,198 @@
+{
+  "format": "IST-ACCEPTANCE-1",
+  "runtimeTests": [
+    {
+      "id": "IST-T01",
+      "name": "default_https",
+      "expectation": "HTTPS pair accepted without HTTP flag; no provider preflight",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T02",
+      "name": "default_http_denied",
+      "expectation": "HTTP pair with defaultfalse returns safe503",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T03",
+      "name": "flag_without_pin",
+      "expectation": "true plus empty pin denied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T04",
+      "name": "pin_mismatch",
+      "expectation": "true plus wrong pair hash denied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T05",
+      "name": "valid_http_pair",
+      "expectation": "true plus exact canonical pair accepted by pure validator",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T06",
+      "name": "mixed_pair",
+      "expectation": "oneHTTP/oneHTTPS still requires exact pair pin",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T07",
+      "name": "url_auth_change",
+      "expectation": "changed auth host/port/path denied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T08",
+      "name": "url_api_change",
+      "expectation": "changed API scheme/host/port/case/trailing slash denied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T09",
+      "name": "uri_abuse",
+      "expectation": "userinfo/query/fragment/control/backslash/dot segments denied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T10",
+      "name": "ipv4_notation",
+      "expectation": "DNS/numeric-alt/leadingzero/nonIPv4 HTTP host denied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T11",
+      "name": "pin_format",
+      "expectation": "uppercase/nonhex/not64 denied forHTTP",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T12",
+      "name": "no_tls_downgrade",
+      "expectation": "HTTPS certificate/hostname failure never retriesHTTP",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T13",
+      "name": "redirect_never",
+      "expectation": "301/302/307/308 never forward token/credentials",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T14",
+      "name": "off_no_requirement",
+      "expectation": "featureOFF needs no pin/newpool/credential",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T15",
+      "name": "bad_policy_no_global_crash",
+      "expectation": "featureON invalid policy denies new work, normal auth remains available",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T16",
+      "name": "fresh_no_ledger",
+      "expectation": "bad transport beforeadmission leaves0op/item/slot/reading/reserve/provider",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T17",
+      "name": "legacy_replay",
+      "expectation": "existing exactUUID replays terminalABORTED despitebadpolicy, no new network",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T18",
+      "name": "hash_conflict",
+      "expectation": "sameUUID changedbody409 beforepolicy/fetch",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T19",
+      "name": "receipt_get",
+      "expectation": "authorizedGET independent of endpointpairpolicy",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T20",
+      "name": "role_scope",
+      "expectation": "OWNER/EXPERT/disabled/foreignactor refused beforepolicyinfo",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T21",
+      "name": "bound_4_http",
+      "expectation": "auth/reauth4max verified real production clientcontrolflow",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T22",
+      "name": "bound_10_rows",
+      "expectation": "top10skip0 no followpage/station",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T23",
+      "name": "deadline_body",
+      "expectation": "90s/5MB/deadline/finally preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T24",
+      "name": "unknown_commit",
+      "expectation": "lostack read sameUUID no newPOST/UUID",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T25",
+      "name": "atomic_role",
+      "expectation": "isolatedLOGIN/wrongpool/atomicreading+item/counter preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T26",
+      "name": "metadata_preserved",
+      "expectation": "mapping/progress/assignment/others samebeforeafter",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T27",
+      "name": "historical_30day",
+      "expectation": "old30day boundary refused even HTTPoptON",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T28",
+      "name": "historical_24hour",
+      "expectation": "72h request refused; noautofanout",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T29",
+      "name": "uri_fixture_hash",
+      "expectation": "Python fixture pin matches Java implementation knownvector",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T30",
+      "name": "config_boot_regression",
+      "expectation": "Spring binding/defaults/main datasource and legacyfeatures unchanged",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T31",
+      "name": "image_no_live",
+      "expectation": "localimage smoke no realprovider/productionrestart",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "IST-T32",
+      "name": "proof_docs",
+      "expectation": "source/fullpatch/rehash/protected41/docs/thesis exact",
+      "status": "NOT_RUN"
+    }
+  ],
+  "note": "32proposed cases are not passed tests. Artifact checks do not prove networking, DB locks, security or atomicity."
+}

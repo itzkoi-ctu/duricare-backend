@@ -1,0 +1,22 @@
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -723,3 +723,8 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++
++### IST-IMPL-20261129 — manual IoTLab pinned-HTTP policy
++
++Requirement: repair actualS3transport incompatibility while retaining defaultHTTPS, least-privilege sampler and independent approval. Source main215a462…, branchbe/IOTLAB-SAMPLE-TRANSPORT-001; exact C0b0b6d0f… approved before implementation/worktree. Added pureconfigpolicy(defaultOFF/exactpairSHA256), productiontransport/pre-admissioncheckafterreplay, with fixture/config/env/docs/test changes only. NoDBschema/API/legacyclient/MQTT/CI-CDchange. Guardrejects wrongHTTPpair before anyledger/providerwork, receiptGET/exactreplay remain available afterconfigchange. Preserved immutableabortedS3history. Final focused204PASS(112PostgreSQL/localHTTP;43policy;2security;32codec;15roleconfig), broadoffline1147PASS/869SKIP,0FAIL/ERROR; overlappingcounts notsummed. JARbuild/packagedcomponentSpringdefaultOFF Windows/LinuxPASS, notfullbackendstartup. Firstbadassertion and repeatedfixture-schemaerror retained; finalfreshDBsuitegreen. No realprovider/hostedDBwrite/restart. Full30Oct–1Novhistoricalrequest remainsunsupported by30dayguard; no newingest/qualityclaim. Gates actualprovider/reading/fullapp/FE unresolved. EvidenceIST-IMPL-20261129 at iotlab-sample-transport-001-implementation-20261129/REPORT.md,candidate.patch,FINAL-SEAL.json. Protected41/index0 verified; noGitpublication/newPR.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -572,3 +572,8 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++
++### IST-IMPL-20261129 — manual IoTLab pinned-HTTP policy
++
++Requirement: repair actualS3transport incompatibility while retaining defaultHTTPS, least-privilege sampler and independent approval. Source main215a462…, branchbe/IOTLAB-SAMPLE-TRANSPORT-001; exact C0b0b6d0f… approved before implementation/worktree. Added pureconfigpolicy(defaultOFF/exactpairSHA256), productiontransport/pre-admissioncheckafterreplay, with fixture/config/env/docs/test changes only. NoDBschema/API/legacyclient/MQTT/CI-CDchange. Guardrejects wrongHTTPpair before anyledger/providerwork, receiptGET/exactreplay remain available afterconfigchange. Preserved immutableabortedS3history. Final focused204PASS(112PostgreSQL/localHTTP;43policy;2security;32codec;15roleconfig), broadoffline1147PASS/869SKIP,0FAIL/ERROR; overlappingcounts notsummed. JARbuild/packagedcomponentSpringdefaultOFF Windows/LinuxPASS, notfullbackendstartup. Firstbadassertion and repeatedfixture-schemaerror retained; finalfreshDBsuitegreen. No realprovider/hostedDBwrite/restart. Full30Oct–1Novhistoricalrequest remainsunsupported by30dayguard; no newingest/qualityclaim. Gates actualprovider/reading/fullapp/FE unresolved. EvidenceIST-IMPL-20261129 at iotlab-sample-transport-001-implementation-20261129/REPORT.md,candidate.patch,FINAL-SEAL.json. Protected41/index0 verified; noGitpublication/newPR.

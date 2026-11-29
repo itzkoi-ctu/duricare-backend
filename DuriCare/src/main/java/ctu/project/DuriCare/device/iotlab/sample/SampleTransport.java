@@ -20,20 +20,30 @@ public class SampleTransport {
     private final IotLabProperties properties;
     private final HttpClient http;
     private final boolean localDouble;
+    private final SampleTransportPolicy policy;
     @org.springframework.beans.factory.annotation.Autowired
-    public SampleTransport(IotLabProperties p){this(p,false);}
-    // Package-private local-double seam. Production construction always requires verified HTTPS.
-    SampleTransport(IotLabProperties p,boolean localDouble){
-        this.properties=p;this.localDouble=localDouble;
+    public SampleTransport(IotLabProperties p,SampleTransportPolicy policy){this(p,false,policy);}
+    public SampleTransport(IotLabProperties p){this(p,false,new SampleTransportPolicy(false,""));}
+    // Package-private local-double seam; production uses the reviewed, default-deny server policy.
+    SampleTransport(IotLabProperties p,boolean localDouble){this(p,localDouble,new SampleTransportPolicy(false,""));}
+    private SampleTransport(IotLabProperties p,boolean localDouble,SampleTransportPolicy policy){
+        this.properties=p;this.localDouble=localDouble;this.policy=policy;
         this.http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
+    }
+    void preflight(){
+        try{properties.validateForUse();}catch(RuntimeException e){throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");}
+        if(!localDouble)policy.validate(properties);
     }
     static String enc(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
     URI endpoint(String s){
         URI u;try{u=URI.create(s);}catch(RuntimeException e){throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");}
+        if(u.getHost()==null||u.getUserInfo()!=null||u.getFragment()!=null)throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");
         boolean loop=localDouble&&"http".equals(u.getScheme())&&Set.of("127.0.0.1","localhost","[::1]").contains(u.getHost());
-        if((!"https".equals(u.getScheme())&&!loop)||u.getHost()==null||u.getUserInfo()!=null||u.getFragment()!=null)throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");return u;
+        boolean pinned=!localDouble&&"http".equals(u.getScheme())&&policy.permitsHttp(u,properties);
+        if((!"https".equals(u.getScheme())&&!loop&&!pinned)||u.getHost()==null||u.getUserInfo()!=null||u.getFragment()!=null)throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");return u;
     }
     private HttpResponse<byte[]> send(URI uri,String body,String bearer,Supplier<Duration> reserve){
+        preflight(); // Recheck configuration before each reservation/send, without network or DNS.
         if(TransactionSynchronizationManager.isActualTransactionActive())throw new SampleFailure(503,"ITS_STORE_UNAVAILABLE");
         Duration remaining=reserve.get(); // COMMIT must acknowledge before a physical send is possible.
         if(remaining.isNegative()||remaining.isZero())throw new SampleFailure(409,"ITS_EXPIRED");
@@ -57,7 +67,7 @@ public class SampleTransport {
         return t.asString();
     }
     IotLabClient.Page fetch(SampleCodec.Command c,long rawStream,Supplier<Duration> reserve){
-        try{properties.validateForUse();}catch(RuntimeException e){throw new SampleFailure(503,"ITS_RUNTIME_NOT_READY");}
+        preflight();
         URI base=endpoint(properties.getApiUrl());
         URI uri=endpoint(base.toString().replaceAll("/+$","")+"/observations/dataStreamIds/byRange?startTime="+enc(IotLabTimeWindow.format(c.from()))+"&endTime="+enc(IotLabTimeWindow.format(c.to()))+"&top=10&skip=0&count=true");
         HttpResponse<byte[]> r=null;
