@@ -149,11 +149,23 @@ BEGIN
   EXECUTE format('CREATE TRIGGER korg_no_truncate BEFORE TRUNCATE ON __SCHEMA__.%I FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.korg_guard()',t);
   EXECUTE format('ALTER TABLE __SCHEMA__.%I ENABLE ROW LEVEL SECURITY',t);
   EXECUTE format('REVOKE ALL ON __SCHEMA__.%I FROM PUBLIC',t);
-  FOR role_name IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated') LOOP EXECUTE format('REVOKE ALL ON __SCHEMA__.%I FROM %I',t,role_name); END LOOP;
+  -- Revoke only grants on these newly created private tables, including custom
+  -- default-privilege grantees. Never change global/default privileges.
+  FOR role_name IN
+   SELECT DISTINCT r.rolname FROM pg_class c
+   CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a
+   JOIN pg_roles r ON r.oid=a.grantee
+   WHERE c.oid=to_regclass('__SCHEMA__.'||t) AND a.grantee<>c.relowner
+  LOOP EXECUTE format('REVOKE ALL ON __SCHEMA__.%I FROM %I',t,role_name); END LOOP;
  END LOOP;
  FOREACH f IN ARRAY ARRAY['korg_public_hash(jsonb)','korg_guard()','korg_required()'] LOOP
   EXECUTE 'REVOKE ALL ON FUNCTION __SCHEMA__.'||f||' FROM PUBLIC';
-  FOR role_name IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated') LOOP EXECUTE 'REVOKE ALL ON FUNCTION __SCHEMA__.'||f||' FROM '||quote_ident(role_name); END LOOP;
+  FOR role_name IN
+   SELECT DISTINCT r.rolname FROM pg_proc p
+   CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+   JOIN pg_roles r ON r.oid=a.grantee
+   WHERE p.oid=to_regprocedure('__SCHEMA__.'||f) AND a.grantee<>p.proowner
+  LOOP EXECUTE 'REVOKE ALL ON FUNCTION __SCHEMA__.'||f||' FROM '||quote_ident(role_name); END LOOP;
  END LOOP;
 END $privacy$;
 COMMIT;

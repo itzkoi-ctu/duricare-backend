@@ -63,7 +63,7 @@ class OriginImportIntegrationTest {
             s.execute(sql("knowledge-origin-expand.sql"));
             s.execute(sql("knowledge-origin-verifiers.sql"));}
         var root=Files.createTempDirectory("test-import-private-").resolve("root");
-        var proof=new ctu.project.DuriCare.knowledge.importing.ImportTopology(1L,"DIRECT","TEST-local-fixture","knowledge_import_test",SCHEMA,
+        var proof=new ctu.project.DuriCare.knowledge.importing.ImportTopology(1L,"DIRECT","TEST-local-fixture",URI.create(System.getenv("IOTLAB_TEST_DB_URL").substring(5)).getPath().substring(1),SCHEMA,
             ctu.project.DuriCare.knowledge.importing.ImportPolicy.sha(System.getenv("IOTLAB_TEST_DB_URL")),ctu.project.DuriCare.knowledge.importing.ImportPolicy.sha(System.getenv("IOTLAB_TEST_DB_USERNAME")),
             Instant.now().toString(),"TEST-operator","HUMAN-C0-v2-disposable","TEST-disposable-proof","loopback-fixture");
         var proofFile=root.getParent().resolve("topology.json");Files.write(proofFile,ctu.project.DuriCare.knowledge.importing.ImportJson.bytes(proof));

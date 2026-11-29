@@ -15,9 +15,23 @@ final class OriginCatalogBridge {
     }
 
     static String bodyHash(String schema, String name) {
-        String text = PublicationCatalogReadiness.resource("db/knowledge-origin-verifiers.sql").replace("__SCHEMA__", schema);
+        String resource;
+        String delimiter;
+        switch (name) {
+            case "korg_public_hash", "korg_guard", "korg_required" -> {
+                resource = "db/knowledge-origin-expand.sql";
+                delimiter = "$body$";
+            }
+            case "korg_schema_problem", "korg2_schema_problem" -> {
+                resource = "db/knowledge-origin-verifiers.sql";
+                delimiter = "$origin_bridge$";
+            }
+            default -> throw new IllegalArgumentException("Unknown origin guard");
+        }
+        String text = PublicationCatalogReadiness.resource(resource)
+                .replace("\r\n", "\n").replace("__SCHEMA__", schema);
         var matcher = Pattern.compile("CREATE FUNCTION " + Pattern.quote(schema + "." + name)
-                + ".*?\\$origin_bridge\\$(.*?)\\$origin_bridge\\$", Pattern.DOTALL).matcher(text);
+                + ".*?" + Pattern.quote(delimiter) + "(.*?)" + Pattern.quote(delimiter), Pattern.DOTALL).matcher(text);
         if (!matcher.find()) throw new IllegalStateException("Missing origin verifier");
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("MD5").digest(matcher.group(1).getBytes(StandardCharsets.UTF_8)));
