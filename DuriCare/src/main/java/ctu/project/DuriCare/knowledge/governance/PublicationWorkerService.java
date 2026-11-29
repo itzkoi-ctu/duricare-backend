@@ -139,15 +139,17 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
         }
     }
 
+    void heartbeat(Lease l, AtomicBoolean lost) {
+        try {
+            if (store.renew(l) == PublicationWorkerStore.Renewal.LOST) lost.set(true);
+        } catch (Exception failure) {
+            lost.set(true);
+        }
+    }
+
     void execute(Lease l) {
         var lost = new AtomicBoolean();
-        var renew = heartbeat.scheduleWithFixedDelay(() -> {
-            try {
-                if (!store.renew(l)) lost.set(true);
-            } catch (Exception failure) {
-                lost.set(true);
-            }
-        }, 30, 30, TimeUnit.SECONDS);
+        var renew = heartbeat.scheduleWithFixedDelay(() -> heartbeat(l, lost), 30, 30, TimeUnit.SECONDS);
         try {
             var e = embeddings.getObject();
             var v = vectors.getObject();

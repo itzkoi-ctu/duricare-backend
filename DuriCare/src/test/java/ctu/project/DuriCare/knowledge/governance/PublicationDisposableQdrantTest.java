@@ -52,6 +52,35 @@ class PublicationDisposableQdrantTest {
         payload.put("doc_content",ValueFactory.value("TEST LEGACY SENTINEL"));payload.put("stage",ValueFactory.nullValue());payload.put("topic",ValueFactory.value("GENERAL"));
         client.upsertAsync(legacy,List.of(Points.PointStruct.newBuilder().setId(PointIdFactory.id(id)).setVectors(VectorsFactory.vectors(1,0,0)).putAllPayload(payload).build())).get(10,TimeUnit.SECONDS);
     }
+    @ParameterizedTest @ValueSource(ints={12,14})
+    void productionSizedSyntheticBatchesReadBackExactly(int size) throws Exception {
+        String collection=create(3072,Collections.Distance.Cosine);
+        var fingerprint=new PublicationDtos.Fingerprint(1,"TEST-model","TEST-fixed",3072,"COSINE",collection);
+        var adapter=new QdrantPublicationVector(client,fingerprint,legacy);
+        UUID publication=UUID.randomUUID(),run=UUID.randomUUID();
+        var points=new ArrayList<Point>();
+        for(int i=0;i<size;i++) {
+            var l=data.lease();
+            var chunk=new LinkedHashMap<String,Object>(PublicationWorkerVerification.chunks(l).get(0));
+            chunk.put("content","TEST synthetic content "+i+" x".repeat(6000));
+            var batchLease=new Lease(l.sourceId(),publication,l.jobId(),run,l.owner(),1,1,1,"INDEX",fingerprint,
+                    l.manifest(),l.manifestHash(),l.fingerprintHash(),List.of());
+            float[] vector=new float[3072];vector[i]=1;
+            points.add(PublicationWorkerVerification.point(batchLease,chunk,vector));
+        }
+        assertThat(adapter.describe().dimension()).isEqualTo(3072);
+        adapter.upsert(publication,run,points);
+        var read=adapter.read(publication,run,points.stream().map(Point::id).toList());
+        assertThat(adapter.countNamespace(publication,run)).isEqualTo(size);
+        assertThat(read).hasSize(size);
+        for(var expected:points) {
+            var actual=read.stream().filter(x->x.id().equals(expected.id())).findFirst().orElseThrow();
+            assertThat(PublicationWorkerVerification.equivalent(expected.payload(),actual.payload())).isTrue();
+            assertThat(actual.vector()).containsExactly(expected.vector());
+        }
+        assertThat(adapter.countNamespace(publication,UUID.randomUUID())).isZero();
+    }
+
     @Test void nativeLifecycleAndQueryPreserveOtherNamespacesAndLegacy() throws Exception {
         UUID legacyId=UUID.randomUUID();seedLegacy(legacyId);
         var legacyBefore=client.retrieveAsync(legacy,List.of(PointIdFactory.id(legacyId)),true,true,null).get(10,TimeUnit.SECONDS);

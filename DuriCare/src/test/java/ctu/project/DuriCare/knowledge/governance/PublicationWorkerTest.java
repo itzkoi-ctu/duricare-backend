@@ -27,6 +27,32 @@ class PublicationWorkerTest {
     }
 
     @Test
+    void heartbeatDistinguishesContentionFromLeaseLossAndFailsClosedOnDatabaseError() {
+        var l = lease();
+        var store = mock(PublicationWorkerStore.class);
+        var worker = new PublicationWorkerService(store, null, null, null, null);
+        var lost = new java.util.concurrent.atomic.AtomicBoolean();
+        try {
+            when(store.renew(l)).thenReturn(PublicationWorkerStore.Renewal.BUSY);
+            worker.heartbeat(l, lost);
+            assertThat(lost).isFalse();
+            when(store.renew(l)).thenReturn(PublicationWorkerStore.Renewal.RENEWED);
+            worker.heartbeat(l, lost);
+            assertThat(lost).isFalse();
+            when(store.renew(l)).thenReturn(PublicationWorkerStore.Renewal.LOST);
+            worker.heartbeat(l, lost);
+            assertThat(lost).isTrue();
+            lost.set(false);
+            when(store.renew(l)).thenThrow(new IllegalStateException("TEST database unavailable"));
+            worker.heartbeat(l, lost);
+            assertThat(lost).isTrue();
+            verify(store, times(4)).renew(l);
+        } finally {
+            worker.close();
+        }
+    }
+
+    @Test
     void stablePointIdsAreRunAndPublicationScopedWithDefensiveVectors() {
         var l = lease();
         var p = points(l).get(0);
@@ -118,7 +144,7 @@ class PublicationWorkerTest {
         var l = lease();
         when(store.snapshotValid(l)).thenReturn(true);
         when(store.progress(eq(l), anyString())).thenReturn(true);
-        when(store.renew(l)).thenReturn(true); // Keep this deadline fixture's lease valid at the30s heartbeat boundary.
+        when(store.renew(l)).thenReturn(PublicationWorkerStore.Renewal.RENEWED); // Keep this deadline fixture's lease valid at the30s heartbeat boundary.
         when(e.fingerprint()).thenReturn(fingerprint);
         when(v.fingerprint()).thenReturn(fingerprint);
         when(v.describe()).thenReturn(new CollectionInfo("governed", 3, "COSINE"));

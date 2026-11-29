@@ -15,6 +15,7 @@ import static ctu.project.DuriCare.knowledge.governance.PublicationWork.*;
 /**
  * Qdrant SDK1.18.0. Explicit binding only; constructor performs zero network calls.
  */
+@lombok.extern.slf4j.Slf4j
 public final class QdrantPublicationVector implements PublicationVectorPort {
     private final QdrantClient client;
     private final PublicationDtos.Fingerprint identity;
@@ -32,24 +33,31 @@ public final class QdrantPublicationVector implements PublicationVectorPort {
         return identity;
     }
 
-    private static <T> T await(ListenableFuture<T> future) {
+    private enum Operation { DESCRIBE, UPSERT, READ, COUNT, DELETE }
+
+    private static <T> T await(Operation operation, ListenableFuture<T> future) {
         try {
             return future.get(30, TimeUnit.SECONDS);
         } catch (InterruptedException interrupted) {
             future.cancel(true);
             Thread.currentThread().interrupt();
+            log.warn("Publication vector unavailable operation={} status=CANCELLED", operation);
             throw new Failure("VECTOR_UNAVAILABLE", false);
         } catch (TimeoutException timeout) {
             future.cancel(true);
+            log.warn("Publication vector unavailable operation={} status=DEADLINE_EXCEEDED", operation);
             throw new Failure("VECTOR_UNAVAILABLE", false);
         } catch (ExecutionException unavailable) {
+            // Only closed operation/status enums are logged, never upstream descriptions or causes.
+            log.warn("Publication vector unavailable operation={} status={}", operation,
+                    io.grpc.Status.fromThrowable(unavailable.getCause()).getCode().name());
             throw new Failure("VECTOR_UNAVAILABLE", false);
         }
     }
 
     @Override
     public CollectionInfo describe() {
-        var config = await(client.getCollectionInfoAsync(identity.collection(), DEADLINE)).getConfig().getParams();
+        var config = await(Operation.DESCRIBE, client.getCollectionInfoAsync(identity.collection(), DEADLINE)).getConfig().getParams();
         var vectors = config.getVectorsConfig();
         if (!vectors.hasParams() || vectors.hasParamsMap() || config.hasSparseVectorsConfig() || vectors.getParams().getSize() != identity.dimension()
                 || vectors.getParams().getDistance() != io.qdrant.client.grpc.Collections.Distance.Cosine)
@@ -94,7 +102,7 @@ public final class QdrantPublicationVector implements PublicationVectorPort {
             p.payload().forEach((k, v) -> payload.put(k, encodeValue(v)));
             structs.add(Points.PointStruct.newBuilder().setId(PointIdFactory.id(p.id())).setVectors(VectorsFactory.vectors(p.vector())).putAllPayload(payload).build());
         }
-        await(client.upsertAsync(Points.UpsertPoints.newBuilder().setCollectionName(identity.collection()).setWait(true).addAllPoints(structs).build(), DEADLINE));
+        await(Operation.UPSERT, client.upsertAsync(Points.UpsertPoints.newBuilder().setCollectionName(identity.collection()).setWait(true).addAllPoints(structs).build(), DEADLINE));
     }
 
     @Override
@@ -106,7 +114,7 @@ public final class QdrantPublicationVector implements PublicationVectorPort {
                 .addAllIds(exactPointIds.stream().map(PointIdFactory::id).toList())
                 .setWithPayload(WithPayloadSelectorFactory.enable(true)).setWithVectors(Points.WithVectorsSelector.newBuilder().setEnable(true)).build();
         var result = new ArrayList<Point>();
-        for (var point : await(client.retrieveAsync(request, DEADLINE))) {
+        for (var point : await(Operation.READ, client.retrieveAsync(request, DEADLINE))) {
             if (!point.getId().hasUuid() || !point.hasVectors() || !point.getVectors().hasVector()) throw mismatch();
             var vector = point.getVectors().getVector();
             if (vector.hasSparse() || vector.hasMultiDense() || vector.hasDense() && vector.getDataCount() > 0)
@@ -126,13 +134,13 @@ public final class QdrantPublicationVector implements PublicationVectorPort {
 
     @Override
     public long countNamespace(UUID publication, UUID run) {
-        return await(client.countAsync(identity.collection(), namespace(publication, run), true, DEADLINE));
+        return await(Operation.COUNT, client.countAsync(identity.collection(), namespace(publication, run), true, DEADLINE));
     }
 
     @Override
     public void deleteNamespace(UUID publication, UUID run) {
         var request = Points.DeletePoints.newBuilder().setCollectionName(identity.collection()).setWait(true)
                 .setPoints(Points.PointsSelector.newBuilder().setFilter(namespace(publication, run))).build();
-        await(client.deleteAsync(request, DEADLINE));
+        await(Operation.DELETE, client.deleteAsync(request, DEADLINE));
     }
 }
