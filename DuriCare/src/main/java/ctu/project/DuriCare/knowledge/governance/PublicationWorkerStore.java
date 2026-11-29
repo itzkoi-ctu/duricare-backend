@@ -126,12 +126,24 @@ public class PublicationWorkerStore {
         });
     }
 
-    public boolean renew(Lease l) {
+    public enum Renewal { RENEWED, BUSY, LOST }
+
+    public Renewal renew(Lease l) {
         return tx(() -> {
-            if (!valid(l, lock(l.jobId()))) return false;
+            var locked = lock(l.jobId());
+            if (locked == null) {
+                // SKIP LOCKED is not proof of lease loss. This read never extends a lease;
+                // all later writes still reacquire locks and validate the fencing token.
+                boolean live = Boolean.TRUE.equals(repo.jdbc().queryForObject(
+                        "SELECT EXISTS(SELECT FROM " + t("knowledge_publication_job")
+                                + " WHERE id=? AND status='RUNNING' AND lease_owner=? AND current_run_id=? AND fence=? AND lease_until>clock_timestamp())",
+                        Boolean.class, l.jobId(), l.owner(), l.runId(), l.fence()));
+                return live ? Renewal.BUSY : Renewal.LOST;
+            }
+            if (!valid(l, locked)) return Renewal.LOST;
             var j = row("UPDATE " + t("knowledge_publication_job") + " SET lease_until=clock_timestamp()+interval '120 seconds',updated_at=clock_timestamp() WHERE id=? RETURNING lease_until", l.jobId());
             repo.jdbc().update("UPDATE " + t("knowledge_publication_run") + " SET last_lease_until=? WHERE id=?", j.get("lease_until"), l.runId());
-            return true;
+            return Renewal.RENEWED;
         });
     }
 

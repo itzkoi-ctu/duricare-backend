@@ -472,11 +472,11 @@ class PublicationWorkerIntegrationTest {
         var q = queued();
         var l = claim(q);
         var wrong = new PublicationWork.Lease(l.sourceId(), l.publicationId(), l.jobId(), l.runId(), UUID.randomUUID(), l.fence(), l.claimCount(), l.generation(), l.kind(), l.fingerprint(), l.manifest(), l.manifestHash(), l.fingerprintHash(), l.cleanupRuns());
-        assertThat(workerStore.renew(wrong)).isFalse();
+        assertThat(workerStore.renew(wrong)).isEqualTo(PublicationWorkerStore.Renewal.LOST);
         assertThat(workerStore.progress(wrong, "EMBED")).isFalse();
-        assertThat(workerStore.renew(l)).isTrue();
+        assertThat(workerStore.renew(l)).isEqualTo(PublicationWorkerStore.Renewal.RENEWED);
         age(l.jobId(), l.runId(), true, false);
-        assertThat(workerStore.renew(l)).isFalse();
+        assertThat(workerStore.renew(l)).isEqualTo(PublicationWorkerStore.Renewal.LOST);
         assertThat(workerStore.progress(l, "EMBED")).isFalse();
         assertThat(workerStore.complete(l, Map.of())).isFalse();
         assertThat(workerStore.expireLeases()).isGreaterThanOrEqualTo(1);
@@ -845,7 +845,7 @@ class PublicationWorkerIntegrationTest {
         assertThat(index.sourceId()).isEqualTo(cleanup.sourceId());
         age(cleanup.jobId(), cleanup.runId(), true, false);
         age(index.jobId(), index.runId(), true, false);
-        assertThat(workerStore.renew(cleanup)).isFalse();
+        assertThat(workerStore.renew(cleanup)).isEqualTo(PublicationWorkerStore.Renewal.LOST);
         assertThat(workerStore.progress(index, "EMBED")).isFalse();
         assertThat(workerStore.complete(index, Map.of())).isFalse();
         assertThat(workerStore.expireLeases()).isGreaterThanOrEqualTo(2);
@@ -853,7 +853,7 @@ class PublicationWorkerIntegrationTest {
             assertThat(value("knowledge_publication_job", "status", l.jobId())).isEqualTo("RETRY_WAIT");
             assertThat(value("knowledge_publication_run", "status", l.runId())).isEqualTo("EXPIRED");
             assertThat(value("knowledge_publication_job", "fence", l.jobId())).isEqualTo(Long.toString(l.fence() + 1));
-            assertThat(workerStore.renew(l)).isFalse();
+            assertThat(workerStore.renew(l)).isEqualTo(PublicationWorkerStore.Renewal.LOST);
             assertThat(workerStore.complete(l, Map.of())).isFalse();
         }
         age(cleanup.jobId(), null, false, false);
@@ -874,7 +874,7 @@ class PublicationWorkerIntegrationTest {
         var l = claim(q);
         assertThatThrownBy(() -> jdbc.update("UPDATE " + SCHEMA + ".knowledge_publication_run SET last_lease_until=last_lease_until+interval '1 second' WHERE id=?", l.runId()))
                 .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class).hasMessageContaining("Incoherent live run");
-        assertThat(workerStore.renew(l)).isTrue();
+        assertThat(workerStore.renew(l)).isEqualTo(PublicationWorkerStore.Renewal.RENEWED);
         run(l, new Provider());
         assertThat(value("knowledge_publication_job", "status", l.jobId())).isEqualTo("WAITING_GATE");
     }
@@ -974,4 +974,40 @@ class PublicationWorkerIntegrationTest {
         }
         Files.writeString(OUT.resolve("cleanup.txt"), "Dropped only " + SCHEMA + " from the separate local test database; development/shared DB unchanged.\n");
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"knowledge_source", "knowledge_publication_job"})
+    void transientLockDefersHeartbeatWithoutRenewingOrLosingLease(String table) throws Exception {
+        var lease = claim(queued());
+        String before = value("knowledge_publication_job", "lease_until", lease.jobId());
+        try (var blocker = TestDatabaseGuard.connection(); var statement = blocker.createStatement()) {
+            blocker.setAutoCommit(false);
+            statement.execute("SELECT id FROM " + SCHEMA + "." + table + " WHERE id='" + (table.equals("knowledge_source") ? lease.sourceId() : lease.jobId()) + "' FOR UPDATE");
+            assertThat(workerStore.renew(lease)).isEqualTo(PublicationWorkerStore.Renewal.BUSY);
+            assertThat(jdbc.queryForObject("SELECT lease_until>clock_timestamp() FROM " + SCHEMA
+                    + ".knowledge_publication_job WHERE id=?", Boolean.class, lease.jobId())).isTrue();
+            assertThat(value("knowledge_publication_job", "status", lease.jobId())).isEqualTo("RUNNING");
+            assertThat(value("knowledge_publication_job", "lease_until", lease.jobId())).isEqualTo(before);
+            blocker.rollback();
+        }
+        assertThat(workerStore.renew(lease)).isEqualTo(PublicationWorkerStore.Renewal.RENEWED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void busySourceCannotConcealExpiredOrWrongOwnerLease(boolean expired) throws Exception {
+        var lease = claim(queued());
+        if (expired) age(lease.jobId(), lease.runId(), true, false);
+        var tested = expired ? lease : new PublicationWork.Lease(lease.sourceId(), lease.publicationId(),
+                lease.jobId(), lease.runId(), UUID.randomUUID(), lease.fence(), lease.claimCount(),
+                lease.generation(), lease.kind(), lease.fingerprint(), lease.manifest(), lease.manifestHash(),
+                lease.fingerprintHash(), lease.cleanupRuns());
+        try (var blocker = TestDatabaseGuard.connection(); var statement = blocker.createStatement()) {
+            blocker.setAutoCommit(false);
+            statement.execute("SELECT id FROM " + SCHEMA + ".knowledge_source WHERE id='" + lease.sourceId() + "' FOR UPDATE");
+            assertThat(workerStore.renew(tested)).isEqualTo(PublicationWorkerStore.Renewal.LOST);
+            blocker.rollback();
+        }
+    }
+
 }

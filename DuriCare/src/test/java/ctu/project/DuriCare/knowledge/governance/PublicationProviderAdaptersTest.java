@@ -17,6 +17,34 @@ class PublicationProviderAdaptersTest {
     final PublicationWorkerTest fixture = new PublicationWorkerTest();
 
     @Test
+    void vectorTransportDiagnosticsKeepOnlyOperationAndStatusWithoutRawCause() {
+        var client = mock(QdrantClient.class);
+        var adapter = new QdrantPublicationVector(client, fixture.fingerprint, "legacy");
+        var l = fixture.lease();
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(QdrantPublicationVector.class);
+        var events = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        events.start();
+        logger.addAppender(events);
+        try {
+            for (var status : List.of(io.grpc.Status.UNAVAILABLE, io.grpc.Status.DEADLINE_EXCEEDED, io.grpc.Status.RESOURCE_EXHAUSTED)) {
+                when(client.retrieveAsync(any(Points.GetPoints.class), any(Duration.class)))
+                        .thenReturn(Futures.immediateFailedFuture(status.withDescription("TEST_PRIVATE_ENDPOINT_KEY_CONTENT").asRuntimeException()));
+                assertThatThrownBy(() -> adapter.read(l.publicationId(), l.runId(), List.of(UUID.randomUUID())))
+                        .isInstanceOf(PublicationWork.Failure.class).hasMessage("VECTOR_UNAVAILABLE").hasNoCause();
+                var event = events.list.get(events.list.size()-1);
+                assertThat(event.getFormattedMessage()).isEqualTo("Publication vector unavailable operation=READ status=" + status.getCode().name());
+                assertThat(event.getThrowableProxy()).isNull();
+                assertThat(Arrays.toString(event.getArgumentArray())).doesNotContain("TEST_PRIVATE");
+            }
+            verify(client, times(3)).retrieveAsync(any(Points.GetPoints.class), eq(Duration.ofSeconds(30)));
+            verifyNoMoreInteractions(client);
+        } finally {
+            logger.detachAppender(events);
+            events.stop();
+        }
+    }
+
+    @Test
     void embeddingUsesExactSpringAiStringWithoutPrivateMetadataOrStartupCalls() {
         var model = mock(org.springframework.ai.embedding.EmbeddingModel.class);
         var adapter = new SpringAiPublicationEmbedding(model, fixture.fingerprint);
