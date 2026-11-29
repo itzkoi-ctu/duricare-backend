@@ -95,7 +95,8 @@ public class SampleStore {
     static boolean terminal(Map<String,Object> r){return Set.of("TERMINAL","EXPIRED").contains(r.get("state"));}
     static Map<String,Object> object(Object raw){if(raw==null)return null;return SampleCodec.JSON.readValue(raw.toString(),Map.class);}
     record Admission(boolean fresh,long actor,UUID op,UUID token,SampleCodec.Command command,Map<String,Object> target){}
-    Admission admit(SampleCodec.Command c){return tx(false,()->{
+    Admission admit(SampleCodec.Command c){return admit(c,()->{});}
+    Admission admit(SampleCodec.Command c,Runnable transportPreflight){return tx(false,()->{
         long a=actor();ready();
         long key=Long.parseUnsignedLong(SampleCodec.sha("ITS-1\n"+a+"\n"+c.operationId()).substring(0,16),16);
         jdbc.queryForObject("SELECT pg_advisory_xact_lock(?)",Object.class,key);
@@ -103,7 +104,9 @@ public class SampleStore {
         var existing=row(a,c.operationId(),false);
         if(existing!=null){if(!Arrays.equals((byte[])existing.get("request_sha256"),HexFormat.of().parseHex(c.hash())))throw SampleFailure.conflict("ITS_OPERATION_BODY_CONFLICT");return new Admission(false,a,c.operationId(),null,c,object(existing.get("target_snapshot")));}
         flags();lock(c);
-        Map<String,Object> target=target(c);Instant n=now();
+        Map<String,Object> target=target(c);
+        transportPreflight.run(); // Pure policy only, after replay and target authorization, before durable admission.
+        Instant n=now();
         if(c.to().isAfter(n)||c.from().isBefore(n.minus(Duration.ofDays(30))))throw new SampleFailure(400,"ITS_WINDOW_INVALID");
         var slot=jdbc.queryForList("SELECT o.state,o.deadline_at FROM "+SLOTS+" s JOIN "+OPS+" o ON o.actor_id=s.actor_id AND o.operation_id=s.operation_id WHERE s.mapping_id=? FOR UPDATE OF s,o",c.id("mappingId"));
         if(!slot.isEmpty()&&!terminal(slot.get(0))&&instant(slot.get(0).get("deadline_at")).isAfter(now()))throw SampleFailure.conflict("ITS_MAPPING_BUSY");

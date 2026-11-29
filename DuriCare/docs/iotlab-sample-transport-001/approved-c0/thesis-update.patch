@@ -1,0 +1,22 @@
+--- a/thesis/FEATURE_LOG.md
++++ b/thesis/FEATURE_LOG.md
+@@ -723,3 +723,8 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++
++### IOTLAB-SAMPLE-TRANSPORT-001 C0, 2026-11-29
++
++Motivation: actual S3 admitted201 then terminalABORTED/ITS_RUNTIME_NOT_READY with0provider reservations and0newreadings because production SampleTransport requiresHTTPS while IoTLabusesHTTP. Preparationoverlook corrected. Proposalonly: defaultOFFmanualHTTPopt-in bound to exactserverURIpairhash; pure pre-admissionpolicycheck, existingreceipt/replaypreserved, noendpointinputbycaller/noTLSdowngrade. NoAPI/schema/dependencychange. Preserve4HTTP/10rows/90s/24h/30days and restrictedpool/atomicwriter. Full30Oct-1Novhistoryoutofboundary unresolved; separatehistorycontractneeded.32runtimecasesNOT_RUN; artifact/source/hashchecks are notruntimeproof. Base main215a462cb1451523f5836b03155ec92089a31072 checkedGitHubMCP; localtrackingdriftnotrebased. Proposedworktreeiotlab-sample-transport-001 requiresHUMANpermission beforeprovisioning. Noapplicationedit/provider/liveDBwrite/deploy/Gitpublication. Evidenceiotlab-sample-transport-001-c0-20261129/REPORT.md andFINAL-SEAL.json.
+--- a/thesis/evidence/README.md
++++ b/thesis/evidence/README.md
+@@ -572,3 +572,8 @@
+ push, Project mutation or publication. Canonical docs remain dirty/untouched.
+ This cumulative proposal inherits all21 pending05C closure files and adds two
+ RAG-EVAL evidence files. Academic conclusions remain proposals, not approval.
++
++
++### IOTLAB-SAMPLE-TRANSPORT-001 C0, 2026-11-29
++
++Motivation: actual S3 admitted201 then terminalABORTED/ITS_RUNTIME_NOT_READY with0provider reservations and0newreadings because production SampleTransport requiresHTTPS while IoTLabusesHTTP. Preparationoverlook corrected. Proposalonly: defaultOFFmanualHTTPopt-in bound to exactserverURIpairhash; pure pre-admissionpolicycheck, existingreceipt/replaypreserved, noendpointinputbycaller/noTLSdowngrade. NoAPI/schema/dependencychange. Preserve4HTTP/10rows/90s/24h/30days and restrictedpool/atomicwriter. Full30Oct-1Novhistoryoutofboundary unresolved; separatehistorycontractneeded.32runtimecasesNOT_RUN; artifact/source/hashchecks are notruntimeproof. Base main215a462cb1451523f5836b03155ec92089a31072 checkedGitHubMCP; localtrackingdriftnotrebased. Proposedworktreeiotlab-sample-transport-001 requiresHUMANpermission beforeprovisioning. Noapplicationedit/provider/liveDBwrite/deploy/Gitpublication. Evidenceiotlab-sample-transport-001-c0-20261129/REPORT.md andFINAL-SEAL.json.

@@ -1,0 +1,96 @@
+{
+  "vectors": [
+    {
+      "id": "IST-F01",
+      "pair": {
+        "IOTLAB_API_URL": "https://example.invalid/api",
+        "IOTLAB_AUTH_URL": "https://example.invalid/auth"
+      },
+      "allowHttp": false,
+      "canonical": "{\"IOTLAB_API_URL\":\"https://example.invalid/api\",\"IOTLAB_AUTH_URL\":\"https://example.invalid/auth\"}",
+      "computedHash": "b61d41606d1796634ae00dff9eb242fa35f22b0034d449777779107f26a6e18c",
+      "expectedPurePolicyAccept": true,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    },
+    {
+      "id": "IST-F02",
+      "pair": {
+        "IOTLAB_API_URL": "http://192.0.2.10:8026/api",
+        "IOTLAB_AUTH_URL": "http://192.0.2.10:8880/auth"
+      },
+      "allowHttp": false,
+      "canonical": "{\"IOTLAB_API_URL\":\"http://192.0.2.10:8026/api\",\"IOTLAB_AUTH_URL\":\"http://192.0.2.10:8880/auth\"}",
+      "computedHash": "09c2418a6abb39075b12abaf517ae4c59cd22de4f7798ed752435edd5521d9bd",
+      "expectedPurePolicyAccept": false,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    },
+    {
+      "id": "IST-F03",
+      "pair": {
+        "IOTLAB_API_URL": "http://192.0.2.10:8026/api",
+        "IOTLAB_AUTH_URL": "http://192.0.2.10:8880/auth"
+      },
+      "allowHttp": true,
+      "canonical": "{\"IOTLAB_API_URL\":\"http://192.0.2.10:8026/api\",\"IOTLAB_AUTH_URL\":\"http://192.0.2.10:8880/auth\"}",
+      "computedHash": "09c2418a6abb39075b12abaf517ae4c59cd22de4f7798ed752435edd5521d9bd",
+      "expectedPurePolicyAccept": true,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    },
+    {
+      "id": "IST-F04",
+      "pair": {
+        "IOTLAB_API_URL": "https://example.invalid/api",
+        "IOTLAB_AUTH_URL": "http://192.0.2.10:8880/auth"
+      },
+      "allowHttp": true,
+      "canonical": "{\"IOTLAB_API_URL\":\"https://example.invalid/api\",\"IOTLAB_AUTH_URL\":\"http://192.0.2.10:8880/auth\"}",
+      "computedHash": "2b5d6a45a3f2513bfd911153062e72d149bf498ea8df78e54ccac5e9177b1a60",
+      "expectedPurePolicyAccept": true,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    },
+    {
+      "id": "IST-F05",
+      "pair": {
+        "IOTLAB_API_URL": "http://192.0.2.10:8026/api",
+        "IOTLAB_AUTH_URL": "http://user@192.0.2.10:8880/auth"
+      },
+      "allowHttp": true,
+      "canonical": "{\"IOTLAB_API_URL\":\"http://192.0.2.10:8026/api\",\"IOTLAB_AUTH_URL\":\"http://user@192.0.2.10:8880/auth\"}",
+      "computedHash": "19a54f657ed724b4e9278433e64c989541096061a9fd2983e8df48db33896888",
+      "expectedPurePolicyAccept": false,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    },
+    {
+      "id": "IST-F06",
+      "pair": {
+        "IOTLAB_API_URL": "http://192.0.2.10:8026/api",
+        "IOTLAB_AUTH_URL": "http://example.invalid:8880/auth"
+      },
+      "allowHttp": true,
+      "canonical": "{\"IOTLAB_API_URL\":\"http://192.0.2.10:8026/api\",\"IOTLAB_AUTH_URL\":\"http://example.invalid:8880/auth\"}",
+      "computedHash": "ee26466be35ce9205ac77c3a2f399452ed430dd1156809c80c042473073fd67b",
+      "expectedPurePolicyAccept": false,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    },
+    {
+      "id": "IST-F07",
+      "pair": {
+        "IOTLAB_API_URL": "http://192.0.2.10:8026/api",
+        "IOTLAB_AUTH_URL": "http://192.0.2.10:8880/auth?q=1"
+      },
+      "allowHttp": true,
+      "canonical": "{\"IOTLAB_API_URL\":\"http://192.0.2.10:8026/api\",\"IOTLAB_AUTH_URL\":\"http://192.0.2.10:8880/auth?q=1\"}",
+      "computedHash": "1f34866bf03a36090c6f514d3660c20995aff1435b75d7a069df8a9ca6e8e52f",
+      "expectedPurePolicyAccept": false,
+      "note": "Documentation reserved IP/hostname, never connect. Hashalone does not authorize invalidURI."
+    }
+  ],
+  "negativePinCases": [
+    "empty",
+    "wrong64",
+    "uppercase",
+    "nonhex",
+    "tooShort"
+  ],
+  "runtime": "NOT_RUN"
+}

@@ -1,0 +1,41 @@
+{
+  "files": [
+    {
+      "path": "ACCEPTANCE.json",
+      "bytes": 5587,
+      "sha256": "bf880c26ebb84bfdcc4f8c4e6a7433c0277ef4f4de0c0d21cba5e7fa9156de39"
+    },
+    {
+      "path": "CONTRACT.md",
+      "bytes": 8386,
+      "sha256": "1b4c89751ffb3f204420df83c6fcbd5353dd96ef51aaec521387bb3b625625a7"
+    },
+    {
+      "path": "FIXTURES.json",
+      "bytes": 4130,
+      "sha256": "53dbc3c5ee37365464720a1b36c1579c6664c298d1e1130e8aa16d53c6282fba"
+    },
+    {
+      "path": "REVIEW.md",
+      "bytes": 859,
+      "sha256": "31660f01d92cdc1a18f431bbfa492bf18e2fe12216e40071dab0c51887fb43c4"
+    },
+    {
+      "path": "ROLLOUT-ROLLBACK.md",
+      "bytes": 1366,
+      "sha256": "a708cf9eed8bcbdef90d5142117d93086e00fb95f2fb7937b8635386385302f4"
+    },
+    {
+      "path": "SOURCE-TRACE.json",
+      "bytes": 10511,
+      "sha256": "c4453f675ea93261a5f4de1d46dbed0a038432f5a79ac9ff5bb6978cf03b0688"
+    },
+    {
+      "path": "thesis-update.patch",
+      "bytes": 2692,
+      "sha256": "446289704948b469cdd8c086b30901f3f104a0a22e6106b4eb0c965fc1706a9f"
+    }
+  ],
+  "aggregateSha256": "b0b6d0f2a0275ef09a47d2ca235d32c29d76eba5a320cf5805ac36f04b64a304",
+  "algorithm": "SHA256(UTF8 concat sorted relativepath + TAB + rawSHA256 + LF))"
+}
