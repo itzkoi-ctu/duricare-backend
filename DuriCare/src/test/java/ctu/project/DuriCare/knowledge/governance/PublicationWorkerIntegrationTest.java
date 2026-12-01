@@ -1010,4 +1010,319 @@ class PublicationWorkerIntegrationTest {
         }
     }
 
+
+    JsonNode failedKpr3IndexWithOrphan() throws Exception {
+        var q = queued();
+        var l = claim(q);
+        assertThat(workerStore.fail(l, "VECTOR_UNAVAILABLE", true)).isTrue();
+        // Fixture-only passage of the orphan delay; not a wall-clock latency claim.
+        age(l.jobId(), l.runId(), false, true);
+        return q;
+    }
+
+    UUID cleanupKpr3(JsonNode q) {
+        return jdbc.queryForObject("SELECT id FROM " + SCHEMA + ".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP' AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')", UUID.class, publication(q));
+    }
+
+    @Test
+    void retryKpr3PendingCleanupCreatedAfterClientReadIsHandedOffAtomically() throws Exception {
+        var q = failedKpr3IndexWithOrphan();
+        var request = JSON.createObjectNode().put("requestId", UUID.randomUUID().toString()).put("version", 1).put("reason", "TEST explicit retry over queued cleanup");
+        assertThat(expect("GET", "/api/admin/knowledge/publications/" + publication(q) + "/jobs?status=QUEUED", null, adminToken, 200).path("totalElements").asInt()).isZero();
+        workerStore.reconcileOrphans(); // The race is deliberately between the client read and POST.
+        UUID cleanup = cleanupKpr3(q);
+        assertThat(value("knowledge_publication_job", "status", cleanup)).isEqualTo("QUEUED");
+        var retried = expect("POST", "/api/admin/knowledge/publications/" + publication(q) + "/retry", request, adminToken, 202);
+        assertThat(value("knowledge_publication_job", "status", cleanup)).isEqualTo("CANCELLED");
+        assertThat(retried.path("head").path("version").asLong()).isEqualTo(2);
+        assertThat(retried.path("job").path("kind").asText()).isEqualTo("INDEX");
+        assertThat(retried.path("job").path("maxClaims").asInt()).isEqualTo(5);
+        assertThat(expect("POST", "/api/admin/knowledge/publications/" + publication(q) + "/retry", request, adminToken, 202).path("replayed").asBoolean()).isTrue();
+        assertThat(workerStore.claim(cleanup, UUID.randomUUID())).isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_job WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')", Integer.class, publication(q))).isEqualTo(1);
+    }
+
+    @Test
+    void workerKpr3TransientProgressContentionDoesNotAbandonOwnedRun() throws Exception {
+        var q = queued();
+        var l = claim(q);
+        var provider = new Provider();
+        var inEmbedding = new CountDownLatch(1);
+        var releaseEmbedding = new CountDownLatch(1);
+        provider.beforeEmbed = () -> {
+            inEmbedding.countDown();
+            try { assertThat(releaseEmbedding.await(12, TimeUnit.SECONDS)).isTrue(); }
+            catch (InterruptedException e) { throw new IllegalStateException(e); }
+        };
+        var worker = engine(provider);
+        var executor = Executors.newSingleThreadExecutor();
+        Future<?> executing = null;
+        try {
+            executing = executor.submit(() -> worker.execute(l));
+            assertThat(inEmbedding.await(10, TimeUnit.SECONDS)).isTrue();
+            String boundary;
+            try (var blocker = TestDatabaseGuard.connection(); var statement = blocker.createStatement()) {
+                blocker.setAutoCommit(false);
+                statement.execute("SELECT id FROM " + SCHEMA + ".knowledge_source WHERE id='" + l.sourceId() + "' FOR UPDATE");
+                releaseEmbedding.countDown();
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                while (!executing.isDone() && System.nanoTime() < deadline) {
+                    int waiting = jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE ? AND query LIKE '%knowledge_source%'", Integer.class, "%" + SCHEMA + "%");
+                    if (waiting > 0) break;
+                    Thread.sleep(20);
+                }
+                boundary = executing.isDone() ? "RETURNED_WHILE_BUSY" : "WAITING_FOR_OWNED_LOCK";
+                blocker.rollback();
+            }
+            executing.get(15, TimeUnit.SECONDS);
+            String state = value("knowledge_publication_job", "status", l.jobId());
+            EVIDENCE.add(Map.of("case", "KPR3_PROGRESS_CONTENTION", "boundary", boundary, "jobStateAfterRelease", state));
+            if (state.equals("RUNNING")) {
+                // Explicit age injection reproduces the later expiry symptom after abandonment.
+                age(l.jobId(), l.runId(), true, false);
+                workerStore.expireLeases();
+                EVIDENCE.add(Map.of("case", "KPR3_ABANDONMENT_AGED_EXPIRY", "runState", value("knowledge_publication_run", "status", l.runId()), "timePassage", "FIXTURE_INJECTED_NOT_120S_WALL_CLOCK"));
+            }
+            assertThat(state).as("A transient source lock must not stop execution and cancel the lease heartbeat").isEqualTo("WAITING_GATE");
+            assertThat(provider.namespaces.get(l.runId())).hasSize(1);
+        } finally {
+            releaseEmbedding.countDown();
+            worker.close();
+            executor.shutdownNow();
+        }
+    }
+
+
+    ObjectNode retryKpr3Body(long version) {
+        return JSON.createObjectNode().put("requestId", UUID.randomUUID().toString()).put("version", version).put("reason", "TEST atomic retry cleanup handoff");
+    }
+
+    @Test
+    void retryKpr3RetryWaitCleanupRetainsFailedRunAndTargetHistory() throws Exception {
+        var q = failedKpr3IndexWithOrphan();
+        workerStore.reconcileOrphans();
+        UUID cleanup = cleanupKpr3(q);
+        var l = workerStore.claim(cleanup, UUID.randomUUID());
+        var provider = new Provider();provider.fault = "deleteFailure";
+        run(l, provider);
+        assertThat(value("knowledge_publication_job", "status", cleanup)).isEqualTo("RETRY_WAIT");
+        String target = value("knowledge_publication_job", "cleanup_target", cleanup);
+        String fence = value("knowledge_publication_job", "fence", cleanup);
+        expect("POST", "/api/admin/knowledge/publications/" + publication(q) + "/retry", retryKpr3Body(1), adminToken, 202);
+        assertThat(value("knowledge_publication_job", "status", cleanup)).isEqualTo("CANCELLED");
+        assertThat(value("knowledge_publication_job", "cleanup_target", cleanup)).isEqualTo(target);
+        assertThat(Long.parseLong(value("knowledge_publication_job", "fence", cleanup))).isEqualTo(Long.parseLong(fence) + 1);
+        assertThat(value("knowledge_publication_run", "status", l.runId())).isEqualTo("FAILED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_event WHERE job_id=? AND action='CANCELLED'", Integer.class, cleanup)).isZero();
+        assertThat(workerStore.claim(cleanup, UUID.randomUUID())).isNull();
+    }
+
+    @Test
+    void retryKpr3RunningCleanupIsNotPreemptedOrRewritten() throws Exception {
+        var q = failedKpr3IndexWithOrphan();workerStore.reconcileOrphans();
+        UUID cleanup = cleanupKpr3(q);var l = workerStore.claim(cleanup, UUID.randomUUID());
+        String before = value("knowledge_publication_job", "lease_until", cleanup);
+        var body = retryKpr3Body(1);
+        assertThat(expect("POST", "/api/admin/knowledge/publications/" + publication(q) + "/retry", body, adminToken, 409).path("code").asText()).isEqualTo("live_job_exists");
+        assertThat(value("knowledge_publication_job", "lease_until", cleanup)).isEqualTo(before);
+        assertThat(value("knowledge_publication_job", "status", cleanup)).isEqualTo("RUNNING");
+        assertThat(value("knowledge_publication_run", "status", l.runId())).isEqualTo("RUNNING");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_event WHERE request_id=?", Integer.class, UUID.fromString(body.path("requestId").asText()))).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"STALE", "OWNER", "FINGERPRINT"})
+    void retryKpr3ValidationBeforeHandoffPreservesQueuedCleanup(String fault) throws Exception {
+        var q=failedKpr3IndexWithOrphan();workerStore.reconcileOrphans();UUID cleanup=cleanupKpr3(q);
+        var body=retryKpr3Body(fault.equals("STALE") ? 0 : 1);
+        if(fault.equals("FINGERPRINT"))doReturn(new PublicationDtos.Fingerprint(1,"TEST-other","TEST-fixed",3,"COSINE",fp.collection())).when(apiConfig).fingerprint();
+        expect("POST","/api/admin/knowledge/publications/"+publication(q)+"/retry",body,fault.equals("OWNER")?ownerToken:adminToken,fault.equals("OWNER")?403:409);
+        assertThat(value("knowledge_publication_job","status",cleanup)).isEqualTo("QUEUED");
+        assertThat(value("knowledge_publication_job","fence",cleanup)).isEqualTo("0");
+        assertThat(jdbc.queryForObject("SELECT version FROM "+SCHEMA+".knowledge_publication_head WHERE source_id=?",Long.class,UUID.fromString(q.path("publication").path("sourceId").asText()))).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"ENQUEUE","AUDIT","DEFERRED_COMMIT"})
+    void retryKpr3FailureRollsBackCancelIndexHeadAndReceipt(String fault) throws Exception {
+        var q=failedKpr3IndexWithOrphan();workerStore.reconcileOrphans();UUID cleanup=cleanupKpr3(q),pub=publication(q);
+        var body=retryKpr3Body(1);String url="/api/admin/knowledge/publications/"+pub+"/retry";
+        if(fault.equals("ENQUEUE"))doThrow(new org.springframework.dao.DataAccessResourceFailureException("TEST enqueue failure")).when(publicationWrites).enqueue(eq(pub),eq("INDEX"),any(),isNull(),any());
+        else if(fault.equals("AUDIT"))doThrow(new org.springframework.dao.DataAccessResourceFailureException("TEST audit failure")).when(publicationWrites).event(any(),anyLong(),anyString(),anyString(),eq("RETRY_REQUESTED"),eq(202),anyString());
+        else doAnswer(invocation->{invocation.callRealMethod();jdbc.update("UPDATE "+SCHEMA+".knowledge_publication_head SET version=version+1 WHERE source_id=?",UUID.fromString(q.path("publication").path("sourceId").asText()));return null;}).when(publicationWrites).event(any(),anyLong(),anyString(),anyString(),eq("RETRY_REQUESTED"),eq(202),anyString());
+        assertThat(request("POST",url,body,adminToken).statusCode()).isIn(500,503);
+        assertThat(value("knowledge_publication_job","status",cleanup)).isEqualTo("QUEUED");
+        assertThat(value("knowledge_publication_job","fence",cleanup)).isEqualTo("0");
+        assertThat(jdbc.queryForObject("SELECT version FROM "+SCHEMA+".knowledge_publication_head WHERE source_id=?",Long.class,UUID.fromString(q.path("publication").path("sourceId").asText()))).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='INDEX'",Integer.class,pub)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_event WHERE request_id=?",Integer.class,UUID.fromString(body.path("requestId").asText()))).isZero();
+    }
+
+    @Test
+    void retryKpr3TwoAdminsHaveOneSuccessAndOneRetainedCleanupCancellation() throws Exception {
+        var q=failedKpr3IndexWithOrphan();workerStore.reconcileOrphans();UUID cleanup=cleanupKpr3(q);
+        String other=jwt.generateAccessToken(account(Role.ADMIN,null));
+        var start=new CyclicBarrier(2);var pool=Executors.newFixedThreadPool(2);
+        try {
+            var first=pool.submit(()->{start.await();return request("POST","/api/admin/knowledge/publications/"+publication(q)+"/retry",retryKpr3Body(1),adminToken).statusCode();});
+            var second=pool.submit(()->{start.await();return request("POST","/api/admin/knowledge/publications/"+publication(q)+"/retry",retryKpr3Body(1),other).statusCode();});
+            assertThat(List.of(first.get(20,TimeUnit.SECONDS),second.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder(202,409);
+            assertThat(value("knowledge_publication_job","status",cleanup)).isEqualTo("CANCELLED");
+            assertThat(value("knowledge_publication_job","fence",cleanup)).isEqualTo("1");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='INDEX'",Integer.class,publication(q))).isEqualTo(2);
+        } finally {pool.shutdownNow();}
+    }
+
+    @Test
+    void retryKpr3ReconcilerCannotInsertCleanupBetweenHandoffAndIndex() throws Exception {
+        var q=failedKpr3IndexWithOrphan();var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+        doAnswer(invocation->{invocation.callRealMethod();entered.countDown();assertThat(release.await(12,TimeUnit.SECONDS)).isTrue();return null;}).when(publicationWrites).handoffPendingCleanup(eq(publication(q)),any());
+        var pool=Executors.newSingleThreadExecutor();
+        try {
+            var retry=pool.submit(()->request("POST","/api/admin/knowledge/publications/"+publication(q)+"/retry",retryKpr3Body(1),adminToken));
+            assertThat(entered.await(10,TimeUnit.SECONDS)).isTrue();
+            workerStore.reconcileOrphans(); // Same source locked by retry, so this hint must be skipped.
+            release.countDown();assertThat(retry.get(15,TimeUnit.SECONDS).statusCode()).isEqualTo(202);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP'",Integer.class,publication(q))).isZero();
+        } finally {release.countDown();pool.shutdownNow();}
+    }
+
+    @Test
+    void retryKpr3WorkerHintLosesToRetryHoldingSourceLock() throws Exception {
+        var q=failedKpr3IndexWithOrphan();workerStore.reconcileOrphans();UUID cleanup=cleanupKpr3(q);
+        var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+        doAnswer(invocation->{invocation.callRealMethod();entered.countDown();assertThat(release.await(12,TimeUnit.SECONDS)).isTrue();return null;}).when(publicationWrites).handoffPendingCleanup(eq(publication(q)),any());
+        var pool=Executors.newSingleThreadExecutor();
+        try {
+            var retry=pool.submit(()->request("POST","/api/admin/knowledge/publications/"+publication(q)+"/retry",retryKpr3Body(1),adminToken));
+            assertThat(entered.await(10,TimeUnit.SECONDS)).isTrue();assertThat(workerStore.claim(cleanup,UUID.randomUUID())).isNull();
+            release.countDown();assertThat(retry.get(15,TimeUnit.SECONDS).statusCode()).isEqualTo(202);
+            assertThat(workerStore.claim(cleanup,UUID.randomUUID())).isNull();
+        } finally {release.countDown();pool.shutdownNow();}
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"SOURCE:SNAPSHOT","SOURCE:PROGRESS","SOURCE:FAIL","SOURCE:COMPLETE","JOB:SNAPSHOT","JOB:PROGRESS","JOB:FAIL","JOB:COMPLETE"})
+    void workerKpr3OwnedOperationsWaitForTransientLockAndRecheckLease(String scenario) throws Exception {
+        var q=queued();var l=claim(q);String op=scenario.split(":")[1];
+        Map<String,Object> receipt=Map.of();
+        if(op.equals("COMPLETE")) {
+            workerStore.progress(l,"EMBED");workerStore.progress(l,"INDEX");workerStore.progress(l,"VERIFY");
+            var points=PublicationWorkerVerification.chunks(l).stream().map(c->PublicationWorkerVerification.point(l,c,new float[]{1,0,0})).toList();
+            receipt=PublicationWorkerVerification.verify(l,points,points,points.size());
+        }
+        Map<String,Object> proof=receipt;var pool=Executors.newSingleThreadExecutor();Future<Boolean> future=null;
+        try {
+            try(var blocker=TestDatabaseGuard.connection();var statement=blocker.createStatement()) {
+                blocker.setAutoCommit(false);
+                String table=scenario.startsWith("SOURCE")?"knowledge_source":"knowledge_publication_job";
+                statement.execute("SELECT id FROM "+SCHEMA+"."+table+" WHERE id='"+(table.equals("knowledge_source")?l.sourceId():l.jobId())+"' FOR UPDATE");
+                future=pool.submit(()->switch(op){case "SNAPSHOT"->workerStore.snapshotValid(l);case "PROGRESS"->workerStore.progress(l,"EMBED");case "FAIL"->workerStore.fail(l,"VECTOR_UNAVAILABLE",false);default->workerStore.complete(l,proof);});
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);boolean waiting=false;
+                while(!future.isDone() && System.nanoTime()<deadline) {
+                    waiting=jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE ?",Integer.class,"%"+SCHEMA+"%")>0;
+                    if(waiting)break;Thread.sleep(20);
+                }
+                assertThat(waiting).as("foreground operation must wait, not mistake BUSY for LOST").isTrue();
+                assertThat(future.isDone()).isFalse();blocker.rollback();
+            }
+            assertThat(future.get(15,TimeUnit.SECONDS)).isTrue();
+        } finally {pool.shutdownNow();}
+    }
+
+    @Test
+    void workerKpr3SeveralBoundedEmbeddingCallsKeepHeartbeatAcrossTwoRenewals() throws Exception {
+        var input=body();var template=(ObjectNode)input.path("chunks").get(0);
+        for(int i=2;i<=3;i++){var chunk=template.deepCopy();chunk.put("title","TEST slow chunk "+i);chunk.put("content","TEST exact slow content "+i);((ArrayNode)input.path("chunks")).add(chunk);}
+        var source=approved(expect("POST","/api/knowledge/sources",input,aToken,201));
+        var q=expect("POST",pubSource(source),publishBody(source,0),adminToken,202);var l=claim(q);var provider=new Provider();
+        provider.beforeEmbed=()->{try{Thread.sleep(22_000);}catch(InterruptedException e){throw new IllegalStateException(e);}};
+        var worker=engine(provider);var pool=Executors.newSingleThreadExecutor();var leases=new HashSet<String>();
+        try {
+            var future=pool.submit(()->worker.execute(l));long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(90);
+            while(!future.isDone() && System.nanoTime()<deadline){String lease=value("knowledge_publication_job","lease_until",l.jobId());if(lease!=null)leases.add(lease);Thread.sleep(500);}
+            future.get(5,TimeUnit.SECONDS);
+            assertThat(leases.size()).as("Initial lease plus two actual scheduled PostgreSQL renewals").isGreaterThanOrEqualTo(3);
+            assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("WAITING_GATE");
+            assertThat(provider.namespaces.get(l.runId())).hasSize(3);
+            EVIDENCE.add(Map.of("case","KPR3_REAL_SCHEDULED_RENEWALS","distinctLeaseDeadlines",leases.size(),"boundedMockEmbeddingCalls",3,"mockDelaySecondsEach",22,"realProviderCalls",0));
+        } finally {worker.close();pool.shutdownNow();}
+    }
+
+
+    void awaitKpr3DatabaseLock(Future<?> future) throws Exception {
+        long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+        while(!future.isDone() && System.nanoTime()<deadline) {
+            if(jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE ?",Integer.class,"%"+SCHEMA+"%")>0)return;
+            Thread.sleep(20);
+        }
+        throw new AssertionError("Expected a real PostgreSQL lock wait");
+    }
+
+    @Test
+    void workerKpr3ExpiredLeaseAfterWaitCannotAdvance() throws Exception {
+        var l=claim(queued());
+        // Explicit local fixture injection shortens remaining lease time only for this test.
+        // Production lease remains120s; this is not a120s wall-clock expiry measurement.
+        try(var db=TestDatabaseGuard.connection();var st=db.createStatement()) {
+            db.setAutoCommit(false);
+            try {
+                for(String table:List.of("knowledge_publication_job","knowledge_publication_run"))for(String trigger:List.of("kp_guard","kp_coherent"))st.execute("ALTER TABLE "+SCHEMA+"."+table+" DISABLE TRIGGER "+trigger);
+                st.execute("UPDATE "+SCHEMA+".knowledge_publication_job SET lease_until=clock_timestamp()+interval '3 seconds' WHERE id='"+l.jobId()+"'");
+                st.execute("UPDATE "+SCHEMA+".knowledge_publication_run SET last_lease_until=(SELECT lease_until FROM "+SCHEMA+".knowledge_publication_job WHERE id='"+l.jobId()+"') WHERE id='"+l.runId()+"'");
+                for(String table:List.of("knowledge_publication_job","knowledge_publication_run"))for(String trigger:List.of("kp_guard","kp_coherent"))st.execute("ALTER TABLE "+SCHEMA+"."+table+" ENABLE TRIGGER "+trigger);
+                db.commit();
+            } catch(Exception e){db.rollback();throw e;}
+        }
+        var pool=Executors.newSingleThreadExecutor();
+        try {
+            Future<Boolean> advancing;
+            try(var blocker=TestDatabaseGuard.connection();var st=blocker.createStatement()) {
+                blocker.setAutoCommit(false);st.execute("SELECT id FROM "+SCHEMA+".knowledge_source WHERE id='"+l.sourceId()+"' FOR UPDATE");
+                advancing=pool.submit(()->workerStore.progress(l,"EMBED"));awaitKpr3DatabaseLock(advancing);
+                Thread.sleep(3_200);blocker.rollback();
+            }
+            assertThat(advancing.get(5,TimeUnit.SECONDS)).isFalse();
+            assertThat(value("knowledge_publication_job","phase",l.jobId())).isEqualTo("VALIDATE");
+            workerStore.expireLeases();assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("EXPIRED");
+        } finally {pool.shutdownNow();}
+    }
+
+    @Test
+    void workerKpr3FenceLossAfterWaitCannotAdvance() throws Exception {
+        var l=claim(queued());var pool=Executors.newSingleThreadExecutor();
+        try {
+            Future<Boolean> advancing;
+            try(var blocker=TestDatabaseGuard.connection();var st=blocker.createStatement()) {
+                blocker.setAutoCommit(false);st.execute("SELECT id FROM "+SCHEMA+".knowledge_source WHERE id='"+l.sourceId()+"' FOR UPDATE");
+                advancing=pool.submit(()->workerStore.progress(l,"EMBED"));awaitKpr3DatabaseLock(advancing);
+                st.execute("UPDATE "+SCHEMA+".knowledge_publication_job SET status='CANCELLED',fence=fence+1,lease_owner=null,lease_until=null,current_run_id=null WHERE id='"+l.jobId()+"'");
+                st.execute("UPDATE "+SCHEMA+".knowledge_publication_run SET status='CANCELLED',finished_at=clock_timestamp(),error_code='CANCELLED' WHERE id='"+l.runId()+"'");
+                st.execute("INSERT INTO "+SCHEMA+".knowledge_publication_event(id,source_id,publication_id,job_id,run_id,actor_kind,occurred_at,action) VALUES ('"+UUID.randomUUID()+"','"+l.sourceId()+"','"+l.publicationId()+"','"+l.jobId()+"','"+l.runId()+"','WORKER',clock_timestamp(),'CANCELLED')");
+                blocker.commit();
+            }
+            assertThat(advancing.get(5,TimeUnit.SECONDS)).isFalse();assertThat(value("knowledge_publication_job","status",l.jobId())).isEqualTo("CANCELLED");
+            assertThat(value("knowledge_publication_job","phase",l.jobId())).isEqualTo("VALIDATE");
+        } finally {pool.shutdownNow();}
+    }
+
+    @Test
+    void workerKpr3OwnedLockWaitRetainsTenSecondTransactionDeadline() throws Exception {
+        var l=claim(queued());var pool=Executors.newSingleThreadExecutor();
+        try {
+            try(var blocker=TestDatabaseGuard.connection();var st=blocker.createStatement()) {
+                blocker.setAutoCommit(false);st.execute("SELECT id FROM "+SCHEMA+".knowledge_source WHERE id='"+l.sourceId()+"' FOR UPDATE");
+                var advancing=pool.submit(()->workerStore.progress(l,"EMBED"));awaitKpr3DatabaseLock(advancing);
+                Throwable error=catchThrowable(()->advancing.get(14,TimeUnit.SECONDS));
+                assertThat(error).isInstanceOf(ExecutionException.class);
+                Throwable root=error;while(root.getCause()!=null)root=root.getCause();
+                assertThat(root).isInstanceOf(java.sql.SQLException.class);
+                assertThat(((java.sql.SQLException)root).getSQLState()).isEqualTo("57014");
+                blocker.rollback();
+            }
+            assertThat(value("knowledge_publication_job","phase",l.jobId())).isEqualTo("VALIDATE");
+            assertThat(value("knowledge_publication_run","status",l.runId())).isEqualTo("RUNNING");
+        } finally {pool.shutdownNow();}
+    }
+
 }

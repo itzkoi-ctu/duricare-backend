@@ -58,15 +58,23 @@ public class PublicationWorkerStore {
     }
 
     private Map<String, Object> lock(UUID job) {
+        return lock(job, true);
+    }
+
+    private Map<String, Object> lock(UUID job, boolean skipLocked) {
+        // Hints/claim/heartbeat stay nonblocking. A foreground owner waits within
+        // its unchanged transaction deadline, then rechecks lease and fencing;
+        // transient contention must not look like loss and stop its heartbeat.
+        String skip = skipLocked ? " SKIP LOCKED" : "";
         var hint = row("SELECT p.source_id,p.revision_id,p.id FROM " + t("knowledge_publication_job") + " j JOIN " + t("knowledge_publication") + " p ON p.id=j.publication_id WHERE j.id=?", job);
         if (hint == null) return null;
         UUID source = id(hint.get("source_id"));
-        if (row("SELECT id FROM " + t("knowledge_source") + " WHERE id=? FOR UPDATE SKIP LOCKED", source) == null)
+        if (row("SELECT id FROM " + t("knowledge_source") + " WHERE id=? FOR UPDATE" + skip, source) == null)
             return null;
         repo.jdbc().queryForList("SELECT id FROM " + t("knowledge_source_revision") + " WHERE id=? FOR SHARE", hint.get("revision_id"));
         var head = repo.head(source, true);
         repo.jdbc().queryForList("SELECT id FROM " + t("knowledge_publication") + " WHERE id IN (?,?) ORDER BY id FOR UPDATE", hint.get("id"), head.activePublicationId());
-        var j = row("SELECT * FROM " + t("knowledge_publication_job") + " WHERE id=? FOR UPDATE SKIP LOCKED", job);
+        var j = row("SELECT * FROM " + t("knowledge_publication_job") + " WHERE id=? FOR UPDATE" + skip, job);
         if (j != null && j.get("current_run_id") != null)
             repo.jdbc().queryForList("SELECT id FROM " + t("knowledge_publication_run") + " WHERE id=? FOR UPDATE", j.get("current_run_id"));
         return j;
@@ -113,14 +121,14 @@ public class PublicationWorkerStore {
     }
 
     public boolean snapshotValid(Lease l) {
-        return tx(() -> valid(l, lock(l.jobId())) && Boolean.TRUE.equals(repo.jdbc().queryForObject("SELECT " + repo.table("kp_snapshot_valid") + "(?)", Boolean.class, l.publicationId())));
+        return tx(() -> valid(l, lock(l.jobId(), false)) && Boolean.TRUE.equals(repo.jdbc().queryForObject("SELECT " + repo.table("kp_snapshot_valid") + "(?)", Boolean.class, l.publicationId())));
     }
 
     public boolean progress(Lease l, String phase) {
         if (!Set.of("VALIDATE", "EMBED", "INDEX", "VERIFY", "ACTIVATE", "CLEANUP").contains(phase))
             throw new IllegalArgumentException("Invalid phase");
         return tx(() -> {
-            if (!valid(l, lock(l.jobId()))) return false;
+            if (!valid(l, lock(l.jobId(), false))) return false;
             repo.jdbc().update("UPDATE " + t("knowledge_publication_job") + " SET phase=?,updated_at=clock_timestamp() WHERE id=?", phase, l.jobId());
             return true;
         });
@@ -157,7 +165,7 @@ public class PublicationWorkerStore {
 
     public boolean complete(Lease l, Map<String, Object> receipt) {
         return tx(() -> {
-            if (!valid(l, lock(l.jobId()))) return false;
+            if (!valid(l, lock(l.jobId(), false))) return false;
             if (l.kind().equals("INDEX"))
                 repo.jdbc().update("UPDATE " + t("knowledge_publication_job") + " SET phase='ACTIVATE',updated_at=clock_timestamp() WHERE id=?", l.jobId());
             repo.jdbc().update("UPDATE " + t("knowledge_publication_run") + " SET status=?,finished_at=clock_timestamp(),verified_points=expected_points,verification_receipt=?::jsonb,receipt_hash=? WHERE id=?", l.kind().equals("INDEX") ? "VERIFIED" : "SUCCEEDED", encode(receipt), hash("DURI-PUB-RECEIPT-1\n" + encode(receipt)), l.runId());
@@ -198,7 +206,7 @@ public class PublicationWorkerStore {
         if (!Set.of("EMBEDDING_TIMEOUT", "VECTOR_UNAVAILABLE", "RATE_LIMITED", "MANIFEST_MISMATCH", "FINGERPRINT_MISMATCH", "INELIGIBLE_SNAPSHOT", "CLEANUP_FAILED", "RETRY_EXHAUSTED").contains(code))
             throw new IllegalArgumentException("Uncontrolled failure code");
         return tx(() -> {
-            if (!valid(l, lock(l.jobId()))) return false;
+            if (!valid(l, lock(l.jobId(), false))) return false;
             repo.jdbc().update("UPDATE " + t("knowledge_publication_run") + " SET status='FAILED',finished_at=clock_timestamp(),error_code=? WHERE id=?", code, l.runId());
             boolean terminal = permanent || l.claimCount() >= 5;
             release(l.jobId(), terminal ? "FAILED" : "RETRY_WAIT", code, terminal ? null : backoff(l.claimCount()), false);
