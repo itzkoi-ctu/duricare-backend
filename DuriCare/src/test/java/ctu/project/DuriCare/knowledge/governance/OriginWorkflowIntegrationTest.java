@@ -864,4 +864,57 @@ ObjectNode declaration(String originClass,String name) {
         expect("POST",pubSource(revision),publishBody(revision,0),adminToken,400);
         assertThat(scopedCount("knowledge_publication","revision_id",revision.path("id").asString())).isZero();
     }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints = {1, 12})
+    void completionKpr4RetainsAtomicActivationUnderSyntheticSqlLatency(int chunkCount) throws Exception {
+        var input = body();
+        var chunks = input.withArray("chunks");
+        var prototype = chunks.get(0).deepCopy();
+        for (int i = 1; i < chunkCount; i++) {
+            var c = prototype.deepCopy();
+            ((ObjectNode)c).put("title", "TEST latency chunk " + i);
+            chunks.add(c);
+        }
+        var revision = approved(expect("POST", "/api/knowledge/sources", input, aToken, 201));
+        var q = expect("POST", pubSource(revision), publishBody(revision, 0), adminToken, 202);
+        var lease = claim(q);
+        assertThat(workerStore.progress(lease, "EMBED")).isTrue();
+        assertThat(workerStore.progress(lease, "INDEX")).isTrue();
+        assertThat(workerStore.progress(lease, "VERIFY")).isTrue();
+        var points = PublicationWorkerVerification.chunks(lease).stream()
+                .map(c -> PublicationWorkerVerification.point(lease, c, new float[]{1, 0, 0})).toList();
+        var receipt = PublicationWorkerVerification.verify(lease, points, points, chunkCount);
+        var delayed = new PublicationSqlLatency(jdbc.getDataSource(), 350);
+        var slowJdbc = new JdbcTemplate(delayed);
+        var schema = new PublicationSchema(slowJdbc, SCHEMA, false);
+        var config = new PublicationConfig(true, true, true, true, "TEST-model", "TEST-fixed", 3, fp.collection(), "duricare_knowledge");
+        var beans = new org.springframework.beans.factory.support.DefaultListableBeanFactory();
+        var query = mock(GovernedQueryPort.class);
+        when(query.fingerprint()).thenReturn(fp);
+        beans.registerSingleton("query", query);
+        var runtime = new GovernedRetrievalRuntime(true, 8, config, schema,
+                new GovernedEvidenceSchema(slowJdbc, SCHEMA), new KnowledgeProperties(), beans.getBeanProvider(GovernedQueryPort.class));
+        beans.registerSingleton("runtime", runtime);
+        var gate = new PublicationActivationGate(beans.getBeanProvider(GovernedRetrievalRuntime.class));
+        var store = new PublicationWorkerStore(new PublicationRepository(slowJdbc, SCHEMA), schema, gate, config,
+                new org.springframework.jdbc.datasource.DataSourceTransactionManager(delayed));
+        long start = System.nanoTime();
+        Throwable failure = catchThrowable(() -> assertThat(store.complete(lease, receipt)).isTrue());
+        long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+        Path evidence = Path.of("target/kpr4-latency-" + chunkCount + ".json");
+        Files.writeString(evidence, JSON.writeValueAsString(Map.of(
+                "syntheticSqlDelayMillis", 350, "chunkCount", chunkCount,
+                "statements", delayed.statements.get(), "elapsedMillis", elapsedMillis,
+                "outcome", failure == null ? "COMMITTED" : failure.getClass().getName())) + "\n");
+        assertThat(failure).isNull();
+        assertThat(value("knowledge_publication", "status", lease.publicationId())).isEqualTo("ACTIVE");
+        assertThat(value("knowledge_publication", "accepted_run_id", lease.publicationId())).isEqualTo(lease.runId().toString());
+        assertThat(value("knowledge_publication_job", "status", lease.jobId())).isEqualTo("SUCCEEDED");
+        assertThat(value("knowledge_publication_run", "verified_points", lease.runId())).isEqualTo(Integer.toString(chunkCount));
+        assertThat(value("knowledge_publication_run", "receipt_hash", lease.runId())).isNotBlank();
+        verify(query, never()).embed(anyString());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_event WHERE run_id=? AND action='ACTIVATED'", Integer.class, lease.runId())).isEqualTo(1);
+    }
+
 }
