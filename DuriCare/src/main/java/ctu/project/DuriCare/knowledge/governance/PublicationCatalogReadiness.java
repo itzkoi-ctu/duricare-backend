@@ -20,33 +20,52 @@ final class PublicationCatalogReadiness {
         }
     }
 
-    static void require(JdbcTemplate jdbc, String schema, boolean worker) {
+    static void require(JdbcTemplate jdbc, String schema, boolean workerOnly, String foundationHash, String workerHash) {
         PublicationCatalogContext.read(jdbc, scoped -> {
-            requireInContext(scoped, schema, worker);
+            requireInContext(scoped, schema, workerOnly, foundationHash, workerHash);
             return null;
         });
     }
 
-    private static void requireInContext(JdbcTemplate jdbc, String schema, boolean worker) {
-        String names = worker ? "'kp_canonical','kp_guard','kp_coherent','kp_snapshot_valid','kp_point_id','kp_receipt_valid'" : "'kp_canonical','kp_guard','kp_coherent'";
-        String query = resource("db/publication-catalog-readonly.sql").replace("__SCHEMA__", schema).replace("__FUNCTIONS__", names);
-        String expected = resource("db/knowledge-publication" + (worker ? "-worker" : "") + "-catalog.json").replace("__SCHEMA__", schema);
-        if (OriginCatalogBridge.expanded(jdbc, schema)) {
-            OriginSchema.requireInContext(jdbc, schema);
-            // The exact additional trigger is authenticated by the origin catalog.
-            query = query.replace("AND NOT t.tgisinternal)", "AND NOT t.tgisinternal AND NOT (c.relname='knowledge_publication' AND t.tgname='korg_publication_required'))");
-            query = query.replace("FROM pg_constraint x JOIN", "FROM (SELECT * FROM pg_constraint WHERE NOT (conname='korg_publication_required' AND contype='t')) x JOIN");
-        }
-        String actual = jdbc.queryForObject(query, String.class);
-        if (!PublicationCanonical.JSON.readTree(actual).equals(PublicationCanonical.JSON.readTree(expected)))
-            throw unavailable();
+    private static void requireInContext(JdbcTemplate jdbc, String schema, boolean workerOnly, String foundationHash, String workerHash) {
+        // A single read-only statement evaluates every existing predicate using one
+        // catalog snapshot. No verifier function is executed and no readiness is cached.
+        String worker = "(SELECT body_hash='" + workerHash + "' FROM publication_auth)";
+        String names = "'kp_canonical','kp_guard','kp_coherent',"
+                + "CASE WHEN " + worker + " THEN 'kp_snapshot_valid' END,"
+                + "CASE WHEN " + worker + " THEN 'kp_point_id' END,"
+                + "CASE WHEN " + worker + " THEN 'kp_receipt_valid' END";
+        String expanded = "(SELECT total=4 FROM origin_state)";
+        String query = resource("db/publication-catalog-readonly.sql").trim()
+                .replace("__SCHEMA__", schema).replace("__FUNCTIONS__", names)
+                .replace("AND NOT t.tgisinternal)", "AND NOT t.tgisinternal AND NOT (" + expanded
+                        + " AND c.relname='knowledge_publication' AND t.tgname='korg_publication_required'))")
+                .replace("FROM pg_constraint x JOIN", "FROM (SELECT * FROM pg_constraint WHERE NOT (" + expanded
+                        + " AND conname='korg_publication_required' AND contype='t')) x JOIN");
+        String origin = resource("db/knowledge-origin-catalog-readonly.sql").trim().replace("__SCHEMA__", schema);
+        if (origin.endsWith(";")) origin = origin.substring(0, origin.length() - 1);
         String tables = "'knowledge_publication_head','knowledge_publication','knowledge_publication_job','knowledge_publication_run','knowledge_publication_event'";
         String browser = "SELECT r.oid,r.rolsuper FROM pg_roles r WHERE r.rolname IN ('anon','authenticated') OR EXISTS(SELECT FROM pg_roles b WHERE b.rolname IN ('anon','authenticated') AND pg_has_role(b.oid,r.oid,'MEMBER'))";
         String invalid = "SELECT EXISTS(SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=? AND c.relname IN (" + tables + ") AND (c.relkind<>'r' OR NOT c.relrowsecurity OR c.relforcerowsecurity OR c.relowner<>(SELECT relowner FROM pg_class WHERE oid=to_regclass(?)) OR EXISTS(SELECT FROM pg_policy WHERE polrelid=c.oid)))";
         String functionLeak = "SELECT EXISTS(SELECT FROM pg_proc f JOIN pg_namespace n ON n.oid=f.pronamespace WHERE n.nspname=? AND f.proname IN (" + names + ",'kp_schema_problem') AND (f.proowner<>(SELECT relowner FROM pg_class WHERE oid=to_regclass(?)) OR EXISTS(SELECT FROM aclexplode(coalesce(f.proacl,acldefault('f',f.proowner))) WHERE grantee=0) OR EXISTS(SELECT FROM (" + browser + ") b WHERE has_function_privilege(b.oid,f.oid,'EXECUTE'))))";
-        Boolean privateCatalog = jdbc.queryForObject("SELECT NOT ((" + invalid + ") OR (" + tableLeakQuery(tables) + ") OR (" + functionLeak + "))",
-                Boolean.class, schema, schema + ".knowledge_source", schema, schema, schema + ".knowledge_source");
-        if (!Boolean.TRUE.equals(privateCatalog)) throw unavailable();
+        String auth = "SELECT count(*)=1 AND coalesce(bool_and(NOT p.prosecdef AND p.prokind='f' AND NOT p.proisstrict AND NOT p.proretset AND NOT p.proleakproof AND p.provolatile='v' AND p.proparallel='u' AND p.prolang=(SELECT oid FROM pg_language WHERE lanname='plpgsql') AND p.pronargs=0 AND p.prorettype='text'::regtype AND p.proconfig=ARRAY['search_path=pg_catalog']::text[] AND p.proowner=(SELECT relowner FROM pg_class WHERE oid=to_regclass(?)) AND md5(replace(p.prosrc,chr(13)||chr(10),chr(10))) IN (?,?) AND has_function_privilege(current_user,p.oid,'EXECUTE')),false) AS trusted,min(md5(replace(p.prosrc,chr(13)||chr(10),chr(10)))) AS body_hash FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=? AND p.proname='kp_schema_problem'";
+        String count = "SELECT count(*) total FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=? AND c.relkind='r' AND c.relname IN ('knowledge_revision_origin','knowledge_decision_origin','knowledge_publication_origin','knowledge_origin_legacy_publication')";
+        var result = jdbc.queryForMap("WITH publication_auth AS MATERIALIZED (" + auth + "), origin_state AS MATERIALIZED (" + count
+                        + ") SELECT a.trusted,a.body_hash,o.total,CASE WHEN o.total=4 THEN (" + origin + ") END AS origin_catalog,("
+                        + query + ") AS publication_catalog,NOT ((" + invalid + ") OR (" + tableLeakQuery(tables) + ") OR ("
+                        + functionLeak + ")) AS private_catalog FROM publication_auth a CROSS JOIN origin_state o",
+                schema + ".knowledge_source", workerOnly ? workerHash : foundationHash, workerHash, schema, schema,
+                schema, schema + ".knowledge_source", schema, schema, schema + ".knowledge_source");
+        if (!Boolean.TRUE.equals(result.get("trusted"))) throw unavailable();
+        String actualHash = (String) result.get("body_hash");
+        if (!foundationHash.equals(actualHash) && !workerHash.equals(actualHash)) throw unavailable();
+        int originTables = ((Number) result.get("total")).intValue();
+        if (originTables != 0 && originTables != 4) throw new GovernanceException(503, "origin_schema_not_ready");
+        if (originTables == 4) OriginSchema.requireCatalog(schema, result.get("origin_catalog").toString());
+        String expected = resource("db/knowledge-publication" + (workerHash.equals(actualHash) ? "-worker" : "") + "-catalog.json").replace("__SCHEMA__", schema);
+        if (!PublicationCanonical.JSON.readTree(result.get("publication_catalog").toString())
+                .equals(PublicationCanonical.JSON.readTree(expected)) || !Boolean.TRUE.equals(result.get("private_catalog")))
+            throw unavailable();
     }
 
     static boolean tablesPrivate(JdbcTemplate jdbc, String schema, String names) {
