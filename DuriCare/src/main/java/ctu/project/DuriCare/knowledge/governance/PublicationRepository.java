@@ -120,6 +120,28 @@ public class PublicationRepository {
                 PublicationCanonical.encode(manifest), PublicationCanonical.hash(PublicationCanonical.encode(manifest)), chunkCount, PublicationCanonical.encode(fingerprint), PublicationCanonical.hash("DURI-PUB-FINGERPRINT-1\n" + PublicationCanonical.encode(fingerprint)));
     }
 
+    // Caller holds source/head/publication locks in the retry transaction.
+    // Preserve the one-live-job invariant by retaining, cancelling, then replacing
+    // only unleased cleanup work. Running work is never preempted here.
+    void handoffPendingCleanup(UUID publication, Instant now) {
+        var live = jdbc.queryForList("SELECT id,kind,status,lease_owner,lease_until,current_run_id FROM " + table("knowledge_publication_job")
+                + " WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE') ORDER BY id FOR UPDATE", publication);
+        for (var job : live) {
+            if (!"CLEANUP".equals(job.get("kind")) || !Set.of("QUEUED", "RETRY_WAIT").contains(job.get("status"))
+                    || job.get("lease_owner") != null || job.get("lease_until") != null || job.get("current_run_id") != null)
+                throw PublicationException.conflict("live_job_exists");
+        }
+        for (var job : live) {
+            int changed = jdbc.update("UPDATE " + table("knowledge_publication_job")
+                    + " SET status='CANCELLED',fence=fence+1,next_attempt_at=null,updated_at=? WHERE id=? AND kind='CLEANUP'"
+                    + " AND status IN ('QUEUED','RETRY_WAIT') AND lease_owner IS NULL AND lease_until IS NULL AND current_run_id IS NULL",
+                    Timestamp.from(now), job.get("id"));
+            if (changed != 1) throw PublicationException.conflict("live_job_exists");
+        }
+        // Job history is retained. The caller's existing ADMIN retry receipt
+        // records this atomic handoff; do not forge CANCELLED for a nonexistent run.
+    }
+
     Job enqueue(UUID publication, String kind, UUID previous, String cleanup, Instant now) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO " + table("knowledge_publication_job") + "(id,publication_id,kind,previous_job_id,status,created_at,updated_at,cleanup_target) VALUES (?,?,?,?,'QUEUED',?,?,?::jsonb)", id, publication, kind, previous, Timestamp.from(now), Timestamp.from(now), cleanup);

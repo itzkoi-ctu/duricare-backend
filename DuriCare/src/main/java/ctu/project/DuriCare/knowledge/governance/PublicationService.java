@@ -192,10 +192,14 @@ public class PublicationService implements IPublicationService {
             var old = cleanup ? repo.job(target, true) : repo.latest(pub, "INDEX");
             if (!old.status().equals("FAILED") || !old.kind().equals(cleanup ? "CLEANUP" : "INDEX") || (!cleanup && !p.status().equals("PENDING")) || (cleanup && p.status().equals("ACTIVE")))
                 throw PublicationException.conflict("invalid_state");
-            if (repo.jdbc().queryForObject("SELECT count(*) FROM " + repo.table("knowledge_publication_job") + " WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')", Long.class, pub) > 0)
-                throw PublicationException.conflict("live_job_exists");
             if (!cleanup && !repo.document(pub, "fingerprint").equals(Projection.fingerprintMap(config.fingerprint())))
                 throw PublicationException.conflict("fingerprint_changed");
+            if (cleanup) {
+                if (repo.jdbc().queryForObject("SELECT count(*) FROM " + repo.table("knowledge_publication_job") + " WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')", Long.class, pub) > 0)
+                    throw PublicationException.conflict("live_job_exists");
+            } else {
+                repo.handoffPendingCleanup(pub, now);
+            }
             String cleanupTarget = cleanup ? repo.one("SELECT cleanup_target::text FROM " + repo.table("knowledge_publication_job") + " WHERE id=?", (r, n) -> r.getString(1), target) : null;
             job = repo.enqueue(pub, old.kind(), old.id(), cleanupTarget, now);
         }
