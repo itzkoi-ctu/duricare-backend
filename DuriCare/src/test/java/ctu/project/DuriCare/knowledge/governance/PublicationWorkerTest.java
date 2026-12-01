@@ -53,6 +53,56 @@ class PublicationWorkerTest {
     }
 
     @Test
+    void databaseCancellationAtCompleteKeepsStageAndSqlstateWithoutPrivateDetails() {
+        var l = lease();
+        var store = mock(PublicationWorkerStore.class);
+        var embedding = mock(PublicationEmbeddingPort.class);
+        var vector = mock(PublicationVectorPort.class);
+        when(store.snapshotValid(l)).thenReturn(true);
+        when(store.progress(eq(l), anyString())).thenReturn(true);
+        when(embedding.fingerprint()).thenReturn(fingerprint);
+        when(embedding.embed(anyString())).thenReturn(new float[]{1,0,0});
+        when(vector.fingerprint()).thenReturn(fingerprint);
+        when(vector.describe()).thenReturn(new CollectionInfo("governed",3,"COSINE"));
+        when(vector.read(eq(l.publicationId()),eq(l.runId()),anyList())).thenReturn(points(l));
+        when(vector.countNamespace(l.publicationId(),l.runId())).thenReturn(1L);
+        when(store.complete(eq(l),anyMap())).thenThrow(new org.springframework.dao.QueryTimeoutException(
+                "PRIVATE_SQL_OR_CONTENT",new java.sql.SQLException("PRIVATE_PASSWORD","57014")));
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(PublicationWorkerService.class);
+        var logs = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        logs.start();logger.addAppender(logs);
+        var worker=worker(store,embedding,vector);
+        try {
+            worker.execute(l);
+            verify(store).fail(l,"VECTOR_UNAVAILABLE",false); // Existing public error compatibility.
+            var event=logs.list.stream().filter(e->e.getFormattedMessage().contains("stage=COMPLETE")).findFirst().orElseThrow();
+            assertThat(event.getFormattedMessage()).contains("sqlState=57014").doesNotContain("PRIVATE_", "TEST exact");
+            assertThat(event.getThrowableProxy()).isNull();
+            assertThat(Arrays.toString(event.getArgumentArray())).doesNotContain("PRIVATE_");
+        } finally {
+            worker.close();logger.detachAppender(logs);logs.stop();
+        }
+    }
+
+    @Test
+    void heartbeatDatabaseErrorIdentifiesLeaseFailureWithoutRawException() {
+        var l=lease();var store=mock(PublicationWorkerStore.class);
+        when(store.renew(l)).thenThrow(new org.springframework.dao.QueryTimeoutException("PRIVATE_SQL",
+                new java.sql.SQLException("PRIVATE_TOKEN","57014")));
+        var logger=(ch.qos.logback.classic.Logger)org.slf4j.LoggerFactory.getLogger(PublicationWorkerService.class);
+        var logs=new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        logs.start();logger.addAppender(logs);
+        var worker=worker(store,null,null);
+        try {
+            var lost=new java.util.concurrent.atomic.AtomicBoolean();worker.heartbeat(l,lost);
+            assertThat(lost).isTrue();
+            var event=logs.list.stream().filter(e->e.getFormattedMessage().contains("stage=HEARTBEAT")).findFirst().orElseThrow();
+            assertThat(event.getFormattedMessage()).contains("sqlState=57014","code=LEASE_RENEWAL_FAILED").doesNotContain("PRIVATE_");
+            assertThat(event.getThrowableProxy()).isNull();
+        } finally {worker.close();logger.detachAppender(logs);logs.stop();}
+    }
+
+    @Test
     void stablePointIdsAreRunAndPublicationScopedWithDefensiveVectors() {
         var l = lease();
         var p = points(l).get(0);
