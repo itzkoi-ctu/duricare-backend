@@ -139,27 +139,45 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
         }
     }
 
+    enum Stage { BINDINGS, SNAPSHOT, DESCRIBE, CLEANUP, EMBED, UPSERT, READ, COUNT, VERIFY, COMPLETE, HEARTBEAT }
+
+    private static void diagnostic(Lease lease, Stage stage, Throwable failure, String code) {
+        String state = "NONE";
+        Throwable current = failure;
+        for (int i = 0; current != null && i < 12; i++, current = current.getCause()) {
+            if (current instanceof java.sql.SQLException sql && sql.getSQLState() != null
+                    && sql.getSQLState().matches("[A-Z0-9]{5}")) state = sql.getSQLState();
+        }
+        log.warn("Publication failure stage={} type={} sqlState={} code={} job={} run={}",
+                stage, failure.getClass().getName(), state, code, lease.jobId(), lease.runId());
+    }
+
     void heartbeat(Lease l, AtomicBoolean lost) {
         try {
             if (store.renew(l) == PublicationWorkerStore.Renewal.LOST) lost.set(true);
         } catch (Exception failure) {
+            diagnostic(l, Stage.HEARTBEAT, failure, "LEASE_RENEWAL_FAILED");
             lost.set(true);
         }
     }
 
     void execute(Lease l) {
         var lost = new AtomicBoolean();
+        Stage stage = Stage.BINDINGS;
         var renew = heartbeat.scheduleWithFixedDelay(() -> heartbeat(l, lost), 30, 30, TimeUnit.SECONDS);
         try {
             var e = embeddings.getObject();
             var v = vectors.getObject();
             if (!l.fingerprint().equals(config.fingerprint()) || !l.fingerprint().equals(e.fingerprint()) || !l.fingerprint().equals(v.fingerprint()))
                 throw new Failure("FINGERPRINT_MISMATCH", true);
+            stage = Stage.SNAPSHOT;
             if (!store.snapshotValid(l)) throw new Failure("INELIGIBLE_SNAPSHOT", true);
+            stage = Stage.DESCRIBE;
             var collection = call(v::describe, "VECTOR_UNAVAILABLE");
             if (collection == null || !collection.name().equals(l.fingerprint().collection()) || collection.dimension() != l.fingerprint().dimension() || !"COSINE".equals(collection.distance()))
                 throw new Failure("FINGERPRINT_MISMATCH", true);
             if (l.kind().equals("CLEANUP")) {
+                stage = Stage.CLEANUP;
                 for (UUID run : l.cleanupRuns()) {
                     if (lost.get() || !store.progress(l, "CLEANUP")) return;
                     call(() -> {
@@ -169,9 +187,11 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
                     if (call(() -> v.countNamespace(l.publicationId(), run), "CLEANUP_FAILED") != 0L)
                         throw new Failure("CLEANUP_FAILED", false);
                 }
+                stage = Stage.COMPLETE;
                 if (!lost.get()) store.complete(l, PublicationWorkerVerification.cleanupReceipt(l, true));
                 return;
             }
+            stage = Stage.EMBED;
             if (!store.progress(l, "EMBED")) return;
             var points = new ArrayList<Point>();
             for (var chunk : PublicationWorkerVerification.chunks(l)) {
@@ -180,18 +200,25 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
                 points.add(PublicationWorkerVerification.point(l, chunk, vector));
             }
             if (lost.get() || !store.progress(l, "INDEX")) return;
+            stage = Stage.UPSERT;
             call(() -> {
                 v.upsert(l.publicationId(), l.runId(), List.copyOf(points));
                 return true;
             }, "VECTOR_UNAVAILABLE");
             if (lost.get() || !store.progress(l, "VERIFY")) return;
+            stage = Stage.READ;
             var read = call(() -> v.read(l.publicationId(), l.runId(), points.stream().map(Point::id).toList()), "VECTOR_UNAVAILABLE");
+            stage = Stage.COUNT;
             long count = call(() -> v.countNamespace(l.publicationId(), l.runId()), "VECTOR_UNAVAILABLE");
+            stage = Stage.VERIFY;
             var receipt = PublicationWorkerVerification.verify(l, points, read, count);
+            stage = Stage.COMPLETE;
             if (!lost.get()) store.complete(l, receipt);
         } catch (Failure controlled) {
+            diagnostic(l, stage, controlled, controlled.code());
             if (!lost.get()) store.fail(l, controlled.code(), controlled.permanent());
         } catch (Exception failure) {
+            diagnostic(l, stage, failure, l.kind().equals("CLEANUP") ? "CLEANUP_FAILED" : "VECTOR_UNAVAILABLE");
             if (!lost.get()) store.fail(l, l.kind().equals("CLEANUP") ? "CLEANUP_FAILED" : "VECTOR_UNAVAILABLE", false);
         } finally {
             renew.cancel(false);
