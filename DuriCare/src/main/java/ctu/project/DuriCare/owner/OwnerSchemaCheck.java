@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 @Component @DependsOn("entityManagerFactory")
 public class OwnerSchemaCheck implements InitializingBean {
     private static final String AUDIT_CHECK = "CHECK ((((length(btrim((reason)::text)) >= 1) AND (length(btrim((reason)::text)) <= 4000)) AND (version >= 0) AND ((((action)::text = 'CREATE'::text) AND (from_enabled IS NULL) AND (from_version IS NULL) AND to_enabled AND (version = 0)) OR (((action)::text = 'ENABLE'::text) AND (from_enabled IS NOT NULL) AND (from_enabled = false) AND (to_enabled = true) AND (from_version IS NOT NULL) AND (from_version >= 0) AND (version = (from_version + 1))) OR (((action)::text = 'DISABLE'::text) AND (from_enabled IS NOT NULL) AND (from_enabled = true) AND (to_enabled = false) AND (from_version IS NOT NULL) AND (from_version >= 0) AND (version = (from_version + 1))))))";
+    // Exact dump/restore form: PostgreSQL flattens this AND group; all transition predicates remain.
+    private static final String RESTORED_AUDIT_CHECK = "CHECK (((length(btrim((reason)::text)) >= 1) AND (length(btrim((reason)::text)) <= 4000) AND (version >= 0) AND ((((action)::text = 'CREATE'::text) AND (from_enabled IS NULL) AND (from_version IS NULL) AND to_enabled AND (version = 0)) OR (((action)::text = 'ENABLE'::text) AND (from_enabled IS NOT NULL) AND (from_enabled = false) AND (to_enabled = true) AND (from_version IS NOT NULL) AND (from_version >= 0) AND (version = (from_version + 1))) OR (((action)::text = 'DISABLE'::text) AND (from_enabled IS NOT NULL) AND (from_enabled = true) AND (to_enabled = false) AND (from_version IS NOT NULL) AND (from_version >= 0) AND (version = (from_version + 1))))))";
     private final JdbcTemplate jdbc;
     private final String schema;
     public OwnerSchemaCheck(JdbcTemplate jdbc, @Value("${spring.jpa.properties.hibernate.default_schema:public}") String schema) {
@@ -34,7 +36,8 @@ public class OwnerSchemaCheck implements InitializingBean {
                     + "and attname=case c.conname when 'fk_owner_audit_owner' then 'owner_user_id' else 'actor_user_id' end)]",2,audit,user);
             String definition=jdbc.queryForObject("select pg_get_constraintdef(oid) from pg_catalog.pg_constraint where conrelid=to_regclass(?) "
                     + "and conname='ck_owner_audit_transition' and convalidated",String.class,audit);
-            if (definition==null || !definition.replaceAll("\\s+", "").equals(AUDIT_CHECK.replaceAll("\\s+", ""))) throw new IllegalStateException("OWNER constraint drift");
+            if (definition==null || (!definition.replaceAll("\\s+", "").equals(AUDIT_CHECK.replaceAll("\\s+", ""))
+                    && !definition.replaceAll("\\s+", "").equals(RESTORED_AUDIT_CHECK.replaceAll("\\s+", "")))) throw new IllegalStateException("OWNER constraint drift");
             java.util.Map<String,String> expected=java.util.Map.of("id","bigint:true","owner_user_id","bigint:true","actor_user_id","bigint:true",
                     "action","character varying(16):true","reason","character varying(4000):true","from_enabled","boolean:false",
                     "to_enabled","boolean:true","from_version","bigint:false","version","bigint:true","occurred_at","timestamp with time zone:true");
