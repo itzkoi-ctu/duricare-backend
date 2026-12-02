@@ -1,0 +1,26 @@
+[
+  {
+    "table": "knowledge_import_document",
+    "constraint": "knowledge_import_document_extracted_text_check",
+    "canonical": "CHECK ((((length(extracted_text) >= 1) AND (length(extracted_text) <= 120000)) AND (octet_length(extracted_text) <= 480000)))",
+    "restored": "CHECK (((length(extracted_text) >= 1) AND (length(extracted_text) <= 120000) AND (octet_length(extracted_text) <= 480000)))"
+  },
+  {
+    "table": "knowledge_import_document",
+    "constraint": "knowledge_import_document_parser_check",
+    "canonical": "CHECK (((parser)::text = ANY ((ARRAY['JDK-UTF8'::character varying, 'PDFBox'::character varying, 'JDK-DOCX'::character varying])::text[])))",
+    "restored": "CHECK (((parser)::text = ANY (ARRAY[('JDK-UTF8'::character varying)::text, ('PDFBox'::character varying)::text, ('JDK-DOCX'::character varying)::text])))"
+  },
+  {
+    "table": "knowledge_import_session",
+    "constraint": "ki_session_shape",
+    "canonical": "CHECK (((((state)::text = 'READY'::text) AND (version = 0) AND (transitioned_at IS NULL) AND (purge_after = (expires_at + '30 days'::interval)) AND (preview IS NOT NULL) AND (jsonb_typeof(preview) = 'object'::text) AND (octet_length((preview)::text) <= 2097152) AND (request_id IS NULL) AND (request_sha256 IS NULL) AND (receipt IS NULL) AND (source_id IS NULL) AND (revision_id IS NULL) AND (document_id IS NULL)) OR (((state)::text = ANY ((ARRAY['CONSUMED'::character varying, 'CANCELLED'::character varying, 'EXPIRED'::character varying])::text[])) AND (version = 1) AND (transitioned_at IS NOT NULL) AND (purge_after = (transitioned_at + '30 days'::interval)) AND (preview IS NULL) AND ((((state)::text = 'CONSUMED'::text) AND (request_id IS NOT NULL) AND ((request_sha256)::text ~ '^[0-9a-f]{64}$'::text) AND (request_sha256 IS NOT NULL) AND (receipt IS NOT NULL) AND (jsonb_typeof(receipt) = 'object'::text) AND (octet_length((receipt)::text) <= 2097152) AND (source_id IS NOT NULL) AND (revision_id IS NOT NULL) AND (document_id IS NOT NULL)) OR (((state)::text = ANY ((ARRAY['CANCELLED'::character varying, 'EXPIRED'::character varying])::text[])) AND (request_id IS NULL) AND (request_sha256 IS NULL) AND (receipt IS NULL) AND (source_id IS NULL) AND (revision_id IS NULL) AND (document_id IS NULL))))))",
+    "restored": "CHECK (((((state)::text = 'READY'::text) AND (version = 0) AND (transitioned_at IS NULL) AND (purge_after = (expires_at + '30 days'::interval)) AND (preview IS NOT NULL) AND (jsonb_typeof(preview) = 'object'::text) AND (octet_length((preview)::text) <= 2097152) AND (request_id IS NULL) AND (request_sha256 IS NULL) AND (receipt IS NULL) AND (source_id IS NULL) AND (revision_id IS NULL) AND (document_id IS NULL)) OR (((state)::text = ANY (ARRAY[('CONSUMED'::character varying)::text, ('CANCELLED'::character varying)::text, ('EXPIRED'::character varying)::text])) AND (version = 1) AND (transitioned_at IS NOT NULL) AND (purge_after = (transitioned_at + '30 days'::interval)) AND (preview IS NULL) AND ((((state)::text = 'CONSUMED'::text) AND (request_id IS NOT NULL) AND ((request_sha256)::text ~ '^[0-9a-f]{64}$'::text) AND (request_sha256 IS NOT NULL) AND (receipt IS NOT NULL) AND (jsonb_typeof(receipt) = 'object'::text) AND (octet_length((receipt)::text) <= 2097152) AND (source_id IS NOT NULL) AND (revision_id IS NOT NULL) AND (document_id IS NOT NULL)) OR (((state)::text = ANY (ARRAY[('CANCELLED'::character varying)::text, ('EXPIRED'::character varying)::text])) AND (request_id IS NULL) AND (request_sha256 IS NULL) AND (receipt IS NULL) AND (source_id IS NULL) AND (revision_id IS NULL) AND (document_id IS NULL))))))"
+  },
+  {
+    "table": "knowledge_import_session",
+    "constraint": "knowledge_import_session_state_check",
+    "canonical": "CHECK (((state)::text = ANY ((ARRAY['READY'::character varying, 'CONSUMED'::character varying, 'CANCELLED'::character varying, 'EXPIRED'::character varying])::text[])))",
+    "restored": "CHECK (((state)::text = ANY (ARRAY[('READY'::character varying)::text, ('CONSUMED'::character varying)::text, ('CANCELLED'::character varying)::text, ('EXPIRED'::character varying)::text])))"
+  }
+]
