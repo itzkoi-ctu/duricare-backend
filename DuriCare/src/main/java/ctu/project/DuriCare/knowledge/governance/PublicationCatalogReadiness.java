@@ -63,7 +63,7 @@ final class PublicationCatalogReadiness {
         if (originTables != 0 && originTables != 4) throw new GovernanceException(503, "origin_schema_not_ready");
         if (originTables == 4) OriginSchema.requireCatalog(schema, result.get("origin_catalog").toString());
         String expected = resource("db/knowledge-publication" + (workerHash.equals(actualHash) ? "-worker" : "") + "-catalog.json").replace("__SCHEMA__", schema);
-        if (!PublicationCanonical.JSON.readTree(result.get("publication_catalog").toString())
+        if (!PostgresCatalogRepresentations.publication(schema, PublicationCanonical.JSON.readTree(result.get("publication_catalog").toString()))
                 .equals(PublicationCanonical.JSON.readTree(expected)) || !Boolean.TRUE.equals(result.get("private_catalog")))
             throw unavailable();
     }

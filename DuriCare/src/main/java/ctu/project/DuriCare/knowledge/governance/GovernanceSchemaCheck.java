@@ -58,12 +58,12 @@ public class GovernanceSchemaCheck {
                       AND p.proowner=(SELECT c.relowner FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
                         WHERE n.nspname=? AND c.relname='expert_profile' AND c.relkind='r')
                       AND p.proconfig=ARRAY['search_path=pg_catalog']::text[]
-                      AND md5(replace(p.prosrc,E'\\r\\n',E'\\n'))=?
+                      AND md5(replace(p.prosrc,E'\\r\\n',E'\\n')) IN (?,?)
                       AND has_function_privilege(current_user,p.oid,'EXECUTE')),false)
                     FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
                     JOIN pg_catalog.pg_language l ON l.oid=p.prolang
                     WHERE n.nspname=? AND p.proname=?
-                    """, Boolean.class, schema, bodyHash, schema, verifier);
+                    """, Boolean.class, schema, bodyHash, expanded ? OriginCatalogBridge.compatibleBodyHash(schema, verifier) : bodyHash, schema, verifier);
             if (!Boolean.TRUE.equals(trusted)) throw unavailable();
             Boolean ready = jdbc.queryForObject("SELECT " + schema + "." + verifier + "('ready') IS NULL", Boolean.class);
             if (!Boolean.TRUE.equals(ready)) throw unavailable();

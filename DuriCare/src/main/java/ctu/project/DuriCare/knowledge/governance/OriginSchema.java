@@ -31,11 +31,18 @@ final class OriginSchema {
     static void requireCatalog(String schema, String actual) {
         var expected = PublicationCanonical.JSON.readTree(
                 PublicationCatalogReadiness.resource("db/knowledge-origin-catalog.json"));
+        var observed = PublicationCanonical.JSON.readTree(actual);
         for (var function : expected.path("companions").path("functions")) {
             String name = function.path("name").asString();
-            ((tools.jackson.databind.node.ObjectNode) function).put("bodyMd5", OriginCatalogBridge.bodyHash(schema, name));
+            String hash = OriginCatalogBridge.bodyHash(schema, name);
+            for (var candidate : observed.path("companions").path("functions")) {
+                if (name.equals(candidate.path("name").asString())
+                        && OriginCatalogBridge.reviewedHash(schema, name, candidate.path("bodyMd5").asString()))
+                    hash = candidate.path("bodyMd5").asString();
+            }
+            ((tools.jackson.databind.node.ObjectNode) function).put("bodyMd5", hash);
         }
-        if (!PublicationCanonical.JSON.readTree(actual).equals(expected))
+        if (!observed.equals(expected))
             throw new GovernanceException(503, "origin_schema_not_ready");
     }
 }
