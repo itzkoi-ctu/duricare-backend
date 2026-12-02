@@ -40,7 +40,7 @@ public final class ImportCatalog {
         try{
             var expected=ImportJson.JSON.readTree(resource("knowledge-import-catalog.json"));
             var actual=ImportJson.JSON.readTree(read(source,schema));
-            if(!expected.equals(actual))throw new ImportFailure(503,"import_schema_not_ready");
+            if(!expected.equals(ImportCatalogRepresentations.canonicalCatalog(actual)))throw new ImportFailure(503,"import_schema_not_ready");
         }catch(ImportFailure e){throw e;}
         catch(RuntimeException failure){throw new ImportFailure(503,"import_schema_not_ready");}
     }
