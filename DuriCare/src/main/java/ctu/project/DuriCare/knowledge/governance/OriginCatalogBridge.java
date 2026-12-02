@@ -14,6 +14,16 @@ final class OriginCatalogBridge {
         return new OriginService(jdbc, schema).expanded();
     }
 
+    static String compatibleBodyHash(String schema, String name) {
+        if (!name.equals("korg_schema_problem") && !name.equals("korg2_schema_problem"))
+            return bodyHash(schema, name);
+        return hashFrom(schema, name, "db/postgres-catalog-compat-expand.sql", "$origin_bridge$");
+    }
+
+    static boolean reviewedHash(String schema, String name, String actual) {
+        return bodyHash(schema, name).equals(actual) || compatibleBodyHash(schema, name).equals(actual);
+    }
+
     static String bodyHash(String schema, String name) {
         String resource;
         String delimiter;
@@ -28,9 +38,13 @@ final class OriginCatalogBridge {
             }
             default -> throw new IllegalArgumentException("Unknown origin guard");
         }
+        return hashFrom(schema, name, resource, delimiter);
+    }
+
+    private static String hashFrom(String schema, String name, String resource, String delimiter) {
         String text = PublicationCatalogReadiness.resource(resource)
                 .replace("\r\n", "\n").replace("__SCHEMA__", schema);
-        var matcher = Pattern.compile("CREATE FUNCTION " + Pattern.quote(schema + "." + name)
+        var matcher = Pattern.compile("(?m)^CREATE (?:OR REPLACE )?FUNCTION " + Pattern.quote(schema + "." + name)
                 + ".*?" + Pattern.quote(delimiter) + "(.*?)" + Pattern.quote(delimiter), Pattern.DOTALL).matcher(text);
         if (!matcher.find()) throw new IllegalStateException("Missing origin verifier");
         try {
