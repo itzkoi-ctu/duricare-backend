@@ -1325,4 +1325,210 @@ class PublicationWorkerIntegrationTest {
         } finally {pool.shutdownNow();}
     }
 
+
+    record Kpr5Active(JsonNode request, PublicationWork.Lease orphan, PublicationWork.Lease accepted, Provider provider) {}
+
+    Kpr5Active activeKpr5WithOrphan() throws Exception {
+        openTestGate();
+        var first = queued();
+        var orphan = claim(first);
+        assertThat(workerStore.fail(orphan, "VECTOR_UNAVAILABLE", true)).isTrue();
+        age(orphan.jobId(), orphan.runId(), false, true); // Explicit fixture-only age, no wall-clock claim.
+        var retried = expect("POST", pub(first) + "/retry", mutation(1), adminToken, 202);
+        var accepted = claim(retried);
+        var provider = new Provider();
+        run(accepted, provider);
+        // Model a late external response for the failed old namespace, never the live provider.
+        provider.upsert(orphan.publicationId(), orphan.runId(), List.of(PublicationWorkerVerification.point(
+                orphan, PublicationWorkerVerification.chunks(orphan).get(0), new float[]{1, 0, 0})));
+        assertThat(value("knowledge_publication", "status", publication(first))).isEqualTo("ACTIVE");
+        assertThat(value("knowledge_publication", "accepted_run_id", publication(first))).isEqualTo(accepted.runId().toString());
+        return new Kpr5Active(retried, orphan, accepted, provider);
+    }
+
+    long liveKpr5Jobs(UUID publication) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_job WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')", Long.class, publication);
+    }
+
+    String snapshotKpr5(UUID publication) {
+        return jdbc.queryForObject("SELECT jsonb_build_object('publication',to_jsonb(p),'head',to_jsonb(h),'jobs',(SELECT jsonb_agg(to_jsonb(j) ORDER BY j.id) FROM " + SCHEMA + ".knowledge_publication_job j WHERE j.publication_id=p.id),'runs',(SELECT jsonb_agg(to_jsonb(r) ORDER BY r.id) FROM " + SCHEMA + ".knowledge_publication_run r WHERE r.publication_id=p.id),'events',(SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM " + SCHEMA + ".knowledge_publication_event e WHERE e.publication_id=p.id))::text FROM " + SCHEMA + ".knowledge_publication p JOIN " + SCHEMA + ".knowledge_publication_head h ON h.source_id=p.source_id WHERE p.id=?", String.class, publication);
+    }
+
+    @Test
+    void revokeKpr5QueuedCleanupCreatedAfterPreflightHandsOffAndCleansAllRuns() throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        var neighbor = queued();
+        var neighborRun = claim(neighbor);
+        run(neighborRun, active.provider());
+        String protectedSnapshot = snapshotKpr5(publication(neighbor));
+        assertThat(expect("GET", pub(q) + "/jobs?status=QUEUED", null, adminToken, 200).path("totalElements").asInt()).isZero();
+        workerStore.reconcileOrphans(); // Commit a real orphan job after the successful client GET.
+        UUID oldCleanup = cleanupKpr3(q);
+        String target = value("knowledge_publication_job", "cleanup_target", oldCleanup);
+        var body = mutation(3);
+        var revoked = expect("POST", pub(q) + "/revoke", body, adminToken, 200);
+        assertThat(revoked.path("head").path("version").asLong()).isEqualTo(4);
+        assertThat(revoked.path("head").path("activePublicationId").isNull()).isTrue();
+        assertThat(revoked.path("publication").path("status").asText()).isEqualTo("REVOKED");
+        assertThat(revoked.path("job").path("kind").asText()).isEqualTo("CLEANUP");
+        assertThat(job(revoked)).isNotEqualTo(oldCleanup);
+        assertThat(value("knowledge_publication_job", "status", oldCleanup)).isEqualTo("CANCELLED");
+        assertThat(value("knowledge_publication_job", "cleanup_target", oldCleanup)).isEqualTo(target);
+        assertThat(value("knowledge_publication_job", "fence", oldCleanup)).isEqualTo("1");
+        assertThat(workerStore.claim(oldCleanup, UUID.randomUUID())).isNull();
+        assertThat(liveKpr5Jobs(publication(q))).isEqualTo(1);
+        var cleanup = claim(revoked);
+        assertThat(cleanup.cleanupRuns()).containsExactlyInAnyOrder(active.orphan().runId(), active.accepted().runId());
+        run(cleanup, active.provider());
+        assertThat(active.provider().namespaces).doesNotContainKeys(active.orphan().runId(), active.accepted().runId());
+        assertThat(active.provider().namespaces).containsKey(neighborRun.runId());
+        assertThat(snapshotKpr5(publication(neighbor))).isEqualTo(protectedSnapshot);
+        assertThat(value("knowledge_publication", "accepted_run_id", publication(q))).isEqualTo(active.accepted().runId().toString());
+        var replay = expect("POST", pub(q) + "/revoke", body, adminToken, 200);
+        assertThat(replay.path("replayed").asBoolean()).isTrue();
+        assertThat(job(replay)).isEqualTo(job(revoked));
+        assertThat(replay.path("head").path("version").asLong()).isEqualTo(4);
+        EVIDENCE.add(Map.of("case", "KPR5_REVOKE_AFTER_PREFLIGHT_CLEANUP", "receiptStatus", 200, "cancelledOldCleanup", oldCleanup.toString(), "newCleanup", job(revoked).toString(), "protectedNeighborUnchanged", true, "providerCalls", 0));
+    }
+
+    @Test
+    void revokeKpr5RetryWaitCleanupRetainsFailedRunAndHistoricalTarget() throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        workerStore.reconcileOrphans();
+        UUID old = cleanupKpr3(q);
+        var lease = workerStore.claim(old, UUID.randomUUID());
+        var failing = new Provider();
+        failing.fault = "deleteFailure";
+        run(lease, failing);
+        assertThat(value("knowledge_publication_job", "status", old)).isEqualTo("RETRY_WAIT");
+        String target = value("knowledge_publication_job", "cleanup_target", old);
+        long fence = Long.parseLong(value("knowledge_publication_job", "fence", old));
+        var revoked = expect("POST", pub(q) + "/revoke", mutation(3), adminToken, 200);
+        assertThat(value("knowledge_publication_job", "status", old)).isEqualTo("CANCELLED");
+        assertThat(value("knowledge_publication_job", "cleanup_target", old)).isEqualTo(target);
+        assertThat(Long.parseLong(value("knowledge_publication_job", "fence", old))).isEqualTo(fence + 1);
+        assertThat(value("knowledge_publication_run", "status", lease.runId())).isEqualTo("FAILED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_event WHERE job_id=? AND action='CANCELLED'", Long.class, old)).isZero();
+        assertThat(liveKpr5Jobs(publication(q))).isEqualTo(1);
+        assertThat(claim(revoked).cleanupRuns()).containsExactlyInAnyOrder(active.orphan().runId(), active.accepted().runId());
+    }
+
+    @Test
+    void revokeKpr5RunningCleanupReturnsConflictWithoutPreemptionOrPartialRevoke() throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        workerStore.reconcileOrphans();
+        UUID cleanup = cleanupKpr3(q);
+        var lease = workerStore.claim(cleanup, UUID.randomUUID());
+        String before = snapshotKpr5(publication(q));
+        var response = expect("POST", pub(q) + "/revoke", mutation(3), adminToken, 409);
+        assertThat(response.path("code").asText()).isEqualTo("live_job_exists");
+        assertThat(snapshotKpr5(publication(q))).isEqualTo(before);
+        assertThat(workerStore.renew(lease)).isEqualTo(PublicationWorkerStore.Renewal.RENEWED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"STALE", "OWNER", "EXPERT"})
+    void revokeKpr5ValidationPrecedesCleanupHandoff(String fault) throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        workerStore.reconcileOrphans();
+        String before = snapshotKpr5(publication(q));
+        String token = fault.equals("OWNER") ? ownerToken : fault.equals("EXPERT") ? aToken : adminToken;
+        expect("POST", pub(q) + "/revoke", mutation(fault.equals("STALE") ? 2 : 3), token, fault.equals("STALE") ? 409 : 403);
+        assertThat(snapshotKpr5(publication(q))).isEqualTo(before);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ENQUEUE", "AUDIT", "DEFERRED_COMMIT"})
+    void revokeKpr5FailureRollsBackCleanupHandoffPublicationHeadAndReceipt(String fault) throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        UUID pub = publication(q);
+        workerStore.reconcileOrphans();
+        String before = snapshotKpr5(pub);
+        if (fault.equals("ENQUEUE"))
+            doThrow(new org.springframework.dao.DataAccessResourceFailureException("TEST enqueue failure")).when(publicationWrites).enqueue(eq(pub), eq("CLEANUP"), isNull(), anyString(), any());
+        else if (fault.equals("AUDIT"))
+            doThrow(new org.springframework.dao.DataAccessResourceFailureException("TEST audit failure")).when(publicationWrites).event(any(), anyLong(), anyString(), eq("ACTIVE"), eq("REVOKED"), eq(200), anyString());
+        else
+            doAnswer(invocation -> {
+                invocation.callRealMethod();
+                jdbc.update("UPDATE " + SCHEMA + ".knowledge_publication_head SET version=version+1 WHERE source_id=?", active.accepted().sourceId());
+                return null;
+            }).when(publicationWrites).event(any(), anyLong(), anyString(), eq("ACTIVE"), eq("REVOKED"), eq(200), anyString());
+        assertThat(request("POST", pub(q) + "/revoke", mutation(3), adminToken).statusCode()).isIn(500, 503);
+        assertThat(snapshotKpr5(pub)).isEqualTo(before);
+    }
+
+    @Test
+    void revokeKpr5TwoAdminsHaveOneSuccessWithoutDuplicateCleanup() throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        workerStore.reconcileOrphans();
+        UUID old = cleanupKpr3(q);
+        String other = jwt.generateAccessToken(account(Role.ADMIN, null));
+        var start = new CyclicBarrier(2);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var one = pool.submit(() -> { start.await(); return request("POST", pub(q) + "/revoke", mutation(3), adminToken).statusCode(); });
+            var two = pool.submit(() -> { start.await(); return request("POST", pub(q) + "/revoke", mutation(3), other).statusCode(); });
+            assertThat(List.of(one.get(20, TimeUnit.SECONDS), two.get(20, TimeUnit.SECONDS))).containsExactlyInAnyOrder(200, 409);
+            assertThat(liveKpr5Jobs(publication(q))).isEqualTo(1);
+            assertThat(value("knowledge_publication_job", "status", old)).isEqualTo("CANCELLED");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".knowledge_publication_event WHERE publication_id=? AND operation='REVOKE'", Long.class, publication(q))).isEqualTo(1);
+        } finally { pool.shutdownNow(); }
+    }
+
+    @Test
+    void revokeKpr5ConcurrentSameUuidReplaysOneReceiptAndOneHeadAdvance() throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        workerStore.reconcileOrphans();
+        var body = mutation(3);
+        var start = new CyclicBarrier(2);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var one = pool.submit(() -> { start.await(); return expect("POST", pub(q) + "/revoke", body, adminToken, 200); });
+            var two = pool.submit(() -> { start.await(); return expect("POST", pub(q) + "/revoke", body, adminToken, 200); });
+            var first = one.get(20, TimeUnit.SECONDS);
+            var second = two.get(20, TimeUnit.SECONDS);
+            assertThat(job(first)).isEqualTo(job(second));
+            assertThat(first.path("replayed").asBoolean()).isNotEqualTo(second.path("replayed").asBoolean());
+            assertThat(first.path("head").path("version").asLong()).isEqualTo(4);
+            assertThat(liveKpr5Jobs(publication(q))).isEqualTo(1);
+            var changed = body.deepCopy().put("reason", "TEST different body with same UUID");
+            assertThat(expect("POST", pub(q) + "/revoke", changed, adminToken, 409).path("code").asText()).isEqualTo("idempotency_key_reused");
+        } finally { pool.shutdownNow(); }
+    }
+
+    @Test
+    void revokeKpr5ReconcilerAndWorkerCannotInsertOrClaimAcrossLockedHandoff() throws Exception {
+        var active = activeKpr5WithOrphan();
+        var q = active.request();
+        workerStore.reconcileOrphans();
+        UUID old = cleanupKpr3(q);
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        doAnswer(invocation -> {
+            invocation.callRealMethod();
+            entered.countDown();
+            assertThat(release.await(12, TimeUnit.SECONDS)).isTrue();
+            return null;
+        }).when(publicationWrites).handoffPendingCleanup(eq(publication(q)), any());
+        var pool = Executors.newSingleThreadExecutor();
+        try {
+            var revoking = pool.submit(() -> request("POST", pub(q) + "/revoke", mutation(3), adminToken));
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+            workerStore.reconcileOrphans(); // Must skip the source lock held by REVOKE.
+            assertThat(workerStore.claim(old, UUID.randomUUID())).isNull();
+            release.countDown();
+            assertThat(revoking.get(15, TimeUnit.SECONDS).statusCode()).isEqualTo(200);
+            assertThat(liveKpr5Jobs(publication(q))).isEqualTo(1);
+            assertThat(value("knowledge_publication_job", "status", old)).isEqualTo("CANCELLED");
+        } finally { release.countDown(); pool.shutdownNow(); }
+    }
+
 }

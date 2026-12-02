@@ -185,8 +185,12 @@ public class PublicationService implements IPublicationService {
                 repo.jdbc().update("UPDATE " + repo.table("knowledge_publication_run") + " SET status='CANCELLED',finished_at=coalesce(finished_at,clock_timestamp()),error_code='CANCELLED' WHERE publication_id=? AND status IN ('RUNNING','VERIFIED')", pub);
             repo.jdbc().update("UPDATE " + repo.table("knowledge_publication") + " SET status='REVOKED',revoked_at=? WHERE id=?", Timestamp.from(now), pub);
             // Deletion is deferred; exact INDEX namespaces are resolved at cleanup claim.
-            if (repo.jdbc().queryForObject("SELECT count(*) FROM " + repo.table("knowledge_publication_run") + " WHERE publication_id=?", Long.class, pub) > 0)
+            if (repo.jdbc().queryForObject("SELECT count(*) FROM " + repo.table("knowledge_publication_run") + " WHERE publication_id=?", Long.class, pub) > 0) {
+                // Source/head/publication locks serialize this with orphan reconciliation.
+                // Hand off only unleased cleanup; running work conflicts and rolls back.
+                repo.handoffPendingCleanup(pub, now);
                 job = repo.enqueue(pub, "CLEANUP", null, JSON.writeValueAsString(object("publicationId", pub, "indexRunIds", null)), now);
+            }
         } else {
             boolean cleanup = op.equals("RETRY_CLEANUP");
             var old = cleanup ? repo.job(target, true) : repo.latest(pub, "INDEX");
