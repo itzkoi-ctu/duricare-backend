@@ -42,6 +42,7 @@ final class PublicationCatalogReadiness {
                         + " AND c.relname='knowledge_publication' AND t.tgname='korg_publication_required'))")
                 .replace("FROM pg_constraint x JOIN", "FROM (SELECT * FROM pg_constraint WHERE NOT (" + expanded
                         + " AND conname='korg_publication_required' AND contype='t')) x JOIN");
+        query = CatalogFunctionBodies.query(query);
         String origin = resource("db/knowledge-origin-catalog-readonly.sql").trim().replace("__SCHEMA__", schema);
         if (origin.endsWith(";")) origin = origin.substring(0, origin.length() - 1);
         String tables = "'knowledge_publication_head','knowledge_publication','knowledge_publication_job','knowledge_publication_run','knowledge_publication_event'";
@@ -64,7 +65,8 @@ final class PublicationCatalogReadiness {
         if (originTables == 4) OriginSchema.requireCatalog(schema, result.get("origin_catalog").toString());
         String expected = resource("db/knowledge-publication" + (workerHash.equals(actualHash) ? "-worker" : "") + "-catalog.json").replace("__SCHEMA__", schema);
         if (!PostgresCatalogRepresentations.publication(schema, PublicationCanonical.JSON.readTree(result.get("publication_catalog").toString()))
-                .equals(PublicationCanonical.JSON.readTree(expected)) || !Boolean.TRUE.equals(result.get("private_catalog")))
+                .equals(CatalogFunctionBodies.expected(PublicationCanonical.JSON.readTree(expected)))
+                || !Boolean.TRUE.equals(result.get("private_catalog")))
             throw unavailable();
     }
 

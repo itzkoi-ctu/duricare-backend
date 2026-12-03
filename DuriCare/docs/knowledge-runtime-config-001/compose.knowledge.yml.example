@@ -2,6 +2,11 @@
 # Preserve the existing base, release image and import Compose files before this override.
 services:
   backend:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
       SPRING_SQL_INIT_MODE: "never"
