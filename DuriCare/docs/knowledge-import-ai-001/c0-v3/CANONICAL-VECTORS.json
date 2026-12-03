@@ -1,0 +1,265 @@
+{
+  "profile": "KIA-CANON-2",
+  "scope": "Normative shared Java/TypeScript byte vectors; Python reference checks only at C0, product implementations NOT RUN",
+  "valid": [
+    {
+      "id": "CAN-01-LF",
+      "inputJsonVariants": [
+        "{\"x\":\"a\\nb\"}",
+        "{\"x\":\"a\\u000ab\"}",
+        "{\"x\":\"a\\u000Ab\"}"
+      ],
+      "canonicalText": "{\"x\":\"a\\nb\"}",
+      "canonicalUtf8Hex": "7b2278223a22615c6e62227d",
+      "canonicalSha256": "44e42b4c9d2857f19146150c34a2cd907e64ec533d84058206bbb9f3a5a9d664",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a22615c6e62227d",
+      "domainSha256": "c8af357e76244fb27ec790b06e37ded71fd123fd663a16c70d45e3b260446347"
+    },
+    {
+      "id": "CAN-02-TAB",
+      "inputJsonVariants": [
+        "{\"x\":\"a\\tb\"}",
+        "{\"x\":\"a\\u0009b\"}"
+      ],
+      "canonicalText": "{\"x\":\"a\\tb\"}",
+      "canonicalUtf8Hex": "7b2278223a22615c7462227d",
+      "canonicalSha256": "5d614dc0748341a364aee7be4e6cd4f8043dafdb011b89b98110c90ee2158a66",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a22615c7462227d",
+      "domainSha256": "4b4a499d09428138c01fb9d1ed17da865b462ab3aff306e4d7cedcb9eaa96b10"
+    },
+    {
+      "id": "CAN-03-SHORT-CONTROLS",
+      "inputJsonVariants": [
+        "{\"x\":\"\\u0008\\u000c\\u000d\"}",
+        "{\"x\":\"\\b\\f\\r\"}"
+      ],
+      "canonicalText": "{\"x\":\"\\b\\f\\r\"}",
+      "canonicalUtf8Hex": "7b2278223a225c625c665c72227d",
+      "canonicalSha256": "b77051900ba64dee38b57e4fe84ead5ecb1a8c6501f1de8af8245a267f66fd15",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a225c625c665c72227d",
+      "domainSha256": "392734d5a73388f15e4a69c1cbd823651a8a59f136d0328d17440b600c59f9f3"
+    },
+    {
+      "id": "CAN-04-OTHER-CONTROLS",
+      "inputJsonVariants": [
+        "{\"x\":\"\\u0001\\u001B\\u001f\"}"
+      ],
+      "canonicalText": "{\"x\":\"\\u0001\\u001b\\u001f\"}",
+      "canonicalUtf8Hex": "7b2278223a225c75303030315c75303031625c7530303166227d",
+      "canonicalSha256": "b76b62d58bdeee13717320a658919bb680666b75b13c5be545cbdbba648ac241",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a225c75303030315c75303031625c7530303166227d",
+      "domainSha256": "17e800898f9e838567615b5b1c83bf3123f8ab8fff759d85d344b1d2cb974a3c"
+    },
+    {
+      "id": "CAN-05-QUOTE-SLASH",
+      "inputJsonVariants": [
+        "{\"x\":\"\\\"\\\\\\/\"}"
+      ],
+      "canonicalText": "{\"x\":\"\\\"\\\\/\"}",
+      "canonicalUtf8Hex": "7b2278223a225c225c5c2f227d",
+      "canonicalSha256": "92e28b2a4be5895370b79551467fc8702f98478fa315da4c140049e98bcfbb11",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a225c225c5c2f227d",
+      "domainSha256": "ef257f4ede6a93b067bb74362d25a556482db883fb82155cd264b66d7bfb20c1"
+    },
+    {
+      "id": "CAN-06-VI-COMPOSED",
+      "inputJsonVariants": [
+        "{\"x\":\"Vườn\"}",
+        "{\"x\":\"V\\u01b0\\u1eddn\"}"
+      ],
+      "canonicalText": "{\"x\":\"Vườn\"}",
+      "canonicalUtf8Hex": "7b2278223a2256c6b0e1bb9d6e227d",
+      "canonicalSha256": "50d81f9a72fb696fb94953e023cd751ff188e0cac906079bf1cb0df7811dd3db",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a2256c6b0e1bb9d6e227d",
+      "domainSha256": "c7860c5060ea25d79f8d740ed381e741bbe6e626f571e3706a633b8bfd2ff1d6"
+    },
+    {
+      "id": "CAN-07-VI-COMBINING",
+      "inputJsonVariants": [
+        "{\"x\":\"Vườn e\\u0301\"}"
+      ],
+      "canonicalText": "{\"x\":\"Vườn é\"}",
+      "canonicalUtf8Hex": "7b2278223a2256c6b0e1bb9d6e2065cc81227d",
+      "canonicalSha256": "a7e39f6fd06c6e14d298f1ed16996e21306686a2c2a6afedefb1d59a8c393824",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a2256c6b0e1bb9d6e2065cc81227d",
+      "domainSha256": "c6645fb6aa98b00ab03bb00c451a9b019fb42d732d4dd2f33750aac395c4a506"
+    },
+    {
+      "id": "CAN-08-EMOJI",
+      "inputJsonVariants": [
+        "{\"x\":\"🌱😀\"}",
+        "{\"x\":\"\\ud83c\\udf31\\ud83d\\ude00\"}"
+      ],
+      "canonicalText": "{\"x\":\"🌱😀\"}",
+      "canonicalUtf8Hex": "7b2278223a22f09f8cb1f09f9880227d",
+      "canonicalSha256": "208debd1c36835d302f51013d93af16565ab3a45e056835cc400fadc28fb6bac",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a22f09f8cb1f09f9880227d",
+      "domainSha256": "199ae3861089398efa912e01f7023b9b0048074deca6f60a8a3e183ea466d770"
+    },
+    {
+      "id": "CAN-09-SCALAR-KEY-ORDER",
+      "inputJsonVariants": [
+        "{\"😀\":2,\"\\ue000\":1,\"a\":0}"
+      ],
+      "canonicalText": "{\"a\":0,\"\":1,\"😀\":2}",
+      "canonicalUtf8Hex": "7b2261223a302c22ee8080223a312c22f09f9880223a327d",
+      "canonicalSha256": "053c85dd266704c9607feae46ca98bfd7ab2962144bd8e97bdfe4cd52c31f6bf",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2261223a302c22ee8080223a312c22f09f9880223a327d",
+      "domainSha256": "76736f07e97a497a663f0fc9a60fa5ec469c6620ac7668ecd0ebad3de6a0a29b"
+    },
+    {
+      "id": "CAN-10-NULL-ARRAY",
+      "inputJsonVariants": [
+        "{\"z\":[null,false,true,0],\"a\":null}"
+      ],
+      "canonicalText": "{\"a\":null,\"z\":[null,false,true,0]}",
+      "canonicalUtf8Hex": "7b2261223a6e756c6c2c227a223a5b6e756c6c2c66616c73652c747275652c305d7d",
+      "canonicalSha256": "59e60d3b2dcb9fecab352f642e2d5934c80727c4844f3d61eaf2ab62c6f1b4b9",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2261223a6e756c6c2c227a223a5b6e756c6c2c66616c73652c747275652c305d7d",
+      "domainSha256": "584745a3e687cd6ba91c898d53867733fb8614ba861de78d8955310a653da1fe"
+    },
+    {
+      "id": "CAN-11-NUMBERS",
+      "inputJsonVariants": [
+        "{\"z\":9007199254740991,\"a\":-9007199254740991,\"cost\":\"0.025000\",\"id\":\"9223372036854775807\"}"
+      ],
+      "canonicalText": "{\"a\":-9007199254740991,\"cost\":\"0.025000\",\"id\":\"9223372036854775807\",\"z\":9007199254740991}",
+      "canonicalUtf8Hex": "7b2261223a2d393030373139393235343734303939312c22636f7374223a22302e303235303030222c226964223a2239323233333732303336383534373735383037222c227a223a393030373139393235343734303939317d",
+      "canonicalSha256": "761f02dd763090176af048d8b7581649e4451c87a2c793563866a92224ca4270",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2261223a2d393030373139393235343734303939312c22636f7374223a22302e303235303030222c226964223a2239323233333732303336383534373735383037222c227a223a393030373139393235343734303939317d",
+      "domainSha256": "fd39bef75f470020099e727b460897062880ee0b6d451a79e7068c6aa68770d9"
+    },
+    {
+      "id": "CAN-12-LITERAL-UNICODE",
+      "inputJsonVariants": [
+        "{\"x\":\"\\u2028\\u2029\\u007f<>&\"}"
+      ],
+      "canonicalText": "{\"x\":\"  <>&\"}",
+      "canonicalUtf8Hex": "7b2278223a22e280a8e280a97f3c3e26227d",
+      "canonicalSha256": "fd1bfd7d978adee2fbb743350d28de179134ad56ff54c0d7a6cd4193e2830150",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a22e280a8e280a97f3c3e26227d",
+      "domainSha256": "bf97b0fc4cb5efff1e2665578d679eb542ba04f9b637ce8d4119aa6b29b3867f"
+    },
+    {
+      "id": "CAN-13-NO-NFC",
+      "inputJsonVariants": [
+        "{\"x\":\"é\"}"
+      ],
+      "canonicalText": "{\"x\":\"é\"}",
+      "canonicalUtf8Hex": "7b2278223a22c3a9227d",
+      "canonicalSha256": "97f06f396a709c3a29824e1cc794eeb98e2d1a262d7d455439d286d42803f0fe",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a22c3a9227d",
+      "domainSha256": "c793460cfd927c15479f36267c70489466fa5cf47c976a2cbc9fdf50573b2060"
+    },
+    {
+      "id": "CAN-14-NO-NFC-COMBINING",
+      "inputJsonVariants": [
+        "{\"x\":\"e\\u0301\"}"
+      ],
+      "canonicalText": "{\"x\":\"é\"}",
+      "canonicalUtf8Hex": "7b2278223a2265cc81227d",
+      "canonicalSha256": "35f78b22a07442667ba77286cd2cccc03ee4dba5431d5bf183a3d3984a99e5b2",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a2265cc81227d",
+      "domainSha256": "6a25452fa2b87e0831fc479f5d55d7ecbd9b2940c0fb4631a3961a1a34dac7f4"
+    },
+    {
+      "id": "CAN-15-CR-LF",
+      "inputJsonVariants": [
+        "{\"x\":\"a\\r\\nb\"}",
+        "{\"x\":\"a\\u000d\\u000ab\"}"
+      ],
+      "canonicalText": "{\"x\":\"a\\r\\nb\"}",
+      "canonicalUtf8Hex": "7b2278223a22615c725c6e62227d",
+      "canonicalSha256": "c959a516cfee5747f1b32c8b1800d703250c83914924348194123d7c5bc305f6",
+      "domainKind": "BUFFER",
+      "domainPreimageUtf8Hex": "4b49412d313a4255464645520a7b2278223a22615c725c6e62227d",
+      "domainSha256": "feebf3cce41944bd1655cf3986daccceac36895f5dc938ce8095916eb6fc6e46"
+    }
+  ],
+  "reject": [
+    {
+      "id": "CAN-REJECT-DUPLICATE",
+      "inputJson": "{\"x\":1,\"\\u0078\":2}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-NUL-VALUE",
+      "inputJson": "{\"x\":\"\\u0000\"}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-NUL-KEY",
+      "inputJson": "{\"\\u0000\":1}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-HIGH-SURROGATE",
+      "inputJson": "{\"x\":\"\\ud800\"}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-LOW-SURROGATE",
+      "inputJson": "{\"x\":\"\\udc00\"}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-NEGATIVE-ZERO",
+      "inputJson": "{\"x\":-0}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-FRACTION",
+      "inputJson": "{\"x\":1.0}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-EXPONENT",
+      "inputJson": "{\"x\":1e0}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-UNSAFE-INT",
+      "inputJson": "{\"x\":9007199254740992}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-NAN",
+      "inputJson": "{\"x\":NaN}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-TRAILING",
+      "inputJson": "{\"x\":1} {}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-BOM",
+      "inputJson": "﻿{\"x\":1}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-LEADING-ZERO",
+      "inputJson": "{\"x\":01}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    },
+    {
+      "id": "CAN-REJECT-PLUS",
+      "inputJson": "{\"x\":+1}",
+      "outcome": "REJECT_BEFORE_BUSINESS_SQL_OR_BUFFER_WRITE"
+    }
+  ]
+}

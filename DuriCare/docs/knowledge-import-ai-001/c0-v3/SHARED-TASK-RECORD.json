@@ -1,0 +1,53 @@
+{
+  "task": "KNOWLEDGE-IMPORT-AI-001",
+  "phase": "C0",
+  "status": "PROPOSED_NOT_APPROVED",
+  "userPromptAttachment": "0b0abcdb-a4a2-49bc-ab40-a05b48f7c2d6/Pasted text.txt",
+  "approvedScope": "Source investigation,exact one task worktree,C0 artifacts only",
+  "worktree": "C:/Users/default.LAPTOP-9T9UMS3I/.codex/worktrees/knowledge-import-ai-001/duricare-backend",
+  "branch": "codex/knowledge-import-ai-001",
+  "backendBaseline": "02ee0a5643c98e5d7860164d22be621b4b114f93",
+  "frontendBaseline": "728bee149b14b683cfba9044a4444b56f566ffa3",
+  "observedDocsMain": "86a2a867a2631f85c43d87de7caaaa4d27835b55",
+  "DOCS_ROOT": "E:/CTU/LuanVan/duricare-worktrees/docs-rag-origin-chat-quality-20261123",
+  "DOCS_REVISION": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+  "decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08"
+  ],
+  "owners": {
+    "contractBE": "CODEX_BE",
+    "design": "STITCH",
+    "FE": "ANTIGRAVITY_FE",
+    "approval": "HUMAN"
+  },
+  "implementationApproval": false,
+  "providerApproval": false,
+  "designApproval": false,
+  "pendingFEDependency": {
+    "branch": "fe/FE-RAG-ORIGIN-002",
+    "head": "b4a4997a9abf17615e17fd8592c6b06a29f1e2bb",
+    "inObservedMain": true,
+    "mergedMain": "728bee149b14b683cfba9044a4444b56f566ffa3",
+    "PR": 31,
+    "action": "Preserve merged origin wiring; runtime/deployed acceptance not inferred"
+  },
+  "newFeatureDefault": "OFF",
+  "runtimeTests": "NOT RUN",
+  "canonicalDocsEdited": false,
+  "frontendInitialObservedMain": "5442d3a9de3e162cbd23866b4a18265dfad40254",
+  "packetRevision": "C0-v3",
+  "predecessorNormativeSha256": "ce15acc5cca106bf3c8f9b06286f85358f903e532ee739f25d4de3152e9553ca",
+  "successorReason": "Independent C0 review F1 canonical bytes F2 shared buffer persisted CAS F3 role/RLS; refresh UX reconsidered",
+  "canonicalProfile": "KIA-CANON-2",
+  "editorProtocol": "KIA-EDITOR-CAS-1",
+  "databaseRoleProfile": "PRIVILEGED_COMPAT_V1_EXPLICIT_APPROVAL_REQUIRED",
+  "tokenRefreshPolicy": "Actor-private result recoverable across same-actor JWT refresh, original preview/job deadline unchanged",
+  "contractDirectory": "DuriCare/docs/knowledge-import-ai-001/c0-v3"
+}

@@ -1,0 +1,909 @@
+{
+  "tables": [
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "actor_gate",
+      "force": false,
+      "columns": [
+        [
+          "actor_id",
+          "bigint",
+          true,
+          null
+        ],
+        [
+          "active_operation",
+          "uuid",
+          false,
+          null
+        ]
+      ],
+      "indexes": [
+        [
+          "actor_gate_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX actor_gate_pkey ON __AI_SCHEMA__.actor_gate USING btree (actor_id)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": null,
+      "constraints": [
+        [
+          "actor_gate_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (actor_id)"
+        ],
+        [
+          "kia_gate_uuid",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((active_operation IS NULL) OR (\"substring\"((active_operation)::text, 15, 1) = '4'::text)))"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "attempt",
+      "force": false,
+      "columns": [
+        [
+          "actor_id",
+          "bigint",
+          true,
+          null
+        ],
+        [
+          "operation_id",
+          "uuid",
+          true,
+          null
+        ],
+        [
+          "ordinal",
+          "integer",
+          true,
+          null
+        ],
+        [
+          "epoch",
+          "bigint",
+          true,
+          null
+        ],
+        [
+          "state",
+          "text",
+          true,
+          null
+        ],
+        [
+          "reserved_at",
+          "timestamp with time zone",
+          true,
+          null
+        ],
+        [
+          "completed_at",
+          "timestamp with time zone",
+          false,
+          null
+        ],
+        [
+          "usage",
+          "jsonb",
+          false,
+          null
+        ]
+      ],
+      "indexes": [
+        [
+          "attempt_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX attempt_pkey ON __AI_SCHEMA__.attempt USING btree (actor_id, operation_id, ordinal)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": [
+        [
+          "kia_attempt_guard",
+          "O",
+          "CREATE TRIGGER kia_attempt_guard BEFORE UPDATE ON __AI_SCHEMA__.attempt FOR EACH ROW EXECUTE FUNCTION __AI_SCHEMA__.kia_attempt_guard()"
+        ]
+      ],
+      "constraints": [
+        [
+          "attempt_actor_id_operation_id_fkey",
+          "f",
+          true,
+          false,
+          false,
+          "FOREIGN KEY (actor_id, operation_id) REFERENCES __AI_SCHEMA__.job(actor_id, operation_id) ON DELETE RESTRICT"
+        ],
+        [
+          "attempt_epoch_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((epoch > 0))"
+        ],
+        [
+          "attempt_ordinal_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((ordinal >= 1) AND (ordinal <= 3)))"
+        ],
+        [
+          "attempt_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (actor_id, operation_id, ordinal)"
+        ],
+        [
+          "attempt_state_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((state = ANY (ARRAY['RESERVED'::text, 'DISPATCHED'::text, 'COMPLETED'::text, 'REJECTED'::text, 'UNKNOWN'::text])))"
+        ],
+        [
+          "attempt_usage_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length((usage)::text) <= 2048))"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "budget",
+      "force": false,
+      "columns": [
+        [
+          "scope",
+          "text",
+          true,
+          null
+        ],
+        [
+          "scope_key",
+          "character varying(150)",
+          true,
+          null
+        ],
+        [
+          "jobs",
+          "integer",
+          true,
+          null
+        ],
+        [
+          "reserved_usd",
+          "numeric(12,6)",
+          true,
+          null
+        ]
+      ],
+      "indexes": [
+        [
+          "budget_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX budget_pkey ON __AI_SCHEMA__.budget USING btree (scope, scope_key)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": null,
+      "constraints": [
+        [
+          "budget_jobs_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((jobs >= 0))"
+        ],
+        [
+          "budget_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (scope, scope_key)"
+        ],
+        [
+          "budget_reserved_usd_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((reserved_usd >= (0)::numeric))"
+        ],
+        [
+          "budget_scope_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((scope = ANY (ARRAY['FEATURE_DAY'::text, 'ACTOR_DAY'::text, 'PREVIEW'::text])))"
+        ],
+        [
+          "kia_budget_caps",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((((scope = 'FEATURE_DAY'::text) AND (jobs <= 20) AND (reserved_usd <= 1.500000)) OR ((scope = 'ACTOR_DAY'::text) AND (jobs <= 6) AND (reserved_usd <= 0.450000)) OR ((scope = 'PREVIEW'::text) AND (jobs <= 3) AND (reserved_usd <= 0.225000))))"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "content",
+      "force": false,
+      "columns": [
+        [
+          "actor_id",
+          "bigint",
+          true,
+          null
+        ],
+        [
+          "operation_id",
+          "uuid",
+          true,
+          null
+        ],
+        [
+          "selected_input",
+          "jsonb",
+          false,
+          null
+        ],
+        [
+          "validated_result",
+          "jsonb",
+          false,
+          null
+        ],
+        [
+          "expires_at",
+          "timestamp with time zone",
+          true,
+          null
+        ],
+        [
+          "scrubbed_at",
+          "timestamp with time zone",
+          false,
+          null
+        ]
+      ],
+      "indexes": [
+        [
+          "content_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX content_pkey ON __AI_SCHEMA__.content USING btree (actor_id, operation_id)"
+        ],
+        [
+          "kia_content_expiry",
+          true,
+          true,
+          "CREATE INDEX kia_content_expiry ON __AI_SCHEMA__.content USING btree (expires_at)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": null,
+      "constraints": [
+        [
+          "content_actor_id_operation_id_fkey",
+          "f",
+          true,
+          false,
+          false,
+          "FOREIGN KEY (actor_id, operation_id) REFERENCES __AI_SCHEMA__.job(actor_id, operation_id) ON DELETE RESTRICT"
+        ],
+        [
+          "content_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (actor_id, operation_id)"
+        ],
+        [
+          "content_selected_input_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length((selected_input)::text) <= 65536))"
+        ],
+        [
+          "content_validated_result_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length((validated_result)::text) <= 262144))"
+        ],
+        [
+          "kia_content_scrub_shape",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((scrubbed_at IS NULL) OR ((selected_input IS NULL) AND (validated_result IS NULL))))"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "job",
+      "force": false,
+      "columns": [
+        [
+          "actor_id",
+          "bigint",
+          true,
+          null
+        ],
+        [
+          "operation_id",
+          "uuid",
+          true,
+          null
+        ],
+        [
+          "import_id",
+          "uuid",
+          true,
+          null
+        ],
+        [
+          "state",
+          "text",
+          true,
+          null
+        ],
+        [
+          "version",
+          "bigint",
+          true,
+          "0"
+        ],
+        [
+          "extraction_hash",
+          "bytea",
+          true,
+          null
+        ],
+        [
+          "block_map_hash",
+          "bytea",
+          true,
+          null
+        ],
+        [
+          "selection_hash",
+          "bytea",
+          true,
+          null
+        ],
+        [
+          "binding",
+          "jsonb",
+          true,
+          null
+        ],
+        [
+          "creating_jti_sha256",
+          "bytea",
+          false,
+          null
+        ],
+        [
+          "creating_access_expires_at",
+          "timestamp with time zone",
+          false,
+          null
+        ],
+        [
+          "accepted_at",
+          "timestamp with time zone",
+          true,
+          null
+        ],
+        [
+          "deadline_at",
+          "timestamp with time zone",
+          true,
+          null
+        ],
+        [
+          "content_expires_at",
+          "timestamp with time zone",
+          true,
+          null
+        ],
+        [
+          "updated_at",
+          "timestamp with time zone",
+          true,
+          null
+        ],
+        [
+          "attempts",
+          "integer",
+          true,
+          "0"
+        ],
+        [
+          "reserved_usd",
+          "numeric(9,6)",
+          true,
+          null
+        ],
+        [
+          "result_hash",
+          "bytea",
+          false,
+          null
+        ],
+        [
+          "safe_reason",
+          "character varying(80)",
+          false,
+          null
+        ],
+        [
+          "summary",
+          "jsonb",
+          false,
+          null
+        ]
+      ],
+      "indexes": [
+        [
+          "job_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX job_pkey ON __AI_SCHEMA__.job USING btree (actor_id, operation_id)"
+        ],
+        [
+          "kia_actor_active",
+          true,
+          true,
+          "CREATE UNIQUE INDEX kia_actor_active ON __AI_SCHEMA__.job USING btree (actor_id) WHERE (state = ANY (ARRAY['QUEUED'::text, 'RUNNING'::text, 'RETRY_WAIT'::text, 'CANCEL_REQUESTED'::text, 'OUTCOME_UNKNOWN'::text]))"
+        ],
+        [
+          "kia_due_job",
+          true,
+          true,
+          "CREATE INDEX kia_due_job ON __AI_SCHEMA__.job USING btree (state, accepted_at, actor_id, operation_id)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": [
+        [
+          "kia_job_guard",
+          "O",
+          "CREATE TRIGGER kia_job_guard BEFORE DELETE OR UPDATE ON __AI_SCHEMA__.job FOR EACH ROW EXECUTE FUNCTION __AI_SCHEMA__.kia_job_guard()"
+        ]
+      ],
+      "constraints": [
+        [
+          "job_actor_id_operation_id_fkey",
+          "f",
+          true,
+          false,
+          false,
+          "FOREIGN KEY (actor_id, operation_id) REFERENCES __AI_SCHEMA__.operation_key(actor_id, operation_id) ON DELETE RESTRICT"
+        ],
+        [
+          "job_attempts_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((attempts >= 0) AND (attempts <= 3)))"
+        ],
+        [
+          "job_binding_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length((binding)::text) <= 8192))"
+        ],
+        [
+          "job_block_map_hash_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length(block_map_hash) = 32))"
+        ],
+        [
+          "job_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((deadline_at > accepted_at) AND (deadline_at <= (accepted_at + '00:05:00'::interval)) AND (deadline_at <= content_expires_at)))"
+        ],
+        [
+          "job_creating_jti_sha256_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((creating_jti_sha256 IS NULL) OR (octet_length(creating_jti_sha256) = 32)))"
+        ],
+        [
+          "job_extraction_hash_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length(extraction_hash) = 32))"
+        ],
+        [
+          "job_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (actor_id, operation_id)"
+        ],
+        [
+          "job_reserved_usd_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((reserved_usd >= (0)::numeric) AND (reserved_usd <= 0.075)))"
+        ],
+        [
+          "job_result_hash_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((result_hash IS NULL) OR (octet_length(result_hash) = 32)))"
+        ],
+        [
+          "job_selection_hash_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length(selection_hash) = 32))"
+        ],
+        [
+          "job_state_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((state = ANY (ARRAY['QUEUED'::text, 'RUNNING'::text, 'RETRY_WAIT'::text, 'SUCCEEDED'::text, 'NO_SUGGESTIONS'::text, 'FAILED'::text, 'CANCEL_REQUESTED'::text, 'CANCELLED_BEFORE_DISPATCH'::text, 'CANCELLED_AFTER_DISPATCH'::text, 'OUTCOME_UNKNOWN'::text, 'EXPIRED'::text, 'STALE'::text])))"
+        ],
+        [
+          "job_summary_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length((summary)::text) <= 8192))"
+        ],
+        [
+          "job_version_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((version >= 0))"
+        ],
+        [
+          "kia_job_binding_shape",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((jsonb_typeof(binding) = 'object'::text) AND ((summary IS NULL) OR (jsonb_typeof(summary) = 'object'::text))))"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "operation_key",
+      "force": false,
+      "columns": [
+        [
+          "actor_id",
+          "bigint",
+          true,
+          null
+        ],
+        [
+          "operation_id",
+          "uuid",
+          true,
+          null
+        ],
+        [
+          "kind",
+          "text",
+          true,
+          null
+        ],
+        [
+          "import_id",
+          "uuid",
+          true,
+          null
+        ],
+        [
+          "target_operation_id",
+          "uuid",
+          false,
+          null
+        ],
+        [
+          "request_sha256",
+          "bytea",
+          true,
+          null
+        ],
+        [
+          "minimal_receipt",
+          "jsonb",
+          true,
+          null
+        ],
+        [
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "clock_timestamp()"
+        ]
+      ],
+      "indexes": [
+        [
+          "operation_key_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX operation_key_pkey ON __AI_SCHEMA__.operation_key USING btree (actor_id, operation_id)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": [
+        [
+          "kia_key_immutable",
+          "O",
+          "CREATE TRIGGER kia_key_immutable BEFORE DELETE OR UPDATE ON __AI_SCHEMA__.operation_key FOR EACH ROW EXECUTE FUNCTION __AI_SCHEMA__.kia_key_guard()"
+        ]
+      ],
+      "constraints": [
+        [
+          "operation_key_kind_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((kind = ANY (ARRAY['CREATE'::text, 'CANCEL'::text])))"
+        ],
+        [
+          "operation_key_minimal_receipt_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((jsonb_typeof(minimal_receipt) = 'object'::text) AND (octet_length((minimal_receipt)::text) <= 2048)))"
+        ],
+        [
+          "operation_key_operation_id_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((\"substring\"((operation_id)::text, 15, 1) = '4'::text) AND (\"substring\"((operation_id)::text, 20, 1) = ANY (ARRAY['8'::text, '9'::text, 'a'::text, 'b'::text]))))"
+        ],
+        [
+          "operation_key_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (actor_id, operation_id)"
+        ],
+        [
+          "operation_key_request_sha256_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((octet_length(request_sha256) = 32))"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    },
+    {
+      "rls": true,
+      "kind": "r",
+      "name": "provider_slot",
+      "force": false,
+      "columns": [
+        [
+          "id",
+          "integer",
+          true,
+          null
+        ],
+        [
+          "actor_id",
+          "bigint",
+          false,
+          null
+        ],
+        [
+          "operation_id",
+          "uuid",
+          false,
+          null
+        ],
+        [
+          "epoch",
+          "bigint",
+          true,
+          "0"
+        ],
+        [
+          "quarantined",
+          "boolean",
+          true,
+          "false"
+        ]
+      ],
+      "indexes": [
+        [
+          "provider_slot_pkey",
+          true,
+          true,
+          "CREATE UNIQUE INDEX provider_slot_pkey ON __AI_SCHEMA__.provider_slot USING btree (id)"
+        ]
+      ],
+      "policies": 0,
+      "triggers": [
+        [
+          "kia_slot_guard",
+          "O",
+          "CREATE TRIGGER kia_slot_guard BEFORE UPDATE ON __AI_SCHEMA__.provider_slot FOR EACH ROW EXECUTE FUNCTION __AI_SCHEMA__.kia_slot_guard()"
+        ]
+      ],
+      "constraints": [
+        [
+          "kia_slot_shape",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((((actor_id IS NOT NULL) OR (NOT quarantined)) AND ((actor_id IS NULL) OR (epoch > 0))))"
+        ],
+        [
+          "provider_slot_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK (((actor_id IS NULL) = (operation_id IS NULL)))"
+        ],
+        [
+          "provider_slot_epoch_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((epoch >= 0))"
+        ],
+        [
+          "provider_slot_id_check",
+          "c",
+          true,
+          false,
+          false,
+          "CHECK ((id = 1))"
+        ],
+        [
+          "provider_slot_pkey",
+          "p",
+          true,
+          false,
+          false,
+          "PRIMARY KEY (id)"
+        ]
+      ],
+      "otherGrants": 0,
+      "columnGrants": 0
+    }
+  ],
+  "functions": [
+    {
+      "args": "",
+      "name": "kia_attempt_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "definer": false,
+      "returns": "trigger",
+      "bodyMd5Lf": "ffbec76e8c8e906edce9241797e071ec",
+      "otherGrants": 0
+    },
+    {
+      "args": "",
+      "name": "kia_job_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "definer": false,
+      "returns": "trigger",
+      "bodyMd5Lf": "e2f6da006d99bbfdb079dcb448cfe36c",
+      "otherGrants": 0
+    },
+    {
+      "args": "",
+      "name": "kia_key_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "definer": false,
+      "returns": "trigger",
+      "bodyMd5Lf": "74230584749d993d6188bb7ec2a14c5a",
+      "otherGrants": 0
+    },
+    {
+      "args": "",
+      "name": "kia_slot_guard",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "definer": false,
+      "returns": "trigger",
+      "bodyMd5Lf": "01ed7466dc2232de520114de04b6bc91",
+      "otherGrants": 0
+    }
+  ],
+  "schemaOtherGrants": 0
+}

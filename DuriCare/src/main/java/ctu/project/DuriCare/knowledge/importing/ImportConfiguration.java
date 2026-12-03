@@ -32,6 +32,8 @@ public class ImportConfiguration {
             if(!ImportHttp.route(r)){c.doFilter(r,s);return;}
             try{
                 String path=r.getRequestURI().substring(r.getContextPath().length());boolean capabilities=path.equals("/api/knowledge/imports/capabilities")&&r.getMethod().equals("GET");
+                // AI routes perform actor-private ownership checks before their own feature/readiness gate.
+                if(path.matches("/api/knowledge/imports/[^/]+/ai-suggestions(?:/.*)?")){c.doFilter(r,s);return;}
                 boolean write=r.getMethod().equals("POST");access.actor(write);
                 if(!capabilities&&!p.isEnabled())throw new ImportFailure(503,"import_disabled");
                 if(!capabilities){var service=services.getIfAvailable();if(service==null)throw new ImportFailure(503,"import_worker_unavailable");service.requireReady();}
