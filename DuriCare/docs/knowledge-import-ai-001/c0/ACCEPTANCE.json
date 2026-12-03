@@ -1,0 +1,326 @@
+{
+  "version": "KIA-ACCEPTANCE-1",
+  "runtimeExecutedInC0": false,
+  "cases": [
+    {
+      "id": "KIA-T01",
+      "name": "Manual import OFF",
+      "protocol": "Upload/preview/edit/confirm unchanged when AI disabled and provider unavailable; no new-table autoDDL",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T02",
+      "name": "Explicit start",
+      "protocol": "Upload/open/reload never calls provider; only reviewed scope consent submits",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T03",
+      "name": "Role and actor privacy",
+      "protocol": "ADMIN/VERIFIED EXPERT own; OWNER/anonymous denied, other ADMIN own-preview isolation",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T04",
+      "name": "Information ordering",
+      "protocol": "Foreign/nonexistent IDs do not reveal feature/schema/provider/job; expired own path distinction",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T05",
+      "name": "Map exactness",
+      "protocol": "Deterministic IDs/full hash/parser/normalization/segments; wrong map rejected",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T06",
+      "name": "UTF16 Unicode",
+      "protocol": "Vietnamese combining marks/emoji/endpoints; reject NUL/unpaired surrogate before SQL",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T07",
+      "name": "Server reconstruction",
+      "protocol": "Model supplies no excerpt/locator; exact spans/content hash; existing confirm rejects forged exact binding",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T08",
+      "name": "Conditions and units",
+      "protocol": "Labeled condition/exception/table continuation cases; separate human semantic judgment",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T09",
+      "name": "Taxonomy",
+      "protocol": "Reject unknown topic/stage/type; no implicit GENERAL; current nullable stage preserved",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T10",
+      "name": "Insufficient basis",
+      "protocol": "Null topic/stage flagged, topic human-required; NO_SUGGESTIONS zero chunks",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T11",
+      "name": "Strict output",
+      "protocol": "Blank/null stop, bad/truncated/duplicate/extra JSON, length/tool finish reason rejected",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T12",
+      "name": "Limits",
+      "protocol": "Selected/body/input/output/chunk/spans/locator limits at bound/one-over; no network on invalid input",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T13",
+      "name": "Scope completeness",
+      "protocol": "Whole doc only if fits; outside selected scope visibly unprocessed; no silent truncation",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T14",
+      "name": "Extraction quality",
+      "protocol": "Scan/table/multicolumn/source-page issues flagged; DOCX cells manual-only; no fabricated values",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T15",
+      "name": "Injection isolation",
+      "protocol": "Malicious document cannot invoke tools/search/URL/shell/Farm/Zone or modify task/Tier",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T16",
+      "name": "Actual attempts",
+      "protocol": "Instrument stub HTTP incl repair/SDK/connect/429/5xx, max3; no Gemini or hidden retries",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T17",
+      "name": "DB release",
+      "protocol": "Pause stub60s; pool/transactions/advisory locks show no held provider wait connection",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T18",
+      "name": "Idempotent job/apply",
+      "protocol": "Two replicas same key/body onejob; conflict onchangedinput; FE applyUUID onebuffer transition",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T19",
+      "name": "Unknown dispatch",
+      "protocol": "Crash before/after RESERVED/send/response/commit; quarantine prevents new calls; no lease-based resend",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T20",
+      "name": "Cancel",
+      "protocol": "Before dispatch sentfalse; in-flight cancel never promises remote/no cost; late result fenced; RETRY_WAIT cancel after previous full429/invalid response preserves prior attempts/possible cost and is never labeled zero-dispatch",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T21",
+      "name": "Preview lifecycle",
+      "protocol": "Expiry/consume/cancel duringqueue/HTTP/review/apply rejects; original TTL never extended",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T22",
+      "name": "Actor/session",
+      "protocol": "Disable/unverify/rolechange/jti refresh/expiry afteradmission prevents dispatch/result/apply; no copied bearer",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T23",
+      "name": "Editor racing",
+      "protocol": "Typing while AI runs, two tabs/generation conflict; preserve manual notes/origin; no stale overwrite",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "FE/browser/design"
+    },
+    {
+      "id": "KIA-T24",
+      "name": "Reload/storage",
+      "protocol": "Consented IndexedDB restore+auth+hash; quota denied memory-only explicit; no autoPOSTnewUUID",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "FE/browser/design"
+    },
+    {
+      "id": "KIA-T25",
+      "name": "Bulk apply",
+      "protocol": "Append/replace selected, max20total, exact spans, duplicateapply no-op; sourcehighlight crosspage",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "FE/browser/design"
+    },
+    {
+      "id": "KIA-T26",
+      "name": "Confirm integration",
+      "protocol": "Unchanged requestId/version/review and draft validation; canonical source provenance afteredits",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T27",
+      "name": "No downstream actions",
+      "protocol": "Job success/apply never submit/review/approve/publish/embed/activate/create draft",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T28",
+      "name": "Origin integrity",
+      "protocol": "No AI Tier/authorpermission/confirmed/review flags; pending FE origin dependency not bypassed",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T29",
+      "name": "Logs/privacy",
+      "protocol": "Capture HTTP/framework/observation/error logs; no raw document/prompt/key/response/CoT",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T30",
+      "name": "Retention",
+      "protocol": "Immediate denial+≤60sscrub, janitor OFF/restart/failure;30daysummary; indefinitekey cannot reuse",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T31",
+      "name": "UI variants",
+      "protocol": "375/1440,light/dark,VI/EN,200%zoom,keyboard/focus/scroll/reduced motion allsurface states",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "FE/browser/design"
+    },
+    {
+      "id": "KIA-T32",
+      "name": "Visual fidelity",
+      "protocol": "Exact approved Stitch screens/tokens/buttonpositions/badges compared sameviewport screenshots",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "FE/browser/design"
+    },
+    {
+      "id": "KIA-T33",
+      "name": "Regression",
+      "protocol": "Named import/governance/origin/publication/chat model routing regressions; no broad historical PASS substitution",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T34",
+      "name": "Global actor concurrency",
+      "protocol": "Different actors two replicas share one provider slot; boundedqueue; sameactor acrosspreviews denied",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T35",
+      "name": "Budget racing",
+      "protocol": "Concurrentjob/attempt reservations UTCday boundaries; no refunds/reset/cancel loophole; actual usage UNKNOWN honest",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T36",
+      "name": "Migration startup rollback",
+      "protocol": "Explicit additive fixture, catalog/ACL/RLS drift,OFFmissing/ONfail,nonemptyold/currentimages;janitorrollback gate",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T37",
+      "name": "SDK wire compatibility",
+      "protocol": "Installed2.0.1 request JSONformat/model/thinkingdisabled/max_tokens/toolsnone/retries0 verified withstub",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T38",
+      "name": "Cleanup recovery",
+      "protocol": "No opaque reset to escape orphanedflight; lateepochcompletioncannot release anotherflight; operatorproofrequired",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T39",
+      "name": "Historical source trace",
+      "protocol": "Original import remains retained asbefore; AI-onlyexpiry notclaimed originalfile purge; exactstatus distinctions",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Java/HTTP/PG/provider stub"
+    },
+    {
+      "id": "KIA-T40",
+      "name": "Evaluation",
+      "protocol": "Pairedhuman protocol, provisional labels, rawtimes/edits/failurecounts and measurementlimits honest",
+      "status": "NOT RUN",
+      "evidence": null,
+      "plannedLayer": "Human paired evaluation"
+    }
+  ]
+}

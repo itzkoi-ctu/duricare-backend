@@ -1,2 +1,11 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# KIA C0 approval and canonical policy/SQL/vector inputs bind exact bytes.
+# Disable checkout normalization only for this feature's pinned artifacts.
+/docs/knowledge-import-ai-001/c0/** -text
+/docs/knowledge-import-ai-001/c0-v3/** -text
+/src/main/resources/knowledge-import-ai-system.txt -text
+/src/main/resources/db/knowledge-import-ai-*.sql -text
+/src/main/resources/db/knowledge-import-ai-*.json -text
+/src/test/resources/knowledge-import-ai-*.json -text

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:duricare:kia-output:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "outcome",
+    "suggestions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "KIA-OUTPUT-1"
+    },
+    "outcome": {
+      "enum": [
+        "SUGGESTIONS",
+        "NO_SUGGESTIONS"
+      ]
+    },
+    "suggestions": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "firstBlockId",
+          "lastBlockId",
+          "title",
+          "topic",
+          "stage",
+          "rationale",
+          "reviewFlags"
+        ],
+        "properties": {
+          "firstBlockId": {
+            "type": "string",
+            "pattern": "^b[0-9]{6}-[0-9a-f]{16}$"
+          },
+          "lastBlockId": {
+            "type": "string",
+            "pattern": "^b[0-9]{6}-[0-9a-f]{16}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "topic": {
+            "enum": [
+              "IRRIGATION",
+              "FERTILIZATION",
+              "GENERAL",
+              null
+            ]
+          },
+          "stage": {
+            "enum": [
+              "KIEN_THIET_CO_BAN",
+              "XIET_NUOC",
+              "RA_HOA",
+              "DAU_TRAI",
+              "PHAT_TRIEN_TRAI",
+              "TRUOC_THU_HOACH",
+              "CHIN_THU_HOACH",
+              null
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "reviewFlags": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 8,
+            "items": {
+              "enum": [
+                "CONDITIONS_REVIEW",
+                "UNITS_REVIEW",
+                "TABLE_REVIEW",
+                "EXTRACTION_REVIEW",
+                "STAGE_UNCERTAIN",
+                "TOPIC_UNCERTAIN",
+                "CONTINUATION_REVIEW",
+                "HEADER_FOOTER_REVIEW"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "NO_SUGGESTIONS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "suggestions": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "suggestions": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$comment": "JSON-schema character lengths are insufficient for Java UTF16 limits; additional semantic validator enforces UTF16, membership/order/disjoint ranges, strict JSON decoding, null-review rules and reconstructs content. Not a model semantic correctness guarantee."
+}
