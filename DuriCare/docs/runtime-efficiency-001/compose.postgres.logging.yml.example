@@ -1,0 +1,10 @@
+# Review-only fragment; merge logging into the existing PostgreSQL Compose service.
+# Keep its exact image, volume, network, TLS, credentials and restart policy.
+# Updating the file does not change logging on the already running container.
+services:
+  postgres:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

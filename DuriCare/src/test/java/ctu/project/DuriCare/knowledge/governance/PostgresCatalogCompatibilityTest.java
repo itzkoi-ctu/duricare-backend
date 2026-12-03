@@ -21,7 +21,7 @@ class PostgresCatalogCompatibilityTest {
 
     static String script(String file) throws Exception {
         return new String(Objects.requireNonNull(PostgresCatalogCompatibilityTest.class.getResourceAsStream("/db/"+file))
-                .readAllBytes(), StandardCharsets.UTF_8).replace("__SCHEMA__", fixture.schema);
+                .readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n").replace("__SCHEMA__", fixture.schema);
     }
 
     static Map<String,String> bodies() {
@@ -172,7 +172,9 @@ class PostgresCatalogCompatibilityTest {
     }
 
     @Test void migrationAcceptsCrLfOperatorFilesAndKeepsTrustedNormalizedBodies() throws Exception {
-        jdbc.execute(script("postgres-catalog-compat-expand.sql").replace("\n","\r\n"));
+        String crlf = script("postgres-catalog-compat-expand.sql").replace("\n","\r\n");
+        assertThat(crlf).doesNotContain("\r\r\n");
+        jdbc.execute(crlf);
         ready();
         fixture.run("postgres-catalog-compat-rollback.sql");
         assertThat(bodies()).isEqualTo(legacy);
