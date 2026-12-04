@@ -121,6 +121,31 @@ class AiPgIntegrationTest {
         service.transaction(()->{store.sweepOne(1,q.operationId());return null;});assertEquals("EXPIRED",store.job(1,q.operationId(),false).state());assertEquals(false,service.get(preview,q.operationId()).get("contentAvailable"));assertEquals(0,count("attempt"));
         assertEquals(3,jdbc.queryForObject("SELECT count(*) FROM pg_tables WHERE schemaname=?",Integer.class,app));
     }
+    @Test void invalidOutputWorkerLogsSafeCategoryAndKeepsSingleRepairAndScrub()throws Exception{
+        var q=request();service.create(preview,()->q);
+        var server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+        var calls=new java.util.concurrent.atomic.AtomicInteger();
+        String rejected="{\"schemaVersion\":\"KIA-OUTPUT-1\",\"outcome\":\"NO_SUGGESTIONS\",\"suggestions\":[],\"PRIVATE_PROVIDER_SENTINEL\":\"TEST_ONLY_DO_NOT_LOG\"}";
+        server.createContext("/",exchange->{calls.incrementAndGet();exchange.getRequestBody().readAllBytes();byte[] body=AiProviderWireTest.completion(rejected).getBytes(java.nio.charset.StandardCharsets.UTF_8);exchange.getResponseHeaders().set("Content-Type","application/json");exchange.sendResponseHeaders(200,body.length);exchange.getResponseBody().write(body);exchange.close();});
+        var logger=(ch.qos.logback.classic.Logger)org.slf4j.LoggerFactory.getLogger(AiWorker.class);
+        var logs=new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();logs.start();logger.addAppender(logs);server.start();
+        try(var worker=new AiWorker(service,()->new AiProvider("TEST_ONLY","http://127.0.0.1:"+server.getAddress().getPort(),Duration.ofSeconds(5)))){
+            worker.tick();assertEquals("RETRY_WAIT",store.job(1,q.operationId(),false).state());assertEquals(1,calls.get());
+            Thread.sleep(5100);worker.tick();
+            var job=store.job(1,q.operationId(),false);assertEquals("FAILED",job.state());assertEquals("invalid_output",job.reason());
+            assertTrue(job.summary().path("repairUsed").asBoolean());assertEquals(2,job.attempts());assertEquals(2,calls.get());
+            assertEquals(2,count("attempt"));assertEquals(1,count("job"));assertEquals(1,jdbc.queryForObject("SELECT jobs FROM "+ai+".budget WHERE scope='FEATURE_DAY'",Integer.class));
+            assertNull(jdbc.queryForObject("SELECT selected_input::text FROM "+ai+".content",String.class));
+            assertNull(jdbc.queryForObject("SELECT validated_result::text FROM "+ai+".content",String.class));
+            assertNull(jdbc.queryForObject("SELECT actor_id FROM "+ai+".provider_slot WHERE id=1",Long.class));
+            assertEquals(2,logs.list.size());
+            for(int i=0;i<2;i++){
+                var event=logs.list.get(i);assertEquals("Knowledge import AI validation rejected operation="+q.operationId()+" attempt="+(i+1)+" reason=ROOT_FIELDS",event.getFormattedMessage());
+                assertNull(event.getThrowableProxy());assertFalse(event.getFormattedMessage().contains("PRIVATE_PROVIDER_SENTINEL"));assertFalse(event.getFormattedMessage().contains("TEST_ONLY_DO_NOT_LOG"));
+            }
+            worker.tick();assertEquals(2,calls.get());
+        }finally{server.stop(0);logger.detachAppender(logs);logs.stop();}
+    }
     @Test void actualWorkerUsesLoopbackSdkAndFinishesNoSuggestionsWithoutDraft()throws Exception{
         var q=request();service.create(preview,()->q);var server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);var calls=new java.util.concurrent.atomic.AtomicInteger();var heldTransactions=new java.util.concurrent.atomic.AtomicInteger(-1);
         server.createContext("/",exchange->{calls.incrementAndGet();heldTransactions.set(jdbc.queryForObject("SELECT count(*)::integer FROM pg_stat_activity WHERE datname=current_database() AND usename=current_user AND state='idle in transaction'",Integer.class));exchange.getRequestBody().readAllBytes();byte[] body=AiProviderWireTest.completion("{\"schemaVersion\":\"KIA-OUTPUT-1\",\"outcome\":\"NO_SUGGESTIONS\",\"suggestions\":[]}").getBytes(java.nio.charset.StandardCharsets.UTF_8);exchange.getResponseHeaders().set("Content-Type","application/json");exchange.sendResponseHeaders(200,body.length);exchange.getResponseBody().write(body);exchange.close();});server.start();

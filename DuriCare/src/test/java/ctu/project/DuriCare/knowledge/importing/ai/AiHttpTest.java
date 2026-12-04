@@ -55,6 +55,19 @@ class AiHttpTest {
         when(service.capabilities(any())).thenThrow(new IllegalStateException("DO_NOT_ECHO_DOCUMENT_OR_SQL"));
         mvc.perform(get(path+"/capabilities").with(user("admin").roles("ADMIN"))).andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("internal_error")).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("DO_NOT_ECHO"))));
     }
+    @Test void internalRejectionCategoriesNeverChangePublicErrorBody()throws Exception{
+        for(var diagnostic:AiFailure.Diagnostic.values()){
+            doThrow(new AiFailure(400,"invalid_output",diagnostic)).when(service).capabilities(any());
+            mvc.perform(get(path+"/capabilities").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isBadRequest()).andExpect(header().string("Cache-Control","no-store"))
+                .andExpect(jsonPath("$.error").value("knowledge_import_ai_error"))
+                .andExpect(jsonPath("$.code").value("invalid_output"))
+                .andExpect(jsonPath("$.message").value("Không thể thực hiện gợi ý AI. Vui lòng kiểm tra trạng thái yêu cầu."))
+                .andExpect(jsonPath("$.fieldErrors").isEmpty())
+                .andExpect(jsonPath("$.*",org.hamcrest.Matchers.hasSize(4)))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(diagnostic.name()))));
+        }
+    }
     @Test void acceptedAndReplayStatusReflectSameOperation()throws Exception{
         when(service.create(any(),any())).thenReturn(new AiSuggestionService.Created(false,Map.of("state","QUEUED")),new AiSuggestionService.Created(true,Map.of("state","QUEUED")));
         for(int status:new int[]{202,200})mvc.perform(post(path).with(user("admin").roles("ADMIN")).with(csrf()).contentType("application/json").content("{}")).andExpect(status().is(status)).andExpect(jsonPath("$.state").value("QUEUED"));
