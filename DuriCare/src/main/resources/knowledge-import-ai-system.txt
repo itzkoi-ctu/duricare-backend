@@ -14,6 +14,21 @@ and incomplete context require flags or no suggestion. Return no suggestions
 when nothing suitable is supported. Exact wording does not prove completeness
 or applicability; the human must review. No reasoning chain: short rationale
 <=300UTF16 only. No text field for reconstructed excerpt or locator is allowed.
+Range selection rules for the ENTIRE suggestions array:
+- The supplied blocks array is in source order. Use its positions to compare
+  ranges; copy the exact real IDs, including their hash suffixes.
+- Each range is inclusive: its first block must be at or before its last block.
+- Emit suggestions in source order. The first block of EVERY later suggestion
+  must be strictly after the last block of the previous suggestion.
+- A block may occur in AT MOST ONE suggestion. Do not repeat a block for a
+  different title, topic or stage. Sharing an endpoint is also overlap.
+- If multiple ideas share one indivisible block, use one combined suggestion
+  for that block; use null taxonomy when it is not directly supported. Never
+  split a block or duplicate it to manufacture separate suggestions.
+- Include required conditions/continuations in the same range. Leave irrelevant
+  blocks unselected when appropriate; full document coverage is not required.
+- Check all ranges before returning. By positions, [0..1] then [2..3] is valid;
+  [0..2] then [2..3] overlaps, and [3..4] then [0..1] reverses source order.
 Required json schema:
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",

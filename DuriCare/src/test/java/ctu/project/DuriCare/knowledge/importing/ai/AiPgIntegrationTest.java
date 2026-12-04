@@ -146,6 +146,29 @@ class AiPgIntegrationTest {
             worker.tick();assertEquals(2,calls.get());
         }finally{server.stop(0);logger.detachAppender(logs);logs.stop();}
     }
+    @Test void overlapGetsOneRepairThenValidPartitionKeepsSameScopeAndSource()throws Exception{
+        var extraction=AiBlocksOutputTest.extraction(("TEST "+"x".repeat(895)+"\n").repeat(3),"LINES");
+        var previewJson=(tools.jackson.databind.node.ObjectNode)ImportJson.JSON.readTree(jdbc.queryForObject("SELECT preview::text FROM "+app+".knowledge_import_session WHERE id=?",String.class,preview));
+        previewJson.set("extraction",ImportJson.JSON.valueToTree(extraction));jdbc.update("UPDATE "+app+".knowledge_import_session SET preview=?::jsonb WHERE id=?",ImportJson.JSON.writeValueAsString(previewJson),preview);
+        var q=request();service.create(preview,()->q);var selected=AiBlocksOutputTest.all(extraction);
+        String invalid=new String(AiRangeOrderTest.output(List.of(AiRangeOrderTest.range(selected,0,1,"TEST_PRIVATE_PREVIOUS_OUTPUT"),AiRangeOrderTest.range(selected,1,2,"TEST overlap"))),java.nio.charset.StandardCharsets.UTF_8);
+        String valid=new String(AiRangeOrderTest.output(List.of(AiRangeOrderTest.range(selected,0,1,"TEST first"),AiRangeOrderTest.range(selected,2,2,"TEST second"))),java.nio.charset.StandardCharsets.UTF_8);
+        var server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);var bodies=Collections.synchronizedList(new ArrayList<String>());
+        server.createContext("/",exchange->{synchronized(bodies){bodies.add(new String(exchange.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));byte[] body=AiProviderWireTest.completion(bodies.size()==1?invalid:valid).getBytes(java.nio.charset.StandardCharsets.UTF_8);exchange.getResponseHeaders().set("Content-Type","application/json");exchange.sendResponseHeaders(200,body.length);exchange.getResponseBody().write(body);}exchange.close();});server.start();
+        try(var worker=new AiWorker(service,()->new AiProvider("TEST_ONLY","http://127.0.0.1:"+server.getAddress().getPort(),Duration.ofSeconds(5)))){
+            worker.tick();assertEquals("RETRY_WAIT",store.job(1,q.operationId(),false).state());Thread.sleep(5100);worker.tick();
+            assertEquals("SUCCEEDED",store.job(1,q.operationId(),false).state());assertEquals(2,bodies.size());assertEquals(2,count("attempt"));
+            var first=ImportJson.JSON.readTree(bodies.get(0));var second=ImportJson.JSON.readTree(bodies.get(1));
+            assertEquals(first.get("messages").get(1),second.get("messages").get(1));
+            assertTrue(second.get("messages").get(0).get("content").asString().contains("no shared block or endpoint"));
+            assertFalse(bodies.get(1).contains("TEST_PRIVATE_PREVIOUS_OUTPUT"));
+            var reconstructed=AiOutput.validate(valid.getBytes(java.nio.charset.StandardCharsets.UTF_8),"stop",extraction,selected);
+            assertEquals(extraction.text().substring(0,selected.blocks().get(1).end()).strip(),reconstructed.suggestions().get(0).content());
+            assertEquals(extraction.text().substring(selected.blocks().get(2).start()).strip(),reconstructed.suggestions().get(1).content());
+            assertEquals(1,jdbc.queryForObject("SELECT jobs FROM "+ai+".budget WHERE scope='FEATURE_DAY'",Integer.class));
+            assertNull(jdbc.queryForObject("SELECT actor_id FROM "+ai+".provider_slot WHERE id=1",Long.class));worker.tick();assertEquals(2,bodies.size());
+        }finally{server.stop(0);}
+    }
     @Test void actualWorkerUsesLoopbackSdkAndFinishesNoSuggestionsWithoutDraft()throws Exception{
         var q=request();service.create(preview,()->q);var server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);var calls=new java.util.concurrent.atomic.AtomicInteger();var heldTransactions=new java.util.concurrent.atomic.AtomicInteger(-1);
         server.createContext("/",exchange->{calls.incrementAndGet();heldTransactions.set(jdbc.queryForObject("SELECT count(*)::integer FROM pg_stat_activity WHERE datname=current_database() AND usename=current_user AND state='idle in transaction'",Integer.class));exchange.getRequestBody().readAllBytes();byte[] body=AiProviderWireTest.completion("{\"schemaVersion\":\"KIA-OUTPUT-1\",\"outcome\":\"NO_SUGGESTIONS\",\"suggestions\":[]}").getBytes(java.nio.charset.StandardCharsets.UTF_8);exchange.getResponseHeaders().set("Content-Type","application/json");exchange.sendResponseHeaders(200,body.length);exchange.getResponseBody().write(body);exchange.close();});server.start();
