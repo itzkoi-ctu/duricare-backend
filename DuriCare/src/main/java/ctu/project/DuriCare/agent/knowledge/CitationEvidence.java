@@ -37,6 +37,16 @@ public class CitationEvidence {
         return retrievals.get() > 0 && sources.isEmpty();
     }
 
+    public boolean hasCurrentRetrieval() {
+        return retrievals.get() > 0;
+    }
+
+    /** A historical attribution is not evidence for a fresh request. */
+    public boolean needsCurrentRetrieval(String answer) {
+        return !hasCurrentRetrieval() && answer != null
+                && HEADER.matcher(Normalizer.normalize(answer, Normalizer.Form.NFC)).find();
+    }
+
     public void check(String answer, String modelUsed) {
         if (answer == null) return;
         var matcher = CITATION.matcher(Normalizer.normalize(answer, Normalizer.Form.NFC));

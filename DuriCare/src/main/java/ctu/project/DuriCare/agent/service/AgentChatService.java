@@ -30,6 +30,17 @@ public class AgentChatService {
     private enum ChatProvider { DEEPSEEK, GEMINI }
     private final ChatProvider chatPrimary;
     private boolean weatherEvidenceEnabled;
+    static final String CURRENT_KNOWLEDGE_RECOVERY = """
+            CURRENT-REQUEST EVIDENCE RECOVERY (one bounded opportunity):
+            The previous attempt cited knowledge without retrieving it in this request.
+            Call the registered searchKnowledge tool before giving agronomic guidance.
+            Use the current question and conversation only to resolve its meaning; citations
+            in history do not establish current source validity. Preserve the authorized zone
+            context, and obtain getZoneProfile first when its growth stage is needed.
+            Cite only exact sourceName/tier pairs returned by this request's tools.
+            If retrieval is empty or unavailable, say there is insufficient knowledge.
+            Do not repeat or rely on the previous attempt's unverified advice or attribution.
+            """;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void configureWeatherEvidence(ctu.project.DuriCare.device.weather.WeatherSettings settings) {
@@ -120,19 +131,19 @@ public class AgentChatService {
         var snapshot = java.util.List.copyOf(instructions);
         Result<String> result;
         try {
-            result = executeChat(client -> {
-                beforeDispatch(governed);
-                log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
-                var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
-                        .toolContext(toolContext).messages(snapshot);
-                if (context != null || weatherEvidenceEnabled) request.system(system -> system.text(
-                                ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT
-                                        + (weatherEvidenceEnabled ? "\n" + ctu.project.DuriCare.device.weather.WeatherEvidenceInstructions.TEXT : "")
-                                        + "\n{conversationContext}")
-                        .param("conversationContext", context == null ? "" : context));
-                ChatResponse response = request.call().chatResponse();
-                return new ResponseEntity<>(response, response.getResult().getOutput().getText());
-            });
+            result = askAttempt(snapshot, context, toolContext, governed, false);
+            if (evidence.needsCurrentRetrieval(result.value())) {
+                log.warn("Agent grounding recovery path=ask reason=missing_current_retrieval limit=1");
+                // Keep the SAME request-local identity, collectors and round budget across
+                // this one recovery and any provider fallback. Never replay the rejected text.
+                result = askAttempt(snapshot, context, toolContext, governed, true);
+                if (!evidence.hasCurrentRetrieval()) {
+                    log.warn("Agent grounding guard path=ask reason=recovery_missing_current_retrieval");
+                    if (governed != null) governed.discard();
+                    return new Result<>(governed == null ? CitationEvidence.UNVERIFIED_CITATION : GovernedEvidence.REFUSAL,
+                            result.modelUsed(), governed);
+                }
+            }
         } catch (ChatRoundBudget.Exhausted exhausted) {
             if (governed != null) governed.discard();
             log.warn("Agent chat stopped reason=model_round_limit limit={}", ChatRoundBudget.MAX_ROUNDS);
@@ -164,6 +175,25 @@ public class AgentChatService {
             }
         }
         return result;
+    }
+
+    private Result<String> askAttempt(java.util.List<org.springframework.ai.chat.messages.Message> snapshot,
+                                      String context, java.util.Map<String, Object> toolContext,
+                                      GovernedEvidence governed, boolean recoverKnowledge) {
+        return executeChat(client -> {
+            beforeDispatch(governed);
+            log.info("Agent call path=ask chatClientIdentity={}", System.identityHashCode(client));
+            var request = client.prompt().advisors(a -> a.param("duricare.path", "ask"))
+                    .toolContext(toolContext).messages(snapshot);
+            if (context != null || weatherEvidenceEnabled || recoverKnowledge) request.system(system -> system.text(
+                            ctu.project.DuriCare.agent.config.AgentSystemPrompt.TEXT
+                                    + (weatherEvidenceEnabled ? "\n" + ctu.project.DuriCare.device.weather.WeatherEvidenceInstructions.TEXT : "")
+                                    + (recoverKnowledge ? "\n" + CURRENT_KNOWLEDGE_RECOVERY : "")
+                                    + "\n{conversationContext}")
+                    .param("conversationContext", context == null ? "" : context));
+            ChatResponse response = request.call().chatResponse();
+            return new ResponseEntity<>(response, response.getResult().getOutput().getText());
+        });
     }
 
     public Result<AgenticAssessment> assess(String prompt) {
