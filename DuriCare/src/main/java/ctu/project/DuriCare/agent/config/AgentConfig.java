@@ -63,8 +63,8 @@ public class AgentConfig {
     }
 
     private ChatClient configuredClient(ChatClient.Builder chatClientBuilder, DuriCareToolRegistry tools, GovernedDispatchAdvisor governed) {
-        if(governed!=null)chatClientBuilder.defaultAdvisors(new ToolAuditAdvisor(),governed,new ChatRoundBudgetAdvisor());
-        else chatClientBuilder.defaultAdvisors(new ToolAuditAdvisor(),new ChatRoundBudgetAdvisor());
+        if(governed!=null)chatClientBuilder.defaultAdvisors(new ToolAuditAdvisor(),governed,new CurrentKnowledgeRequiredAdvisor(),new ChatRoundBudgetAdvisor());
+        else chatClientBuilder.defaultAdvisors(new ToolAuditAdvisor(),new CurrentKnowledgeRequiredAdvisor(),new ChatRoundBudgetAdvisor());
         return chatClientBuilder
                 .defaultToolCallbacks(tools.getCallbacks())
                 .defaultSystem(AgentSystemPrompt.TEXT)
