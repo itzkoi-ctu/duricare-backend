@@ -2,6 +2,7 @@ package ctu.project.DuriCare.knowledge.importing.ai;
 
 import ctu.project.DuriCare.knowledge.importing.*;
 import static ctu.project.DuriCare.knowledge.importing.ImportDtos.*;
+import static ctu.project.DuriCare.knowledge.importing.ai.AiFailure.Diagnostic.*;
 import tools.jackson.databind.JsonNode;
 import java.util.*;
 
@@ -15,31 +16,41 @@ public final class AiOutput {
     public record Result(List<Suggestion> suggestions,Coverage coverage,List<String> warnings) { }
     private AiOutput() { }
     public static Result validate(byte[] content,String finish,Extraction e,AiBlocks.Selected selected) {
-        if(!"stop".equals(finish)||content==null||content.length==0) throw new AiFailure(400,"invalid_output");
+        if(!"stop".equals(finish)) throw new AiFailure(400,"invalid_output",FINISH_NOT_STOP);
+        if(content==null||content.length==0) throw new AiFailure(400,"invalid_output",EMPTY_OUTPUT);
+        AiFailure.Diagnostic diagnostic=content.length>98304?OUTPUT_BYTES_LIMIT:JSON_INVALID;
         try {
-            var root=AiCanonical.parse(content,98304); AiCanonical.fields(root,"schemaVersion","outcome","suggestions");
-            AiProtocol.fixed(root,"schemaVersion","KIA-OUTPUT-1"); String outcome=AiProtocol.text(root,"outcome");
+            var root=AiCanonical.parse(content,98304);
+            diagnostic=ROOT_FIELDS; AiCanonical.fields(root,"schemaVersion","outcome","suggestions");
+            diagnostic=SCHEMA_VERSION; AiProtocol.fixed(root,"schemaVersion","KIA-OUTPUT-1");
+            diagnostic=OUTCOME_OR_COUNT; String outcome=AiProtocol.text(root,"outcome");
             var items=root.get("suggestions"); if(!items.isArray()||items.size()>20||!Set.of("SUGGESTIONS","NO_SUGGESTIONS").contains(outcome)||outcome.equals("NO_SUGGESTIONS")!=items.isEmpty()) throw new AiFailure(400,"invalid_output");
             List<Suggestion> result=new ArrayList<>(); int last=-1,covered=0;
             for(JsonNode item:items) {
-                AiCanonical.fields(item,"firstBlockId","lastBlockId","title","topic","stage","rationale","reviewFlags");
-                String first=AiProtocol.text(item,"firstBlockId"),end=AiProtocol.text(item,"lastBlockId");
-                int lo=AiBlocks.index(selected.blocks(),first),hi=AiBlocks.index(selected.blocks(),end);
-                if(lo>hi||lo<=last) throw new AiFailure(400,"invalid_output");last=hi;covered+=hi-lo+1;
-                String title=limited(item,"title",200),rationale=limited(item,"rationale",300);
-                String topic=taxonomy(item.get("topic"),TOPICS),stage=taxonomy(item.get("stage"),STAGES);
-                var flags=item.get("reviewFlags"); if(!flags.isArray()||flags.size()>8) throw new AiFailure(400,"invalid_output");
+                diagnostic=ITEM_FIELDS; AiCanonical.fields(item,"firstBlockId","lastBlockId","title","topic","stage","rationale","reviewFlags");
+                diagnostic=BLOCK_IDS; String first=AiProtocol.text(item,"firstBlockId"),end=AiProtocol.text(item,"lastBlockId");
+                diagnostic=BLOCK_NOT_SELECTED; int lo=AiBlocks.index(selected.blocks(),first),hi=AiBlocks.index(selected.blocks(),end);
+                diagnostic=BLOCK_RANGE_ORDER; if(lo>hi||lo<=last) throw new AiFailure(400,"invalid_output");last=hi;covered+=hi-lo+1;
+                diagnostic=TITLE_INVALID; String title=limited(item,"title",200);
+                diagnostic=RATIONALE_INVALID; String rationale=limited(item,"rationale",300);
+                diagnostic=TOPIC_INVALID; String topic=taxonomy(item.get("topic"),TOPICS);
+                diagnostic=STAGE_INVALID; String stage=taxonomy(item.get("stage"),STAGES);
+                diagnostic=REVIEW_FLAGS_INVALID; var flags=item.get("reviewFlags"); if(!flags.isArray()||flags.size()>8) throw new AiFailure(400,"invalid_output");
                 Set<String> reviews=new TreeSet<>();for(var f:flags) if(!f.isString()||!FLAGS.contains(f.asString())||!reviews.add(f.asString())) throw new AiFailure(400,"invalid_output");
                 if(topic==null)reviews.add("TOPIC_UNCERTAIN");if(stage==null)reviews.add("STAGE_UNCERTAIN");
-                for(var block:selected.blocks().subList(lo,hi+1)) {reviews.addAll(block.flags());if("PDF_PAGE".equals(e.segments().get((int)block.segmentId()).locator().kind()))reviews.add("EXTRACTION_REVIEW");}
+                diagnostic=SOURCE_RECONSTRUCTION; for(var block:selected.blocks().subList(lo,hi+1)) {reviews.addAll(block.flags());if("PDF_PAGE".equals(e.segments().get((int)block.segmentId()).locator().kind()))reviews.add("EXTRACTION_REVIEW");}
                 var spans=AiBlocks.spans(e,selected.blocks(),first,end);String text=ImportChunking.content(e,spans),locator=ImportChunking.locator(e,spans);
-                if(text.isBlank()||text.length()>8000||spans.size()>100||locator.length()>500) throw new AiFailure(400,"invalid_output");
+                diagnostic=EMPTY_EXCERPT; if(text.isBlank()) throw new AiFailure(400,"invalid_output");
+                diagnostic=EXCERPT_LIMIT; if(text.length()>8000) throw new AiFailure(400,"invalid_output");
+                diagnostic=SPAN_LIMIT; if(spans.size()>100) throw new AiFailure(400,"invalid_output");
+                diagnostic=LOCATOR_LIMIT; if(locator.length()>500) throw new AiFailure(400,"invalid_output");
                 if(spans.size()>1)reviews.add("CONTINUATION_REVIEW");
                 result.add(new Suggestion(UUID.randomUUID(),UUID.randomUUID(),title,topic,stage,text,text,locator,spans,"EXACT_SPAN",rationale,List.copyOf(reviews)));
             }
             var value=new Result(List.copyOf(result),new Coverage(selected.range().firstBlockId(),selected.range().lastBlockId(),selected.utf16(),selected.blocks().size(),covered,e.text().length()-selected.utf16()),e.warnings());
-            if(AiCanonical.bytes(value).length>262144) throw new AiFailure(400,"invalid_output");return value;
-        } catch(AiFailure|ImportFailure invalid) {throw new AiFailure(400,"invalid_output");}
+            diagnostic=RESULT_SERIALIZATION; byte[] encoded=AiCanonical.bytes(value);
+            diagnostic=RESULT_BYTES_LIMIT; if(encoded.length>262144) throw new AiFailure(400,"invalid_output");return value;
+        } catch(AiFailure|ImportFailure invalid) {throw new AiFailure(400,"invalid_output",diagnostic);}
     }
     private static String taxonomy(JsonNode n,Set<String> allowed) {
         if(n!=null&&n.isNull())return null;if(n==null||!n.isString()||!allowed.contains(n.asString()))throw new AiFailure(400,"invalid_output");return n.asString();

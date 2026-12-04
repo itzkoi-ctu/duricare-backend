@@ -45,7 +45,13 @@ public final class AiWorker implements AutoCloseable {
             AiProvider.Reply reply=provider.call(d.envelope(),d.repair(),cancelled);AiOutput.Result result=null;
             if(reply.disposition().equals("OK")){
                 try{AiProvider.Reply value=reply;result=service.transaction(()->service.store.reconstruct(d,value));}
-                catch(AiFailure invalid){reply=new AiProvider.Reply("INVALID",null,null,reply.returnedModel(),reply.inputTokens(),reply.outputTokens(),0);}
+                catch(AiFailure invalid){
+                    // Only typed server identifiers and an allowlisted category may enter this log.
+                    // No exception, finish reason, model text or source content is logged.
+                    var diagnostic=invalid.diagnostic()==null?AiFailure.Diagnostic.SOURCE_RECHECK_REJECTED:invalid.diagnostic();
+                    LOG.warn("Knowledge import AI validation rejected operation={} attempt={} reason={}",d.job().id(),d.ordinal(),diagnostic);
+                    reply=new AiProvider.Reply("INVALID",null,null,reply.returnedModel(),reply.inputTokens(),reply.outputTokens(),0);
+                }
             }
             AiProvider.Reply settled=reply;AiOutput.Result validated=result;
             service.transaction(()->{service.store.finish(d,settled,validated);return null;});
