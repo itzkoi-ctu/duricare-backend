@@ -34,7 +34,7 @@ class ChatLoopBudgetRegressionTest {
                     .toolCalls(List.of(new AssistantMessage.ToolCall("TEST-"+calls.get(),"function","readTest","{}"))).build())));
             return new ChatResponse(List.of(new Generation(new AssistantMessage("TEST late answer"))));
         });
-        var chat = new AgentChatService(client,client,"TEST-gemini","TEST-deepseek",users,null,null,"gemini");
+        var chat = ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(client,client,"TEST-gemini","TEST-deepseek",users,null,null,"gemini"));
         var answer = chat.ask("TEST repeated unsuccessful tool calls");
         assertThat(calls.get()).isLessThanOrEqualTo(8);
         assertThat(answer.value()).doesNotContain("TEST late answer");

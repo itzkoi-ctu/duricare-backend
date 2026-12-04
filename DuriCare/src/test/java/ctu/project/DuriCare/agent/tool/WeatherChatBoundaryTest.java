@@ -66,7 +66,7 @@ class WeatherChatBoundaryTest {
                 "TEST-call", "function", "getWeatherEvidence", "{\"zoneCode\":\"TEST-WX-CHAT\"}"))).build();
         when(model.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(call))),
                 new ChatResponse(List.of(new Generation(new AssistantMessage("TEST scripted acknowledgement")))));
-        var chat = new AgentChatService(client, client, "TEST-primary", "TEST-fallback", users);
+        var chat = ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(client, client, "TEST-primary", "TEST-fallback", users));
         try (var scope = users.withIdentity(new CurrentUserContext.Identity("TEST-owner@chat.invalid", Role.OWNER, 4L, false))) {
             chat.ask("TEST weather evidence");
         }

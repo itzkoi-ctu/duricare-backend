@@ -58,7 +58,7 @@ class CurrentKnowledgeRequiredAdvisorTest {
     AgentChatService service(String provider,boolean omitSearch,GovernedRetrievalRuntime runtime,GovernedGateService gates){
         when(deepseek.getOptions()).thenReturn(DeepSeekChatOptions.builder().disableThinking().build());
         when(gemini.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
-        return new AgentChatService(client(new GeminiQuotaGuard(gemini,false),omitSearch,runtime,gates),client(deepseek,omitSearch,runtime,gates),"TEST-gemini","TEST-deepseek",users,gates,runtime,provider);
+        return ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(client(new GeminiQuotaGuard(gemini,false),omitSearch,runtime,gates),client(deepseek,omitSearch,runtime,gates),"TEST-gemini","TEST-deepseek",users,gates,runtime,provider));
     }
 
     @ParameterizedTest @ValueSource(strings={"deepseek","gemini"})

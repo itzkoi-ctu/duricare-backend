@@ -63,7 +63,7 @@ class WeatherEvidenceTest {
         var g=ChatClient.builder(new GeminiQuotaGuard(primary,false),ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
         var d=ChatClient.builder(fallback,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
         when(primary.call(any(Prompt.class))).thenThrow(new com.google.genai.errors.ApiException(429,"RESOURCE_EXHAUSTED","TEST quota"));when(fallback.call(any(Prompt.class))).thenReturn(call(),answer("TEST insufficient model-derived weather coverage"));
-        var chat=new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users,null,null,"gemini");chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));var recorder=new ToolInvocationRecorder("TEST-weather");
+        var chat=ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users,null,null,"gemini"));chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));var recorder=new ToolInvocationRecorder("TEST-weather");
         try(var scope=owner()){var result=chat.ask("TEST weather",List.of(),null,recorder);assertTrue(result.modelUsed().startsWith("deepseek/"));}
         assertEquals(1,recorder.weatherReceiptIds().size());var requests=org.mockito.ArgumentCaptor.forClass(Prompt.class);verify(fallback,times(2)).call(requests.capture());
         assertTrue(requests.getAllValues().stream().allMatch(p->p.getInstructions().stream().anyMatch(m->m.getText()!=null&&m.getText().contains("WEATHER-001 EVIDENCE"))));
@@ -95,7 +95,7 @@ class WeatherEvidenceTest {
         var d=ChatClient.builder(fallback,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(secured).build();
         when(fallback.call(any(Prompt.class))).thenReturn(call()).thenThrow(new DeepSeekChatErrorHandler.ChatQuotaExceeded());
         when(primary.call(any(Prompt.class))).thenReturn(call(),answer("TEST stored weather coverage unavailable"));
-        var chat=new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users);
+        var chat=ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(g,d,"TEST-gemini","TEST-deepseek",users));
         chat.configureWeatherEvidence(new WeatherSettings(true,false,false,true));
         var recorder=new ToolInvocationRecorder("TEST-weather");
         try(var scope=owner()){assertTrue(chat.ask("TEST weather",List.of(),null,recorder).modelUsed().startsWith("gemini/"));}

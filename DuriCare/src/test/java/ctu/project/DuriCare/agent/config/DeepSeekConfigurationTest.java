@@ -139,8 +139,8 @@ class DeepSeekConfigurationTest {
                 .thenReturn(new org.springframework.ai.chat.model.ChatResponse(java.util.List.of(new org.springframework.ai.chat.model.Generation(
                         new org.springframework.ai.chat.messages.AssistantMessage("TEST fallback reply")))));
         var client = org.springframework.ai.chat.client.ChatClient.builder(model).build();
-        var chat = new ctu.project.DuriCare.agent.service.AgentChatService(ChatClient.builder(gemini).build(), client,
-                "TEST-gemini", "TEST-deepseek", ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
+        var chat = ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new ctu.project.DuriCare.agent.service.AgentChatService(ChatClient.builder(gemini).build(), client,
+                "TEST-gemini", "TEST-deepseek", ctu.project.DuriCare.auth.AuthTestSupport.adminContext()));
         assertThat(chat.ask("TEST").modelUsed()).isEqualTo("gemini/TEST-gemini");
         org.mockito.Mockito.verify(gemini).call(org.mockito.ArgumentMatchers.any(org.springframework.ai.chat.prompt.Prompt.class));
         server.verify();
@@ -156,8 +156,8 @@ class DeepSeekConfigurationTest {
         var model = AgentConfig.deepSeekModel(properties(), AgentConfig.deepSeekApi("TEST-only-key", rest));
         var gemini = mock(org.springframework.ai.chat.model.ChatModel.class);
         org.mockito.Mockito.when(gemini.getOptions()).thenReturn(org.springframework.ai.google.genai.GoogleGenAiChatOptions.builder().build());
-        var chat = new ctu.project.DuriCare.agent.service.AgentChatService(ChatClient.builder(gemini).build(), ChatClient.builder(model).build(),
-                "TEST-gemini", "TEST-deepseek", ctu.project.DuriCare.auth.AuthTestSupport.adminContext());
+        var chat = ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new ctu.project.DuriCare.agent.service.AgentChatService(ChatClient.builder(gemini).build(), ChatClient.builder(model).build(),
+                "TEST-gemini", "TEST-deepseek", ctu.project.DuriCare.auth.AuthTestSupport.adminContext()));
         assertThatThrownBy(() -> chat.ask("TEST")).isNotInstanceOf(ctu.project.DuriCare.agent.service.DeepSeekChatErrorHandler.ChatQuotaExceeded.class);
         org.mockito.Mockito.verify(gemini, org.mockito.Mockito.never()).call(org.mockito.ArgumentMatchers.any(org.springframework.ai.chat.prompt.Prompt.class));
         server.verify();

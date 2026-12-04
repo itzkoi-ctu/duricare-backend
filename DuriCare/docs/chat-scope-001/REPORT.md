@@ -1,0 +1,49 @@
+# CHAT-SCOPE-001 — BACKEND READY FOR HUMAN REVIEW
+
+5 December 2026, Asia/Bangkok. Branch `codex/chat-scope-001`; base main `cb2b9838e6d5c0d82a3276c42847923c01b13d0c` (GitHub MCP verified). Same clean, already authorized chat-owned diagnostic worktree reused; predecessor branches retained, no worktree provisioned. HUMAN approved a separate scope check following the reported screenshot. Candidate is uncommitted.
+
+## Problem and resulting behavior
+
+The human screenshot shows DuriCare answering an unrelated celebrity biography before acknowledging that it is outside scope. Initial AgentSystemPrompt only discouraged unrelated tool use; citation/current-publication guards verify evidence, not the domain of uncited general knowledge. This is source inspection plus HUMAN-provided runtime evidence, not a fresh live reproduction by this task.
+
+Every interactive ask now first requests one closed scope label, using the existing primary provider and typed-429-only fallback. Only IN_SCOPE reaches the garden answer/tool stage. OUT_OF_SCOPE returns a short backend-owned refusal without an unrelated factual answer or zone enumeration. SOCIAL returns a fixed greeting; CLARIFY asks for a clearer task; MIXED asks to separate the garden/DuriCare part. VI/EN labels select fixed localized text. Other languages use the English fallback; invalid output uses a fixed bilingual clarification.
+
+Names are not a blacklist. Legitimate expert/source-author, garden-name, navigation and contextual follow-up questions are allowed by policy. Historical user/assistant turns resolve references, but do not grant permissions or override scope. Classifier receives no viewing-context farm inventory, system turns or tool output. Mixed requests are conservatively clarified rather than automatically rewritten and partially answered.
+
+## Implementation and impact
+
+Four production files: AgentChatService creates the classification request and applies its decision; ChatQuestionScope defines exact accepted labels and user messages; ChatScopeIsolationAdvisor strips all callbacks/raw DeepSeek tools and sets tool choice NONE; AgentSystemPrompt adds ask-only scope instructions to normal answers/recovery. Advisor is attached only to the classification request, not globally or to scheduler.
+
+Classification requests pass through the same existing budget and governed dispatch advisors. Normal case adds one model dispatch (short output capped at64 tokens); a classification quota failure may add the existing single cross-provider fallback. All classification, answer generation, tools, grounding recovery and fallback together remain bounded by eight model dispatches. A stricter governed cap still wins. Consequently there is less remaining tool-loop budget and extra latency/provider cost; neither cost nor latency was measured. There is no new provider or network retry policy.
+
+The isolation advisor executes before the outer tool loop resumes. A provider requesting a tool despite NONE, returning free text/extra labels, multiple completions, unknown labels or overlong output is refused; no generated classification prose is shown and no callback can execute. Normal tool registry is restored for admitted answers. Identity, collectors, authorization, weather receipts, citation checks and final publication/persistence admission retain their existing roles. No classification result can grant zone/farm access. Fixed scope replies carry no invented knowledge evidence and can be stored through the existing unused-evidence admission path.
+
+API routes/DTO shape, database/schema/migrations, env, roles, dependency versions, frontend, source ingestion, MQTT, alerts/scheduler and CI/CD unchanged. `modelUsed` tags the actual classifier provider for fixed replies; malformed classification uses the existing-style nonprovider guard tag `scope-guard`. Backend rollback to the preceding reviewed image removes this gate; no schema rollback or data deletion is required. HUMAN controls merge/deployment; this candidate does neither.
+
+## Verification after final source/test edit
+
+**303 PASS /0 FAIL /0 ERROR /0 SKIP**, 37 selected suites, one final run. Exact method/parameter names and results are in `related-final.json`. Counts are not added to overlapping earlier runs.
+
+New coverage: ChatQuestionScopeTest10; ChatScopeIntegrationTest40; ChatScopeWireTest10 =60 cases. Tests exercise fixed localized decisions, no answer generation or tools for rejected labels, default tool stripping, no callback execution when a provider ignores NONE, strict output parsing, user/assistant-only history, same identity/budget through quota fallback both ways, no timeout retry, eight-dispatch bound including classifier/fallback, acceptance on the eighth dispatch, stricter governed bound, fresh request state, current-retrieval recovery after IN_SCOPE, normal tool restoration, scheduler isolation, unknown options and thinking-enabled rejection. Actual Spring-constructor routing tests also exercise the real gate.
+
+DeepSeek SDK JSON tests intercept RestClient requests in memory: `tool_choice=none`, `thinking.type=disabled`, `tools=[]`, max_tokens64, then normal tool declarations restored on generation. Actual4xx/5xx responses do not cause retries/fallback. These are local wire-serialization checks, not live provider acceptance. Checked Spring AI2.0.1/Boot4.1.0 dependency APIs directly from installed jars before implementation; no installs.
+
+Existing routing/grounding fixtures explicitly use a test-only classifier stub so their previous answer-stage assertions remain meaningful. They are NOT evidence of real domain detection. The new60 tests and actual Spring-constructor checks do not stub the gate. Relevant regression includes citations, current retrieval, provider routing, conversation/recorder, weather audit, scheduler, farm scoping and Expert foundations. No full project broad suite or PostgreSQL fixture was run; no query/schema code changed.
+
+Packaging PASS; JAR SHA-256 `dce68cc52d2ef51c945f9132dbec4ad7a66f5fc6278fda419e10d2389472f2ae`. Scope marker, isolation advisor and fixed-decision classes present. No application startup, database connection, real AI/provider call, runtime restart or deployment by this task.
+
+Earlier evidence retained: first focused run59 PASS/1 ERROR because the SDK serializes an empty tools array rather than omitting tools; assertion corrected to require empty. Later focused65 PASS preceded removal of redundant nonquota scripted cases, replaced by a timeout case (the six HTTP status cases remain real intercepted SDK tests). First selected regression300 PASS/3 FAIL: two pre-scope Spring fixtures plus old exact prompt expectation. Second and third each302 PASS/1 FAIL; a focused diagnostic14 PASS/1 FAIL measured the remaining formatting mismatch: actual6862/expected6774 characters, first difference offset73 was CR13 versus LF10. XML diagnostics had normalized away the carriage returns, so trailing-whitespace-only normalization was insufficient. Final comparison still checks one complete base+scope system message, normalizing only CRLF to LF and trailing whitespace; no production guard was weakened. Exploratory cmd quoting for Git tree comparison and a guessed nested SDK builder lookup failed; corrected read-only checks and the Python preparation verified the actual tree/APIs. No source mutation or external call resulted from those exploration failures.
+
+## Limits and live acceptance
+
+Closed-label enforcement does NOT prove that DeepSeek/Gemini correctly classifies every real question. The classifier is still model-based and may falsely allow or reject a semantically difficult request, including prompt injection. The answer-stage scope prompt is defense in depth, not a universal output-content validator. Real classification quality, provider acceptance, false-accept/false-reject rates, UI/history persistence and live follow-up/citation behavior remain NOT RUN after this candidate. Existing semantic/agrarian accuracy remains outside this task's evidence.
+
+`LIVE-CASES.json` proposes15 policy cases including the exact celebrity question, irrelevant questions after garden history, valid annual/per-dose and yesterday follow-ups, source-author and garden names, mixed/ambiguous tasks, greeting, product help and device-actuation limitation. They are NOT RUN, not expert gold. After HUMAN review, merge/deploy and separate live-call authorization, verify the exact question returns only refusal with no tools, relevant follow-ups still use authorized current data/sources, mixed/unclear requests clarify, and history matches visible responses. No blind paid reruns.
+
+## Review packet and preservation
+
+Full candidate.patch includes all untracked source/tests/docs; exact changed-file manifest and byte snapshots bind the reviewed working tree. VERIFICATION.json records actual apply/reverse/reconstruction, packaging/test binding and preservation results; FINAL-SEAL.json seals the evidence packet. Full changed-file list is in CHANGED-FILES.json. Task-local THESIS-PROPOSED.md supplies feature-log/evidence deltas without altering the shared docs checkout.
+
+Approved DOCS_ROOT revision8a3115ee23976b13f48b54662ed18940917a8d4f supplied in this chat remains fixed; all11 required immutable inputs were loaded and hash-verified. Historical docs/skill describing Gemini primary and Supabase do not override the verified current DeepSeek-primary/self-hosted deployment; routing is preserved from source. Final protected-workspace checks must match BASELINE.json: original41 staged paths/diff, shared108 files, older import-task dirty files and instruction bytes; task index0. Raw git-index bookkeeping bytes are not claimed invariant.
+
+STOP before stage/commit/push, PR, merge or deploy. Only full HUMAN review and explicit publication authorization may proceed to commit/push; PR and merge remain human-only.
