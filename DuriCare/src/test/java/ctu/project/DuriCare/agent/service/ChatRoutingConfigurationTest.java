@@ -16,7 +16,7 @@ class ChatRoutingConfigurationTest {
     ChatModel gemini = mock(ChatModel.class), deepseek = mock(ChatModel.class);
     ApplicationContextRunner context() {
         when(gemini.getOptions()).thenReturn(org.springframework.ai.google.genai.GoogleGenAiChatOptions.builder().build());
-        when(deepseek.getOptions()).thenReturn(org.springframework.ai.deepseek.DeepSeekChatOptions.builder().build());
+        when(deepseek.getOptions()).thenReturn(org.springframework.ai.deepseek.DeepSeekChatOptions.builder().disableThinking().build());
         return new ApplicationContextRunner().withUserConfiguration(AgentChatService.class)
                 // Only satisfies the runtime bean's DependsOn ordering; no JPA/DB is started.
                 .withBean("entityManagerFactory", Object.class, Object::new)
@@ -28,21 +28,24 @@ class ChatRoutingConfigurationTest {
                 .withPropertyValues("spring.ai.google.genai.chat.model=TEST-gemini", "spring.ai.deepseek.chat.options.model=TEST-deepseek");
     }
     ChatResponse answer() { return new ChatResponse(List.of(new Generation(new AssistantMessage("TEST reply")))); }
+    ChatResponse scope() { return new ChatResponse(List.of(new Generation(new AssistantMessage("IN_SCOPE")))); }
     @Test void actualSpringConstructorDefaultsToDeepSeek() {
-        when(deepseek.call(any(Prompt.class))).thenReturn(answer());
+        when(deepseek.call(any(Prompt.class))).thenReturn(scope(), answer());
         context().run(c -> {
             assertThat(c).hasNotFailed();
             assertThat(c.getBean(AgentChatService.class).ask("TEST").modelUsed()).isEqualTo("deepseek/TEST-deepseek");
         });
         verify(gemini, never()).call(any(Prompt.class));
+        verify(deepseek, times(2)).call(any(Prompt.class));
     }
     @Test void actualSpringConstructorSupportsExplicitGeminiRollback() {
-        when(gemini.call(any(Prompt.class))).thenReturn(answer());
+        when(gemini.call(any(Prompt.class))).thenReturn(scope(), answer());
         context().withPropertyValues("agent.chat.primary-provider=gemini").run(c -> {
             assertThat(c).hasNotFailed();
             assertThat(c.getBean(AgentChatService.class).ask("TEST").modelUsed()).isEqualTo("gemini/TEST-gemini");
         });
         verify(deepseek, never()).call(any(Prompt.class));
+        verify(gemini, times(2)).call(any(Prompt.class));
     }
     @Test void unknownSettingPreventsServiceStartup() {
         context().withPropertyValues("agent.chat.primary-provider=typo").run(c -> {

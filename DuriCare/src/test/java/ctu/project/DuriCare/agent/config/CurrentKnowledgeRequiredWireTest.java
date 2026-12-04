@@ -40,7 +40,7 @@ class CurrentKnowledgeRequiredWireTest {
         var client=ChatClient.builder(model,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultToolCallbacks(callbacks)
                 .defaultAdvisors(new CurrentKnowledgeRequiredAdvisor(),new ChatRoundBudgetAdvisor()).build();
         var gemini=mock(ChatModel.class);when(gemini.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
-        return new AgentChatService(ChatClient.builder(gemini).build(),client,"TEST-gemini","TEST-deepseek",users,null,null,"deepseek");
+        return ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(ChatClient.builder(gemini).build(),client,"TEST-gemini","TEST-deepseek",users,null,null,"deepseek"));
     }
 
     @Test void sdkSendsRequiredAndNarrowCallbacksThenRestoresAutoAfterActualToolExecution(){

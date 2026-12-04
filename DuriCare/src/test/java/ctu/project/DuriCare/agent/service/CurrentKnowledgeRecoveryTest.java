@@ -61,8 +61,8 @@ class CurrentKnowledgeRecoveryTest {
     AgentChatService service(String primary,GovernedRetrievalRuntime runtime,GovernedGateService gates) {
         when(gemini.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
         when(deepseek.getOptions()).thenReturn(DeepSeekChatOptions.builder().build());
-        return new AgentChatService(client(new GeminiQuotaGuard(gemini,false),runtime,gates),client(deepseek,runtime,gates),
-                "TEST-gemini","TEST-deepseek",users,gates,runtime,primary);
+        return ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(client(new GeminiQuotaGuard(gemini,false),runtime,gates),client(deepseek,runtime,gates),
+                "TEST-gemini","TEST-deepseek",users,gates,runtime,primary));
     }
     Map<String,Object> context(Prompt p){return ((ToolCallingChatOptions)p.getOptions()).getToolContext();}
 

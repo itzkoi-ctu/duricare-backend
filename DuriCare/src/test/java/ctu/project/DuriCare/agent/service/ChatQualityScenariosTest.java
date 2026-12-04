@@ -174,7 +174,7 @@ class ChatQualityScenariosTest {
                     .map(c->(ToolCallback)new AuthorizedToolCallback(c,users)).toArray(ToolCallback[]::new);
             var g=ChatClient.builder(new GeminiQuotaGuard(primary,false),ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(tools).build();
             var d=ChatClient.builder(fallback,ObservationRegistry.NOOP,null,null,ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(tools).build();
-            return new AgentChatService(g,d,"TEST-primary","TEST-fallback",users,null,null,"gemini");
+            return ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(g,d,"TEST-primary","TEST-fallback",users,null,null,"gemini"));
         }
         void scriptTool(String name,String args,String draft) { when(primary.call(any(Prompt.class))).thenReturn(tool(name,args),answer(draft)); }
         String retrieve(String draft,List<KnowledgeHit> hits) { when(search.search(anyString(),any(),any())).thenReturn(hits);scriptTool("searchKnowledge","{\"query\":\"TEST\"}",draft);return service().ask("TEST question").value(); }

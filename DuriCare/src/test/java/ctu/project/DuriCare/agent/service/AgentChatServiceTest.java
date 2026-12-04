@@ -32,11 +32,11 @@ class AgentChatServiceTest {
     private AgentChatService service(boolean simulate, Object... tools) {
         when(gemini.getOptions()).thenReturn(GoogleGenAiChatOptions.builder().build());
         when(deepseek.getOptions()).thenReturn(DeepSeekChatOptions.builder().build());
-        return new AgentChatService(
+        return ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(
                 ChatClient.builder(new GeminiQuotaGuard(gemini, simulate), ObservationRegistry.NOOP,
                         null, null, ToolCallingAdvisor.builder()).defaultTools(tools).build(),
                 ChatClient.builder(deepseek, ObservationRegistry.NOOP, null, null,
-                        ToolCallingAdvisor.builder()).defaultTools(tools).build(), "gemini-test", "deepseek-flash", ctu.project.DuriCare.auth.AuthTestSupport.adminContext(), null, null, "gemini");
+                        ToolCallingAdvisor.builder()).defaultTools(tools).build(), "gemini-test", "deepseek-flash", ctu.project.DuriCare.auth.AuthTestSupport.adminContext(), null, null, "gemini"));
     }
 
     private ChatResponse answer(String text, String model) {

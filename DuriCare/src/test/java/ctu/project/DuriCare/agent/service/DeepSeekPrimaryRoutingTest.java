@@ -45,8 +45,8 @@ class DeepSeekPrimaryRoutingTest {
         var callbacks = Arrays.stream(ToolCallbacks.from(tools)).map(c -> new AuthorizedToolCallback(c, users)).toArray(org.springframework.ai.tool.ToolCallback[]::new);
         var g = ChatClient.builder(new GeminiQuotaGuard(gemini, false), ObservationRegistry.NOOP, null, null, ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(callbacks).build();
         var d = ChatClient.builder(deepseek, ObservationRegistry.NOOP, null, null, ToolCallingAdvisor.builder()).defaultSystem(AgentSystemPrompt.TEXT).defaultToolCallbacks(callbacks).build();
-        return provider == null ? new AgentChatService(g, d, "TEST-gemini", "TEST-deepseek", users)
-                : new AgentChatService(g, d, "TEST-gemini", "TEST-deepseek", users, gates, runtime, provider);
+        return provider == null ? ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(g, d, "TEST-gemini", "TEST-deepseek", users))
+                : ctu.project.DuriCare.agent.service.ChatScopeTestSupport.allow(new AgentChatService(g, d, "TEST-gemini", "TEST-deepseek", users, gates, runtime, provider));
     }
     AgentChatService service() { return service(null, null, null); }
     RestClientResponseException http(int status) {
