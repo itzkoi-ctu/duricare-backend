@@ -25,7 +25,7 @@ public final class AiPolicy {
         messages(user,false);return user;
     }
     public static List<Map<String,String>> messages(String envelope,boolean repair) {
-        String system=system()+(repair?"\nYour previous answer did not satisfy the required json schema. Return one valid json object for the SAME supplied scope. No previous output is included.":"");
+        String system=system()+(repair?"\nReturn one valid json for the SAME scope. Use inclusive ranges in source order, no shared block or endpoint. No previous output is included.":"");
         var messages=List.of(Map.of("role","system","content",system),Map.of("role","user","content",envelope));
         if(AiCanonical.bytes(messages).length>32768)throw new AiFailure(413,"selection_too_large");return messages;
     }
