@@ -134,6 +134,7 @@ public class AgentChatService {
             result = askAttempt(snapshot, context, toolContext, governed, false);
             if (evidence.needsCurrentRetrieval(result.value())) {
                 log.warn("Agent grounding recovery path=ask reason=missing_current_retrieval limit=1");
+                evidence.requireCurrentRetrieval();
                 // Keep the SAME request-local identity, collectors and round budget across
                 // this one recovery and any provider fallback. Never replay the rejected text.
                 result = askAttempt(snapshot, context, toolContext, governed, true);
@@ -149,8 +150,9 @@ public class AgentChatService {
             log.warn("Agent chat stopped reason=model_round_limit limit={}", ChatRoundBudget.MAX_ROUNDS);
             return new Result<>(ChatRoundBudget.REFUSAL, "chat-guard", governed);
         } catch (GovernedEvidence.Rejected rejected) {
-            governed.discard();
-            return new Result<>(GovernedEvidence.REFUSAL, "governed-gate", governed);
+            if (governed != null) governed.discard();
+            return new Result<>(governed == null ? CitationEvidence.UNVERIFIED_CITATION : GovernedEvidence.REFUSAL,
+                    "governed-gate", governed);
         }
         evidence.check(result.value(), result.modelUsed());
         if (evidence.hasNoKnowledge()) {

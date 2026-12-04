@@ -1,0 +1,15 @@
+# Thesis proposal — RAG-CHAT-REQUIRED-RETRIEVAL-002
+
+Date2026-12-04. EVD-RAG-CHAT-REQUIRED-002-20261204; branch `codex/rag-chat-required-retrieval-002`, base `a320231c5caf331d760aa025284b1cd7b4c57129`. Prior R1 commit72522383 / merged PR59 remains historical. No R2 candidate commit/PR yet. Shared docs revision remains `8a3115ee23976b13f48b54662ed18940917a8d4f`; no shared checkout edit in this task.
+
+Motivation: real first question at19:08 recovered by source search; follow-up at19:09 ignored the recovery prompt and was refused. This demonstrates the limit of instruction-only recovery despite passing fixture tests. Keep both successes and failures; do not equate fail-closed safety with usability or real-model compliance.
+
+Design: use request-local required tool selection during the existing bounded ask recovery. Restrict the model to registered source search and profile lookup until evidence is recorded, then restore normal tools/options. Preserve identity, immutable question/history, authorization, one registry, source/tier validation, current publication admission and eight-dispatch budget across provider fallback. No API/schema/env/role/FE change; scheduler remains separate.
+
+Modules: AgentConfig, new CurrentKnowledgeRequiredAdvisor, CitationEvidence and AgentChatService; two new test classes. Challenges: preserving thinking-disabled DeepSeek settings, provider-specific choices, returning to automatic mode after lookup, preventing disallowed tool execution and avoiding a forced-tool infinite loop. Exact Spring AI2.0.1 and official provider references informed the implementation.
+
+State: Implemented candidate; Tested with221 selected offline cases, including18 new cases, 0 FAIL/ERROR/SKIP. Three new SDK wire tests inspect in-memory serialized DeepSeek requests; Gemini options/fallback are tested in the client loop. Earlier focused runs overlap and are not added. Packaging/preservation/diff checks are technical evidence. Verified pre-fix: two real outcomes demonstrating R1's limitation. Unresolved: live acceptance after R2 deploy, representative source relevance/entailment and agronomic effectiveness. Cost/latency not measured.
+
+Limitation: triggers on explicit unsupported attribution with no current lookup; does not prove grounding of every uncited care claim. Required choice can still be rejected/ignored by a provider, sources may be unavailable, or budget can be exhausted; safe refusal remains correct. HUMAN reviews academic conclusions. The sealed packet includes the real failure, not only a successful fixture, and contains no raw question/model reply/secret.
+
+Evidence catalogue proposal: EVD-RAG-CHAT-REQUIRED-002-20261204 → R1-LIVE-REPRODUCTION.json, BASELINE.json, OFFICIAL-SOURCES.md, related-final.json, PACKAGE-RESULT.json, candidate.patch, CHANGED-FILES.json, VERIFICATION.json, FINAL-SEAL.json. Preserve the prior R1 acceptance checkpoint as time-scoped; do not rewrite it to imply a later follow-up was accepted. Future live records and commit/PR references need a separately reviewed docs follow-up.

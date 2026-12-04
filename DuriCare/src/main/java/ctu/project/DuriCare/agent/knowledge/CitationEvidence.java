@@ -23,6 +23,7 @@ public class CitationEvidence {
     private record Attribution(String source, String tier) { }
     private final Set<Attribution> sources = ConcurrentHashMap.newKeySet();
     private final java.util.concurrent.atomic.AtomicInteger retrievals = new java.util.concurrent.atomic.AtomicInteger();
+    private volatile boolean currentRetrievalRequired;
 
     public void record(List<KnowledgeHit> hits) {
         retrievals.incrementAndGet();
@@ -39,6 +40,14 @@ public class CitationEvidence {
 
     public boolean hasCurrentRetrieval() {
         return retrievals.get() > 0;
+    }
+
+    public void requireCurrentRetrieval() {
+        currentRetrievalRequired = true;
+    }
+
+    public boolean currentRetrievalRequired() {
+        return currentRetrievalRequired && !hasCurrentRetrieval();
     }
 
     /** A historical attribution is not evidence for a fresh request. */
