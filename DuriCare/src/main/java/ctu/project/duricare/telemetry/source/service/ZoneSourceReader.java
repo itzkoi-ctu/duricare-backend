@@ -186,14 +186,16 @@ public class ZoneSourceReader implements IZoneSourceReader {
         });
     }
     private String selection(String source) {
-        return "SELECT a.id,a.source_stream_id,a.version,a.sensor_id,a.zone_id,a.farm_id,a.effective_from,a.effective_to,a.created_by,a.reason,a.expected_unit,a.expected_external_sensor_id,a.mqtt_topic,"
+        return "SELECT " + (mqtt.expanded() ? "s.data_basis" : "'UNSPECIFIED'::text")
+                + " AS stream_data_basis,e.reading_data_basis,a.id,a.source_stream_id,a.version,a.sensor_id,a.zone_id,a.farm_id,a.effective_from,a.effective_to,a.created_by,a.reason,a.expected_unit,a.expected_external_sensor_id,a.mqtt_topic,"
                 + "s.sensor_type,s.node_id,s.external_namespace,s.retired_at AS stream_retired,p.adapter_kind,p.config_ref,p.code,p.display_name,p.retired_at AS provider_retired,n.retired_at AS node_retired,"
                 + "e.reading_id,e.record_at,e.received_at,e.accepted_at,mx.latest_measurement_at,m.id AS mapping_id,m.version AS mapping_version,m.enabled,m.pending_from,m.pending_to,m.pending_end,g.blocked_since,"
                 + "(SELECT max(v.version) FROM " + db.app("source_assignment")
                 + " v WHERE v.source_stream_id=a.source_stream_id) AS latest_version " + "FROM " + source + " JOIN "
                 + db.app("source_stream") + " s ON s.id=a.source_stream_id JOIN " + db.app("source_provider")
                 + " p ON p.id=s.provider_id LEFT JOIN " + db.app("source_node") + " n ON n.id=s.node_id "
-                + "LEFT JOIN LATERAL(SELECT id AS reading_id,record_at,received_at,accepted_at FROM "
+                + "LEFT JOIN LATERAL(SELECT " + (mqtt.expanded() ? "r.data_basis" : "'UNSPECIFIED'::text")
+                + " AS reading_data_basis,id AS reading_id,record_at,received_at,accepted_at FROM "
                 + db.app("sensor_reading")
                 + " r WHERE r.identity_version=1 AND r.source_assignment_id=a.id AND r.source_stream_id=a.source_stream_id AND r.sensor_id=a.sensor_id ORDER BY received_at DESC,id DESC LIMIT 1)e ON true "
                 + "LEFT JOIN LATERAL(SELECT max(record_at) AS latest_measurement_at FROM " + db.app("sensor_reading")
@@ -211,7 +213,10 @@ public class ZoneSourceReader implements IZoneSourceReader {
         }
         if (!retired && "MQTT".equals(r.get("adapter_kind")) && "legacy-mqtt".equals(r.get("config_ref"))
                 && r.get("node_id") == null
-                && Set.of("TEMPERATURE", "HUMIDITY", "SOIL_MOISTURE").contains(r.get("sensor_type"))) {
+                && mqtt.supports(ctu.project.duricare.telemetry.dto.SensorType.valueOf((String) r.get("sensor_type")))
+                && (ctu.project.duricare.telemetry.mqtt.dto.MqttSoilMetric.forType(
+                        ctu.project.duricare.telemetry.dto.SensorType.valueOf((String) r.get("sensor_type"))).isEmpty()
+                        || !"UNSPECIFIED".equals(r.get("stream_data_basis")))) {
             String ns = (String) r.get("external_namespace");
             if (ns != null && ns.startsWith("TOPIC:")) {
                 String topic = ns.substring(6);
@@ -227,7 +232,8 @@ public class ZoneSourceReader implements IZoneSourceReader {
                 "publicProviderLabel", r.get("display_name") == null ? r.get("code") : r.get("display_name"),
                 "publicStreamLabel", r.get("sensor_type") + " #" + r.get("source_stream_id"), "registryState",
                 retired ? "RETIRED" : "ACTIVE", "assignmentState", r.get("effective_to") == null ? "OPEN" : "CLOSED",
-                "acquisitionSupport", support, "recordingEvidence", evidence(r, at));
+                "acquisitionSupport", support, "streamDataBasis", r.get("stream_data_basis"),
+                "recordingEvidence", evidence(r, at));
         if (admin) {
             result.putAll(map("createdBy", s(r.get("created_by")), "reason", r.get("reason"), "expectedUnit",
                     r.get("expected_unit"), "expectedExternalSensorId", r.get("expected_external_sensor_id"),
@@ -288,7 +294,8 @@ public class ZoneSourceReader implements IZoneSourceReader {
                 s(row.get("received_at")), "acceptedAt", s(row.get("accepted_at")), "latestMeasurementAt",
                 s(row.get("latest_measurement_at")), "receiptTimestampBasis",
                 "MQTT".equals(row.get("adapter_kind")) ? "SERVER_METRIC_PROCESSING" : "INGEST_ROW_PROCESSING",
-                "ageSeconds", age, "thresholdSeconds", 7200, "algorithmVersion", "ZS-AGE-1");
+                "ageSeconds", age, "thresholdSeconds", 7200, "algorithmVersion", "ZS-AGE-1",
+                "dataBasis", row.get("reading_id") == null ? null : row.get("reading_data_basis"));
     }
     static String s(Object v) {
         return v == null ? null : v instanceof Timestamp t ? t.toInstant().toString() : v.toString();

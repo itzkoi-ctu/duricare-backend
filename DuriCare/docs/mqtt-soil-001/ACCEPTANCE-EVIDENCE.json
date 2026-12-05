@@ -1,0 +1,732 @@
+{
+  "task": "MQTT-SOIL-001",
+  "kind": "implementation successor; original normative matrix unchanged",
+  "statuses": {
+    "PARTIAL": 75,
+    "PASS": 10,
+    "NOT RUN": 15
+  },
+  "meaning": "PARTIAL means named subcases run; never counts as complete protocol PASS. JUnit totals are a separate measurement.",
+  "protocols": [
+    {
+      "id": "MS01",
+      "requirement": "Deliver FX01 once",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Old callback regression covers routing/three Sensors; not a full isolated deployed app protocol."
+    },
+    {
+      "id": "MS02",
+      "requirement": "Deliver FX02",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilProtocolIntegrationTest#allEightApprovedMetricsArePersistedWithAdminDeclaredSyntheticBasis"
+      ],
+      "note": "Actual PG all8 exact values, identity1 and synthetic lineage."
+    },
+    {
+      "id": "MS03",
+      "requirement": "Deliver each FX03–07 individually",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilProtocolIntegrationTest#allFiveZeroesPersistAndNullMissingAndWrongUnitsNeverBecomeZero"
+      ],
+      "note": "Actual PG five zero rows, no fabricated readings."
+    },
+    {
+      "id": "MS04",
+      "requirement": "Deliver missing fields then FX08",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilProtocolIntegrationTest#allFiveZeroesPersistAndNullMissingAndWrongUnitsNeverBecomeZero"
+      ],
+      "note": "Missing/null produce no additional rows."
+    },
+    {
+      "id": "MS05",
+      "requirement": "FX09 numeric-string pH + valid temperature/EC",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Parser and actual PG mixed-message protocol preserve temperature/EC and skip string pH."
+    },
+    {
+      "id": "MS06",
+      "requirement": "FX10 boolean/object/array values",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilDecoderTest#rejectsTypeOverflowUnderflowAndMagnitudeWithoutCoercion"
+      ],
+      "note": "Boolean/object/array/numeric strings refused independently."
+    },
+    {
+      "id": "MS07",
+      "requirement": "FX11 and FX35 NaN/Infinity",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Strict parser rejects NaN/Infinity; full no-repository interaction protocol not separately injected."
+    },
+    {
+      "id": "MS08",
+      "requirement": "FX12 1e309",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Parser refuses overflow; no dedicated PG overflow-delivery row probe."
+    },
+    {
+      "id": "MS09",
+      "requirement": "FX13 nonzero underflow",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilDecoderTest#rejectsTypeOverflowUnderflowAndMagnitudeWithoutCoercion"
+      ],
+      "note": "Nonzero decimal underflow refused rather than zero."
+    },
+    {
+      "id": "MS10",
+      "requirement": "FX14 missing soil_units",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual PG null/missing/wrong units and legacy-preservation protocols; exact FX14 eight-route variant not separate."
+    },
+    {
+      "id": "MS11",
+      "requirement": "FX15–19 alternate EC units/ppm",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "All EC aliases rejected in parser; actual PG mS/cm refusal only."
+    },
+    {
+      "id": "MS12",
+      "requirement": "FX20 pH15 and FX21 negative N",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual PG saves pH15 and N-1; existing technical policy regression separate, not one end-to-end alert case."
+    },
+    {
+      "id": "MS13",
+      "requirement": "Send ±1e9 then FX22",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Above-limit/underflow tested; dedicated both-signed exact 1e9 vectors not complete."
+    },
+    {
+      "id": "MS14",
+      "requirement": "FX23 and FX24 duplicate keys",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Duplicate parser tests PASS; dedicated callback no-SQL spy for every fixture not complete."
+    },
+    {
+      "id": "MS15",
+      "requirement": "FX25 malformed/trailing JSON/root array",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Malformed/root/trailing parser and old callback containment tested separately."
+    },
+    {
+      "id": "MS16",
+      "requirement": "FX32 raw >16384bytes",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Raw byte cap tested before parser; dedicated business-query spy not complete."
+    },
+    {
+      "id": "MS17",
+      "requirement": "Send 16384-byte valid body then16385;depth8/9",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Exactly16384 and16385 plus depth9 tested; full depth8 boundary matrix not complete."
+    },
+    {
+      "id": "MS18",
+      "requirement": "Invalid UTF8,FX33,FX34;string1024/1025;number128/129",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "UTF8,NUL,surrogates,string1025,number129 tested; all exact lower boundaries not complete."
+    },
+    {
+      "id": "MS19",
+      "requirement": "FX26 unknown/simulated=false",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual eight-metric PG callback ignores publisher simulated/dataBasis; admin basis persisted."
+    },
+    {
+      "id": "MS20",
+      "requirement": "temperature object +soil_ph7",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual PG invalid old field aborts valid new metric; exact pH fixture differs."
+    },
+    {
+      "id": "MS21",
+      "requirement": "FX29 extended firmware payload",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Full approved protocol not executed; source implementation is not protocol PASS."
+    },
+    {
+      "id": "MS22",
+      "requirement": "FX36 wrong soil_units type",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilProtocolIntegrationTest#invalidSiblingAndWrongUnitEnvelopePreserveValidLegacyAndChemistryOnly"
+      ],
+      "note": "Actual PG old saved, new refused for wrong unit-envelope type."
+    },
+    {
+      "id": "MS23",
+      "requirement": "0,-0,0.0 and missing/null",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "All five integer zeroes and missing/null tested in PG; -0 and0.0 separate deliveries not complete."
+    },
+    {
+      "id": "MS24",
+      "requirement": "PUT N/mgkg +reason",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Real JWT/MockMvc status + separate actual limited-role service/JPA PG creation, not one live HTTP/PG test."
+    },
+    {
+      "id": "MS25",
+      "requirement": "Repeat PUT same type/unit then GET Sensors",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Same natural key ID and created=false proven in PG; HTTP GET recovery not integrated."
+    },
+    {
+      "id": "MS26",
+      "requirement": "PUT EC/µS/cm with zero then nonzero history",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Canonical enforcement/immutable unit tested; exact pre-existing EC mS/cm with zero/nonzero-history PUT variants incomplete."
+    },
+    {
+      "id": "MS27",
+      "requirement": "Barrier two PUT sameZone/type",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Two real replicas produce one created and one reused same ID; not simultaneous HTTP requests."
+    },
+    {
+      "id": "MS28",
+      "requirement": "Barrier both creators same type/canonicalunit",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual IoTLabMappingService and SensorProvisionService overlap at shared advisory lock; single ID and mapping proven."
+    },
+    {
+      "id": "MS29",
+      "requirement": "Create sameZone/type differentunit",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Common lock/immutable canonical checks exercised; differing-unit concurrent winner matrix not complete."
+    },
+    {
+      "id": "MS30",
+      "requirement": "PUT canonical N to unknown Zone",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Source/provision validation paths covered; exact actual-PG unknown Zone PUT protocol incomplete."
+    },
+    {
+      "id": "MS31",
+      "requirement": "Anonymous/OWNER/EXPERT/disabled ADMIN PUT",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Real JWT/MockMvc role negatives; disabled ADMIN actual service PG separately; no single live HTTP/PG probe."
+    },
+    {
+      "id": "MS32",
+      "requirement": "Read own then foreign Sensor/Soil Profile/history",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing auth/SoilProfile scoping regressions run; new additive metadata full cross-farm HTTP/PG matrix incomplete."
+    },
+    {
+      "id": "MS33",
+      "requirement": "Race account disable or epoch bump with PUT",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Approved OWNER epoch interpretation; disabled ADMIN actual transaction rejected, live disable-lock race not complete."
+    },
+    {
+      "id": "MS34",
+      "requirement": "GET/PUT with two sameZone/type rows",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Full approved protocol not executed; source implementation is not protocol PASS."
+    },
+    {
+      "id": "MS35",
+      "requirement": "GET exact Zone/type then retry same PUT",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Natural-key reuse/read discovery tested; actual dropped-response HTTP recovery not complete."
+    },
+    {
+      "id": "MS36",
+      "requirement": "Timeout before creation then GET",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Provision lock overlap exercised; full held-lock timeout/GET retry matrix incomplete."
+    },
+    {
+      "id": "MS37",
+      "requirement": "Register five separate streams then assign",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "All five streams, canonical Sensors and callback rows tested; only N detail/status checked explicitly."
+    },
+    {
+      "id": "MS38",
+      "requirement": "FX30 +wrong namespace and # wildcard",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing topic validator/callback tests; new full startup transport matrix incomplete."
+    },
+    {
+      "id": "MS39",
+      "requirement": "FX31 +exact-zone mismatch",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing default/custom/exact filters regression; new source API custom-filter PG protocol incomplete."
+    },
+    {
+      "id": "MS40",
+      "requirement": "Discover/assign attempt new chemistry",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "New eligibility uses active topic legacy-mqtt and basis; exact both node/configRef negative PG variants incomplete."
+    },
+    {
+      "id": "MS41",
+      "requirement": "Deliver chemistry",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Legacy IoTLab refused and close/readmission guarded; separate missing/closed callback target cases incomplete."
+    },
+    {
+      "id": "MS42",
+      "requirement": "Deliver with old snapshot;race retire while writer waits",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Writer provider SHARE and recheck implemented; both retirement races not completed."
+    },
+    {
+      "id": "MS43",
+      "requirement": "Deliver with two routes same(topic,Sensor)",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Legacy ambiguity regression exists; new deliberate duplicate-channel corruption callback fixture not complete."
+    },
+    {
+      "id": "MS44",
+      "requirement": "Two ADMIN assign concurrently",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Two actual new command transactions wait on same Sensor; one OPEN route and one conflict."
+    },
+    {
+      "id": "MS45",
+      "requirement": "Barrier same channel two streams",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual new command vs legacy routing service overlap; one OPEN route and one conflict."
+    },
+    {
+      "id": "MS46",
+      "requirement": "Assign each and deliver",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Full approved protocol not executed; source implementation is not protocol PASS."
+    },
+    {
+      "id": "MS47",
+      "requirement": "Hold close;queue ingestion;commit close",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual PG blocked writer followed by close rejects without row; raw writer fixture, not full HTTP path."
+    },
+    {
+      "id": "MS48",
+      "requirement": "Commit writer then allow close",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Committed callback rows then close retained; explicit two-connection writer-first timeline incomplete."
+    },
+    {
+      "id": "MS49",
+      "requirement": "Commit replacement;release ingestion barrier",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing replacement regression; new chemistry stale retarget race not fully tested."
+    },
+    {
+      "id": "MS50",
+      "requirement": "Acquire sorted IDs under concurrent commands",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing ordered replacement/provision regressions; exhaustive crossed chemistry interleavings incomplete."
+    },
+    {
+      "id": "MS51",
+      "requirement": "Attempt assign then forged stale runtime DTO",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Canonical unit, strict target/topic and source controls implemented/tested individually; forged DTO matrix incomplete."
+    },
+    {
+      "id": "MS52",
+      "requirement": "Competing legacy/new operations across providers",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Same-provider new/new-legacy conflicts proven; cross-provider/different-topic chemistry variants incomplete."
+    },
+    {
+      "id": "MS53",
+      "requirement": "Inject DB failure on metric2",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual proxy writer commits N; injected P DB failure rolls it back and K is not attempted; old-three-prelude variant incomplete."
+    },
+    {
+      "id": "MS54",
+      "requirement": "Deliver mixed valid +invalid field",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual PG invalid pH preserves old temperature+valid EC; full seven-valid/one-invalid variant incomplete."
+    },
+    {
+      "id": "MS55",
+      "requirement": "Redeliver same bytes",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Injected partial message redelivery produces second N row with independent commit; full old-three-prelude variant incomplete."
+    },
+    {
+      "id": "MS56",
+      "requirement": "FX27 +subscribe/reconnect retained flag",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Retained N refusal followed by non-retained writes tested with actual Paho message and PG; retained old-three baseline combined case incomplete."
+    },
+    {
+      "id": "MS57",
+      "requirement": "FX28 twice incl DUPflag",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Identical non-retained deliveries produce distinct receipts in PG; DUP flag variant not exercised."
+    },
+    {
+      "id": "MS58",
+      "requirement": "Deliver identical payload again",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Direct callback duplicate test; actual disconnected/reconnect client not run."
+    },
+    {
+      "id": "MS59",
+      "requirement": "Replay old bytes without retained flag",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Server-time lineage tested; historical bytes/new assignment replay variant incomplete."
+    },
+    {
+      "id": "MS60",
+      "requirement": "Deliver multimetric fixture",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Callback containment and writer partial commits proven separately; hard-alert-after-commit injection incomplete."
+    },
+    {
+      "id": "MS61",
+      "requirement": "Toggle metadata/source/visual/new separately in fixture",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "OFF parser/policy and missing prerequisites tested; all flag combinations with PG not exhaustive."
+    },
+    {
+      "id": "MS62",
+      "requirement": "Start newfeature ON",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Code refuses scoped mode and catalog requires legacy unique; complete isolated startup matrix incomplete."
+    },
+    {
+      "id": "MS63",
+      "requirement": "Deliver uptime timestamp then wrongclocktimestamp",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual PG all8 server-time, unit, basis and identity lineage; wrong-wall-clock payload variant incomplete."
+    },
+    {
+      "id": "MS64",
+      "requirement": "Read SoilProfile/latest/overview",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "SoilProfile projection existing policy tests; actual new per-status API fixture incomplete."
+    },
+    {
+      "id": "MS65",
+      "requirement": "Query latest/history/7daystats",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Mixed-source consumer mean/count regression and PG writer rows tested separately; integrated7day multi-source API recomputation incomplete."
+    },
+    {
+      "id": "MS66",
+      "requirement": "Assign new chemistry MQTT",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Unknown history blocks admission actual PG, preserves rows; complete mixed-unit matrix incomplete."
+    },
+    {
+      "id": "MS67",
+      "requirement": "Deliver/read",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual eight-route PG uses immutable admin synthetic basis despite publisher false/unverified fields."
+    },
+    {
+      "id": "MS68",
+      "requirement": "Applyexpansion thenreadhistory",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilIntegrationTest#explicitApprovalRequiredAndBaseRowsUnchangedAfterExpansion"
+      ],
+      "note": "Actual expansion retains original rows and UNSPECIFIED basis."
+    },
+    {
+      "id": "MS69",
+      "requirement": "Readstats with latest nonsynthetic",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Synthetic+unknown statistics and noncanonical EC assurance tested offline; three-basis actual PG/API aggregation incomplete."
+    },
+    {
+      "id": "MS70",
+      "requirement": "Direct disposable DML under permitted fixture role",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Real stream-basis/Sensor-unit triggers reject; source immutable guard includes new reading column, dedicated UPDATE-reading-basis test incomplete."
+    },
+    {
+      "id": "MS71",
+      "requirement": "Invoke existing SoilProfileTool offline fake model",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Saved source evidence retains basis and tool warning updated; complete stub-chat protocol not run."
+    },
+    {
+      "id": "MS72",
+      "requirement": "Calltool/history/overview",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing tool/HTTP scope regressions; complete new-basis budget and saved-evidence matrix incomplete."
+    },
+    {
+      "id": "MS73",
+      "requirement": "Rollbackfixture after stopchemistry intent",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Full approved protocol not executed; source implementation is not protocol PASS."
+    },
+    {
+      "id": "MS74",
+      "requirement": "Startnewimage with all externalcalls disabled",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Isolated Spring OFF lifecycle base/expanded, no new catalog calls or columns created; not JAR subprocess/DDL audit."
+    },
+    {
+      "id": "MS75",
+      "requirement": "Startnewimage",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Isolated Spring actual PG missing expansion fails before dependent fake transport; not full JAR subprocess."
+    },
+    {
+      "id": "MS76",
+      "requirement": "Startreadexistinghistory/writeoldmetrics",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "OFF lifecycle and default UNSPECIFIED rows tested separately; full image old-metric writer protocol incomplete."
+    },
+    {
+      "id": "MS77",
+      "requirement": "Startnewimage isolatedtransport",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual restricted-role JPA source flow ON readiness PASS; packaged image startup protocol incomplete."
+    },
+    {
+      "id": "MS78",
+      "requirement": "CreateabsentSensor thenforcevalidatingmappingfailure",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilProtocolIntegrationTest#failedIoTLabMappingRollsBackNewSensorInSameTransaction"
+      ],
+      "note": "Actual mapping duplicate failure rolls back newly created Sensor."
+    },
+    {
+      "id": "MS79",
+      "requirement": "Attemptmappingchange concurrently withassignment",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Sensor lock/unit gates and creator races tested; bound mapping concurrent-change matrix incomplete."
+    },
+    {
+      "id": "MS80",
+      "requirement": "Overlap writerSensorSHARE/admissionNOKEYUPDATE",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual unbound writer refusal while OPEN; writer-first admission overlap not complete."
+    },
+    {
+      "id": "MS81",
+      "requirement": "Run readiness andexplicit migrationprecheck",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual guard-body drift, changed default, disabled trigger and precheck refusal tested; all malformed constraint variants incomplete."
+    },
+    {
+      "id": "MS82",
+      "requirement": "Try authorizedreads/inserts andunauthorizedDDL/delete",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Actual NOBYPASSRLS/NOCREATEROLE runtime flow; complete browser DDL/delete privilege matrix incomplete."
+    },
+    {
+      "id": "MS83",
+      "requirement": "Run successorwith2slock/30sstatement budget",
+      "status": "PASS",
+      "evidence": [
+        "MqttSoilStartupIntegrationTest#lockTimeoutRollsBackWholeExpansionAndRetainsOriginals"
+      ],
+      "note": "Actual table lock times out and whole expansion rolls back."
+    },
+    {
+      "id": "MS84",
+      "requirement": "Rollbackimage thenreplayoldZSrequest",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Full approved protocol not executed; source implementation is not protocol PASS."
+    },
+    {
+      "id": "MS85",
+      "requirement": "Open source/status/profile views",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS86",
+      "requirement": "Read dashboard/history/SoilProfile",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS87",
+      "requirement": "Run HardAlerttechnicalpolicy offline",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Existing HardAlert/SoilProfile regression plus source-evidence basis test; integrated implausible MQTT alert protocol incomplete."
+    },
+    {
+      "id": "MS88",
+      "requirement": "Render latest/history/chat saved evidence",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS89",
+      "requirement": "Compile no-brokerfirmware;min/mid/max eachpot",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS90",
+      "requirement": "Open form/changeZone/delayoldresponse",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS91",
+      "requirement": "Serializefullpayload/topiclength,boundary/failure",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS92",
+      "requirement": "Preflight actualtopic/stream/assignment",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS93",
+      "requirement": "Provision/register/assign/stop/profile/history",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "FE/browser/firmware owner acceptance is separate and not implemented/executed in this backend task."
+    },
+    {
+      "id": "MS94",
+      "requirement": "BuildWindows/LinuxJAR/image;fullstaticarchitectureguard",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Windows JAR and architecture evidence reported separately; Linux/image evidence remains separate gate if absent."
+    },
+    {
+      "id": "MS95",
+      "requirement": "Run broadoffline regressions once stable",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Fresh broad/core and special PostgreSQL cohorts have exact XML; full suite outcome and baseline differences reported separately."
+    },
+    {
+      "id": "MS96",
+      "requirement": "Check diff/DDL startup/no provider budgets",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Defaults/ddl-auto validate/sql-init never and diff checks, actual PG lifecycle tests; full image no-egress ledger incomplete."
+    },
+    {
+      "id": "MS97",
+      "requirement": "Restore compatibleoldimage,keepvolumes/receipts",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Full approved protocol not executed; source implementation is not protocol PASS."
+    },
+    {
+      "id": "MS98",
+      "requirement": "Attemptreenableassign",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Close permits legacy unknown row, subsequent readmission refuses with actual PG; feature toggling variant incomplete."
+    },
+    {
+      "id": "MS99",
+      "requirement": "Attemptrealmigration/broker/provider/LLM acceptance",
+      "status": "NOT RUN",
+      "evidence": [],
+      "note": "Real migration/broker/provider/model acceptance not authorized; none executed. Runtime approval remains separate."
+    },
+    {
+      "id": "MS100",
+      "requirement": "Verifyfullsource/packet/artifact/indexbinding",
+      "status": "PASS",
+      "evidence": [
+        "IMPLEMENTATION-SEAL.json / IMPLEMENTATION-VERIFICATION.json"
+      ],
+      "note": "Exact patch/input/reconstruction/index checks, final sealing required."
+    }
+  ]
+}

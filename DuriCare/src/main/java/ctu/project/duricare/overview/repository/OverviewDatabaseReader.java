@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +47,6 @@ import ctu.project.duricare.telemetry.service.SoilProfileService;
 import ctu.project.duricare.weather.service.WeatherService;
 
 @Service
-@RequiredArgsConstructor
 public class OverviewDatabaseReader {
     private final ZoneRepository zoneRepository;
     private final FarmRepository farmRepository;
@@ -57,6 +57,26 @@ public class OverviewDatabaseReader {
     private final ThresholdPolicy thresholdPolicy;
     private final CurrentUserContext currentUser;
     private final IotLabMappingProgressRepository mappingProgress;
+    private final MqttSoilRepository soil;
+
+    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository, TreeRepository treeRepository, SensorRepository sensorRepository, SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository, ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser, IotLabMappingProgressRepository mappingProgress) {
+        this(zoneRepository, farmRepository, treeRepository, sensorRepository, sensorReadingRepository, alertRepository, thresholdPolicy, currentUser, mappingProgress, null);
+    }
+
+    @Autowired
+    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository, TreeRepository treeRepository, SensorRepository sensorRepository, SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository, ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser, IotLabMappingProgressRepository mappingProgress, MqttSoilRepository soil) {
+        this.zoneRepository = zoneRepository;
+        this.farmRepository = farmRepository;
+        this.treeRepository = treeRepository;
+        this.sensorRepository = sensorRepository;
+        this.sensorReadingRepository = sensorReadingRepository;
+        this.alertRepository = alertRepository;
+        this.thresholdPolicy = thresholdPolicy;
+        this.currentUser = currentUser;
+        this.mappingProgress = mappingProgress;
+        this.soil = soil;
+    }
+
 
     @Value("${overview.stale-after-minutes:60}")
     private long staleAfterMinutes = 60;
@@ -92,6 +112,7 @@ public class OverviewDatabaseReader {
 
         // 4. Fetch latest readings for all sensors
         List<SensorReading> latestReadings = sensorReadingRepository.findLatestReadingsForFarm(farmId);
+        if (soil != null) { soil.annotate(latestReadings); }
         Map<Long, SensorReading> latestReadingBySensorId = latestReadings.stream()
                 .filter(r -> r.getSensor() != null && r.getSensor().getId() != null)
                 .collect(Collectors.toMap(r -> r.getSensor().getId(), r -> r, (r1, r2) -> r1));
@@ -187,7 +208,7 @@ public class OverviewDatabaseReader {
         SensorReading reading = (sensor != null) ? latestReadingBySensorId.get(sensor.getId()) : null;
         if (reading == null || reading.getRecordAt() == null) {
             return new MetricResponse(null, unit, null, MetricStatus.NO_SIGNAL, targetMin, targetMax,
-                    reading == null ? null : reading.getSource());
+                    reading == null ? null : reading.getSource(), reading == null ? "UNSPECIFIED" : reading.getDataBasis());
         }
 
         Instant recordedAt = reading.getRecordAt();
@@ -195,16 +216,16 @@ public class OverviewDatabaseReader {
 
         if (recordedAt.isBefore(now.minus(Duration.ofMinutes(staleAfterMinutes)))) {
             return new MetricResponse(value, unit, recordedAt, MetricStatus.NO_SIGNAL, targetMin, targetMax,
-                    reading.getSource());
+                    reading.getSource(), reading.getDataBasis());
         }
 
         if (sensor == null || sensor.getType() == null || !thresholdPolicy.isPlausible(sensor.getType(), value)) {
             return new MetricResponse(value, unit, recordedAt, MetricStatus.SENSOR_ERROR, targetMin, targetMax,
-                    reading.getSource());
+                    reading.getSource(), reading.getDataBasis());
         }
 
         MetricStatus status = thresholdPolicy.evaluateStatus(value, targetRange);
-        return new MetricResponse(value, unit, recordedAt, status, targetMin, targetMax, reading.getSource());
+        return new MetricResponse(value, unit, recordedAt, status, targetMin, targetMax, reading.getSource(), reading.getDataBasis());
     }
 
     public void setStaleAfterMinutes(long staleAfterMinutes) {

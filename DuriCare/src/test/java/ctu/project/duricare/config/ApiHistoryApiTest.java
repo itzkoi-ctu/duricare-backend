@@ -91,6 +91,12 @@ class ApiHistoryApiTest {
             AgentTestController.class, AgentConversationService.class, FarmZoneScopeLookupAdapter.class})
     static class Config {
         @Bean
+        ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository mqttSoilMetadata() {
+            // Keep the history HTTP slice offline; new persistence annotation is tested with real PG separately.
+            return mock(ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository.class);
+        }
+
+        @Bean
         UserRepository users() {
             return mock(UserRepository.class);
         }
@@ -254,10 +260,16 @@ class ApiHistoryApiTest {
         when(readings.findApiHistory(anyString(), eq(SensorType.TEMPERATURE), any()))
                 .thenReturn(List.of(reading, reading));
         mvc.perform(get(SENSOR).header("Authorization", bearer(Role.OWNER))).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[0].length()").value(5))
+                .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[0].length()").value(11))
                 .andExpect(jsonPath("$[0].id").value(10)).andExpect(jsonPath("$[0].sensorId").value(7))
                 .andExpect(jsonPath("$[0].value").value(27.0)).andExpect(jsonPath("$[0].source").value("IOTLAB"))
-                .andExpect(jsonPath("$[0].recordAt").value("2026-10-01T00:00:00Z"));
+                .andExpect(jsonPath("$[0].recordAt").value("2026-10-01T00:00:00Z"))
+                .andExpect(jsonPath("$[0].dataBasis").value("UNSPECIFIED"))
+                .andExpect(jsonPath("$[0].sourceStreamId").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$[0].sourceAssignmentId").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$[0].observedUnit").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$[0].timeBasis").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$[0].identityAssurance").value(org.hamcrest.Matchers.nullValue()));
         when(readings.findApiHistory(anyString(), eq(SensorType.TEMPERATURE), any()))
                 .thenReturn(Arrays.asList(null, null, null));
         mvc.perform(get(SENSOR).header("Authorization", bearer(Role.OWNER))).andExpect(status().isBadRequest())

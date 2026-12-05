@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 
 import lombok.Data;
@@ -56,5 +57,9 @@ public class SensorReading {
     private String observedUnit;
     @Column(length = 512)
     private String identityEvidenceRef;
+
+    // Capability-aware batch projection: never mapped to a mandatory pre-expansion column.
+    @Transient
+    private String dataBasis = "UNSPECIFIED";
 
 }

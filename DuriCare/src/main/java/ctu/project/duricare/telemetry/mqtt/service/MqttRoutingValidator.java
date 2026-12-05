@@ -2,6 +2,8 @@ package ctu.project.duricare.telemetry.mqtt.service;
 
 import org.eclipse.paho.client.mqttv3.MqttTopic;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.dto.SensorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,12 +12,24 @@ import org.springframework.stereotype.Component;
 @Component
 public class MqttRoutingValidator {
     private final String topicFilter;
+    private final MqttSoilPolicy soil;
 
     public enum Rejection {
         MALFORMED_TOPIC, TOPIC_OUTSIDE_FILTER, INVALID_PAYLOAD_ZONE, TOPIC_ZONE_MISMATCH
     }
 
-    public MqttRoutingValidator(@Value("${mqtt.topic-filter:durian/+/sensors}") String topicFilter) {
+    public MqttRoutingValidator(String topicFilter) {
+        this(topicFilter, (MqttSoilPolicy) null);
+    }
+
+    @Autowired
+    public MqttRoutingValidator(@Value("${mqtt.topic-filter:durian/+/sensors}") String topicFilter,
+            org.springframework.beans.factory.ObjectProvider<MqttSoilPolicy> soil) {
+        this(topicFilter, soil.getIfAvailable());
+    }
+
+    public MqttRoutingValidator(String topicFilter, MqttSoilPolicy soil) {
+        this.soil = soil;
         // The firmware contract is namespace/zone/message-kind. Only the zone may vary.
         // A broader filter cannot establish which topic level is the destination zone.
         try {
@@ -63,6 +77,23 @@ public class MqttRoutingValidator {
     /** Validated subscription grammar only; no credentials or connectivity claim. */
     public String topicFilter() {
         return topicFilter;
+    }
+
+    public boolean supports(SensorType type) {
+        return soil == null ? type == SensorType.TEMPERATURE || type == SensorType.HUMIDITY
+                || type == SensorType.SOIL_MOISTURE : soil.supports(type);
+    }
+
+    public boolean soilEnabled() { return soil != null && soil.enabled(); }
+    public boolean soilReady() { return soil != null && soil.ready(); }
+    public boolean expanded() { return soil != null && soil.expanded(); }
+    public String basis(long stream) { return soil == null ? "UNSPECIFIED" : soil.basis(stream); }
+
+    public void admitSoil(long stream, long sensor, String topic) {
+        if (soil == null) {
+            throw new ctu.project.duricare.telemetry.mqtt.exception.MqttSoilFailure(503, "MS_DISABLED");
+        }
+        soil.admission(stream, sensor, topic);
     }
 
     private static boolean literal(String value) {

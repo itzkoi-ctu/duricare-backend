@@ -221,6 +221,8 @@ mqtt:
   username: ${MQTT_USERNAME}
   password: ${MQTT_PASSWORD}
   topic-filter: ${MQTT_TOPIC_FILTER}
+  soil:
+    enabled: ${MQTT_SOIL_ENABLED:false}
 
 # ==========================================
 # SHARED: NOTIFICATION (Cảnh báo & Khuyến nghị)

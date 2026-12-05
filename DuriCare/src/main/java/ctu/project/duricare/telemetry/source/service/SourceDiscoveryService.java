@@ -103,6 +103,11 @@ public class SourceDiscoveryService implements ISourceDiscoveryService {
      LEFT JOIN __S__.source_node n ON n.id=s.node_id
      LEFT JOIN LATERAL (SELECT * FROM __S__.source_assignment WHERE source_stream_id=s.id ORDER BY version DESC LIMIT 1) a ON true
      """;
+    private String selection(String schema) {
+        return SELECT.replace("__S__", schema).replace("SELECT s.id", "SELECT "
+                + (mqtt.expanded() ? "s.data_basis" : "'UNSPECIFIED'::text") + " AS data_basis,s.id");
+    }
+
     public Inventory<Stream> streams(Map<String, String[]> request) {
         String s = ready();
         var q = query(request, Set.of("afterId", "limit", "providerId", "nodeId", "sensorType", "includeRetired"));
@@ -129,7 +134,7 @@ public class SourceDiscoveryService implements ISourceDiscoveryService {
             args.add(q.get("sensorType"));
         }
         args.add(limit + 1);
-        var found = jdbc.query(SELECT.replace("__S__", s) + where + " ORDER BY s.id LIMIT ?", (rs, n) -> stream(rs),
+        var found = jdbc.query(selection(s) + where + " ORDER BY s.id LIMIT ?", (rs, n) -> stream(rs),
                 args.toArray());
         boolean more = found.size() > limit;
         var page = found.stream().limit(limit).toList();
@@ -138,7 +143,7 @@ public class SourceDiscoveryService implements ISourceDiscoveryService {
     public Stream detail(String id, Map<String, String[]> request) {
         String s = ready();
         query(request, Set.of());
-        var rows = jdbc.query(SELECT.replace("__S__", s) + " WHERE s.id=?", (rs, n) -> stream(rs), id(id, false));
+        var rows = jdbc.query(selection(s) + " WHERE s.id=?", (rs, n) -> stream(rs), id(id, false));
         if (rows.isEmpty()) {
             throw new ResourceNotFoundException("Source stream not found");
         }
@@ -148,10 +153,18 @@ public class SourceDiscoveryService implements ISourceDiscoveryService {
         ready();
         query(request, Set.of());
         var levels = mqtt.topicFilter().split("/", -1);
-        return result(Map.of("grammar", "THREE_LEVEL_EXACT_ZONE", "namespace", levels[0], "messageKind", levels[2],
+        var contract = new java.util.LinkedHashMap<String, Object>(Map.of("grammar", "THREE_LEVEL_EXACT_ZONE", "namespace", levels[0], "messageKind", levels[2],
                 "zoneFilter", levels[1], "zoneCaseSensitive", true, "publisherAuthentication",
                 "NOT_ESTABLISHED_BY_TOPIC_VALIDATION", "legacyUnsignedAccepted", true, "sourceMetadataEnabled",
                 properties.metadataEnabled(), "scopedWriterEnabled", properties.scopedWriterEnabled()));
+        contract.put("mqttSoilEnabled", mqtt.soilEnabled());
+        contract.put("mqttSoilReady", mqtt.soilReady());
+        contract.put("mqttSoilSupportedTypes", java.util.Arrays.stream(
+                ctu.project.duricare.telemetry.mqtt.dto.MqttSoilMetric.values()).map(m -> m.type().name()).toList());
+        contract.put("mqttSoilCanonicalUnits", java.util.Arrays.stream(
+                ctu.project.duricare.telemetry.mqtt.dto.MqttSoilMetric.values()).collect(java.util.stream.Collectors
+                        .toMap(m -> m.type().name(), m -> m.unit())));
+        return result(contract);
     }
     private Stream stream(ResultSet r) throws SQLException {
         long sid = r.getLong("id"), pid = r.getLong("provider_id");
@@ -179,7 +192,8 @@ public class SourceDiscoveryService implements ISourceDiscoveryService {
                 support = "IOTLAB_BOUND_MAPPING";
             }
             if (kind.equals("MQTT") && nodeId == null && namespace.startsWith("TOPIC:")
-                    && Set.of(SensorType.TEMPERATURE, SensorType.HUMIDITY, SensorType.SOIL_MOISTURE).contains(type)) {
+                    && mqtt.supports(type) && (ctu.project.duricare.telemetry.mqtt.dto.MqttSoilMetric.forType(type).isEmpty()
+                            || !"UNSPECIFIED".equals(r.getString("data_basis")))) {
                 String topic = namespace.substring(6);
                 String[] parts = topic.split("/", -1);
                 if (parts.length == 3 && mqtt.rejection(topic, parts[1]) == null) {
@@ -188,7 +202,7 @@ public class SourceDiscoveryService implements ISourceDiscoveryService {
             }
         }
         return new Stream(sid, pid, nodeId, namespace, r.getString("external_id"), type, instant(r, "retired_at"), p, n,
-                version, a, support);
+                version, a, support, r.getString("data_basis"));
     }
     private static boolean legacy(String kind, String ref) {
         return kind.equals("MQTT") && "legacy-mqtt".equals(ref)

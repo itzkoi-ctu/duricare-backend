@@ -122,6 +122,8 @@ class OverviewWeatherPoolIntegrationTest {
                 () -> new JpaTransactionManager(context.getBean(EntityManagerFactory.class)));
         weather = new BlockingWeather();
         context.registerBean("weatherService", WeatherService.class, () -> weather);
+        context.registerBean(ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository.class,
+                () -> org.mockito.Mockito.mock(ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository.class));
         context.register(Model.class);
         context.refresh();
         users = context.getBean(CurrentUserContext.class);

@@ -1,0 +1,10 @@
+{
+  "task": "MQTT-SOIL-001",
+  "recordedAt": "2026-12-05 13:39:25 UTC",
+  "approvalReference": "HUMAN reply “Giữ auth hiện hành theo diễn giải trên” to the pending authentication clarification",
+  "artifact": "AUTH-EPOCH-INTERPRETATION.md",
+  "artifactSha256": "130e6cd4aa75801adf0d52e2ff419faf8b553af11892e6858cb5a4b2a4992f78",
+  "decision": "APPROVED",
+  "scope": "Keep existing JWT semantics; current enabled global ADMIN row/scope locked and revalidated; existing OWNER epoch regression; no new ADMIN epoch/claim/auth schema",
+  "approvedC0Unchanged": true
+}

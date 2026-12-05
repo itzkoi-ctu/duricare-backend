@@ -1,0 +1,17 @@
+{
+  "task": "MQTT-SOIL-001",
+  "recordedAt": "2026-12-05 13:39:25 UTC",
+  "approvalReference": "HUMAN reply “Cho phép tạo worktree và triển khai/test local”",
+  "worktree": "C:/Users/default.LAPTOP-9T9UMS3I/.codex/worktrees/mqtt-soil-001/duricare-backend",
+  "branch": "codex/mqtt-soil-001",
+  "base": "d280db6445c2a87a91010b76608ebb98bdaeb9d8",
+  "approvedC0Sha256": "46c0cdbd3aed7454e21815ca92877d0f15aa21159c12df4cf973a6c137116751",
+  "scope": "Backend implementation A–G and offline/disposable PostgreSQL tests",
+  "notAuthorized": [
+    "frontend application edits",
+    "real database migration",
+    "real broker/provider/LLM calls",
+    "stage/commit/push",
+    "deployment"
+  ]
+}

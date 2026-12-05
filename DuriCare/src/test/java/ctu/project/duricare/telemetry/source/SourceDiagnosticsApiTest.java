@@ -82,6 +82,11 @@ class SourceDiagnosticsApiTest {
             SourceReadingQueryService.class, FarmZoneScopeLookupAdapter.class})
     static class Config {
         @Bean
+        ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository mqttSoilMetadata() {
+            return mock(ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository.class);
+        }
+
+        @Bean
         UserRepository users() {
             return mock(UserRepository.class);
         }

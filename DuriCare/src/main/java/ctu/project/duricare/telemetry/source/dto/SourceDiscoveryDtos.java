@@ -16,7 +16,14 @@ public final class SourceDiscoveryDtos {
     }
     public record Stream(long id, long providerId, Long nodeId, String externalNamespace, String externalId,
             SensorType sensorType, Instant retiredAt, SourceDtos.ProviderResponse provider, Node node,
-            long latestAssignmentVersion, SourceDtos.AssignmentResponse currentAssignment, String acquisitionSupport) {
+            long latestAssignmentVersion, SourceDtos.AssignmentResponse currentAssignment, String acquisitionSupport,
+            String dataBasis) {
+        public Stream(long id, long providerId, Long nodeId, String externalNamespace, String externalId,
+                SensorType sensorType, Instant retiredAt, SourceDtos.ProviderResponse provider, Node node,
+                long latestAssignmentVersion, SourceDtos.AssignmentResponse currentAssignment, String support) {
+            this(id, providerId, nodeId, externalNamespace, externalId, sensorType, retiredAt, provider, node,
+                    latestAssignmentVersion, currentAssignment, support, "UNSPECIFIED");
+        }
     }
     public record Page(int limit, Long nextAfterId) {
     }
