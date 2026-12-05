@@ -1,0 +1,40 @@
+{
+  "adviceBindings": [
+    {
+      "path": "src/main/java/ctu/project/duricare/farm/layout/controller/FarmVisualHttpAdvice.java",
+      "rule": "CONTROLLER_DEPENDENCY",
+      "target": "ctu.project.duricare.farm.controller.ZoneController",
+      "reason": "Exact ControllerAdvice assignableTypes binding; no controller instance invocation."
+    },
+    {
+      "path": "src/main/java/ctu/project/duricare/farm/setup/controller/FarmSetupFarmExceptionHandler.java",
+      "rule": "CONTROLLER_DEPENDENCY",
+      "target": "ctu.project.duricare.farm.controller.FarmController",
+      "reason": "Exact ControllerAdvice assignableTypes binding; no controller instance invocation."
+    },
+    {
+      "path": "src/main/java/ctu/project/duricare/farm/setup/controller/FarmSetupInputAdvice.java",
+      "rule": "CONTROLLER_DEPENDENCY",
+      "target": "ctu.project.duricare.farm.controller.FarmController",
+      "reason": "Exact ControllerAdvice assignableTypes binding; no controller instance invocation."
+    },
+    {
+      "path": "src/main/java/ctu/project/duricare/farm/setup/controller/FarmSetupInputAdvice.java",
+      "rule": "CONTROLLER_DEPENDENCY",
+      "target": "ctu.project.duricare.identity.owner.controller.AdminOwnerController",
+      "reason": "Exact ControllerAdvice assignableTypes binding; no controller instance invocation."
+    },
+    {
+      "path": "src/main/java/ctu/project/duricare/platform/controller/HistoryParameterAdvice.java",
+      "rule": "CONTROLLER_DEPENDENCY",
+      "target": "ctu.project.duricare.assistant.controller.AgentTestController",
+      "reason": "Exact ControllerAdvice assignableTypes binding; no controller instance invocation."
+    },
+    {
+      "path": "src/main/java/ctu/project/duricare/platform/controller/HistoryParameterAdvice.java",
+      "rule": "CONTROLLER_DEPENDENCY",
+      "target": "ctu.project.duricare.telemetry.controller.SensorReadingController",
+      "reason": "Exact ControllerAdvice assignableTypes binding; no controller instance invocation."
+    }
+  ]
+}

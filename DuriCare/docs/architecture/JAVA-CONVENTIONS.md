@@ -1,0 +1,15 @@
+# Java conventions — approved layered successor
+
+Root package: `ctu.project.duricare`. Java 17 source/release and all Maven dependencies stay unchanged. The editor's cached JDK 21/JDT formatter is an offline authoring tool, not an application/build dependency.
+
+- Packages use lowercase. Class/interface/record/enum names use UpperCamelCase; methods/variables use lowerCamelCase; constants use UPPER_SNAKE_CASE. Existing I<Name>Service contracts remain; helpers and immutable records do not need artificial interfaces.
+- Four spaces, braces on control-flow bodies, LF Java source, no tabs outside literals, trailing whitespace or wildcard imports. Use explicit imports, grouped JDK, Jakarta, other dependencies, project, then static. Prefer ordinary imports unless names collide.
+- Target 120 columns. Exact SQL/canonical/prompt/text-block literals are byte-preserved exceptions. Long fully qualified types/imports and original comments are separately inventoried for review; do not alter literal bytes to satisfy a line counter.
+- Prefer constructor injection and private final required dependencies. Keep optional Spring configuration callbacks and existing AOP/transaction/proxy semantics where changing them would alter wiring. Optional Weather callbacks in AgentChatService, AgentConversationService, AgenticAlertEvaluationService and OriginService are explicit retained legacy seams, not claims of universal constructor-only injection.
+- Controllers return existing DTOs/response records, not entities. A controller does not invoke another controller; request decoding is shared through a small utility. Shared ControllerAdvice class references are six exact allowlisted annotation bindings.
+- Domain use cases belong in service; queries/SQL in repository; transport in client; workers only trigger execution/lifecycle. Read-only lookup contracts may be implemented by Spring Data repositories without copying their queries.
+- New entities use Getter/Setter rather than Data. Farm/Zone retain C1 identity-safe equals/hashCode/toString including real Hibernate proxy behavior. Other legacy entity policies are unchanged; this task does not claim every entity is now identity-safe.
+- Composition and narrow contracts are preferred. Use interfaces for a real boundary (zone scope, governed query, AI job lifecycle, alert evaluation), not just to rename a class. Existing typed exceptions, factory configuration, strategy/advisor chains and repository patterns remain.
+- Do not rename wire enums, public JSON/property keys, routes, bean qualifiers, prompt/tool strings, SQL objects, canonical fields or migration resources for naming aesthetics.
+
+Run `python tools/check_java_architecture.py --self-test`, then `python tools/check_java_architecture.py`. The dependency-free guard checks syntax-level imports and conventions, not Java type resolution or runtime correctness. Compile/JUnit/Spring/real isolated PostgreSQL/Qdrant and packaged subprocess verification remain separate gates. Static checks do not certify SOLID, semantic AI accuracy or absolute defect absence.
