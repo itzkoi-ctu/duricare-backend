@@ -1,10 +1,12 @@
 package ctu.project.duricare.weather;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import ctu.project.duricare.weather.config.WeatherConfiguration;
@@ -17,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.endsWith;
 import static org.mockito.Mockito.mock;
@@ -50,16 +53,41 @@ class WeatherStartupTest {
     }
     @Test
     void noNewJpaEntityCanReachAutomaticDdl() throws Exception {
-        try (var files = Files.list(Path.of("src/main/java/ctu/project/duricare/device/weather"))) {
-            for (var p : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                assertFalse(Files.readString(p).contains("@Entity"), p.toString());
-            }
-        }
+        assertNoJpaEntities(Path.of("src/main/java/ctu/project/duricare/weather"));
         String config = Files.readString(Path.of("src/main/resources/application.yml"));
         assertTrue(config.contains("ddl-auto: validate"));
         assertTrue(config.contains("mode: never"));
         for (String flag : new String[]{"HISTORY", "COLLECTOR", "BACKFILL", "AI_EVIDENCE"}) {
             assertTrue(config.contains("${WEATHER_" + flag + "_ENABLED:false}"));
+        }
+    }
+
+    @Test
+    void entityGuardRejectsMissingSourceDirectory(@TempDir Path temp) {
+        assertThrows(AssertionError.class, () -> assertNoJpaEntities(temp.resolve("missing")));
+    }
+
+    @Test
+    void entityGuardRejectsEmptySourceDirectory(@TempDir Path temp) {
+        assertThrows(AssertionError.class, () -> assertNoJpaEntities(temp));
+    }
+
+    @Test
+    void entityGuardRejectsEntityInNestedPackage(@TempDir Path temp) throws IOException {
+        Path nested = Files.createDirectories(temp.resolve("repository"));
+        Files.writeString(nested.resolve("UnexpectedEntity.java"), "@Entity class UnexpectedEntity {}");
+        assertThrows(AssertionError.class, () -> assertNoJpaEntities(temp));
+    }
+
+    private static void assertNoJpaEntities(Path sourceRoot) throws IOException {
+        assertTrue(Files.isDirectory(sourceRoot), "Weather source directory is missing: " + sourceRoot);
+        try (var files = Files.walk(sourceRoot)) {
+            var javaSources = files.filter(Files::isRegularFile)
+                    .filter(path -> path.toString().endsWith(".java")).toList();
+            assertFalse(javaSources.isEmpty(), "Weather source tree contains no Java files: " + sourceRoot);
+            for (Path source : javaSources) {
+                assertFalse(Files.readString(source).contains("@Entity"), source.toString());
+            }
         }
     }
 }
