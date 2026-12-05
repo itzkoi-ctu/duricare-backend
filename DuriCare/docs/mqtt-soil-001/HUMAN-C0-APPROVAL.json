@@ -1,0 +1,22 @@
+{
+  "task": "MQTT-SOIL-001",
+  "phase": "C0-v1",
+  "recordedAtUtc": "2026-12-05T13:06:31.638310+00:00",
+  "approvalReference": "HUMAN chat reply “duyệt” immediately after exact C0 packet delivery",
+  "approvedPacketSha256": "46c0cdbd3aed7454e21815ca92877d0f15aa21159c12df4cf973a6c137116751",
+  "normativeFilesVerified": 14,
+  "decisions": {
+    "D01": "HUMAN_APPROVED",
+    "D02": "HUMAN_APPROVED",
+    "D03": "HUMAN_APPROVED",
+    "D04": "HUMAN_APPROVED",
+    "D05": "HUMAN_APPROVED",
+    "D06": "HUMAN_APPROVED",
+    "D07": "HUMAN_APPROVED",
+    "D08": "HUMAN_APPROVED"
+  },
+  "normativePacketUnchanged": true,
+  "worktreeProvisioning": "SEPARATE_HUMAN_AUTHORIZATION_REQUIRED",
+  "realMigrationRuntimeAndPublication": "NOT_AUTHORIZED",
+  "note": "This approval is a separate successor record. Original normative packet,manifest,seal and NOT_GRANTED historical task record remain unchanged."
+}

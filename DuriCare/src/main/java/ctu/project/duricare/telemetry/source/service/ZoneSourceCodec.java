@@ -76,7 +76,7 @@ public final class ZoneSourceCodec {
             }
             case "REGISTER_STREAM" -> {
                 required.addAll(Set.of("providerId", "externalId", "sensorType"));
-                optional.addAll(Set.of("nodeId", "mqttTopic"));
+                optional.addAll(Set.of("nodeId", "mqttTopic", "dataBasis"));
             }
             case "ASSIGN", "REPLACE" -> {
                 required.addAll(Set.of("zoneCode", "sensorId", "newStreamId", "newExpectedVersion",
@@ -142,6 +142,10 @@ public final class ZoneSourceCodec {
             body.putIfAbsent("displayName", null);
         }
         if (kind.equals("REGISTER_STREAM")) {
+            if (body.containsKey("dataBasis") && !Set.of("SYNTHETIC_TEST", "UNVERIFIED_TELEMETRY")
+                    .contains(body.get("dataBasis"))) {
+                throw ZoneSourceFailure.invalid("dataBasis");
+            }
             boolean node = body.get("nodeId") != null, topic = body.get("mqttTopic") != null;
             if (node == topic) {
                 throw ZoneSourceFailure.invalid("nodeId");

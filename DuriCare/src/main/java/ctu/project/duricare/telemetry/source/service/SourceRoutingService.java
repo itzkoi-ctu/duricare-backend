@@ -23,6 +23,7 @@ import ctu.project.duricare.telemetry.entity.Sensor;
 import ctu.project.duricare.telemetry.iotlab.dto.IotLabSourceProjection;
 import ctu.project.duricare.telemetry.iotlab.repository.IotLabStreamMappingRepository;
 import ctu.project.duricare.telemetry.mqtt.service.MqttRoutingValidator;
+import ctu.project.duricare.telemetry.mqtt.dto.MqttSoilMetric;
 import ctu.project.duricare.telemetry.repository.SensorRepository;
 import ctu.project.duricare.telemetry.source.config.SourceIdentityProperties;
 import ctu.project.duricare.telemetry.source.dto.SourceDtos;
@@ -153,6 +154,14 @@ public class SourceRoutingService implements ISourceRoutingService {
                 : coordination.refreshed(SourceProvider.class, s.getProviderId());
         if (provider.getRetiredAt() != null) {
             throw SourceIdentityException.conflict("SOURCE_PROVIDER_RETIRED");
+        }
+        if (provider.getAdapterKind().equals("MQTT") && MqttSoilMetric.forType(s.getSensorType()).isPresent()
+                && (locked == null || !mqttTopics.supports(s.getSensorType()))) {
+            throw SourceIdentityException.conflict("MS_DISABLED");
+        }
+        if (provider.getAdapterKind().equals("MQTT") && !"UNSPECIFIED".equals(mqttTopics.basis(s.getId()))
+                && !Objects.equals(sensor.getUnit(), r.expectedUnit())) {
+            throw SourceIdentityException.conflict("MS_UNIT_MISMATCH");
         }
         boolean iotlab = provider.getAdapterKind().equals("IOTLAB_HTTP");
         if (iotlab) {

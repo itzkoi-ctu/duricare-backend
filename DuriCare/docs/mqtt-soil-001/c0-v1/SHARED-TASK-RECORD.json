@@ -1,0 +1,35 @@
+{
+  "task": "MQTT-SOIL-001",
+  "phase": "C0-v1",
+  "owner": "CODEX_BE",
+  "state": "CONTRACT_READY_FOR_HUMAN_REVIEW",
+  "approval": "NOT_GRANTED",
+  "decisions": {
+    "D01": "PROPOSED_PENDING_HUMAN",
+    "D02": "PROPOSED_PENDING_HUMAN",
+    "D03": "PROPOSED_PENDING_HUMAN",
+    "D04": "PROPOSED_PENDING_HUMAN",
+    "D05": "PROPOSED_PENDING_HUMAN",
+    "D06": "PROPOSED_PENDING_HUMAN",
+    "D07": "PROPOSED_PENDING_HUMAN",
+    "D08": "PROPOSED_PENDING_HUMAN"
+  },
+  "backend": "d280db6445c2a87a91010b76608ebb98bdaeb9d8",
+  "frontendSelected": "7b2c36972caa5ba4b451801ed6cf22ccab43d442",
+  "frontendObservedAtSeal": "6d9e1616ff238fefada654d7107bcc2c9e37a2a6",
+  "frontendDrift": "PR35 index favicon links/public icons only; selected source binding retained;no telemetry-source change",
+  "docsRoot": "E:/CTU/LuanVan/duricare-worktrees/docs-rag-origin-chat-quality-20261123",
+  "docsRevision": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+  "implementationBranch": null,
+  "worktreeCreated": false,
+  "protocols": {
+    "NOT_RUN": 100,
+    "PASS": 0,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "allowedNow": "C0 documents/static verification only",
+  "nextGate": "HUMAN D01–D08 exact packet approval; separate new-worktree provisioning authority",
+  "externalExecution": "NOT_GRANTED",
+  "publication": "NOT_GRANTED"
+}

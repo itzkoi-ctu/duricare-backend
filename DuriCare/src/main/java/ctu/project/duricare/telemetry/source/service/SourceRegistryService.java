@@ -3,7 +3,9 @@ package ctu.project.duricare.telemetry.source.service;
 import java.time.Clock;
 import java.util.Set;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
+import ctu.project.duricare.telemetry.mqtt.exception.MqttSoilFailure;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,7 +29,6 @@ import ctu.project.duricare.telemetry.source.repository.SourceSchemaCheck;
 import ctu.project.duricare.telemetry.source.repository.SourceStreamRepository;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SourceRegistryService implements ISourceRegistryService {
     private final SourceProviderRepository providers;
@@ -39,6 +40,30 @@ public class SourceRegistryService implements ISourceRegistryService {
     private final MqttRoutingValidator mqttTopics;
     @Qualifier("iotLabClock")
     private final Clock iotLabClock;
+    private final MqttSoilRepository soil;
+
+    public SourceRegistryService(SourceProviderRepository providers, SourceNodeRepository nodes,
+            SourceStreamRepository streams, CurrentUserContext users, SourceSchemaCheck schema,
+            SourceIdentityProperties properties, MqttRoutingValidator mqttTopics, Clock iotLabClock) {
+        this(providers, nodes, streams, users, schema, properties, mqttTopics, iotLabClock, null);
+    }
+
+    @Autowired
+    public SourceRegistryService(SourceProviderRepository providers, SourceNodeRepository nodes,
+            SourceStreamRepository streams, CurrentUserContext users, SourceSchemaCheck schema,
+            SourceIdentityProperties properties, MqttRoutingValidator mqttTopics,
+            @Qualifier("iotLabClock") Clock iotLabClock, MqttSoilRepository soil) {
+        this.providers = providers;
+        this.nodes = nodes;
+        this.streams = streams;
+        this.users = users;
+        this.schema = schema;
+        this.properties = properties;
+        this.mqttTopics = mqttTopics;
+        this.iotLabClock = iotLabClock;
+        this.soil = soil;
+    }
+
 
     private void admin() {
         if (users.getCurrentUser().role() != Role.ADMIN) {
@@ -91,6 +116,17 @@ public class SourceRegistryService implements ISourceRegistryService {
     }
 
     public SourceDtos.StreamResponse createStream(SourceDtos.StreamRequest r) {
+        return createStream(r, null, false);
+    }
+
+    public SourceDtos.StreamResponse createReceiptedStream(SourceDtos.StreamRequest r, String requestedBasis) {
+        return createStream(r, requestedBasis, true);
+    }
+
+    public String dataBasis(long stream) { return mqttTopics.basis(stream); }
+
+    private SourceDtos.StreamResponse createStream(SourceDtos.StreamRequest r, String requestedBasis,
+            boolean receipted) {
         admin();
         identifier(r.externalId(), 255);
         var p = provider(r.providerId());
@@ -119,6 +155,21 @@ public class SourceRegistryService implements ISourceRegistryService {
         }
         if (r.sensorType() == null) {
             throw new SourceIdentityException(HttpStatus.BAD_REQUEST, "SOURCE_TYPE_REQUIRED");
+        }
+
+        boolean topicMqtt = p.getAdapterKind().equals("MQTT") && r.nodeId() == null;
+        if (requestedBasis != null && (!topicMqtt || !"legacy-mqtt".equals(p.getConfigRef())
+                || !Set.of("SYNTHETIC_TEST", "UNVERIFIED_TELEMETRY").contains(requestedBasis))) {
+            throw new SourceIdentityException(HttpStatus.BAD_REQUEST, "ZS_REQUEST_INVALID");
+        }
+        if (requestedBasis != null && !mqttTopics.soilEnabled()) {
+            throw new MqttSoilFailure(503, "MS_DISABLED");
+        }
+        if (soil != null && soil.expanded() && receipted && topicMqtt && "legacy-mqtt".equals(p.getConfigRef())) {
+            String basis = requestedBasis == null ? "UNVERIFIED_TELEMETRY" : requestedBasis;
+            long id = soil.register(p.getId(), null, namespace, r.externalId(), r.sensorType(),
+                    iotLabClock.instant(), basis);
+            return SourceDtos.dto(streams.findById(id).orElseThrow());
         }
         var s = new SourceStream();
         s.setProviderId(p.getId());

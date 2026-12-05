@@ -48,6 +48,7 @@ public final class SoilProfileProjection {
                 : sensor == null || !policy.isPlausible(sensor.getType(), value)
                         ? MetricStatus.SENSOR_ERROR
                         : MetricStatus.NO_TARGET;
-        return new SoilMetricResponse(value, unit, at, status, reading == null ? null : reading.getSource());
+        return new SoilMetricResponse(value, unit, at, status, reading == null ? null : reading.getSource(),
+                reading == null ? "UNSPECIFIED" : reading.getDataBasis());
     }
 }

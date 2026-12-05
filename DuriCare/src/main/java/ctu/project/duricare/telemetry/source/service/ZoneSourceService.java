@@ -164,11 +164,13 @@ public class ZoneSourceService implements IZoneSourceService {
                 after = map("id", n.id().toString(), "providerId", n.providerId().toString(), "kind", n.kind(),
                         "externalId", n.externalId(), "displayName", n.displayName());
             } else {
-                var s = registry.createStream(new SourceDtos.StreamRequest(c.id("providerId"), c.nullableId("nodeId"),
-                        c.text("mqttTopic"), c.text("externalId"), SensorType.valueOf(c.text("sensorType"))));
+                var s = registry.createReceiptedStream(new SourceDtos.StreamRequest(c.id("providerId"), c.nullableId("nodeId"),
+                        c.text("mqttTopic"), c.text("externalId"), SensorType.valueOf(c.text("sensorType"))),
+                        c.text("dataBasis"));
                 after = map("id", s.id().toString(), "providerId", s.providerId().toString(), "nodeId",
                         s.nodeId() == null ? null : s.nodeId().toString(), "externalNamespace", s.externalNamespace(),
                         "externalId", s.externalId(), "sensorType", s.sensorType().name());
+                after.put("dataBasis", registry.dataBasis(s.id()));
             }
             at = coordination.now();
         } else {
@@ -240,8 +242,7 @@ public class ZoneSourceService implements IZoneSourceService {
                 }
                 if (mqtt) {
                     if (!"legacy-mqtt".equals(newStream.get("config_ref")) || newStream.get("node_id") != null
-                            || !Set.of("TEMPERATURE", "HUMIDITY", "SOIL_MOISTURE")
-                                    .contains(newStream.get("sensor_type"))
+                            || !coordination.mqttSupported(SensorType.valueOf((String) newStream.get("sensor_type")))
                             || c.bool("reactivatePolling") || c.text("expectedExternalSensorId") != null
                             || c.text("mqttTopic") == null) {
                         throw ZoneSourceFailure.conflict("ZS_TRANSPORT_MISMATCH");

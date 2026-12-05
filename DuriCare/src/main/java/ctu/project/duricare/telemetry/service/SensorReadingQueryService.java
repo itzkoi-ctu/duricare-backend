@@ -4,7 +4,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -24,13 +25,27 @@ import ctu.project.duricare.telemetry.repository.SensorReadingRepository;
 import ctu.project.duricare.telemetry.repository.SensorRepository;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class SensorReadingQueryService {
     private final SensorRepository sensorRepository;
     private final SensorReadingRepository sensorReadingRepository;
     private final ZoneRepository zoneRepository;
     private final ApiHistoryLimits historyLimits;
+    private final MqttSoilRepository soil;
+
+    public SensorReadingQueryService(SensorRepository sensorRepository, SensorReadingRepository sensorReadingRepository, ZoneRepository zoneRepository, ApiHistoryLimits historyLimits) {
+        this(sensorRepository, sensorReadingRepository, zoneRepository, historyLimits, null);
+    }
+
+    @Autowired
+    public SensorReadingQueryService(SensorRepository sensorRepository, SensorReadingRepository sensorReadingRepository, ZoneRepository zoneRepository, ApiHistoryLimits historyLimits, MqttSoilRepository soil) {
+        this.sensorRepository = sensorRepository;
+        this.sensorReadingRepository = sensorReadingRepository;
+        this.zoneRepository = zoneRepository;
+        this.historyLimits = historyLimits;
+        this.soil = soil;
+    }
+
 
     @Transactional(readOnly = true)
     public List<SensorResponse> getSensors(String zoneCode) {
@@ -65,6 +80,7 @@ public class SensorReadingQueryService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sensor history exceeds "
                     + historyLimits.getSensorMaxRecords() + " readings; request a smaller time range.");
         }
+        if (soil != null) { soil.annotate(readings); }
         return readings.stream().map(this::toReadingResponse).toList();
     }
 
@@ -76,6 +92,7 @@ public class SensorReadingQueryService {
                 .findFirstBySensorZoneCodeAndSensorTypeOrderByRecordAtDesc(zoneCode, type)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No reading found for zone " + zoneCode + " and sensor type " + type));
+        if (soil != null) { soil.annotate(List.of(reading)); }
         return toReadingResponse(reading);
     }
 
@@ -93,6 +110,9 @@ public class SensorReadingQueryService {
     private SensorReadingResponse toReadingResponse(SensorReading reading) {
         return new SensorReadingResponse(reading.getId(),
                 reading.getSensor() == null ? null : reading.getSensor().getId(), reading.getValue(),
-                reading.getRecordAt(), reading.getSource());
+                reading.getRecordAt(), reading.getSource(), reading.getDataBasis(),
+                reading.getSourceStreamId() == null ? null : reading.getSourceStreamId().toString(),
+                reading.getSourceAssignmentId() == null ? null : reading.getSourceAssignmentId().toString(),
+                reading.getObservedUnit(), reading.getTimeBasis(), reading.getIdentityAssurance());
     }
 }

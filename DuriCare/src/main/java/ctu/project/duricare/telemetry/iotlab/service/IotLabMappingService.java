@@ -13,7 +13,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
+import ctu.project.duricare.telemetry.mqtt.exception.MqttSoilFailure;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -45,7 +47,6 @@ import ctu.project.duricare.telemetry.iotlab.worker.IotLabPoller;
 import ctu.project.duricare.telemetry.repository.SensorRepository;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class IotLabMappingService implements IIotLabMappingService {
     private final IotLabStreamMappingRepository mappings;
@@ -60,6 +61,37 @@ public class IotLabMappingService implements IIotLabMappingService {
     private final Clock iotLabClock;
     private final UserRepository userRepository;
     private final IIotLabRunLogService runLog;
+    private final MqttSoilRepository soil;
+
+    public IotLabMappingService(IotLabStreamMappingRepository mappings, ZoneRepository zones, SensorRepository sensors,
+            CurrentUserContext users, IotLabClient client, IotLabExecutionGate gate,
+            PlatformTransactionManager transactions, IotLabMappingProgressRepository progress,
+            IotLabProperties properties, Clock iotLabClock, UserRepository userRepository, IIotLabRunLogService runLog) {
+        this(mappings, zones, sensors, users, client, gate, transactions, progress, properties, iotLabClock,
+                userRepository, runLog, null);
+    }
+
+    @Autowired
+    public IotLabMappingService(IotLabStreamMappingRepository mappings, ZoneRepository zones, SensorRepository sensors,
+            CurrentUserContext users, IotLabClient client, IotLabExecutionGate gate,
+            PlatformTransactionManager transactions, IotLabMappingProgressRepository progress,
+            IotLabProperties properties, Clock iotLabClock, UserRepository userRepository, IIotLabRunLogService runLog,
+            MqttSoilRepository soil) {
+        this.mappings = mappings;
+        this.zones = zones;
+        this.sensors = sensors;
+        this.users = users;
+        this.client = client;
+        this.gate = gate;
+        this.transactions = transactions;
+        this.progress = progress;
+        this.properties = properties;
+        this.iotLabClock = iotLabClock;
+        this.userRepository = userRepository;
+        this.runLog = runLog;
+        this.soil = soil;
+    }
+
 
     public record ResetProgressRequest(Instant from) {
     }
@@ -114,6 +146,14 @@ public class IotLabMappingService implements IIotLabMappingService {
         }
         try {
             return new TransactionTemplate(transactions).execute(status -> {
+                MqttSoilRepository.LogicalSensor prepared = null;
+                if (soil != null) {
+                    soil.limits();
+                    prepared = soil.ensure(request.zoneId(), request.sensorType(), request.expectedUnit(),
+                            request.sensorType().isMappingCreated());
+                    soil.lockSensorForMapping(prepared.id());
+                    soil.mappingUnit(prepared.id(), request.expectedUnit());
+                }
                 var mapping = request.id() == null
                         ? new IotLabStreamMapping()
                         : mappings.findById(request.id())
@@ -129,8 +169,8 @@ public class IotLabMappingService implements IIotLabMappingService {
                 }
                 var zone = zones.findById(request.zoneId())
                         .orElseThrow(() -> new ResourceNotFoundException("Zone not found"));
-                boolean createdSensor = false;
-                if (sensors.findByZoneCodeAndType(zone.getCode(), request.sensorType()).isEmpty()) {
+                boolean createdSensor = prepared != null && prepared.created();
+                if (prepared == null && sensors.findByZoneCodeAndType(zone.getCode(), request.sensorType()).isEmpty()) {
                     if (!request.sensorType().isMappingCreated()) {
                         throw bad("Zone sensor does not exist");
                     }
@@ -180,6 +220,8 @@ public class IotLabMappingService implements IIotLabMappingService {
                 return dto(saved,
                         progress.findById(saved.getId()).orElseGet(() -> IotLabMappingProgress.fresh(saved.getId())));
             });
+        } catch (MqttSoilFailure failure) {
+            throw new ResponseStatusException(HttpStatus.valueOf(failure.status()), failure.getMessage());
         } catch (DataIntegrityViolationException duplicate) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Mapping constraint conflict");
         } finally {

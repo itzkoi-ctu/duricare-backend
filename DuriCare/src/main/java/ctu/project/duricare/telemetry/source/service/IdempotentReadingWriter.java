@@ -6,7 +6,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -22,11 +23,25 @@ import ctu.project.duricare.telemetry.source.repository.SourceSchemaCheck;
  * One transaction per observation. No alert/LLM/network calls. Legacy uniqueness remains authoritative until switch.
  */
 @Service
-@RequiredArgsConstructor
 public class IdempotentReadingWriter {
     private final JdbcTemplate jdbc;
     private final SourceSchemaCheck schema;
     private final SourceIdentityProperties properties;
+    private final MqttSoilRepository soil;
+
+    public IdempotentReadingWriter(JdbcTemplate jdbc, SourceSchemaCheck schema, SourceIdentityProperties properties) {
+        this(jdbc, schema, properties, null);
+    }
+
+    @Autowired
+    public IdempotentReadingWriter(JdbcTemplate jdbc, SourceSchemaCheck schema, SourceIdentityProperties properties,
+            MqttSoilRepository soil) {
+        this.jdbc = jdbc;
+        this.schema = schema;
+        this.properties = properties;
+        this.soil = soil;
+    }
+
 
     public record Acquisition(long streamId, long assignmentId, long sensorId, String source, String externalId,
             double value, Instant recordAt, Instant receivedAt, Instant acceptedAt, UUID receiptId, String timeBasis,
@@ -80,6 +95,9 @@ public class IdempotentReadingWriter {
         if (streams.isEmpty()) {
             throw SourceIdentityException.conflict("SOURCE_STREAM_UNAVAILABLE");
         }
+        if (soil != null && soil.expanded()) {
+            soil.lockAcquisition(a);
+        }
         String key = a.externalId() != null ? "external_id=?" : "receipt_id=?";
         Object value = a.externalId() != null ? a.externalId() : a.receiptId();
         var existing = jdbc.query(
@@ -116,7 +134,8 @@ public class IdempotentReadingWriter {
                 throw SourceIdentityException.conflict("SOURCE_STALE_MAPPING");
             }
         }
-        var ids = jdbc.query("insert into " + prefix
+        var ids = soil != null && soil.expanded() ? soil.insert(rounded(a), soil.readingBasis(a))
+                : jdbc.query("insert into " + prefix
                 + "sensor_reading(sensor_id,value,record_at,source,external_id,identity_version,source_stream_id,source_assignment_id,received_at,accepted_at,receipt_id,time_basis,identity_assurance,observed_unit) values(?,?,?,?,?,1,?,?,?,?,?,?,?,?) on conflict do nothing returning id",
                 (r, n) -> r.getLong(1), a.sensorId(), a.value(), Timestamp.from(precision(a.recordAt())), a.source(),
                 a.externalId(), a.streamId(), a.assignmentId(), Timestamp.from(precision(a.receivedAt())),
@@ -126,6 +145,13 @@ public class IdempotentReadingWriter {
             throw SourceIdentityException.conflict("SOURCE_UNEXPECTED_UNIQUENESS_CONFLICT");
         }
         return new Result(ids.get(0), true);
+    }
+
+
+    private static Acquisition rounded(Acquisition a) {
+        return new Acquisition(a.streamId(), a.assignmentId(), a.sensorId(), a.source(), a.externalId(), a.value(),
+                precision(a.recordAt()), precision(a.receivedAt()), precision(a.acceptedAt()), a.receiptId(),
+                a.timeBasis(), a.assurance(), a.observedUnit(), a.mappingId(), a.mappingVersion());
     }
 
     private Result duplicate(Existing r, Acquisition a) {

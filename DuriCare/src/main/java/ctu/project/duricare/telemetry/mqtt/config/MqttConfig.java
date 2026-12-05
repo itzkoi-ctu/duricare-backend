@@ -9,6 +9,7 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 
 import ctu.project.duricare.telemetry.mqtt.client.MqttMessageListener;
 
@@ -32,6 +33,7 @@ public class MqttConfig {
     private final MqttMessageListener listener;
 
     @Bean
+    @DependsOn("mqttSoilPolicy")
     public MqttClient mqttClient() throws MqttException {
         String clientId = "duricare-backend-" + System.currentTimeMillis();
         MqttClient client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());

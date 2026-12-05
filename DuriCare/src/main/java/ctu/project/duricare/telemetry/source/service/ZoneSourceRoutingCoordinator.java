@@ -9,6 +9,10 @@ import java.util.TreeSet;
 import jakarta.persistence.EntityManager;
 
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+import ctu.project.duricare.telemetry.dto.SensorType;
+import ctu.project.duricare.telemetry.mqtt.dto.MqttSoilMetric;
+import ctu.project.duricare.telemetry.mqtt.service.MqttRoutingValidator;
 
 import ctu.project.duricare.identity.entity.Role;
 import ctu.project.duricare.identity.exception.ForbiddenException;
@@ -26,8 +30,16 @@ public class ZoneSourceRoutingCoordinator {
     private final ZoneSourceDatabase db;
     private final CurrentUserContext users;
     private final EntityManager em;
+    private final MqttRoutingValidator mqtt;
     public ZoneSourceRoutingCoordinator(ZoneSourceSettings settings, ZoneSourceDatabase db, CurrentUserContext users,
             EntityManager em) {
+        this(settings, db, users, em, null);
+    }
+
+    @Autowired
+    public ZoneSourceRoutingCoordinator(ZoneSourceSettings settings, ZoneSourceDatabase db, CurrentUserContext users,
+            EntityManager em, MqttRoutingValidator mqtt) {
+        this.mqtt = mqtt;
         this.settings = settings;
         this.db = db;
         this.users = users;
@@ -190,13 +202,24 @@ public class ZoneSourceRoutingCoordinator {
             throw ZoneSourceFailure.conflict("ZS_ASSIGNMENT_CONFLICT");
         }
     }
+    public boolean mqttSupported(SensorType type) {
+        return mqtt == null ? type == SensorType.TEMPERATURE || type == SensorType.HUMIDITY
+                || type == SensorType.SOIL_MOISTURE : mqtt.supports(type);
+    }
+
     void mqttAdmission(SourceStream stream, long sensor, String topic) {
         var eligible = db.jdbc().queryForList("SELECT s.id FROM " + db.app("source_stream") + " s JOIN "
                 + db.app("source_provider")
-                + " p ON p.id=s.provider_id WHERE s.id=? AND p.adapter_kind='MQTT' AND p.config_ref='legacy-mqtt' AND p.retired_at IS NULL AND s.node_id IS NULL AND s.retired_at IS NULL AND s.sensor_type IN ('TEMPERATURE','HUMIDITY','SOIL_MOISTURE')",
+                + " p ON p.id=s.provider_id WHERE s.id=? AND p.adapter_kind='MQTT' AND p.config_ref='legacy-mqtt' AND p.retired_at IS NULL AND s.node_id IS NULL AND s.retired_at IS NULL AND s.sensor_type IN ('TEMPERATURE','HUMIDITY','SOIL_MOISTURE','SOIL_PH','SOIL_EC','SOIL_N','SOIL_P','SOIL_K')",
                 stream.getId());
         if (eligible.isEmpty()) {
             return;
+        }
+        if (MqttSoilMetric.forType(stream.getSensorType()).isPresent()) {
+            if (mqtt == null) {
+                throw SourceIdentityException.conflict("MS_DISABLED");
+            }
+            mqtt.admitSoil(stream.getId(), sensor, topic);
         }
         // Same predicate as findLegacyMqttRoute across ALL eligible providers; exclude only self.
         var competing = db.jdbc().queryForList("SELECT a.id FROM " + db.app("source_assignment") + " a JOIN "
