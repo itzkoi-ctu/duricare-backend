@@ -1,6 +1,8 @@
 package iot004.fixture;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /**
  * Minimal real mapped expansion column, without unrelated application relationships.

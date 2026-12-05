@@ -1,6 +1,0 @@
-package ctu.project.DuriCare.knowledge.governance;
-
-public enum SourceType {
-    OFFICIAL_DOCUMENT, RESEARCH_PUBLICATION, RESEARCH_INSTITUTE_GUIDE,
-    COOPERATIVE_MANUAL, COMMERCIAL_GUIDE, FIELD_INTERVIEW, OTHER
-}

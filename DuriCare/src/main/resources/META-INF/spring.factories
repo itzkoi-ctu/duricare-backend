@@ -1,1 +1,1 @@
-org.springframework.boot.env.EnvironmentPostProcessor=ctu.project.DuriCare.knowledge.governance.PublicationStartupEnvironment
+org.springframework.boot.env.EnvironmentPostProcessor=ctu.project.duricare.knowledge.publication.config.PublicationStartupEnvironment
