@@ -20,6 +20,7 @@ import ctu.project.duricare.farm.entity.Zone;
 import ctu.project.duricare.farm.enums.GrowthStage;
 import ctu.project.duricare.farm.repository.TreeRepository;
 import ctu.project.duricare.farm.repository.ZoneRepository;
+import ctu.project.duricare.notification.dto.ZoneNotification;
 import ctu.project.duricare.notification.service.NotificationSender;
 import ctu.project.duricare.telemetry.entity.Sensor;
 import ctu.project.duricare.telemetry.entity.SensorReading;
@@ -176,7 +177,13 @@ public class HardAlertRuleEngine {
         alert.setResolved(false);
         alert.setAcquisitionEvidence(SourceEvidenceJson.reading(reading, sensor));
         alertRepository.save(alert);
-        notificationSender.send("[" + zone.getCode() + "] " + message);
+        String notification = "[" + zone.getCode() + "] " + message;
+        if (notificationSender.scoped()) {
+            notificationSender.route(
+                    new ZoneNotification(alert.getId(), zone.getId(), zone.getFarm().getId(), "HARD", notification));
+        } else {
+            notificationSender.send(notification);
+        }
     }
 
     private void resolveOpenHardAlerts(Zone zone, String type) {

@@ -98,6 +98,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(rules -> rules.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/swagger-ui/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/notifications/telegram/webhook").permitAll()
                         .requestMatchers("/api/admin/iotlab/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/owners", "/api/admin/owners/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/setup-operations", "/api/admin/setup-operations/**")

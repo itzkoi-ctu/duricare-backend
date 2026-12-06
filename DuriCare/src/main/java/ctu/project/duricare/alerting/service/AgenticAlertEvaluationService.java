@@ -27,10 +27,11 @@ import ctu.project.duricare.farm.repository.TreeRepository;
 import ctu.project.duricare.farm.repository.ZoneRepository;
 import ctu.project.duricare.identity.security.CurrentUserContext;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence.Rejected;
+import ctu.project.duricare.notification.dto.ZoneNotification;
 import ctu.project.duricare.notification.service.NotificationSender;
 import ctu.project.duricare.platform.exception.ResourceNotFoundException;
-import ctu.project.duricare.telemetry.analytics.dto.MoistureTrendResult;
 import ctu.project.duricare.telemetry.analytics.dto.MoistureTrendResult.State;
+import ctu.project.duricare.telemetry.analytics.dto.MoistureTrendResult;
 import ctu.project.duricare.telemetry.source.service.SourceEvidenceJson;
 import ctu.project.duricare.weather.config.WeatherSettings;
 import ctu.project.duricare.weather.exception.WeatherFailure;
@@ -50,6 +51,19 @@ public class AgenticAlertEvaluationService implements IAgenticAlertEvaluationSer
     private final CurrentUserContext currentUser;
     private ObjectProvider<IWeatherHistoryService> weatherServices;
     private TransactionTemplate weatherPersistence;
+    private TransactionTemplate notificationPersistence;
+
+    @Autowired(required = false)
+    public void configureNotificationTransactions(PlatformTransactionManager manager) {
+        this.notificationPersistence = new TransactionTemplate(manager);
+    }
+
+    private void enqueueNotification(Alert alert, Zone zone, String notification) {
+        if (notificationSender.scoped()) {
+            notificationSender.route(
+                    new ZoneNotification(alert.getId(), zone.getId(), zone.getFarm().getId(), "AGENTIC", notification));
+        }
+    }
 
     @Autowired(required = false)
     public void configureWeatherEvidence(WeatherSettings settings, ObjectProvider<IWeatherHistoryService> services,
@@ -211,7 +225,17 @@ public class AgenticAlertEvaluationService implements IAgenticAlertEvaluationSer
         alert.setResolved(false);
         if (result.evidence() == null) {
             if (weatherReceipts.isEmpty()) {
-                alertRepository.save(alert);
+                if (notificationSender.scoped()) {
+                    if (notificationPersistence == null) {
+                        throw new IllegalStateException("NOTIFICATION_TRANSACTION_REQUIRED");
+                    }
+                    notificationPersistence.executeWithoutResult(status -> {
+                        alertRepository.saveAndFlush(alert);
+                        enqueueNotification(alert, zone, notification);
+                    });
+                } else {
+                    alertRepository.save(alert);
+                }
             } else {
                 if (weatherPersistence == null) {
                     throw new IllegalStateException("Weather evidence persistence is unavailable");
@@ -221,6 +245,7 @@ public class AgenticAlertEvaluationService implements IAgenticAlertEvaluationSer
                     for (var receipt : weatherReceipts) {
                         linkWeather(receipt, alert);
                     }
+                    enqueueNotification(alert, zone, notification);
                 });
             }
         } else {
@@ -231,6 +256,7 @@ public class AgenticAlertEvaluationService implements IAgenticAlertEvaluationSer
                     for (var receipt : weatherReceipts) {
                         linkWeather(receipt, alert);
                     }
+                    enqueueNotification(alert, zone, notification);
                     return true;
                 });
             } catch (Rejected rejected) {
@@ -240,7 +266,9 @@ public class AgenticAlertEvaluationService implements IAgenticAlertEvaluationSer
         }
         log.info("Created agentic alert for zone {} severity={}: {}", zone.getCode(), assessment.severity(),
                 assessment.explanation().substring(0, Math.min(160, assessment.explanation().length())));
-        notificationSender.send(notification);
+        if (!notificationSender.scoped()) {
+            notificationSender.send(notification);
+        }
     }
 
     private boolean preemptive(MoistureTrendResult trend) {

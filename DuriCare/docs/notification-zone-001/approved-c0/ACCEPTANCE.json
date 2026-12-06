@@ -1,0 +1,425 @@
+{
+  "scope": "Proposed acceptance; not executed. Static contract/source checks do not establish functional behavior.",
+  "cases": [
+    {
+      "id": "NZ-T01",
+      "group": "AUTH",
+      "scenario": "Anonymous app API",
+      "expected": "401, no intent/subscription or user disclosure",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T02",
+      "group": "AUTH",
+      "scenario": "EXPERT operational subscription",
+      "expected": "403 before resource lookup, no new operational grant",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T03",
+      "group": "AUTH",
+      "scenario": "Disabled OWNER",
+      "expected": "Reject link, callbacks and pending send eligibility",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T04",
+      "group": "AUTH",
+      "scenario": "OWNER requests another Farm",
+      "expected": "Deny in scoped query; no names, chat IDs or subscriber counts leaked",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T05",
+      "group": "AUTH",
+      "scenario": "ADMIN selects one Zone",
+      "expected": "Only explicitly selected Zone delivered privately, no implicit all-Zone subscription",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T06",
+      "group": "LINK",
+      "scenario": "Valid link flow",
+      "expected": "ISSUED→CANDIDATE→web CONFIRMED; no private alert before confirm",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T07",
+      "group": "LINK",
+      "scenario": "Unknown email plus Zone code in bot",
+      "expected": "Never resolves or binds DuriCare identity",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T08",
+      "group": "LINK",
+      "scenario": "Random/expired/revoked token",
+      "expected": "Generic refusal; no account existence disclosure",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T09",
+      "group": "LINK",
+      "scenario": "Forwarded valid token",
+      "expected": "Candidate still needs logged-in original actor confirmation; no Zone list until then",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T10",
+      "group": "LINK",
+      "scenario": "Group/channel Start",
+      "expected": "No private binding created",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T11",
+      "group": "LINK",
+      "scenario": "Concurrent token consumption",
+      "expected": "One candidate winner, no silent replacement",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T12",
+      "group": "LINK",
+      "scenario": "One Telegram chat used by two users",
+      "expected": "Unique constraint, generic conflict; first binding not reassigned",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T13",
+      "group": "LINK",
+      "scenario": "Normal refresh/logout",
+      "expected": "Confirmed binding retained; no automatic subscription mutation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T14",
+      "group": "LINK",
+      "scenario": "OWNER auth epoch changed",
+      "expected": "Require relink; old pending intent and queued delivery ineligible",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T15",
+      "group": "LINK",
+      "scenario": "Confirmation response lost",
+      "expected": "GET status/readback; no second binding or duplicate confirm effect",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T16",
+      "group": "LINK",
+      "scenario": "Two simultaneous confirmations",
+      "expected": "CAS binding generation, one wins; no overwrite",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T17",
+      "group": "LINK",
+      "scenario": "Disconnect with lost response",
+      "expected": "Readback UNLINKED, subscriptions disabled, no repeated external side effect",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T18",
+      "group": "SUB",
+      "scenario": "New user/Zone defaults",
+      "expected": "Both kinds false, no future-Zone auto subscription",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T19",
+      "group": "SUB",
+      "scenario": "Independent HARD and AGENTIC",
+      "expected": "Each kind delivered only when enabled",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T20",
+      "group": "SUB",
+      "scenario": "Duplicate setting request",
+      "expected": "No unintended toggling; stale version409 and safe readback",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T21",
+      "group": "SUB",
+      "scenario": "Concurrent web and bot edits",
+      "expected": "CAS prevents lost update; stale button requires refresh",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T22",
+      "group": "SUB",
+      "scenario": "Forged callback Zone ID",
+      "expected": "Reauthorize against current actor/Farm and reject outside scope",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T23",
+      "group": "SUB",
+      "scenario": "Stale binding generation callback",
+      "expected": "Cannot modify subscriptions after disconnect/relink",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T24",
+      "group": "SUB",
+      "scenario": "Zone rename",
+      "expected": "Subscription follows stable ID, no parsing message prefix",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T25",
+      "group": "SUB",
+      "scenario": "Zone moved to another Farm",
+      "expected": "Old owner loses visibility/delivery; pending job source-Farm mismatch suppressed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T26",
+      "group": "SUB",
+      "scenario": "Enable after prior alerts",
+      "expected": "No retroactive backfill; per-kind effective-since checked",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T27",
+      "group": "SUB",
+      "scenario": "Paginated bot/portal list",
+      "expected": "Only authorized Zones; stable order, bounded pages, no N+1 fanout",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T28",
+      "group": "HOOK",
+      "scenario": "Missing/wrong webhook secret",
+      "expected": "403 before decode/DB and no globally weakened auth",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T29",
+      "group": "HOOK",
+      "scenario": "Oversized/malformed payload",
+      "expected": "413/400 with no raw body or credential logging",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T30",
+      "group": "HOOK",
+      "scenario": "Duplicate exact Telegram update",
+      "expected": "One business mutation with durable update-id dedup",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T31",
+      "group": "HOOK",
+      "scenario": "Concurrent duplicate update",
+      "expected": "Database uniqueness/transaction prevents double action",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T32",
+      "group": "HOOK",
+      "scenario": "Same update ID different body",
+      "expected": "No new mutation; quarantine/reject safely without account leak",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T33",
+      "group": "HOOK",
+      "scenario": "Reordered lower update ID",
+      "expected": "Not discarded merely because a higher ID arrived",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T34",
+      "group": "HOOK",
+      "scenario": "DB failure before update commit",
+      "expected": "503/no success claim, later Telegram redelivery can safely apply once",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T35",
+      "group": "ROUTE",
+      "scenario": "Hard alert commit",
+      "expected": "Delivery jobs atomic with new Alert, exact chosen recipients",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T36",
+      "group": "ROUTE",
+      "scenario": "Hard alert rollback",
+      "expected": "No delivery job survives and no Telegram HTTP is attempted",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T37",
+      "group": "ROUTE",
+      "scenario": "Agentic persistence branches",
+      "expected": "Ungoverned/weather/governed branches all enqueue only for committed permitted Alert",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T38",
+      "group": "ROUTE",
+      "scenario": "Existing dedup/auto resolve",
+      "expected": "No extra Alert or duplicate delivery generated; thresholds unchanged",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T39",
+      "group": "ROUTE",
+      "scenario": "Outbox insert fails",
+      "expected": "Transaction/error behavior explicit; never claim successful atomic enqueue",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T40",
+      "group": "ROUTE",
+      "scenario": "No eligible recipient",
+      "expected": "No fallback broadcast in featureON mode",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T41",
+      "group": "ROUTE",
+      "scenario": "IoTLab operational health",
+      "expected": "Existing state/flag behavior retained; raw diagnostics not sent to OWNER private flow",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T42",
+      "group": "ROUTE",
+      "scenario": "Legacy admin-copy OFF/ON",
+      "expected": "OFF default for new mode; copy only when explicitly configured, no automatic claim channel members are ADMIN",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T43",
+      "group": "DELIVERY",
+      "scenario": "Telegram oktrue + valid message ID",
+      "expected": "SENT after ack; recorded delivery not proof user read",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T44",
+      "group": "DELIVERY",
+      "scenario": "Telegram explicit400",
+      "expected": "FAILED terminal, other recipients continue",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T45",
+      "group": "DELIVERY",
+      "scenario": "Telegram403 blocked",
+      "expected": "Binding BLOCKED, no repeated sends until user action",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T46",
+      "group": "DELIVERY",
+      "scenario": "Telegram429 retry_after",
+      "expected": "Bounded scheduled retry outside DB connection, up to3 attempts/deadline24h",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T47",
+      "group": "DELIVERY",
+      "scenario": "Timeout or5xx or malformed acknowledgment",
+      "expected": "UNKNOWN terminal, no blind retry or false SENT",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T48",
+      "group": "DELIVERY",
+      "scenario": "Worker crash after HTTP reservation",
+      "expected": "Expired ATTEMPTING→UNKNOWN, never automatic resend",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T49",
+      "group": "DELIVERY",
+      "scenario": "Two workers claim same job",
+      "expected": "Fenced exclusive reservation; stale worker cannot overwrite final state",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T50",
+      "group": "DELIVERY",
+      "scenario": "Unsubscribe before reservation",
+      "expected": "Suppress queued job; no new HTTP",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T51",
+      "group": "DELIVERY",
+      "scenario": "Disable/unlink before reservation",
+      "expected": "Current user/binding recheck suppresses, no cached-rights leak",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T52",
+      "group": "DELIVERY",
+      "scenario": "Revoke while HTTP in-flight",
+      "expected": "Documented boundary; no guarantee of recalling already-reserved message",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T53",
+      "group": "DELIVERY",
+      "scenario": "One recipient transport fails",
+      "expected": "Other recipients process; committed domain data not rolled back by Telegram HTTP",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T54",
+      "group": "PRIVACY",
+      "scenario": "URL-bearing transport exception",
+      "expected": "Bot token/chat ID/raw body absent from logs and responses",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T55",
+      "group": "PRIVACY",
+      "scenario": "Alert has private evidence",
+      "expected": "Only authorized public alert projection sent, not reviewer/knowledge/acquisition raw bundle",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T56",
+      "group": "ROLLOUT",
+      "scenario": "FeatureOFF old image",
+      "expected": "Legacy behavior retained; new tables not queried or auto-created",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T57",
+      "group": "ROLLOUT",
+      "scenario": "FeatureON missing schema/secret",
+      "expected": "Fail closed, no provider HTTP at startup and no hidden fallback",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T58",
+      "group": "ROLLOUT",
+      "scenario": "Migration/cleanup/rollback",
+      "expected": "Additive catalog verified; existing Alert/Zone/User delete semantics still work; no accidental FK blockage",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T59",
+      "group": "UI",
+      "scenario": "Portal design states",
+      "expected": "Stitch desktop/mobile light/dark approved before Anti changes; no interference with MQTT FE",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NZ-T60",
+      "group": "LIVE",
+      "scenario": "Two OWNER Farms and selected ADMIN",
+      "expected": "Separately authorized allowlist shows correct new private deliveries and no cross-Zone leak",
+      "status": "NOT_RUN"
+    }
+  ]
+}
