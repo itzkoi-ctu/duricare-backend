@@ -1,0 +1,18 @@
+{
+  "scope": "Proposed only; shared checkout not mutated",
+  "files": [
+    {
+      "path": "thesis/FEATURE_LOG.md",
+      "approvedRevision": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+      "baseSha256": "9c17711bb167d945f348b28006d0dae6e9323beee823f55be22ef05ccdb879b8",
+      "proposedSha256": "0bf28348e72a39e68674c564b398a67ab023ed999761004d8f21804ec5fe6f66"
+    },
+    {
+      "path": "thesis/evidence/README.md",
+      "approvedRevision": "8a3115ee23976b13f48b54662ed18940917a8d4f",
+      "baseSha256": "d9596fa389516d2457a93fa5f88b93fd23b128366086dfd2d622366f7b6a268f",
+      "proposedSha256": "9b7c355091c135f5e53fd95edfa765f7942c4b6e6927f0f84e99587a3f7bc1f7"
+    }
+  ],
+  "patchSha256": "b87ce5b08fdf432adeaa0e9976bbff8c29d2a33325815dae7c5d4cf45cb262d9"
+}

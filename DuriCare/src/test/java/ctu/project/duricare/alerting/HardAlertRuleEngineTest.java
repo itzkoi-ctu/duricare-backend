@@ -16,6 +16,7 @@ import ctu.project.duricare.alerting.entity.Alert;
 import ctu.project.duricare.alerting.entity.AlertSource;
 import ctu.project.duricare.alerting.repository.AlertRepository;
 import ctu.project.duricare.alerting.service.HardAlertRuleEngine;
+import ctu.project.duricare.farm.entity.Farm;
 import ctu.project.duricare.farm.entity.Tree;
 import ctu.project.duricare.farm.entity.Zone;
 import ctu.project.duricare.farm.enums.GrowthStage;
@@ -411,5 +412,22 @@ class HardAlertRuleEngineTest {
         // And raises normal threshold alert
         verify(alertRepository).save(argThat(alert -> "TEMPERATURE".equals(alert.getType())
                 && alert.getSource() == AlertSource.HARD && !alert.isResolved()));
+    }
+
+    @Test
+    void scopedModeRoutesTypedPersistedAlertAndNeverBroadcasts() {
+        zone.setFarm(Farm.builder().id(1L).build());
+        when(notificationSender.scoped()).thenReturn(true);
+        when(alertRepository.save(any(Alert.class))).thenAnswer(call -> {
+            Alert saved = call.getArgument(0);
+            saved.setId(201L);
+            return saved;
+        });
+        var reading = new SensorReading();
+        reading.setValue(35.0);
+        engine.check(tempSensor, reading);
+        verify(notificationSender).route(argThat(event -> event.alertId() == 201L && event.zoneId() == 10L
+                && event.farmId() == 1L && event.kind().equals("HARD")));
+        verify(notificationSender, never()).send(anyString());
     }
 }

@@ -71,14 +71,14 @@ class TelegramNotificationSenderTest {
     }
 
     @Test
-    void componentScanKeepsOneSenderBeanAndPropertyBinding() {
+    void legacyTransportKeepsItsBeanNameAndPropertyBinding() {
         try (var context = new AnnotationConfigApplicationContext()) {
             context.getEnvironment().getPropertySources()
                     .addFirst(new MapPropertySource("test", Map.of("notification.telegram.bot-token",
                             "TEST_NOT_A_TOKEN", "notification.telegram.chat-id", "TEST_CHAT")));
-            context.scan("ctu.project.duricare.notification");
+            context.register(TelegramNotificationSender.class);
             context.refresh();
-            assertThat(context.getBeansOfType(NotificationSender.class)).hasSize(1);
+            assertThat(context.getBeansOfType(NotificationSender.class)).isEmpty();
             var bean = context.getBean(TelegramNotificationSender.class);
             assertThat(context.getBean("telegramNotificationSender")).isSameAs(bean);
             assertThat(ReflectionTestUtils.getField(bean, "botToken")).isEqualTo("TEST_NOT_A_TOKEN");

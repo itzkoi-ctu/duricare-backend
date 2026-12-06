@@ -37,8 +37,8 @@ import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeEntry.Tier;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeHit;
 import ctu.project.duricare.notification.service.NotificationSender;
 import ctu.project.duricare.telemetry.analytics.config.MoistureTrendProperties;
-import ctu.project.duricare.telemetry.analytics.service.MoistureTrendAnalyzer;
 import ctu.project.duricare.telemetry.analytics.service.MoistureTrendAnalyzer.Reading;
+import ctu.project.duricare.telemetry.analytics.service.MoistureTrendAnalyzer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -260,6 +260,34 @@ class AgenticAlertSchedulerTest {
         when(response.entity(AgenticAssessment.class)).thenReturn(new AgenticAssessment(true, "WARNING", "Issue"));
         when(alerts.save(any())).thenThrow(new IllegalStateException("Save failed"));
         scheduler.evaluateZones();
-        verifyNoInteractions(sender);
+        verify(sender, never()).send(anyString());
+        verify(sender, never()).route(any());
+    }
+
+    @Test
+    void scopedModePersistsAndRoutesInsideShortTransactionWithoutBroadcast() {
+        when(sender.scoped()).thenReturn(true);
+        var transactions = mock(org.springframework.transaction.support.TransactionTemplate.class);
+        org.mockito.Mockito.doAnswer(call -> {
+            java.util.function.Consumer<org.springframework.transaction.TransactionStatus> callback = call
+                    .getArgument(0);
+            callback.accept(mock(org.springframework.transaction.TransactionStatus.class));
+            return null;
+        }).when(transactions).executeWithoutResult(any());
+        ReflectionTestUtils.setField(scheduler, "notificationPersistence", transactions);
+        when(alerts.saveAndFlush(any(Alert.class))).thenAnswer(call -> {
+            Alert saved = call.getArgument(0);
+            saved.setId(202L);
+            return saved;
+        });
+        when(response.entity(AgenticAssessment.class))
+                .thenReturn(new AgenticAssessment(true, "WARNING", "Verified fixture"));
+        scheduler.evaluateZones();
+        var order = inOrder(transactions, alerts, sender);
+        order.verify(transactions).executeWithoutResult(any());
+        order.verify(alerts).saveAndFlush(any(Alert.class));
+        order.verify(sender).route(argThat(event -> event.alertId() == 202L && event.zoneId() == 2L
+                && event.farmId() == 1L && event.kind().equals("AGENTIC")));
+        verify(sender, never()).send(anyString());
     }
 }

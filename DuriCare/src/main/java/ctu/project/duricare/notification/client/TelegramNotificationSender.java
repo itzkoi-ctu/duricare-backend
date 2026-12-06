@@ -8,11 +8,9 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import ctu.project.duricare.notification.service.NotificationSender;
-
 @Component
 @Slf4j
-public class TelegramNotificationSender implements NotificationSender {
+public class TelegramNotificationSender {
     @Value("${notification.telegram.bot-token}")
     private String botToken;
 
@@ -28,7 +26,6 @@ public class TelegramNotificationSender implements NotificationSender {
         restTemplate = new RestTemplate(factory);
     }
 
-    @Override
     public void send(String message) {
         String url = "https://api.telegram.org/bot" + botToken + "/sendMessage";
 
