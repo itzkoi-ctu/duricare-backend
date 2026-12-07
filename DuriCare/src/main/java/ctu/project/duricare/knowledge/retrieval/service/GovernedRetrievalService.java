@@ -20,6 +20,7 @@ import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedKnowledgeCandidate;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeHit;
 import ctu.project.duricare.knowledge.retrieval.repository.GovernedKnowledgeRepository;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics.RetrievalPhase;
 
 import static ctu.project.duricare.knowledge.retrieval.dto.KnowledgeEntry.Tier;
 import static ctu.project.duricare.knowledge.retrieval.dto.KnowledgeEntry.Topic;
@@ -94,6 +95,10 @@ public class GovernedRetrievalService {
     }
 
     public Pool pool(String query, GrowthStage stage, Topic topic) {
+        return pool(query, stage, topic, null);
+    }
+
+    private Pool pool(String query, GrowthStage stage, Topic topic, GovernedEvidence evidence) {
         var port = runtime.requireReady();
         int c = properties.getRank().getCandidates();
         String scope = "stage=" + (stage == null ? "ANY" : stage.name()) + ",topic="
@@ -119,6 +124,8 @@ public class GovernedRetrievalService {
         int validCount = 0;
         for (int round = 0; round < 4; round++) {
             int limit = c << round;
+            RetrievalPhase phase = RetrievalPhase.GOVERNED_SEARCH;
+            long phaseStarted = System.nanoTime();
             try {
                 var page = port.governedPage(vector, stage, topic, limit);
                 if (page == null || page.points().size() > limit) {
@@ -141,6 +148,8 @@ public class GovernedRetrievalService {
                         seen.put(p.pointId(), p);
                     }
                 }
+                phase = RetrievalPhase.CANDIDATE_VALIDATION;
+                phaseStarted = System.nanoTime();
                 var valid = new LinkedHashMap<String, KnowledgeHit>();
                 for (var h : rows.validate(List.copyOf(seen.values()), stage, topic)) {
                     valid.merge(h.id(), h, (a, b) -> a.similarity() >= b.similarity() ? a : b);
@@ -148,6 +157,8 @@ public class GovernedRetrievalService {
                 // A rechecks the actually selected candidate pool; stale before A loses.
                 for (int attempt = 0, max = valid.size(); attempt <= max; attempt++) {
                     selected = merge(legacy, valid.values(), c);
+                    phase = RetrievalPhase.SELECTION_ADMISSION;
+                    phaseStarted = System.nanoTime();
                     var accepted = gates.acceptSelected(selected);
                     if (accepted.size() == selected.size()) {
                         break;
@@ -173,6 +184,8 @@ public class GovernedRetrievalService {
                     break;
                 }
             } catch (RuntimeException unavailable) {
+                EvidenceDiagnostics.retrievalUnavailable(evidence, phase, unavailable, round + 1,
+                        inspected.size(), (System.nanoTime() - phaseStarted) / 1_000_000);
                 state = "UNAVAILABLE";
                 selected = merge(legacy, List.of(), c);
                 validCount = 0;
@@ -203,7 +216,7 @@ public class GovernedRetrievalService {
     }
 
     public List<KnowledgeHit> search(String query, GrowthStage stage, Topic topic, GovernedEvidence evidence) {
-        var pool = pool(query, stage, topic);
+        var pool = pool(query, stage, topic, evidence);
         var hits = rank(pool, properties.getRank().getMode());
         if (evidence != null) {
             evidence.diagnostic(pool.diagnostic());
