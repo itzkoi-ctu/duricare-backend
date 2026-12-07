@@ -35,15 +35,18 @@ import ctu.project.duricare.farm.repository.ZoneRepository;
 import ctu.project.duricare.identity.entity.User;
 import ctu.project.duricare.identity.repository.UserRepository;
 import ctu.project.duricare.identity.security.CurrentUserContext;
-import ctu.project.duricare.knowledge.governance.service.KnowledgeCitationReader;
 import ctu.project.duricare.knowledge.governance.service.KnowledgeCitationReader.CitationUnavailable;
+import ctu.project.duricare.knowledge.governance.service.KnowledgeCitationReader;
 import ctu.project.duricare.knowledge.publication.exception.PublicationException;
 import ctu.project.duricare.knowledge.retrieval.config.GovernedRetrievalRuntime;
-import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence.Rejected;
+import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence.RejectionReason;
+import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedPassage;
-import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeCitations;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeCitations.Envelope;
+import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeCitations;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics.Phase;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics;
 import ctu.project.duricare.platform.config.ApiHistoryLimits;
 import ctu.project.duricare.platform.exception.ResourceNotFoundException;
 import ctu.project.duricare.weather.config.WeatherSettings;
@@ -240,6 +243,8 @@ public class AgentConversationService implements IAgentConversationService {
                     ? transactions.execute(status -> chat.admit(result, persist))
                     : chat.admit(result, persist);
         } catch (Rejected rejected) {
+            EvidenceDiagnostics.rejected(result.evidence(), Phase.CONVERSATION,
+                    RejectionReason.TRANSACTION_FAILED, rejected);
             return new AgentAskResponse(GovernedEvidence.REFUSAL, result.modelUsed(), prepared.conversationId(),
                     recorder.snapshot());
         }

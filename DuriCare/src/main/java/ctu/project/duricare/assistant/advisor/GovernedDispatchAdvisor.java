@@ -8,7 +8,10 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.stereotype.Component;
 
 import ctu.project.duricare.knowledge.retrieval.config.GovernedRetrievalRuntime;
+import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence.RejectionReason;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics.Phase;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics;
 import ctu.project.duricare.knowledge.retrieval.service.GovernedGateService;
 
 /**
@@ -43,9 +46,11 @@ public class GovernedDispatchAdvisor implements CallAdvisor {
             evidence.toolRound(runtime.maxModelRounds());
             try {
                 if (evidence.used() && gates.acceptSelected(evidence.selected()).size() != evidence.selected().size()) {
-                    evidence.reject();
+                    evidence.reject(RejectionReason.REFERENCE_NOT_ELIGIBLE);
                 }
             } catch (RuntimeException unavailable) {
+                EvidenceDiagnostics.rejected(evidence, Phase.MODEL_DISPATCH,
+                        RejectionReason.DISPATCH_VALIDATION_FAILED, unavailable);
                 evidence.discard();
                 throw new GovernedEvidence.Rejected();
             }

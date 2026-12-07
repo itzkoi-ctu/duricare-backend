@@ -27,8 +27,11 @@ import ctu.project.duricare.assistant.dto.AgenticAssessment;
 import ctu.project.duricare.identity.security.CurrentUserContext;
 import ctu.project.duricare.knowledge.retrieval.config.GovernedRetrievalRuntime;
 import ctu.project.duricare.knowledge.retrieval.dto.CitationEvidence;
+import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence.RejectionReason;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeHit;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics.Phase;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics;
 import ctu.project.duricare.knowledge.retrieval.service.GovernedGateService;
 import ctu.project.duricare.weather.config.WeatherSettings;
 import ctu.project.duricare.weather.service.WeatherEvidenceInstructions;
@@ -154,9 +157,11 @@ public class AgentChatService {
     private void beforeDispatch(GovernedEvidence e) {
         try {
             if (e != null && e.used() && gates.acceptSelected(e.selected()).size() != e.selected().size()) {
-                e.reject();
+                e.reject(RejectionReason.REFERENCE_NOT_ELIGIBLE);
             }
         } catch (RuntimeException unavailable) {
+            EvidenceDiagnostics.rejected(e, Phase.MODEL_DISPATCH,
+                    RejectionReason.DISPATCH_VALIDATION_FAILED, unavailable);
             if (e != null) {
                 e.discard();
             }
@@ -171,7 +176,8 @@ public class AgentChatService {
     public Result<String> ask(String question, List<Message> history, String context, ToolInvocationRecorder recorder) {
         var identity = currentUser.getCurrentUser();
         var evidence = new CitationEvidence();
-        var governed = governedEnabled() ? new GovernedEvidence() : null;
+        var governed = governedEnabled()
+                ? new GovernedEvidence(recorder == null ? UUID.randomUUID().toString() : recorder.requestId()) : null;
         var toolContext = new HashMap<String, Object>();
         toolContext.put(CurrentUserContext.TOOL_CONTEXT_KEY, identity);
         toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
@@ -205,6 +211,8 @@ public class AgentChatService {
                 if (!evidence.hasCurrentRetrieval()) {
                     log.warn("Agent grounding guard path=ask reason=recovery_missing_current_retrieval");
                     if (governed != null) {
+                        EvidenceDiagnostics.rejected(governed, Phase.ANSWER_GROUNDING,
+                                RejectionReason.MISSING_CURRENT_RETRIEVAL, null);
                         governed.discard();
                     }
                     return new Result<>(
@@ -222,6 +230,8 @@ public class AgentChatService {
             log.warn("Agent chat stopped reason=model_round_limit limit={}", ChatRoundBudget.MAX_ROUNDS);
             return new Result<>(ChatRoundBudget.REFUSAL, "chat-guard", governed);
         } catch (GovernedEvidence.Rejected rejected) {
+            EvidenceDiagnostics.rejected(governed, Phase.MODEL_DISPATCH,
+                    RejectionReason.DISPATCH_VALIDATION_FAILED, rejected);
             if (governed != null) {
                 governed.discard();
             }
@@ -237,6 +247,8 @@ public class AgentChatService {
             log.warn("Agent grounding guard path=ask modelUsed={} reason=unverified_citation", result.modelUsed());
             if (governed != null) {
                 // Preserve Gate B refusal semantics: no forged draft or evidence is persisted.
+                EvidenceDiagnostics.rejected(governed, Phase.ANSWER_GROUNDING,
+                        RejectionReason.UNSUPPORTED_CITATION, null);
                 governed.discard();
                 return new Result<>(GovernedEvidence.REFUSAL, result.modelUsed(), governed);
             }
@@ -246,6 +258,8 @@ public class AgentChatService {
             try {
                 return new Result<>(gates.admitAnswer(governed, result.value()), result.modelUsed(), governed);
             } catch (GovernedEvidence.Rejected rejected) {
+                EvidenceDiagnostics.rejected(governed, Phase.ANSWER_ADMISSION,
+                        RejectionReason.ANSWER_ADMISSION_FAILED, rejected);
                 governed.discard();
                 return new Result<>(GovernedEvidence.REFUSAL, result.modelUsed(), governed);
             }
