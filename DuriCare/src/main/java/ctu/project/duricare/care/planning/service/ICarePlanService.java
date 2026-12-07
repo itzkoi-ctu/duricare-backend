@@ -26,5 +26,9 @@ public interface ICarePlanService {
 
     JsonNode reminder(long farm, long zone);
 
+    JsonNode ruleDetail(long farm, long zone, UUID id, LocalDate day);
+
+    JsonNode executions(long farm, long zone, UUID taskId);
+
     JsonNode rules(long farm, long zone, UUID after, int limit);
 }

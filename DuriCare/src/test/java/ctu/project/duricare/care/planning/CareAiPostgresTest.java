@@ -1,0 +1,649 @@
+package ctu.project.duricare.care.planning;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Timestamp;
+import java.text.Normalizer;
+import java.text.Normalizer.Form;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import ctu.project.duricare.care.planning.ai.client.CareAiModelClient;
+import ctu.project.duricare.care.planning.ai.config.CareAiSettings;
+import ctu.project.duricare.care.planning.ai.dto.CareAiView;
+import ctu.project.duricare.care.planning.ai.repository.CareAiCatalog;
+import ctu.project.duricare.care.planning.ai.repository.CareAiProposalRepository;
+import ctu.project.duricare.care.planning.ai.service.CareAiAdoptionService;
+import ctu.project.duricare.care.planning.ai.service.CareAiContextCollector;
+import ctu.project.duricare.care.planning.ai.service.CareAiFailure;
+import ctu.project.duricare.care.planning.ai.service.CareAiKnowledgePort;
+import ctu.project.duricare.care.planning.ai.service.CareAiProposalService;
+import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
+import ctu.project.duricare.care.planning.config.CarePlanSettings;
+import ctu.project.duricare.care.planning.repository.CarePlanRepository;
+import ctu.project.duricare.care.planning.service.CareCommandCodec;
+import ctu.project.duricare.care.planning.service.CareDraftService;
+import ctu.project.duricare.care.planning.service.CarePlanReadModels;
+import ctu.project.duricare.care.planning.service.CareRuleService;
+import ctu.project.duricare.care.planning.service.FertilizerDoseCalculator;
+import ctu.project.duricare.identity.entity.Role;
+import ctu.project.duricare.identity.exception.ForbiddenException;
+import ctu.project.duricare.identity.security.CurrentUserContext;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class CareAiPostgresTest extends CarePlanDatabaseFixture {
+    private final AtomicInteger calls = new AtomicInteger();
+    private boolean evidenceEligible = true;
+    private Runnable duringModel = () -> {
+    };
+    private ObjectNode candidate;
+    private CareAiKnowledgePort knowledge;
+
+    @BeforeEach
+    void aiSchema() throws Exception {
+        jdbc.execute("SET duricare.care_ai_migration='CCPA-EXPAND-1';SET duricare.care_ai_runtime_role='"
+                + System.getenv("IOTLAB_TEST_DB_USERNAME") + "';"
+                + Files.readString(Path.of("src/main/resources/db/crop-care-ai-plan-001.sql")));
+        jdbc.execute("CREATE TABLE sensor(id bigint PRIMARY KEY,zone_id bigint,type text,unit text);"
+                + "CREATE TABLE sensor_reading(id bigint PRIMARY KEY,sensor_id bigint,value numeric,record_at timestamptz,"
+                + "data_basis text,identity_assurance text,observed_unit text)");
+        knowledge = new CareAiKnowledgePort() {
+            public JsonNode retrieve(String stage, JsonNode references) {
+                return CareCommandCodec.JSON.createArrayNode().add(obj().put("handle", "source-1")
+                        .put("content", "TEST ONLY").set("reference", obj().put("fixture", "ISOLATED_KNOWLEDGE_FAKE")));
+            }
+            public <V> V admit(JsonNode references, Supplier<V> action) {
+                if (!evidenceEligible) {
+                    throw new CareAiFailure(422, "CCPA_EVIDENCE_UNAVAILABLE");
+                }
+                return action.get();
+            }
+        };
+        candidate = CareAiTestData.output("FERTILIZE");
+        CareAiCatalog.verify(repository);
+    }
+
+    private CareAiProposalService ai(boolean enabled) {
+        var rules = new CareRuleService(repository, references -> evidenceEligible, clock);
+        var collector = new CareAiContextCollector(repository, rules, clock);
+        var support = new CareAiAdoptionService(repository, collector, knowledge, new CareAiSettings(enabled),
+                new CareDraftService(repository, rules, new FertilizerDoseCalculator(), clock), clock,
+                (farm, now) -> obj().put("status", "UNAVAILABLE"));
+        service.aiSupport(support);
+        return new CareAiProposalService(repository, users, new CareAiSettings(enabled),
+                new CarePlanSettings(true, false), new DataSourceTransactionManager(jdbc.getDataSource()), collector,
+                knowledge, (farm, now) -> obj().put("status", "UNAVAILABLE"), (context, cancelled) -> {
+                    calls.incrementAndGet();
+                    duringModel.run();
+                    return new CareAiModelClient.Reply("RETURNED", candidate.toString(), "ISOLATED-FAKE", 20L, 30L);
+                }, clock);
+    }
+
+    private ObjectNode request() {
+        return CareAiTestData.request(
+                jdbc.queryForObject("SELECT snapshot_hash FROM ccp_profile_revision LIMIT 1", String.class),
+                cycleVersion());
+    }
+
+    private void rule() {
+        var envelope = CareAiTestData.envelope();
+        jdbc.update(
+                "INSERT INTO ccp_rule_revision(id,rule_key,revision,artifact,artifact_hash,review_state,review_reference,valid_from,valid_until)"
+                        + " VALUES(?,'TEST-ONLY',1,?::jsonb,?,'APPROVED','ISOLATED_FAKE_NOT_EXPERT_REVIEW','2026-01-01','2026-12-31')",
+                UUID.fromString(CareAiTestData.RULE), envelope.toString(),
+                CareAiProtocol.hash("CCP-ENVELOPE-2", envelope));
+    }
+
+    private ObjectNode adoptPayload(CareAiView view) {
+        return obj().put("proposalId", view.proposalId()).put("expectedProposalVersion", view.version())
+                .put("resultHash", view.resultHash()).put("contextHash", view.contextHash())
+                .put("expectedCycleVersion", cycleVersion()).put("planId", UUID.randomUUID().toString())
+                .put("expectedPlanVersion", "0");
+    }
+
+    @Test
+    void proposalAdoptActivateAndReplayUseExistingReceiptsAtomically() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var request = request();
+            var admission = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            assertThat(view.state()).isEqualTo("VALIDATED_DRAFT");
+            assertThat(view.result().at("/evidence/0/handle").asString()).isEqualTo("source-1");
+            assertThat(view.result().at("/inputBasis/profile/treeCount").asString()).isEqualTo("10");
+            assertThat(view.result().at("/checks/humanReviewRequired").asBoolean()).isTrue();
+            assertThat(calls.get()).isEqualTo(1);
+            assertThat(count("ccp_task")).isZero();
+            var adopt = command("ADOPT_AI_PROPOSAL", adoptPayload(view));
+            var receipt = execute(adopt);
+            assertThat(count("ccp_plan")).isEqualTo(1);
+            assertThat(count("ccp_ai_adoption")).isEqualTo(1);
+            assertThat(count("ccp_task")).isZero();
+            assertThat(count("care_log")).isZero();
+            assertThat(execute(adopt)).isEqualTo(receipt);
+            assertThatThrownBy(() -> execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))))
+                    .hasMessage("CCPA_ALREADY_ADOPTED");
+            activate(receipt);
+            assertThat(count("ccp_task")).isEqualTo(1);
+            assertThat(count("ccp_execution")).isZero();
+            assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void exactReplayWorksWhenNewAdmissionOffAndBodyChangeConflicts() {
+        try (var owner = owner(); var ai = ai(true); var off = ai(false)) {
+            setupCycle();
+            var request = request();
+            ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            assertThat(off.create(request.toString().getBytes(StandardCharsets.UTF_8)).replay()).isTrue();
+            request.put("objective", "CHANGED");
+            assertThatThrownBy(() -> off.create(request.toString().getBytes(StandardCharsets.UTF_8)))
+                    .hasMessage("CCPA_OPERATION_REUSE");
+            assertThat(count("ccp_ai_job")).isEqualTo(1);
+            assertThat(count("ccp_ai_attempt")).isZero();
+        }
+    }
+
+    @Test
+    void newAdmissionOffDoesNotCreateOrDispatch() {
+        try (var owner = owner(); var ai = ai(false)) {
+            setupCycle();
+            assertThatThrownBy(() -> ai.create(request().toString().getBytes(StandardCharsets.UTF_8)))
+                    .hasMessage("CCPA_DISABLED");
+            ai.tick();
+            assertThat(count("ccp_ai_job")).isZero();
+            assertThat(calls.get()).isZero();
+        }
+    }
+
+    @Test
+    void noEnvelopeFailsBeforeEmbeddingAndCompletion() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            assertThat(ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId())).state())
+                    .isEqualTo("BLOCKED_RULE");
+            assertThat(calls.get()).isZero();
+            assertThat(count("ccp_ai_attempt")).isZero();
+        }
+    }
+
+    @Test
+    void pendingCancellationIsActorScopedAndIdempotent() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            UUID id = UUID.fromString(admitted.proposal().proposalId());
+            assertThat(ai.cancel(4, 12, id, 1).state()).isEqualTo("CANCELLED");
+            assertThat(ai.cancel(4, 12, id, 1).state()).isEqualTo("CANCELLED");
+            ai.tick();
+            assertThat(calls.get()).isZero();
+            try (var admin = users
+                    .withIdentity(new CurrentUserContext.Identity("admin@test.invalid", Role.ADMIN, null, false))) {
+                assertThatThrownBy(() -> ai.read(4, 12, id)).hasMessage("not_found");
+            }
+        }
+    }
+
+    @Test
+    void lateSuccessfulResponseCannotPublishAfterCancel() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            UUID id = UUID.fromString(admitted.proposal().proposalId());
+            duringModel = () -> ai.cancel(4, 12, id, Long.parseLong(ai.read(4, 12, id).version()));
+            ai.tick();
+            assertThat(ai.read(4, 12, id).state()).isEqualTo("CANCELLED");
+            assertThat(jdbc.queryForObject("SELECT result_document IS NULL FROM ccp_ai_job", Boolean.class)).isTrue();
+            assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void sourceRevokedDuringGenerationCannotPublish() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            duringModel = () -> evidenceEligible = false;
+            ai.tick();
+            assertThat(ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId())).state())
+                    .isIn("BLOCKED_EVIDENCE", "VALIDATION_FAILED");
+            assertThat(count("ccp_plan")).isZero();
+        }
+    }
+
+    @Test
+    void changedHistoryRejectsAdoptionWithoutPartialPlanOrReceipt() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+            jdbc.update("INSERT INTO care_log(zone_id,action_type,performed_at) VALUES(12,'FERTILIZE',?)",
+                    Timestamp.from(NOW));
+            assertThatThrownBy(() -> execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))))
+                    .isInstanceOf(RuntimeException.class);
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(count("ccp_ai_adoption")).isZero();
+            assertThat(count("ccp_operation")).isEqualTo(2);
+        }
+    }
+
+    @Test
+    void staleEpochCompareAndSetCannotPublish() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            var repo = new CareAiProposalRepository(repository);
+            var old = repo.find(7, UUID.fromString(admitted.proposal().proposalId()), false).orElseThrow();
+            ai.cancel(4, 12, UUID.fromString(admitted.proposal().proposalId()), 1);
+            assertThatThrownBy(() -> ai.transaction(false, () -> {
+                repo.transition(old, "CAPTURING", NOW, null, null, null);
+                return null;
+            })).hasMessage("CCPA_STALE_CONTEXT");
+        }
+    }
+
+    @Test
+    void actorConcurrentJobAndDailyBudgetAreDurable() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            for (int n = 0; n < 5; n++) {
+                var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+                assertThatThrownBy(() -> ai.create(request().toString().getBytes(StandardCharsets.UTF_8)))
+                        .hasMessage("CCPA_BUDGET_EXHAUSTED");
+                ai.cancel(4, 12, UUID.fromString(admitted.proposal().proposalId()), 1);
+            }
+            assertThatThrownBy(() -> ai.create(request().toString().getBytes(StandardCharsets.UTF_8)))
+                    .hasMessage("CCPA_BUDGET_EXHAUSTED");
+            assertThat(count("ccp_ai_job")).isEqualTo(5);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"cpa_job_guard", "cpa_attempt_guard", "cpa_adoption_receipt", "cpa_adoption_immutable"})
+    void disabledOrMissingCatalogGuardRejectsReadiness(String trigger) {
+        String table = trigger.startsWith("cpa_adoption")
+                ? "ccp_ai_adoption"
+                : trigger.equals("cpa_attempt_guard") ? "ccp_ai_attempt" : "ccp_ai_job";
+        jdbc.execute("ALTER TABLE " + table + " DISABLE TRIGGER " + trigger);
+        assertThatThrownBy(() -> CareAiCatalog.verify(repository)).hasMessage("CCPA_SCHEMA_NOT_READY");
+    }
+
+    @Test
+    void modifiedFunctionBodyRejectedByPinnedCatalog() {
+        jdbc.execute(
+                "CREATE OR REPLACE FUNCTION cpa_immutable_guard() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$");
+        assertThatThrownBy(() -> CareAiCatalog.verify(repository)).hasMessage("CCPA_SCHEMA_NOT_READY");
+    }
+
+    @Test
+    void immutableJobScopeCannotBeChangedBySql() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            assertThatThrownBy(() -> jdbc.update("UPDATE ccp_ai_job SET farm_id=5,zone_id=13,version=version+1"))
+                    .isInstanceOf(DataAccessException.class);
+        }
+    }
+
+    @Test
+    void oneAttemptReservationCannotBeReusedAfterCrash() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var admission = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            var repo = new CareAiProposalRepository(repository);
+            var row = repo.find(7, UUID.fromString(admission.proposal().proposalId()), false).orElseThrow();
+            ai.transaction(false, () -> {
+                repo.reserveAttempt(row, "COMPLETION", NOW);
+                return null;
+            });
+            assertThatThrownBy(() -> ai.transaction(false, () -> {
+                repo.reserveAttempt(row, "COMPLETION", NOW);
+                return null;
+            })).hasMessage("CCPA_SCHEMA_NOT_READY");
+            assertThat(count("ccp_ai_attempt")).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void ledgerReadIsCompleteAndUnknownNeverBecomesZero() {
+        try (var owner = owner()) {
+            setupCycle();
+            var ledger = service.context(4, 12).get("ledger");
+            assertThat(ledger.get("status").asString()).isEqualTo("COMPLETE");
+            jdbc.update("INSERT INTO care_log(zone_id,action_type,performed_at) VALUES(12,'FERTILIZE',?)",
+                    Timestamp.from(NOW));
+            ledger = service.context(4, 12).get("ledger");
+            assertThat(ledger.get("status").asString()).isEqualTo("REVIEW_REQUIRED");
+            assertThat(ledger.get("completedTotal").isNull()).isTrue();
+            assertThat(ledger.get("reservedTotal").isNull()).isTrue();
+        }
+    }
+    @Test
+    void expiredResultIsNotAdoptableAndCleanupRetainsOnlyTombstone() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var originalRequest = request();
+            var admitted = ai.create(originalRequest.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+            var future = Clock.fixed(NOW.plusSeconds(1801), ZoneOffset.UTC);
+            var rules = new CareRuleService(repository, references -> true, future);
+            var support = new CareAiAdoptionService(repository, new CareAiContextCollector(repository, rules, future),
+                    knowledge, new CareAiSettings(false),
+                    new CareDraftService(repository, rules, new FertilizerDoseCalculator(), future), future,
+                    (farm, now) -> obj().put("status", "UNAVAILABLE"));
+            service.aiSupport(support);
+            assertThatThrownBy(() -> execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))))
+                    .hasMessage("CCPA_EXPIRED");
+            ai.transaction(false, () -> {
+                new CareAiProposalRepository(repository).sweep(NOW.plusSeconds(86401));
+                return null;
+            });
+            assertThat(jdbc.queryForObject("SELECT state FROM ccp_ai_job", String.class)).isEqualTo("EXPIRED");
+            assertThat(jdbc.queryForObject(
+                    "SELECT canonical_request IS NULL AND request_document IS NULL AND context_document IS NULL"
+                            + " AND result_document IS NULL AND request_hash IS NOT NULL AND result_hash IS NOT NULL FROM ccp_ai_job",
+                    Boolean.class)).isTrue();
+            assertThat(ai.create(originalRequest.toString().getBytes(StandardCharsets.UTF_8)).replay()).isTrue();
+        }
+    }
+
+    @Test
+    void adoptedDraftRetainsAnchorsWithoutCopyingPrivateModelContext() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+            var result = execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view)));
+            var anchor = result.at("/result/snapshot/aiContext");
+            assertThat(anchor.toString()).doesNotContain("TEST proposal", "TEST ONLY", "observations", "history",
+                    "content");
+            assertThat(anchor.get("sources")).hasSize(1);
+            assertThat(count("ccp_task")).isZero();
+        }
+    }
+
+    @Test
+    void permissionAndOwnershipCheckedBeforeDisabledFlag() {
+        try (var owner = owner(); var ai = ai(false)) {
+            setupCycle();
+            var input = request().put("farmId", "5").put("zoneId", "13");
+            assertThatThrownBy(() -> ai.create(input.toString().getBytes(StandardCharsets.UTF_8)))
+                    .isInstanceOf(ForbiddenException.class);
+            try (var expert = users
+                    .withIdentity(new CurrentUserContext.Identity("expert@test.invalid", Role.EXPERT, null, false))) {
+                assertThatThrownBy(() -> ai.read(4, 12, UUID.randomUUID())).isInstanceOf(ForbiddenException.class);
+            }
+        }
+    }
+
+    @Test
+    void existingProposalMayBeAdoptedWithNewAdmissionOff() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var request = request();
+            var admitted = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            try (var off = ai(false)) {
+                var view = off.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+                assertThat(execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))).at("/result/state").asString())
+                        .isEqualTo("DRAFT");
+                assertThat(off.create(request.toString().getBytes(StandardCharsets.UTF_8)).replay()).isTrue();
+            }
+        }
+    }
+
+    @Test
+    void correctionChainReturnsOnlyCurrentLeafForCorrectionsAndBudget() {
+        try (var owner = owner()) {
+            setupCycle();
+            activate(draft("INSPECT", null));
+            UUID task = taskId();
+            complete(task);
+            UUID root = jdbc.queryForObject("SELECT id FROM ccp_execution", UUID.class);
+            var actual = obj().put("executionId", root.toString()).put("expectedCycleVersion", cycleVersion())
+                    .put("performedAt", NOW.toString()).put("actualTreeCount", "10").put("reason", "TEST correction");
+            actual.set("actualProducts", CareCommandCodec.JSON.createArrayNode());
+            actual.putNull("note");
+            execute(command("CORRECT_EXECUTION", actual));
+            var chain = service.executions(4, 12, task);
+            assertThat(chain.get("entries")).hasSize(2);
+            assertThat(chain.at("/entries/0/executionId").asString()).isEqualTo(root.toString());
+            assertThat(chain.get("effectiveExecutionId")).isEqualTo(chain.at("/entries/1/executionId"));
+            assertThat(chain.toString()).doesNotContain("owner@test.invalid", "expectedCycleVersion");
+            assertThat(service.context(4, 12).at("/ledger/status").asString()).isEqualTo("COMPLETE");
+        }
+    }
+
+    @Test
+    void changedWeatherBetweenProposalAndAdoptionBlocksWithoutNewAiCall() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+            var rules = new CareRuleService(repository, references -> true, clock);
+            service.aiSupport(new CareAiAdoptionService(repository,
+                    new CareAiContextCollector(repository, rules, clock), knowledge, new CareAiSettings(true),
+                    new CareDraftService(repository, rules, new FertilizerDoseCalculator(), clock), clock,
+                    (farm, now) -> obj().put("status", "NEW_FORECAST")));
+            assertThatThrownBy(() -> execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))))
+                    .hasMessage("CCPA_STALE_CONTEXT");
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void globalBudgetLastSlotSerializesConcurrentAdmissions() throws Exception {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var repo = new CareAiProposalRepository(repository);
+            ai.transaction(false, () -> {
+                for (int i = 0; i < 49; i++) {
+                    UUID id = UUID.randomUUID();
+                    var request = request().put("operationId", id.toString());
+                    repo.create(3, id, 4, 12, CareAiProtocol.hash("CCP-AI-REQUEST-1", request),
+                            CareCommandCodec.canonical(request), request, NOW);
+                    repo.cancel(repo.find(3, id, false).orElseThrow(), NOW);
+                }
+                return null;
+            });
+            jdbc.update("INSERT INTO app_user VALUES(9,'second@test.invalid','OWNER',4,0,true)");
+            var pool = Executors.newFixedThreadPool(2);
+            var latch = new CountDownLatch(1);
+            try {
+                var first = pool.submit(() -> {
+                    try (var scope = owner()) {
+                        latch.await();
+                        try {
+                            ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+                            return "ADMITTED";
+                        } catch (CareAiFailure failure) {
+                            return failure.getMessage();
+                        }
+                    }
+                });
+                var second = pool.submit(() -> {
+                    try (var scope = users.withIdentity(
+                            new CurrentUserContext.Identity("second@test.invalid", Role.OWNER, 4L, false))) {
+                        latch.await();
+                        try {
+                            ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+                            return "ADMITTED";
+                        } catch (CareAiFailure failure) {
+                            return failure.getMessage();
+                        }
+                    }
+                });
+                latch.countDown();
+                assertThat(List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS)))
+                        .containsExactlyInAnyOrder("ADMITTED", "CCPA_BUDGET_EXHAUSTED");
+                assertThat(count("ccp_ai_job")).isEqualTo(50);
+                assertThat(count("ccp_ai_attempt")).isZero();
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+    }
+
+    @Test
+    void operationReceiptFailureRollsBackDraftAdoptionAndJobStateTogether() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admission = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            jdbc.execute(
+                    "CREATE FUNCTION test_receipt_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'TEST_ONLY_RECEIPT_FAILURE'; END $$;"
+                            + "CREATE TRIGGER test_receipt_failure BEFORE INSERT ON ccp_operation FOR EACH ROW EXECUTE FUNCTION test_receipt_failure()");
+            assertThatThrownBy(() -> execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))))
+                    .hasMessage("CCP_STORE_UNAVAILABLE");
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(count("ccp_ai_adoption")).isZero();
+            assertThat(ai.read(4, 12, UUID.fromString(view.proposalId())).state()).isEqualTo("VALIDATED_DRAFT");
+        }
+    }
+
+    @Test
+    void sameBodyAndUuidConcurrentCallsAdmitOneDurableJob() throws Exception {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var bytes = request().toString().getBytes(StandardCharsets.UTF_8);
+            var pool = Executors.newFixedThreadPool(2);
+            try {
+                var a = pool.submit(() -> {
+                    try (var scope = owner()) {
+                        return ai.create(bytes);
+                    }
+                });
+                var b = pool.submit(() -> {
+                    try (var scope = owner()) {
+                        return ai.create(bytes);
+                    }
+                });
+                assertThat(List.of(a.get(15, TimeUnit.SECONDS).replay(), b.get(15, TimeUnit.SECONDS).replay()))
+                        .containsExactlyInAnyOrder(true, false);
+                assertThat(count("ccp_ai_job")).isEqualTo(1);
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+    }
+
+    @Test
+    void expiredLeaseIsUnknownWithReservationRetainedAndNoAutomaticDispatch() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            var repo = new CareAiProposalRepository(repository);
+            var hint = repo.find(7, UUID.fromString(admitted.proposal().proposalId()), false).orElseThrow();
+            ai.transaction(false, () -> {
+                assertThat(repo.claim(hint, NOW)).isTrue();
+                repo.reserveAttempt(
+                        repo.find(7, UUID.fromString(admitted.proposal().proposalId()), false).orElseThrow(),
+                        "EMBEDDING", NOW);
+                return null;
+            });
+            ai.transaction(false, () -> {
+                repo.sweep(NOW.plusSeconds(121));
+                return null;
+            });
+            ai.tick();
+            assertThat(ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId())).state()).isEqualTo("UNKNOWN");
+            assertThat(count("ccp_ai_attempt")).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT status FROM ccp_ai_attempt", String.class)).isEqualTo("UNKNOWN");
+            assertThat(calls.get()).isZero();
+        }
+    }
+
+    @Test
+    void objectiveNfcNormalizationAndTrimHaveStableReplayHash() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var request = request().put("objective", " " + Normalizer.normalize("Đề xuất", Form.NFD) + " ");
+            var first = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            request.put("objective", "Đề xuất");
+            assertThat(ai.create(request.toString().getBytes(StandardCharsets.UTF_8)).replay()).isTrue();
+            assertThat(count("ccp_ai_job")).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void newerSyntheticObservationInvalidatesOldGeneratedContext() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            jdbc.update("INSERT INTO sensor VALUES(1,12,'SOIL_N','mg/kg')");
+            jdbc.update("INSERT INTO sensor_reading VALUES(1,1,80,?,'SYNTHETIC_TEST','ROUTING_ONLY','mg/kg')",
+                    Timestamp.from(NOW));
+            var admitted = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            duringModel = () -> jdbc.update(
+                    "INSERT INTO sensor_reading VALUES(2,1,90,?,'SYNTHETIC_TEST','ROUTING_ONLY','mg/kg')",
+                    Timestamp.from(NOW));
+            ai.tick();
+            assertThat(ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId())).state())
+                    .isEqualTo("VALIDATION_FAILED");
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void v2ActualOutsideReviewedWindowIsRecordedTruthfullyAsNotValidated() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admission = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            var receipt = execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view)));
+            activate(receipt);
+            var payload = obj().put("taskId", taskId().toString()).put("expectedTaskVersion", "1")
+                    .put("expectedCycleVersion", cycleVersion()).put("performedAt", NOW.minusSeconds(86400).toString())
+                    .put("actualTreeCount", "10");
+            payload.set("actualProducts", receipt.at("/result/snapshot/tasks/0/products").deepCopy());
+            payload.putNull("note");
+            var completed = execute(command("COMPLETE_TASK", payload));
+            assertThat(completed.at("/result/factualValidation").asString()).isEqualTo("REPORTED_NOT_VALIDATED");
+            assertThat(count("ccp_execution")).isEqualTo(1);
+            assertThat(count("care_log")).isEqualTo(1);
+        }
+    }
+
+}

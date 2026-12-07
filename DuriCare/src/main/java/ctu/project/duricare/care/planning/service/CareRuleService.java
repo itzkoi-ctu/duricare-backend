@@ -28,7 +28,8 @@ public final class CareRuleService {
     public JsonNode require(UUID id, JsonNode profile, LocalDate day) {
         var row = repository.rule(id);
         JsonNode artifact = CarePlanRepository.json(row, "artifact");
-        String hash = CareCommandCodec.hash("CCP-RULE-1\n" + CareCommandCodec.canonical(artifact));
+        String prefix = CareEnvelopeValidator.variable(artifact) ? "CCP-ENVELOPE-2\n" : "CCP-RULE-1\n";
+        String hash = CareCommandCodec.hash(prefix + CareCommandCodec.canonical(artifact));
         if (!"APPROVED".equals(row.get("review_state")) || !hash.equals(row.get("artifact_hash"))
                 || row.get("review_reference").toString().isBlank()
                 || day.isBefore(LocalDate.parse(row.get("valid_from").toString()))
@@ -37,6 +38,14 @@ public final class CareRuleService {
                         .isAfter(LocalDate.parse(row.get("valid_until").toString()))
                 || !evidence.eligible(artifact.get("sourceReferences"))) {
             throw new CarePlanFailure(422, "CCP_NEEDS_AGRONOMIC_REVIEW");
+        }
+        if (CareEnvelopeValidator.variable(artifact)) {
+            new CareEnvelopeValidator().requireEnvelope(artifact);
+            if (!artifact.get("ruleKey").asString().equals(row.get("rule_key"))
+                    || !artifact.get("validFrom").asString().equals(row.get("valid_from").toString())
+                    || !artifact.get("validUntil").asString().equals(row.get("valid_until").toString())) {
+                throw new CarePlanFailure(422, "CCPA_NO_APPROVED_ENVELOPE");
+            }
         }
         long age = Period.between(CareValue.date(profile, "plantingDate"), day).getYears();
         if (!"SOIL_GRANULAR".equals(artifact.path("applicationRoute").asString())
@@ -76,6 +85,14 @@ public final class CareRuleService {
             throw new CarePlanFailure(422, "CCP_RULE_NOT_APPLICABLE");
         }
         return event;
+    }
+
+    public void validateTask(JsonNode artifact, JsonNode task, LocalDate date) {
+        if (CareEnvelopeValidator.variable(artifact)) {
+            new CareEnvelopeValidator().revalidate(artifact, task, date, clock.instant());
+        } else {
+            event(artifact, task.get("ruleEventId").asString(), date);
+        }
     }
 
     private static boolean contains(JsonNode array, String value) {

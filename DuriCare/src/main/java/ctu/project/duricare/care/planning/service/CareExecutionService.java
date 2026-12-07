@@ -85,7 +85,13 @@ public final class CareExecutionService {
             try {
                 JsonNode profile = CarePlanRepository.json(repository.profile(command.zoneId()).orElseThrow(),
                         "snapshot");
-                rules.require(CareValue.uuid(payload, "ruleRevisionId"), profile, day);
+                var rule = rules.require(CareValue.uuid(payload, "ruleRevisionId"), profile, day);
+                if (CareEnvelopeValidator.variable(rule)) {
+                    rules.validateTask(rule, payload, day);
+                    if (count != CareValue.version(payload, "treeCount", false)) {
+                        validation = "REPORTED_NOT_VALIDATED";
+                    }
+                }
             } catch (CarePlanFailure unavailableRule) {
                 validation = "REPORTED_NOT_VALIDATED";
             }
@@ -155,7 +161,7 @@ public final class CareExecutionService {
             if (payload.get("kind").asString().equals("FERTILIZE")) {
                 var profile = CarePlanRepository.json(repository.profile(command.zoneId()).orElseThrow(), "snapshot");
                 JsonNode rule = rules.require(CareValue.uuid(payload, "ruleRevisionId"), profile, day);
-                rules.event(rule, payload.get("ruleEventId").asString(), day);
+                rules.validateTask(rule, payload, day);
                 long spacing = CareValue.version(payload, "minimumSpacingDays", true);
                 for (var other : repository.reserved(CarePlanRepository.uuid(cycle, "id"))) {
                     if (!other.get("id").equals(id)) {

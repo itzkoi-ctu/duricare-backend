@@ -1,0 +1,34 @@
+{
+  "functions": {
+    "cpa_job_guard": "9acc6c627c85a56e67b3747524e73d2414b0fa1656a18ea0040763829073d22a",
+    "cpa_attempt_guard": "8d67c7f9888047f5472dbb3a63836a7b37b7c428fefeb2b970d480b161464eb6",
+    "cpa_adoption_guard": "346fcb74e3385f0eb1e9bf6666bde0b6466d081010b4058ad76efa05b02c2a00",
+    "cpa_immutable_guard": "c07a9098bf3f37410181faedd3cc757edc9e6272b8c78bd874c7ff6320b8415a"
+  },
+  "triggers": {
+    "cpa_job_guard": {
+      "table": "ccp_ai_job",
+      "function": "cpa_job_guard",
+      "type": 31,
+      "deferred": false
+    },
+    "cpa_attempt_guard": {
+      "table": "ccp_ai_attempt",
+      "function": "cpa_attempt_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "cpa_adoption_receipt": {
+      "table": "ccp_ai_adoption",
+      "function": "cpa_adoption_guard",
+      "type": 5,
+      "deferred": true
+    },
+    "cpa_adoption_immutable": {
+      "table": "ccp_ai_adoption",
+      "function": "cpa_immutable_guard",
+      "type": 27,
+      "deferred": false
+    }
+  }
+}

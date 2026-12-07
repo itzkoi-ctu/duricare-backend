@@ -1,0 +1,43 @@
+[
+  {
+    "id": "unicode",
+    "input": {
+      "z": "Tiếng Việt",
+      "a": "x"
+    },
+    "canonical": "{\"a\":\"x\",\"z\":\"Tiếng Việt\"}",
+    "requestSha256": "fc68bd98397eb80b7071380fa098970cbaa02ebcb6f1f576c189493f1d2a7d25"
+  },
+  {
+    "id": "scalar-order",
+    "input": {
+      "😀": "supplementary",
+      "": "bmp"
+    },
+    "canonical": "{\"\":\"bmp\",\"😀\":\"supplementary\"}",
+    "requestSha256": "801b04a7f8e46b56c7074541f288ac9b5d890b5e1b3cee1663f59cb02de54363"
+  },
+  {
+    "id": "escape",
+    "input": {
+      "slash": "a/b",
+      "quote": "a\"b",
+      "backslash": "a\\b"
+    },
+    "canonical": "{\"backslash\":\"a\\\\b\",\"quote\":\"a\\\"b\",\"slash\":\"a/b\"}",
+    "requestSha256": "673c8be498d0e32b8f3f29481c17a8d6a2f304e2080130a854949327b4bcce94"
+  },
+  {
+    "id": "structure",
+    "input": {
+      "a": [
+        "2",
+        "1"
+      ],
+      "b": true,
+      "c": null
+    },
+    "canonical": "{\"a\":[\"2\",\"1\"],\"b\":true,\"c\":null}",
+    "requestSha256": "ebe4c7b5d6e6d52976fd62bfcfd2e43052373506c2b646272773c3441276c071"
+  }
+]

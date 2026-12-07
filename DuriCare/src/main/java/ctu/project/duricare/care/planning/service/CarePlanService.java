@@ -8,6 +8,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
@@ -29,6 +30,7 @@ public final class CarePlanService implements ICarePlanService {
     private final CareEligibilityService eligibility;
     private final Clock clock;
     private final CareRuleService ruleService;
+    private CareAiPlanSupport aiSupport;
     private CareWorkerStatus workerStatus = new CareWorkerStatus();
 
     public CarePlanService(CarePlanRepository repository, CarePlanAccess access, CarePlanSettings settings,
@@ -69,15 +71,17 @@ public final class CarePlanService implements ICarePlanService {
     @Override
     public JsonNode capabilities(long farm) {
         return run(farm, null, false, false,
-                () -> CarePlanDocuments.object().put("enabled", settings.enabled())
-                        .put("remindersEnabled", settings.remindersEnabled()).put("maxRequestBytes", "262144")
-                        .put("maxTasksPerPlan", "100").put("maxPreviewDays", "90").put("defaultPreviewDays", "30")
-                        .put("numericRuleApprovalSeparate", true).set("reminderWorker", workerStatus.view()));
+                () -> CarePlanDocuments.object().set("aiProposal",
+                        aiSupport == null ? CarePlanDocuments.object().put("enabled", false) : aiSupport.capabilities())
+                        .put("enabled", settings.enabled()).put("remindersEnabled", settings.remindersEnabled())
+                        .put("maxRequestBytes", "262144").put("maxTasksPerPlan", "100").put("maxPreviewDays", "90")
+                        .put("defaultPreviewDays", "30").put("numericRuleApprovalSeparate", true)
+                        .set("reminderWorker", workerStatus.view()));
     }
 
     @Override
     public JsonNode context(long farm, long zone) {
-        return run(farm, zone, false, true, () -> {
+        return snapshot(farm, zone, () -> {
             var view = CarePlanDocuments.object().put("farmId", Long.toString(farm)).put("zoneId", Long.toString(zone))
                     .put("zoneCode", repository.zone(zone, false).get("code").toString())
                     .put("representativeTreeIsNotCensus", true);
@@ -85,6 +89,7 @@ public final class CarePlanService implements ICarePlanService {
                     .orElseGet(() -> CareCommandCodec.JSON.nullNode()));
             view.set("cycle", repository.cycle(zone, false).map(CarePlanDocuments::row)
                     .orElseGet(() -> CareCommandCodec.JSON.nullNode()));
+            view.set("ledger", new CarePlanReadModels(repository, ruleService, clock).ledger(zone));
             return view;
         });
     }
@@ -100,6 +105,12 @@ public final class CarePlanService implements ICarePlanService {
             }
             repository.beginCommand(actor.id(), command);
             JsonNode result = switch (command.kind()) {
+                case "ADOPT_AI_PROPOSAL" -> {
+                    if (aiSupport == null) {
+                        throw new CarePlanFailure(503, "CCPA_DISABLED");
+                    }
+                    yield aiSupport.adopt(actor, command);
+                }
                 case "SET_PROFILE" -> profiles.set(actor, command);
                 case "RECONCILE_CYCLE" -> profiles.reconcile(command);
                 case "SAVE_DRAFT" -> drafts.save(command);
@@ -253,12 +264,48 @@ public final class CarePlanService implements ICarePlanService {
         });
     }
 
+    private <T> T snapshot(long farm, long zone, Supplier<T> action) {
+        access.authorize(farm, zone, false);
+        if (!settings.enabled()) {
+            throw new CarePlanFailure(503, "CCP_DISABLED");
+        }
+        var read = new TransactionTemplate(transactions.getTransactionManager());
+        read.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        read.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        read.setReadOnly(true);
+        read.setTimeout(10);
+        try {
+            return read.execute(status -> {
+                access.authorize(farm, zone, false);
+                return action.get();
+            });
+        } catch (DataAccessException | TransactionException unavailable) {
+            throw new CarePlanFailure(503, "CCP_STORE_UNAVAILABLE");
+        }
+    }
+
+    @Override
+    public JsonNode ruleDetail(long farm, long zone, UUID id, LocalDate day) {
+        return snapshot(farm, zone, () -> new CarePlanReadModels(repository, ruleService, clock).rule(zone, id, day));
+    }
+
+    @Override
+    public JsonNode executions(long farm, long zone, UUID taskId) {
+        return snapshot(farm, zone,
+                () -> new CarePlanReadModels(repository, ruleService, clock).executions(zone, taskId));
+    }
+
     private long resourceZone(String table, long farm, UUID id) {
         return run(farm, null, false, true,
                 () -> repository
                         .one("SELECT zone_id FROM " + repository.table(table) + " WHERE id=? AND farm_id=?", id, farm)
                         .map(row -> CarePlanRepository.number(row, "zone_id"))
                         .orElseThrow(() -> new CarePlanFailure(404, "not_found")));
+    }
+
+    public void aiSupport(CareAiPlanSupport support) {
+        this.aiSupport = support;
+        acceptance.aiSupport(support);
     }
 
     public void workerStatus(CareWorkerStatus status) {

@@ -97,6 +97,17 @@ public class CarePlanController {
                 limit);
     }
 
+    @GetMapping("/rules/{ruleRevisionId}")
+    public JsonNode ruleDetail(@RequestParam String farmId, @RequestParam String zoneId,
+            @PathVariable String ruleRevisionId, @RequestParam String forDate) {
+        return service.ruleDetail(id(farmId), id(zoneId), CareValue.uuid(ruleRevisionId), date(forDate));
+    }
+
+    @GetMapping("/tasks/{taskId}/executions")
+    public JsonNode executions(@RequestParam String farmId, @RequestParam String zoneId, @PathVariable String taskId) {
+        return service.executions(id(farmId), id(zoneId), CareValue.uuid(taskId));
+    }
+
     private static LocalDate date(String value) {
         try {
             LocalDate date = LocalDate.parse(value);
