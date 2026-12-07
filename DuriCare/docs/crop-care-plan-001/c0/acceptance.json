@@ -1,0 +1,462 @@
+{
+  "protocol": "CCP-ACCEPTANCE-1",
+  "runtimeStatus": "NOT RUN",
+  "cases": [
+    {
+      "id": "CCP-T01",
+      "group": "Scope",
+      "description": "Manual calendar works without AI/rule; numeric path blocked without reviewed recipe",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T02",
+      "group": "Scope",
+      "description": "One Zone coherent cohort; mixed age/variety numeric request rejected",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T03",
+      "group": "Scope",
+      "description": "Tree representative not census; missing real count asks input",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T04",
+      "group": "Scope",
+      "description": "No area/density-derived count or assumption of area unit",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T05",
+      "group": "Scope",
+      "description": "Existing growth-stage enum preserved; unsupported rule stage rejected",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T06",
+      "group": "Calculation",
+      "description": "Annual amount not copied as per-event amount",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T07",
+      "group": "Calculation",
+      "description": "Event fractions and rounding preserve exact cycle ceiling",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T08",
+      "group": "Calculation",
+      "description": "Product grams distinguished from nutrient grams and per-tree/total",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T09",
+      "group": "Calculation",
+      "description": "Mixed NPK oversupply rejected on other nutrients",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T10",
+      "group": "Calculation",
+      "description": "Zero/unknown fraction cannot divide or infer label",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T11",
+      "group": "Calculation",
+      "description": "Elemental P/K not silently interpreted as P2O5/K2O",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T12",
+      "group": "Calculation",
+      "description": "BigDecimal exact products to16 digits; overflow fail closed",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T13",
+      "group": "Calculation",
+      "description": "Malformed/noncanonical decimal/exponent/NaN rejected",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T14",
+      "group": "Calculation",
+      "description": "Synthetic telemetry cannot produce field dose readiness",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T15",
+      "group": "Calculation",
+      "description": "Published citation alone not executable agronomic approval",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T16",
+      "group": "Calculation",
+      "description": "No approved rule returns NEEDS_AGRONOMIC_REVIEW, no invented target",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T17",
+      "group": "Context",
+      "description": "Age leap-year/planting-date boundary uses explicit rule convention",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T18",
+      "group": "Context",
+      "description": "Stage/profile change invalidates draft and future numeric advice",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T19",
+      "group": "Context",
+      "description": "Revoked/withdrawn source and rule suspend numeric future tasks",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T20",
+      "group": "Context",
+      "description": "Weather forecast distinguished from measured rainfall and timezone",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T21",
+      "group": "Context",
+      "description": "Stale/missing/synthetic/unknown evidence yields review or hold",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T22",
+      "group": "Context",
+      "description": "Daily checks never alter dose/date or call LLM/provider",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T23",
+      "group": "Ledger",
+      "description": "Two concurrent active plan approvals share cycle ceiling under lock",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T24",
+      "group": "Ledger",
+      "description": "Preview regenerated next day does not replenish annual allowance",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T25",
+      "group": "Ledger",
+      "description": "Overlapping cycle including closed history rejected",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T26",
+      "group": "Ledger",
+      "description": "Supersession releases unfinished reservations atomically, preserves actuals",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T27",
+      "group": "Ledger",
+      "description": "Skip/cancel release own unused reservation only",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T28",
+      "group": "Ledger",
+      "description": "Completion replaces reservation with actual in same transaction",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T29",
+      "group": "Ledger",
+      "description": "Actual over budget retained truthfully, blocks further numeric activation",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T30",
+      "group": "Ledger",
+      "description": "Correction chain counts effective leaf only; original immutable",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T31",
+      "group": "Ledger",
+      "description": "Legacy history unknown blocks numeric activation",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T32",
+      "group": "Ledger",
+      "description": "Legacy create/update/delete/move bumps correct history epochs under locks",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T33",
+      "group": "Ledger",
+      "description": "Legacy transient insert-delete cannot hide from history epoch",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T34",
+      "group": "Ledger",
+      "description": "Managed CareLog edit/delete rejected; ordinary logs wire preserved",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T35",
+      "group": "Ledger",
+      "description": "Linked log/execution/task/receipt rollback atomically on injected error",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T36",
+      "group": "Concurrency",
+      "description": "Same actor UUID/body concurrent requests apply once/replay exact result",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T37",
+      "group": "Concurrency",
+      "description": "UUID changed body/Zone/kind fails reuse without side effect",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T38",
+      "group": "Concurrency",
+      "description": "Different actors cannot read/replay each other receipt",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T39",
+      "group": "Concurrency",
+      "description": "Timeout original running plus receipt404 remains unknown",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T40",
+      "group": "Concurrency",
+      "description": "Replay after rule withdrawn returns historical receipt, no new activation",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T41",
+      "group": "Concurrency",
+      "description": "Current head differs from historical receipt; FE fetches separately",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T42",
+      "group": "Concurrency",
+      "description": "Version above JS safe integer round-trips exactly",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T43",
+      "group": "Concurrency",
+      "description": "BIGINT max rejects increment without reset/wrap",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T44",
+      "group": "Concurrency",
+      "description": "Lock wait then separate state SELECT catches legacy/context change",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T45",
+      "group": "Concurrency",
+      "description": "No DB connection held over HTTP/model/Telegram boundary",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T46",
+      "group": "Lifecycle",
+      "description": "Scheduled future task never counted as completed care log",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T47",
+      "group": "Lifecycle",
+      "description": "Double completion prevented with distinct operation UUIDs",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T48",
+      "group": "Lifecycle",
+      "description": "Future performedAt or outside-cycle date rejected",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T49",
+      "group": "Lifecycle",
+      "description": "Reschedule preserves task identity, spacing/window, reminder generation",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T50",
+      "group": "Lifecycle",
+      "description": "Cancelled/superseded plans retain completed history",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T51",
+      "group": "Auth",
+      "description": "Anonymous denied all new data endpoints",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T52",
+      "group": "Auth",
+      "description": "EXPERT denied operational path before metadata existence",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T53",
+      "group": "Auth",
+      "description": "OWNER cannot override Farm or access foreign Zone/plan/task/cycle",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T54",
+      "group": "Auth",
+      "description": "ADMIN requires explicit Farm; Zone relation rechecked",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T55",
+      "group": "Auth",
+      "description": "Account disabled/owner transfer denies queued read/send/operation",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T56",
+      "group": "Auth",
+      "description": "Prompt injection cannot mutate rules/plans/permissions or activate",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T57",
+      "group": "Reminder",
+      "description": "Old hardAlerts/agenticAlerts flags unchanged; care consent default OFF",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T58",
+      "group": "Reminder",
+      "description": "No fabricated Alert or common-channel fallback",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T59",
+      "group": "Reminder",
+      "description": "Opt-in/current binding/scope/task rechecked before send",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T60",
+      "group": "Reminder",
+      "description": "Disconnect/relink/version race suppresses stale target",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T61",
+      "group": "Reminder",
+      "description": "Provider accepted then timeout records UNKNOWN, no blind resend",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T62",
+      "group": "Reminder",
+      "description": "Restart/two workers use fencing and unique logical delivery key",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T63",
+      "group": "FE",
+      "description": "Farm context retained across calendar/Zone/assistant/deep link",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T64",
+      "group": "FE",
+      "description": "Delayed responses after actor/Farm/Zone switch cannot replace current state",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T65",
+      "group": "FE",
+      "description": "409/stale draft preserves edits, requires fresh explicit acceptance",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T66",
+      "group": "FE",
+      "description": "Unknown command prevents editing/resubmission under new UUID",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T67",
+      "group": "FE",
+      "description": "Product/nutrient/time/basis labels and technical disclosure readable",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T68",
+      "group": "FE",
+      "description": "All14 surfaces desktop/mobile light/dark VI/EN keyboard/200percent zoom",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T69",
+      "group": "Migration",
+      "description": "Explicit refusal C0 never run; implementation migration fresh/upgrade guard probes",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T70",
+      "group": "Migration",
+      "description": "Actual runtime role/pooler grants and managed guards enforced",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T71",
+      "group": "Rollback",
+      "description": "OFF before writes preserves old functions; no startup DDL/providers",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T72",
+      "group": "Rollback",
+      "description": "After first managed write compatible rollback/forward fix retains invariants",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T73",
+      "group": "Performance",
+      "description": "Bounded scoped pagination and FK/due indexes; no N+1 or omitted ledger pages",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T74",
+      "group": "Regression",
+      "description": "Existing MQTT/IoTLab/source/alert/import/chat/notification flows unchanged",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T75",
+      "group": "Agronomy",
+      "description": "Real expert rule/product label/site applicability reviewed separately",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "CCP-T76",
+      "group": "Acceptance",
+      "description": "Synthetic pilot verifies workflow only; field efficacy/AI accuracy not inferred",
+      "status": "NOT RUN"
+    }
+  ]
+}

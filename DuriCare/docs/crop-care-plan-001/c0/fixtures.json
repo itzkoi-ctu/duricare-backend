@@ -1,0 +1,101 @@
+{
+  "scope": "SYNTHETIC_TECHNICAL_ONLY_NOT_AGRONOMIC_GUIDANCE",
+  "canonicalVectors": [
+    {
+      "name": "unicode_large_version",
+      "command": {
+        "protocol": "CCP-1",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "farmId": "4",
+        "zoneId": "12",
+        "kind": "SKIP_TASK",
+        "payload": {
+          "taskId": "22222222-2222-4222-8222-222222222222",
+          "expectedTaskVersion": "9007199254740993",
+          "expectedCycleVersion": "2",
+          "reason": "Kiểm thử"
+        }
+      },
+      "canonicalUtf8": "CCP-CANON-1\n{\"farmId\":\"4\",\"kind\":\"SKIP_TASK\",\"operationId\":\"11111111-1111-4111-8111-111111111111\",\"payload\":{\"expectedCycleVersion\":\"2\",\"expectedTaskVersion\":\"9007199254740993\",\"reason\":\"Kiểm thử\",\"taskId\":\"22222222-2222-4222-8222-222222222222\"},\"protocol\":\"CCP-1\",\"zoneId\":\"12\"}",
+      "sha256": "ab468c835457ab71bd6721120ee1e65a415eb1adf7ce1b1acda2081bee83a550"
+    }
+  ],
+  "arithmeticVectors": [
+    {
+      "name": "single_approved_product_example",
+      "productGramsPerTree": "100",
+      "treeCount": "10",
+      "fractions": {
+        "N": "0.2",
+        "P2O5": "0.1",
+        "K2O": "0.1"
+      },
+      "expectedProductTotalGrams": "1000",
+      "expectedNutrientsPerTreeGrams": {
+        "N": "20",
+        "P2O5": "10",
+        "K2O": "10"
+      }
+    },
+    {
+      "name": "mixed_npk_oversupply",
+      "targetPerTreeGrams": {
+        "N": "20",
+        "P2O5": "5",
+        "K2O": "5"
+      },
+      "recipeProductGramsPerTree": "100",
+      "fractions": {
+        "N": "0.2",
+        "P2O5": "0.1",
+        "K2O": "0.1"
+      },
+      "expected": "REJECT_P_AND_K_EXCEED_TARGET"
+    },
+    {
+      "name": "shared_cycle",
+      "ceilingN": "100",
+      "completedN": "40",
+      "otherActiveReservedN": "50",
+      "candidateN": "20",
+      "expected": "CCP_BUDGET_EXCEEDED"
+    },
+    {
+      "name": "truthful_actual_overage",
+      "ceilingN": "100",
+      "completedBeforeN": "90",
+      "actualNewN": "20",
+      "expected": "RECORD_ACTUAL_AND_NEEDS_REVIEW"
+    }
+  ],
+  "invalidVersionStrings": [
+    "01",
+    "+1",
+    "1e3",
+    "1.0",
+    "9223372036854775808",
+    "-1"
+  ],
+  "invalidAmountStrings": [
+    "01",
+    "+1",
+    "1e3",
+    "NaN",
+    "Infinity",
+    "-0.1",
+    "0.123456789"
+  ],
+  "displayExamples": [
+    {
+      "code": "REVIEW_REQUIRED",
+      "message": "Chưa đủ thông tin để xác nhận điều kiện thực hiện.",
+      "dose": null
+    },
+    {
+      "code": "SYNTHETIC_TEST",
+      "message": "Mô phỏng / kiểm thử; không dùng làm chỉ định bón ngoài vườn."
+    }
+  ],
+  "approvedRealRules": 0,
+  "liveCommandsExecuted": 0
+}

@@ -4,12 +4,14 @@ import java.time.Instant;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import ctu.project.duricare.care.planning.service.CareMutationCoordinator;
 import ctu.project.duricare.care.dto.CareLogRequest;
 import ctu.project.duricare.care.dto.CareLogResponse;
 import ctu.project.duricare.care.entity.CareLog;
@@ -30,9 +32,20 @@ public class CareLogService implements ICareLogService {
     private final TreeRepository treeRepository;
     private final CurrentUserContext currentUser;
 
+    // Optional injection preserves existing isolated legacy constructors/tests; the runtime bean is supplied.
+    private CareMutationCoordinator carePlanning;
+
+    @Autowired(required = false)
+    public void carePlanning(CareMutationCoordinator coordinator) {
+        this.carePlanning = coordinator;
+    }
+
     @Override
     @Transactional
     public CareLogResponse create(CareLogRequest request) {
+        if (carePlanning != null) {
+            carePlanning.careLog(null, request.zoneId());
+        }
         CareLog careLog = new CareLog();
         applyRequest(careLog, request);
         return toResponse(careLogRepository.save(careLog));
@@ -64,6 +77,9 @@ public class CareLogService implements ICareLogService {
     @Override
     @Transactional
     public CareLogResponse update(Long id, CareLogRequest request) {
+        if (carePlanning != null) {
+            carePlanning.careLog(id, request.zoneId());
+        }
         CareLog careLog = findCareLog(id);
         applyRequest(careLog, request);
         return toResponse(careLogRepository.save(careLog));
@@ -72,6 +88,9 @@ public class CareLogService implements ICareLogService {
     @Override
     @Transactional
     public void delete(Long id) {
+        if (carePlanning != null) {
+            carePlanning.careLog(id, null);
+        }
         careLogRepository.delete(findCareLog(id));
     }
 
