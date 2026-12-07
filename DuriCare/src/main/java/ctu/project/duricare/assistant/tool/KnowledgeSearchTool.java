@@ -14,6 +14,7 @@ import ctu.project.duricare.knowledge.retrieval.dto.CitationEvidence;
 import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeEntry;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeHit;
+import ctu.project.duricare.knowledge.retrieval.service.EvidenceDiagnostics;
 import ctu.project.duricare.knowledge.retrieval.service.KnowledgeSearchService;
 
 @Component
@@ -36,6 +37,9 @@ public class KnowledgeSearchTool {
             if (context != null
                     && context.getContext().get(CitationEvidence.CONTEXT_KEY) instanceof CitationEvidence evidence) {
                 evidence.record(hits);
+            }
+            if (collector instanceof GovernedEvidence governed) {
+                EvidenceDiagnostics.retrieved(governed, hits);
             }
             log.info("searchKnowledge returned {} results ids={} sources={}", hits.size(),
                     hits.stream().map(KnowledgeHit::id).toList(),

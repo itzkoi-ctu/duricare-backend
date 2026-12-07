@@ -58,6 +58,10 @@ public class ToolInvocationRecorder {
         this.requestId = requestId;
     }
 
+    public String requestId() {
+        return requestId;
+    }
+
     public synchronized List<Invocation> snapshot() {
         return List.copyOf(calls);
     }

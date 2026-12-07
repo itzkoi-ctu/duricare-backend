@@ -1,0 +1,15 @@
+# Thesis proposal — chat evidence diagnostics
+
+Evidence ID: EVD-CHAT-EVIDENCE-DIAGNOSTICS-001-20261207.
+
+Date: 2026-12-07, Asia/Bangkok. Task branch `codex/chat-evidence-diagnostics-001`, reviewed base/main `2c42fa31a4c378027399f8331fdc659b90cfb0d4`. No task commit/PR/deployment exists yet. The shared documentation root is `E:/CTU/LuanVan/duricare-worktrees/docs-rag-origin-chat-quality-20261123`, immutable approved revision `8a3115ee23976b13f48b54662ed18940917a8d4f`; thesis/FEATURE_LOG.md and thesis/evidence/README.md were reloaded with their eleven-document packet and SHA-256 binding. Dirty shared docs remain untouched; this task-local text is a proposal for later reviewed documentation integration.
+
+Motivation: a real ADMIN chat trace completed tool calls, returned three named irrigation excerpts and generated a DeepSeek answer but displayed a generic refusal. The existing failure categories were not distinguishable from the supplied trace. OWNER success with UNKNOWN citation did not establish equal retrieved evidence or an ownership-related cause.
+
+Implemented: trusted request correlation, fixed enum refusal reasons, validation/serialization/persistence/transaction phases, bounded failure category/SQLSTATE fields and governed/legacy/UNKNOWN retrieval counts. Evidence collector metadata is not serialized into historical bundles or public responses. A narrow static logger keeps raw prompts/drafts/SQL/messages out of the new events. Existing refusal semantics, model limits, fallback, API/schema/env and Farm/Zone authorization remain unchanged.
+
+Tested: 324 completed offline tests across43 selected assistant/retrieval suites, zero failures/errors/skips;24 new tests are INCLUDED in324, not an additional cohort. New tests exercise scripted DeepSeek/Gemini and quota fallback, source mismatch versus missing retrieval, reference/snapshot rejection, schema/lock/read failure stages, bundle failure, callback exactly once, rollback/commit classification, log privacy and unchanged bundle keys. TransactionTemplate used a controlled/mock transaction manager: this is not actual PostgreSQL rollback proof. Build JAR PASS; Java architecture guard12 self-test fixtures and884 source/test files PASS; git diff --check PASS.
+
+Initial test-only fixture used an unsupported policy version and13 setup errors; it was corrected to the existing policy value, with the failed log retained. A verification helper initially expected25 new tests; XML reports showed24 and the summary assertion was corrected without changing application tests. Historical setup/fetch warnings are preserved separately and not called product failures.
+
+Verified limits: no live model/Telegram/MQTT/provider calls, backend startup, production DB write, SQL migration, feature flag/configuration update, commit/push or deploy. Actual cause of the production18:29 refusal and usefulness of new logs on that deployment remain Unresolved until a HUMAN-controlled deployment and a separately authorized bounded runtime readback. This work improves observability; it does not establish agronomic answer accuracy or claim-level citation support.
