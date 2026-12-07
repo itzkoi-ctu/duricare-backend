@@ -1,9 +1,11 @@
 package ctu.project.duricare.care.planning.service;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.Map;
@@ -23,6 +25,9 @@ public final class CareCommandCodec {
     public static final JsonMapper JSON = JsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
     private static final Map<String, Set<String>> KEYS = Map.ofEntries(
+            Map.entry("ADOPT_AI_PROPOSAL",
+                    Set.of("proposalId", "expectedProposalVersion", "resultHash", "contextHash", "expectedCycleVersion",
+                            "planId", "expectedPlanVersion")),
             Map.entry("SET_PROFILE",
                     Set.of("expectedVersion", "treeCount", "variety", "plantingDate", "growthStage",
                             "homogeneousConfirmed", "evidenceRefs")),
@@ -61,7 +66,7 @@ public final class CareCommandCodec {
             var decoder = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT);
             root = JSON.readTree(decoder.decode(ByteBuffer.wrap(raw)).toString());
-        } catch (RuntimeException | java.nio.charset.CharacterCodingException invalid) {
+        } catch (RuntimeException | CharacterCodingException invalid) {
             throw CarePlanFailure.invalid("request");
         }
         exact(root, Set.of("protocol", "operationId", "farmId", "zoneId", "kind", "payload"));
@@ -150,7 +155,7 @@ public final class CareCommandCodec {
         try {
             return HexFormat.of()
                     .formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (java.security.NoSuchAlgorithmException impossible) {
+        } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
         }
     }

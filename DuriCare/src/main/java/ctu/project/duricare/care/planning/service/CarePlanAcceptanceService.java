@@ -1,6 +1,7 @@
 package ctu.project.duricare.care.planning.service;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import ctu.project.duricare.care.planning.exception.CarePlanFailure;
 import ctu.project.duricare.care.planning.repository.CarePlanRepository;
 
 public final class CarePlanAcceptanceService {
+    private CareAiPlanSupport aiSupport;
     private final CarePlanRepository repository;
     private final CareDraftService drafts;
     private final CareRuleService rules;
@@ -85,6 +87,12 @@ public final class CarePlanAcceptanceService {
                 || !profile.get("snapshot_hash").equals(snapshot.get("profileHash").asString())) {
             throw CarePlanFailure.conflict("CCP_STALE_CONTEXT");
         }
+        if (snapshot.has("aiContext")) {
+            if (aiSupport == null) {
+                throw new CarePlanFailure(503, "CCPA_SCHEMA_NOT_READY");
+            }
+            aiSupport.validateActivation(command.zoneId(), snapshot);
+        }
         ObjectNode document = (ObjectNode) CarePlanRepository.json(cycle, "document").deepCopy();
         boolean numeric = snapshot.get("numeric").asBoolean();
         if (numeric) {
@@ -104,7 +112,7 @@ public final class CarePlanAcceptanceService {
                             .equals(snapshot.get("ruleArtifactHash").asString())) {
                         throw CarePlanFailure.conflict("CCP_STALE_CONTEXT");
                     }
-                    rules.event(rule, task.get("ruleEventId").asString(), CareValue.date(task, "scheduledDate"));
+                    rules.validateTask(rule, task, CareValue.date(task, "scheduledDate"));
                     Nutrients ceiling = CarePlanDocuments.nutrients(rule.get("ceilingPerTree"))
                             .times(new BigDecimal(snapshot.get("profile").get("treeCount").asString()));
                     document.set("ceilingTotal", CarePlanDocuments.nutrients(ceiling));
@@ -140,6 +148,10 @@ public final class CarePlanAcceptanceService {
                 Map.of("version", nextCycle, "document", document));
         return CarePlanDocuments.object().put("planId", newId.toString()).put("version", Long.toString(nextPlan))
                 .put("cycleVersion", Long.toString(nextCycle)).put("state", "ACTIVE").set("approvedSnapshot", snapshot);
+    }
+
+    public void aiSupport(CareAiPlanSupport support) {
+        this.aiSupport = support;
     }
 
     public JsonNode cancel(CareCommand command) {
@@ -184,7 +196,7 @@ public final class CarePlanAcceptanceService {
             var task = repository.task(CarePlanRepository.uuid(execution, "task_id"),
                     CarePlanRepository.number(cycle, "zone_id"), false);
             var historical = (ObjectNode) CarePlanRepository.json(task, "approved_payload").deepCopy();
-            historical.put("scheduledDate", ((java.sql.Timestamp) execution.get("performed_at")).toInstant()
+            historical.put("scheduledDate", ((Timestamp) execution.get("performed_at")).toInstant()
                     .atZone(CareExecutionService.ZONE).toLocalDate().toString());
             prior.add(historical);
         }
@@ -196,11 +208,21 @@ public final class CarePlanAcceptanceService {
                 if (other.path("kind").asString().equals("FERTILIZE")) {
                     long spacing = Math.max(CareValue.version(task, "minimumSpacingDays", true),
                             CareValue.version(other, "minimumSpacingDays", true));
-                    if (task.get("ruleEventId").equals(other.get("ruleEventId"))
+                    if ((!task.has("envelopeVersion") && task.get("ruleEventId").equals(other.get("ruleEventId")))
                             || Math.abs(ChronoUnit.DAYS.between(CareValue.date(task, "scheduledDate"),
                                     CareValue.date(other, "scheduledDate"))) < spacing) {
                         throw new CarePlanFailure(422, "CCP_RULE_NOT_APPLICABLE");
                     }
+                }
+            }
+            if (task.has("envelopeVersion")) {
+                long uses = prior.stream()
+                        .filter(other -> other.path("kind").asString().equals("FERTILIZE")
+                                && task.get("ruleEventId").equals(other.get("ruleEventId"))
+                                && task.get("ruleRevisionId").equals(other.get("ruleRevisionId")))
+                        .count();
+                if (uses >= CareValue.version(task, "maximumEvents", false)) {
+                    throw new CarePlanFailure(422, "CCP_RULE_NOT_APPLICABLE");
                 }
             }
             prior.add(task);
