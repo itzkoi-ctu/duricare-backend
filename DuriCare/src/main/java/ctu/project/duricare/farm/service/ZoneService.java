@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ctu.project.duricare.care.planning.service.CareMutationCoordinator;
 import ctu.project.duricare.farm.dto.ZoneRequest;
 import ctu.project.duricare.farm.dto.ZoneResponse;
 import ctu.project.duricare.farm.entity.Farm;
@@ -36,6 +38,14 @@ public class ZoneService implements IZoneService {
     private final SensorRepository sensorRepository;
     private final CurrentUserContext currentUser;
     private final FarmVisualSettings farmVisual;
+
+    // Optional injection preserves existing isolated legacy constructors/tests; the runtime bean is supplied.
+    private CareMutationCoordinator carePlanning;
+
+    @Autowired(required = false)
+    public void carePlanning(CareMutationCoordinator coordinator) {
+        this.carePlanning = coordinator;
+    }
 
     @Override
     @Transactional
@@ -86,6 +96,9 @@ public class ZoneService implements IZoneService {
     @Override
     @Transactional
     public ZoneResponse update(Long id, ZoneRequest request) {
+        if (carePlanning != null) {
+            carePlanning.zone(id);
+        }
         Zone zone = findZone(id);
         if (farmVisual.enabled()) {
             if (!Objects.equals(zone.getCode(), request.code())) {
@@ -113,6 +126,9 @@ public class ZoneService implements IZoneService {
     @Override
     @Transactional
     public void delete(Long id) {
+        if (carePlanning != null) {
+            carePlanning.zone(id);
+        }
         zoneRepository.delete(findZone(id));
     }
 

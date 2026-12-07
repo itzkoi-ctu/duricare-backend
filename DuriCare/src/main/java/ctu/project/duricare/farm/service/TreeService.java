@@ -4,10 +4,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ctu.project.duricare.care.planning.service.CareMutationCoordinator;
 import ctu.project.duricare.farm.dto.TreeRequest;
 import ctu.project.duricare.farm.dto.TreeResponse;
 import ctu.project.duricare.farm.dto.UpdateGrowthStageRequest;
@@ -27,9 +29,20 @@ public class TreeService implements ITreeService {
     private final ZoneRepository zoneRepository;
     private final CurrentUserContext currentUser;
 
+    // Optional injection preserves existing isolated legacy constructors/tests; the runtime bean is supplied.
+    private CareMutationCoordinator carePlanning;
+
+    @Autowired(required = false)
+    public void carePlanning(CareMutationCoordinator coordinator) {
+        this.carePlanning = coordinator;
+    }
+
     @Override
     @Transactional
     public TreeResponse create(TreeRequest request) {
+        if (carePlanning != null) {
+            carePlanning.tree(null, request.zoneId());
+        }
         Tree tree = new Tree();
         tree.setZone(findZone(request.zoneId()));
         tree.setVariety(request.variety());
@@ -53,6 +66,9 @@ public class TreeService implements ITreeService {
     @Override
     @Transactional
     public TreeResponse update(Long id, TreeRequest request) {
+        if (carePlanning != null) {
+            carePlanning.tree(id, request.zoneId());
+        }
         Tree tree = findTree(id);
         if (request.zoneId() != null) {
             tree.setZone(findZone(request.zoneId()));
@@ -65,6 +81,9 @@ public class TreeService implements ITreeService {
     @Override
     @Transactional
     public TreeResponse updateGrowthStage(Long treeId, UpdateGrowthStageRequest request) {
+        if (carePlanning != null) {
+            carePlanning.tree(treeId, null);
+        }
         Tree tree = findTree(treeId);
         currentUser.assertZoneAccess(tree.getZone().getCode());
         tree.setGrowthStage(request.growthStage());
@@ -74,6 +93,9 @@ public class TreeService implements ITreeService {
     @Override
     @Transactional
     public void delete(Long id) {
+        if (carePlanning != null) {
+            carePlanning.tree(id, null);
+        }
         treeRepository.delete(findTree(id));
     }
 

@@ -1,0 +1,204 @@
+{
+  "functions": {
+    "ccp_immutable_guard": "346764fe278184af6cf3ce58a03386956dc3a2f0dd335e3e642cc8714f3747a6",
+    "ccp_version_guard": "e0b80c434b07cd334bfbe7d50b780f12955c4624f290104cce6ea35d0d304ac0",
+    "ccp_cycle_scope_guard": "af3cd7f3443a9746640a1e1487213011e8d3767bcfd547bfdb9894af42ec779c",
+    "ccp_legacy_care_guard": "a71ca8afc9c4f2456cea7e932a8ec5e3c6246a1b9167a7a8ac28322b8a23f1d7",
+    "ccp_zone_history_guard": "846c9182c726427816d730922a7490ca9ec61c9198a7fc50f8b8d655eec24730",
+    "ccp_tree_context_guard": "0c27a4697e77f64e05737b7036bae3b6e54d63dc9e31341337de4e2a62116e0e",
+    "ccp_execution_scope_guard": "307390ee3766e78f017a3a5b2ab521a5eaf0fa8a22d41adc1c084054456bcf11",
+    "ccp_execution_log_consistency": "7647ebb41c9297c7d5b18b01b1547d21fb2f9305e25ec8ce28738cb8ed171fa6",
+    "ccp_stamp_operation": "a9ef7472e87a7aae5d41088161f31e656e355168cefb4bc586ce09484f8e78fa",
+    "ccp_effect_receipt_guard": "faf6dbd53fc458b6b7f4adf2fc89137b6b8befeb99fa86ea5dca0c7223e76c8f",
+    "ccp_revision_scope_guard": "10f27f38b0d3c56bcf4df6d2c1e1f609615f110f7b94a24cee062bb5203a569c",
+    "ccp_rule_artifact_guard": "c6cbbcbf8facc60c85ae128f4875b394b9e572ffc60b546dfdf1e11ea6957745"
+  },
+  "triggers": {
+    "ccp_profile_immutable": {
+      "table": "ccp_profile_revision",
+      "function": "ccp_immutable_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_revision_immutable": {
+      "table": "ccp_plan_revision",
+      "function": "ccp_immutable_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_execution_immutable": {
+      "table": "ccp_execution",
+      "function": "ccp_immutable_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_operation_immutable": {
+      "table": "ccp_operation",
+      "function": "ccp_immutable_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_audit_immutable": {
+      "table": "ccp_audit",
+      "function": "ccp_immutable_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_cycle_version": {
+      "table": "ccp_cycle",
+      "function": "ccp_version_guard",
+      "type": 19,
+      "deferred": false
+    },
+    "ccp_plan_version": {
+      "table": "ccp_plan",
+      "function": "ccp_version_guard",
+      "type": 19,
+      "deferred": false
+    },
+    "ccp_task_version": {
+      "table": "ccp_task",
+      "function": "ccp_version_guard",
+      "type": 19,
+      "deferred": false
+    },
+    "ccp_subscription_version": {
+      "table": "ccp_reminder_subscription",
+      "function": "ccp_version_guard",
+      "type": 19,
+      "deferred": false
+    },
+    "ccp_cycle_scope": {
+      "table": "ccp_cycle",
+      "function": "ccp_cycle_scope_guard",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_legacy_care": {
+      "table": "care_log",
+      "function": "ccp_legacy_care_guard",
+      "type": 31,
+      "deferred": false
+    },
+    "ccp_zone_history": {
+      "table": "zone",
+      "function": "ccp_zone_history_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_tree_context": {
+      "table": "tree",
+      "function": "ccp_tree_context_guard",
+      "type": 31,
+      "deferred": false
+    },
+    "ccp_execution_scope": {
+      "table": "ccp_execution",
+      "function": "ccp_execution_scope_guard",
+      "type": 7,
+      "deferred": false
+    },
+    "ccp_execution_log_match": {
+      "table": "ccp_execution",
+      "function": "ccp_execution_log_consistency",
+      "type": 5,
+      "deferred": true
+    },
+    "ccp_revision_scope": {
+      "table": "ccp_plan_revision",
+      "function": "ccp_revision_scope_guard",
+      "type": 5,
+      "deferred": true
+    },
+    "ccp_rule_immutable": {
+      "table": "ccp_rule_revision",
+      "function": "ccp_rule_artifact_guard",
+      "type": 27,
+      "deferred": false
+    },
+    "ccp_profile_revision_stamp": {
+      "table": "ccp_profile_revision",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_profile_revision_receipt_check": {
+      "table": "ccp_profile_revision",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    },
+    "ccp_cycle_stamp": {
+      "table": "ccp_cycle",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_cycle_receipt_check": {
+      "table": "ccp_cycle",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    },
+    "ccp_plan_stamp": {
+      "table": "ccp_plan",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_plan_receipt_check": {
+      "table": "ccp_plan",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    },
+    "ccp_plan_revision_stamp": {
+      "table": "ccp_plan_revision",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_plan_revision_receipt_check": {
+      "table": "ccp_plan_revision",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    },
+    "ccp_task_stamp": {
+      "table": "ccp_task",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_task_receipt_check": {
+      "table": "ccp_task",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    },
+    "ccp_execution_stamp": {
+      "table": "ccp_execution",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_execution_receipt_check": {
+      "table": "ccp_execution",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    },
+    "ccp_reminder_subscription_stamp": {
+      "table": "ccp_reminder_subscription",
+      "function": "ccp_stamp_operation",
+      "type": 23,
+      "deferred": false
+    },
+    "ccp_reminder_subscription_receipt_check": {
+      "table": "ccp_reminder_subscription",
+      "function": "ccp_effect_receipt_guard",
+      "type": 21,
+      "deferred": true
+    }
+  }
+}
