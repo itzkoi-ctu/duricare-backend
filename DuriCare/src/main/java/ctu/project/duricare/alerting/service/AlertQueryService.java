@@ -53,8 +53,10 @@ public class AlertQueryService {
     }
 
     private AlertResponse toResponse(Alert alert) {
+        String zoneCode = alert.getZone() == null ? null : alert.getZone().getCode();
+        var evidence = AlertEvidenceProjection.from(alert.getAcquisitionEvidence(), zoneCode);
         return new AlertResponse(alert.getId(), alert.getType(), alert.getSeverity(), alert.getSource(),
-                alert.getMessage(), alert.getCreatedAt(), alert.isResolved(),
-                alert.getZone() == null ? null : alert.getZone().getCode());
+                alert.getMessage(), alert.getCreatedAt(), alert.isResolved(), zoneCode,
+                evidence == null ? null : evidence.dataBasis(), evidence);
     }
 }

@@ -96,7 +96,9 @@ class OverviewServiceTest {
         assertEquals(MetricStatus.NO_SIGNAL, result.metrics().temperature().status());
         var json = new ObjectMapper().valueToTree(result);
         assertEquals(5, json.path("soilProfile").size());
-        assertEquals(6, json.path("soilProfile").path("ph").size());
+        assertEquals(12, json.path("soilProfile").path("ph").size());
+        assertTrue(json.path("soilProfile").path("ph").path("sourceStreamId").isNull());
+        assertTrue(json.path("soilProfile").path("ph").path("publicProviderLabel").isNull());
         assertEquals("UNSPECIFIED", json.path("soilProfile").path("ph").path("dataBasis").asString());
     }
 

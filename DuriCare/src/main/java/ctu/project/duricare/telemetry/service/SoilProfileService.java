@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,8 +21,11 @@ import ctu.project.duricare.telemetry.dto.SoilMetricResponse;
 import ctu.project.duricare.telemetry.dto.SoilProfileResponse;
 import ctu.project.duricare.telemetry.entity.Sensor;
 import ctu.project.duricare.telemetry.entity.SensorReading;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import ctu.project.duricare.telemetry.policy.ThresholdPolicy;
 import ctu.project.duricare.telemetry.repository.SensorReadingRepository;
+import ctu.project.duricare.telemetry.source.dto.PublicReadingLineage;
+import ctu.project.duricare.telemetry.source.service.ReadingLineageService;
 
 @Service
 public class SoilProfileService implements ISoilProfileService {
@@ -34,18 +36,29 @@ public class SoilProfileService implements ISoilProfileService {
     private final ThresholdPolicy policy;
     private final Clock iotLabClock;
     private final MqttSoilRepository soil;
+    private final ReadingLineageService lineage;
 
-    public SoilProfileService(CurrentUserContext users, SensorReadingRepository readings, ThresholdPolicy policy, Clock iotLabClock) {
+    public SoilProfileService(CurrentUserContext users, SensorReadingRepository readings, ThresholdPolicy policy,
+            Clock iotLabClock) {
         this(users, readings, policy, iotLabClock, null);
     }
 
+    public SoilProfileService(CurrentUserContext users, SensorReadingRepository readings, ThresholdPolicy policy,
+            @org.springframework.beans.factory.annotation.Qualifier("iotLabClock") Clock iotLabClock,
+            MqttSoilRepository soil) {
+        this(users, readings, policy, iotLabClock, soil, null);
+    }
+
     @Autowired
-    public SoilProfileService(CurrentUserContext users, SensorReadingRepository readings, ThresholdPolicy policy, @org.springframework.beans.factory.annotation.Qualifier("iotLabClock") Clock iotLabClock, MqttSoilRepository soil) {
+    public SoilProfileService(CurrentUserContext users, SensorReadingRepository readings, ThresholdPolicy policy,
+            @org.springframework.beans.factory.annotation.Qualifier("iotLabClock") Clock iotLabClock,
+            MqttSoilRepository soil, ReadingLineageService lineage) {
         this.users = users;
         this.readings = readings;
         this.policy = policy;
         this.iotLabClock = iotLabClock;
         this.soil = soil;
+        this.lineage = lineage;
     }
 
     @Value("${overview.stale-after-minutes:60}")
@@ -72,11 +85,16 @@ public class SoilProfileService implements ISoilProfileService {
         Instant now = iotLabClock.instant(), from = now.minus(Duration.ofDays(7));
         Map<SensorType, SensorReading> latest = new EnumMap<>(SensorType.class);
         var latestRows = readings.findLatestForZoneTypes(zoneCode, TYPES);
-        if (soil != null) { soil.annotate(latestRows); }
+        if (soil != null) {
+            soil.annotate(latestRows);
+        }
+        Map<Long, PublicReadingLineage> labels = lineage == null ? Map.of() : lineage.labels(latestRows);
         latestRows.forEach(r -> latest.put(r.getSensor().getType(), r));
         Map<SensorType, List<Double>> values = new EnumMap<>(SensorType.class);
         var historyRows = readings.findHistoryForZoneTypes(zoneCode, TYPES, from, now);
-        if (soil != null) { soil.annotate(historyRows); }
+        if (soil != null) {
+            soil.annotate(historyRows);
+        }
         Map<SensorType, List<SensorReading>> histories = new EnumMap<>(SensorType.class);
         for (var r : historyRows) {
             if (r.getValue() != null && Double.isFinite(r.getValue())) {
@@ -84,15 +102,16 @@ public class SoilProfileService implements ISoilProfileService {
                 histories.computeIfAbsent(r.getSensor().getType(), ignored -> new ArrayList<>()).add(r);
             }
         }
-        return new Profile(zoneCode, from, now, data(SensorType.SOIL_PH, null, latest, values, histories, now),
-                data(SensorType.SOIL_EC, "µS/cm", latest, values, histories, now),
-                data(SensorType.SOIL_N, "mg/kg", latest, values, histories, now),
-                data(SensorType.SOIL_P, "mg/kg", latest, values, histories, now),
-                data(SensorType.SOIL_K, "mg/kg", latest, values, histories, now));
+        return new Profile(zoneCode, from, now, data(SensorType.SOIL_PH, null, latest, values, histories, now, labels),
+                data(SensorType.SOIL_EC, "µS/cm", latest, values, histories, now, labels),
+                data(SensorType.SOIL_N, "mg/kg", latest, values, histories, now, labels),
+                data(SensorType.SOIL_P, "mg/kg", latest, values, histories, now, labels),
+                data(SensorType.SOIL_K, "mg/kg", latest, values, histories, now, labels));
     }
 
     private SoilData data(SensorType type, String unit, Map<SensorType, SensorReading> latest,
-            Map<SensorType, List<Double>> values, Map<SensorType, List<SensorReading>> histories, Instant now) {
+            Map<SensorType, List<Double>> values, Map<SensorType, List<SensorReading>> histories, Instant now,
+            Map<Long, PublicReadingLineage> labels) {
         SensorReading row = latest.get(type);
         List<Double> history = values.getOrDefault(type, List.of());
         // Divide before summing to avoid overflowing the sum for finite large raw measurements.
@@ -108,7 +127,7 @@ public class SoilProfileService implements ISoilProfileService {
         stats = new Statistics(stats.points(), stats.min(), stats.max(), stats.mean(), bases,
                 bases.contains("SYNTHETIC_TEST"), uniform ? "VERIFIED_UNIFORM" : "UNVERIFIED");
         return new SoilData(SoilProfileProjection.metric(row == null ? null : row.getSensor(), row, unit, now,
-                staleMinutes, policy), stats);
+                staleMinutes, policy, labels), stats);
     }
 
 }

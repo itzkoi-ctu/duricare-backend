@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,12 +37,15 @@ import ctu.project.duricare.telemetry.dto.TrendPoint;
 import ctu.project.duricare.telemetry.entity.Sensor;
 import ctu.project.duricare.telemetry.entity.SensorReading;
 import ctu.project.duricare.telemetry.iotlab.repository.IotLabMappingProgressRepository;
+import ctu.project.duricare.telemetry.mqtt.repository.MqttSoilRepository;
 import ctu.project.duricare.telemetry.policy.ThresholdPolicy;
 import ctu.project.duricare.telemetry.repository.SensorReadingRepository;
 import ctu.project.duricare.telemetry.repository.SensorRepository;
 import ctu.project.duricare.telemetry.repository.ZoneSoilMoistureTrendProjection;
 import ctu.project.duricare.telemetry.service.SoilProfileProjection;
 import ctu.project.duricare.telemetry.service.SoilProfileService;
+import ctu.project.duricare.telemetry.source.dto.PublicReadingLineage;
+import ctu.project.duricare.telemetry.source.service.ReadingLineageService;
 import ctu.project.duricare.weather.service.WeatherService;
 
 @Service
@@ -58,13 +60,32 @@ public class OverviewDatabaseReader {
     private final CurrentUserContext currentUser;
     private final IotLabMappingProgressRepository mappingProgress;
     private final MqttSoilRepository soil;
+    private final ReadingLineageService lineage;
 
-    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository, TreeRepository treeRepository, SensorRepository sensorRepository, SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository, ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser, IotLabMappingProgressRepository mappingProgress) {
-        this(zoneRepository, farmRepository, treeRepository, sensorRepository, sensorReadingRepository, alertRepository, thresholdPolicy, currentUser, mappingProgress, null);
+    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository,
+            TreeRepository treeRepository, SensorRepository sensorRepository,
+            SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository,
+            ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser,
+            IotLabMappingProgressRepository mappingProgress) {
+        this(zoneRepository, farmRepository, treeRepository, sensorRepository, sensorReadingRepository, alertRepository,
+                thresholdPolicy, currentUser, mappingProgress, null);
+    }
+
+    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository,
+            TreeRepository treeRepository, SensorRepository sensorRepository,
+            SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository,
+            ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser,
+            IotLabMappingProgressRepository mappingProgress, MqttSoilRepository soil) {
+        this(zoneRepository, farmRepository, treeRepository, sensorRepository, sensorReadingRepository, alertRepository,
+                thresholdPolicy, currentUser, mappingProgress, soil, null);
     }
 
     @Autowired
-    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository, TreeRepository treeRepository, SensorRepository sensorRepository, SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository, ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser, IotLabMappingProgressRepository mappingProgress, MqttSoilRepository soil) {
+    public OverviewDatabaseReader(ZoneRepository zoneRepository, FarmRepository farmRepository,
+            TreeRepository treeRepository, SensorRepository sensorRepository,
+            SensorReadingRepository sensorReadingRepository, AlertRepository alertRepository,
+            ThresholdPolicy thresholdPolicy, CurrentUserContext currentUser,
+            IotLabMappingProgressRepository mappingProgress, MqttSoilRepository soil, ReadingLineageService lineage) {
         this.zoneRepository = zoneRepository;
         this.farmRepository = farmRepository;
         this.treeRepository = treeRepository;
@@ -75,8 +96,8 @@ public class OverviewDatabaseReader {
         this.currentUser = currentUser;
         this.mappingProgress = mappingProgress;
         this.soil = soil;
+        this.lineage = lineage;
     }
-
 
     @Value("${overview.stale-after-minutes:60}")
     private long staleAfterMinutes = 60;
@@ -112,7 +133,10 @@ public class OverviewDatabaseReader {
 
         // 4. Fetch latest readings for all sensors
         List<SensorReading> latestReadings = sensorReadingRepository.findLatestReadingsForFarm(farmId);
-        if (soil != null) { soil.annotate(latestReadings); }
+        if (soil != null) {
+            soil.annotate(latestReadings);
+        }
+        Map<Long, PublicReadingLineage> labels = lineage == null ? Map.of() : lineage.labels(latestReadings);
         Map<Long, SensorReading> latestReadingBySensorId = latestReadings.stream()
                 .filter(r -> r.getSensor() != null && r.getSensor().getId() != null)
                 .collect(Collectors.toMap(r -> r.getSensor().getId(), r -> r, (r1, r2) -> r1));
@@ -166,13 +190,13 @@ public class OverviewDatabaseReader {
             Map<SensorType, Sensor> zoneSensors = sensorsByZoneIdAndType.getOrDefault(zoneId, Map.of());
 
             MetricResponse tempMetric = buildMetric(zoneSensors.get(SensorType.TEMPERATURE), latestReadingBySensorId,
-                    now, "C", thresholdPolicy.getTemperatureRange());
+                    now, "C", thresholdPolicy.getTemperatureRange(), labels);
 
             MetricResponse humMetric = buildMetric(zoneSensors.get(SensorType.HUMIDITY), latestReadingBySensorId, now,
-                    "%", thresholdPolicy.getAirHumidityRange());
+                    "%", thresholdPolicy.getAirHumidityRange(), labels);
 
             MetricResponse soilMetric = buildMetric(zoneSensors.get(SensorType.SOIL_MOISTURE), latestReadingBySensorId,
-                    now, "%", thresholdPolicy.getSoilMoistureRange(growthStage));
+                    now, "%", thresholdPolicy.getSoilMoistureRange(growthStage), labels);
 
             ZoneMetricsResponse metrics = new ZoneMetricsResponse(tempMetric, humMetric, soilMetric);
 
@@ -188,7 +212,7 @@ public class OverviewDatabaseReader {
             zoneResponses.add(new ZoneOverviewResponse(zone.getCode(), zone.getName(), growthStage, variety,
                     plantingDate, metrics, alertCounts, soilMoistureTrend, cadenceByZone.get(zoneId),
                     SoilProfileProjection.fromBatch(zoneSensors, latestReadingBySensorId, now, staleAfterMinutes,
-                            thresholdPolicy)));
+                            thresholdPolicy, labels)));
         }
 
         return new Snapshot(new OverviewResponse(farmName, now, totalUnresolvedAlerts, null, List.copyOf(zoneResponses),
@@ -196,6 +220,17 @@ public class OverviewDatabaseReader {
     }
 
     public record Snapshot(OverviewResponse overview, WeatherService.Location location) {
+    }
+
+    private MetricResponse buildMetric(Sensor sensor, Map<Long, SensorReading> latestReadingBySensorId, Instant now,
+            String defaultUnit, ThresholdPolicy.ThresholdRange targetRange, Map<Long, PublicReadingLineage> labels) {
+        MetricResponse metric = buildMetric(sensor, latestReadingBySensorId, now, defaultUnit, targetRange);
+        SensorReading reading = sensor == null ? null : latestReadingBySensorId.get(sensor.getId());
+        return metric.withLineage(reading == null ? null : reading.getSourceStreamId(),
+                reading == null ? null : reading.getSourceAssignmentId(),
+                reading == null ? null : reading.getTimeBasis(),
+                reading == null ? null : reading.getIdentityAssurance(),
+                ReadingLineageService.matching(reading, labels));
     }
 
     private MetricResponse buildMetric(Sensor sensor, Map<Long, SensorReading> latestReadingBySensorId, Instant now,
@@ -208,7 +243,8 @@ public class OverviewDatabaseReader {
         SensorReading reading = (sensor != null) ? latestReadingBySensorId.get(sensor.getId()) : null;
         if (reading == null || reading.getRecordAt() == null) {
             return new MetricResponse(null, unit, null, MetricStatus.NO_SIGNAL, targetMin, targetMax,
-                    reading == null ? null : reading.getSource(), reading == null ? "UNSPECIFIED" : reading.getDataBasis());
+                    reading == null ? null : reading.getSource(),
+                    reading == null ? "UNSPECIFIED" : reading.getDataBasis());
         }
 
         Instant recordedAt = reading.getRecordAt();
@@ -225,7 +261,8 @@ public class OverviewDatabaseReader {
         }
 
         MetricStatus status = thresholdPolicy.evaluateStatus(value, targetRange);
-        return new MetricResponse(value, unit, recordedAt, status, targetMin, targetMax, reading.getSource(), reading.getDataBasis());
+        return new MetricResponse(value, unit, recordedAt, status, targetMin, targetMax, reading.getSource(),
+                reading.getDataBasis());
     }
 
     public void setStaleAfterMinutes(long staleAfterMinutes) {
