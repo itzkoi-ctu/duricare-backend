@@ -58,7 +58,7 @@ public final class CareAiProposalRepository {
                 + (lock ? " FOR UPDATE" : ""), actor, id);
     }
 
-    public void reserveAdmission(long actor, LocalDate day) {
+    public void reserveAdmission(long actor, LocalDate day, int actorLimit) {
         // Distinct 2-int advisory lock namespaces and exact actor hash; collisions only serialize, never bypass.
         care.jdbc().queryForObject("SELECT pg_advisory_xact_lock(1129333071,?) IS NULL", Boolean.class,
                 Math.toIntExact(day.toEpochDay()));
@@ -71,7 +71,7 @@ public final class CareAiProposalRepository {
                 "SELECT count(*) FROM " + table("ccp_ai_job")
                         + " WHERE actor_id=? AND state IN('ACCEPTED','CAPTURING','GENERATING','VALIDATING')",
                 Long.class, actor);
-        if (global >= 50 || own >= 5 || running > 0) {
+        if (global >= 50 || own >= actorLimit || running > 0) {
             throw new CareAiFailure(429, "CCPA_BUDGET_EXHAUSTED");
         }
     }

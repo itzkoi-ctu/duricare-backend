@@ -175,7 +175,8 @@ public final class CareAiAdoptionService implements CareAiPlanSupport {
         return CarePlanDocuments.object().put("enabled", settings.enabled()).put("contractVersion", "CCP-AI-1")
                 .put("workerState", workerState.get())
                 .put("newAdmissionReady", settings.enabled() && !"STORE_OR_GATE_UNAVAILABLE".equals(workerState.get()))
-                .put("maxWindowDays", "30").put("maxTasks", "20").put("maxActorJobsPerUtcDay", "5")
+                .put("maxWindowDays", "30").put("maxTasks", "20")
+                .put("maxActorJobsPerUtcDay", Integer.toString(settings.maxActorJobsPerUtcDay()))
                 .put("maxGlobalJobsPerUtcDay", "50").put("maxConcurrentJobs", "1").put("proposalTtlSeconds", "1800")
                 .put("readbackWhenOff", true);
     }

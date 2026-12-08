@@ -33,6 +33,15 @@ public final class CareAiContextCollector {
         this.clock = clock;
     }
 
+    public static void requireCycleWindow(JsonNode request, Map<String, Object> cycle) {
+        LocalDate start = CareValue.date(request, "windowStart");
+        LocalDate end = CareValue.date(request, "windowEnd");
+        if (start.isBefore(LocalDate.parse(cycle.get("start_date").toString()))
+                || !end.isBefore(LocalDate.parse(cycle.get("end_date").toString()))) {
+            throw new CareAiFailure(422, "CCPA_WINDOW_OUTSIDE_CYCLE");
+        }
+    }
+
     public ObjectNode capture(long zone, JsonNode request) {
         var profile = store.profile(zone).orElseThrow(() -> new CareAiFailure(422, "CCPA_NEEDS_INPUT"));
         var cycle = store.cycle(zone, false).orElseThrow(() -> new CareAiFailure(422, "CCPA_NEEDS_INPUT"));
@@ -41,12 +50,10 @@ public final class CareAiContextCollector {
                 || !profile.get("id").equals(cycle.get("profile_revision_id"))) {
             throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
         }
-        LocalDate start = CareValue.date(request, "windowStart"), end = CareValue.date(request, "windowEnd");
-        if (!"OPEN".equals(cycle.get("state")) || !cycle.get("history_epoch").equals(cycle.get("reconciled_epoch"))
-                || start.isBefore(LocalDate.parse(cycle.get("start_date").toString()))
-                || !end.isBefore(LocalDate.parse(cycle.get("end_date").toString()))) {
+        if (!"OPEN".equals(cycle.get("state")) || !cycle.get("history_epoch").equals(cycle.get("reconciled_epoch"))) {
             throw new CareAiFailure(422, "CCPA_NEEDS_INPUT");
         }
+        requireCycleWindow(request, cycle);
         var view = CarePlanDocuments.object().put("profileRevisionId", profile.get("id").toString())
                 .put("profileHash", profile.get("snapshot_hash").toString()).put("cycleId", cycle.get("id").toString())
                 .put("cycleVersion", cycle.get("version").toString())
@@ -77,6 +84,8 @@ public final class CareAiContextCollector {
             numeric |= "FERTILIZE".equals(kind.asString());
         }
         if (numeric) {
+            LocalDate start = CareValue.date(request, "windowStart");
+            LocalDate end = CareValue.date(request, "windowEnd");
             var applicable = new ArrayList<Map<String, Object>>();
             var candidates = readings.envelopes();
             if (candidates.size() > 1000) {
