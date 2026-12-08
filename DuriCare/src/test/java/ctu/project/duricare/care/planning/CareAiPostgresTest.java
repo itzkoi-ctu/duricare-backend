@@ -1,5 +1,6 @@
 package ctu.project.duricare.care.planning;
 
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -11,7 +12,9 @@ import java.text.Normalizer.Form;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -19,6 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 import com.sun.net.httpserver.HttpServer;
@@ -50,6 +54,10 @@ import ctu.project.duricare.care.planning.ai.service.CareAiKnowledgePort;
 import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic;
 import ctu.project.duricare.care.planning.ai.service.CareAiProposalService;
 import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
+import ctu.project.duricare.care.planning.ai.service.CareAiWeatherPort;
+import ctu.project.duricare.weather.dto.WeatherTypes;
+import ctu.project.duricare.weather.service.WeatherAggregator;
+import ctu.project.duricare.weather.service.WeatherPlanner;
 import ctu.project.duricare.care.planning.config.CarePlanSettings;
 import ctu.project.duricare.care.planning.repository.CarePlanRepository;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
@@ -98,22 +106,26 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
     }
 
     private CareAiProposalService ai(boolean enabled) {
-        var rules = new CareRuleService(repository, references -> evidenceEligible, clock);
-        var collector = new CareAiContextCollector(repository, rules, clock);
+        return ai(enabled, clock, (farm, now) -> obj().put("status", "UNAVAILABLE"));
+    }
+
+    private CareAiProposalService ai(boolean enabled, Clock runtimeClock, CareAiWeatherPort weatherPort) {
+        var rules = new CareRuleService(repository, references -> evidenceEligible, runtimeClock);
+        var collector = new CareAiContextCollector(repository, rules, runtimeClock);
         var support = new CareAiAdoptionService(repository, collector, knowledge, new CareAiSettings(enabled),
-                new CareDraftService(repository, rules, new FertilizerDoseCalculator(), clock), clock,
-                (farm, now) -> obj().put("status", "UNAVAILABLE"));
+                new CareDraftService(repository, rules, new FertilizerDoseCalculator(), runtimeClock), runtimeClock,
+                weatherPort);
         service.aiSupport(support);
         return new CareAiProposalService(repository, users, new CareAiSettings(enabled),
                 new CarePlanSettings(true, false), new DataSourceTransactionManager(jdbc.getDataSource()), collector,
-                knowledge, (farm, now) -> obj().put("status", "UNAVAILABLE"), (context, cancelled) -> {
+                knowledge, weatherPort, (context, cancelled) -> {
                     calls.incrementAndGet();
                     if (modelTransport != null) {
                         return modelTransport.generate(context, cancelled);
                     }
                     duringModel.run();
                     return new CareAiModelClient.Reply("RETURNED", candidate.toString(), "ISOLATED-FAKE", 20L, 30L);
-                }, clock);
+                }, runtimeClock);
     }
 
     private ObjectNode request() {
@@ -136,6 +148,69 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
                 .put("resultHash", view.resultHash()).put("contextHash", view.contextHash())
                 .put("expectedCycleVersion", cycleVersion()).put("planId", UUID.randomUUID().toString())
                 .put("expectedPlanVersion", "0");
+    }
+
+    private static Clock advancingClock(AtomicInteger ticks, ZoneId zone) {
+        return new Clock() {
+            public ZoneId getZone() {
+                return zone;
+            }
+            public Clock withZone(ZoneId requestedZone) {
+                return advancingClock(ticks, requestedZone);
+            }
+            public Instant instant() {
+                return NOW.plusNanos(51040L * ticks.getAndIncrement());
+            }
+        };
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"UNCHANGED", "CHANGED", "UNAVAILABLE"})
+    void advancingClockWeatherRecheckUsesCapturedAnchorAndStillDetectsChangedForecast(String scenario) {
+        var ticks = new AtomicInteger();
+        var changed = new AtomicBoolean();
+        var runningClock = advancingClock(ticks, ZoneOffset.UTC);
+        var weatherAnchors = new ArrayList<Instant>();
+        CareAiWeatherPort storedWeather = (farm, asOf) -> {
+            weatherAnchors.add(asOf);
+            var snapshot = obj().put("handle", "observation-weather")
+                    .put("semantics", "STORED_FORECAST_NOT_OBSERVED_RAIN");
+            if ("UNAVAILABLE".equals(scenario)) {
+                return snapshot.put("status", "UNAVAILABLE");
+            }
+            var location = new WeatherTypes.Location(new UUID(0, 1), farm, 1, 0, 0, true);
+            var point = new WeatherTypes.StoredValue(new UUID(0, 2), new UUID(0, 3), farm, 1,
+                    WeatherTypes.Kind.FORECAST, WeatherTypes.Dataset.OPEN_METEO_FORECAST_V1,
+                    WeatherTypes.Variable.precipitation, "mm", NOW.plusSeconds(3600), NOW.plusSeconds(7200),
+                    "PRECEDING_HOUR", changed.get() ? BigDecimal.TEN : BigDecimal.ONE, "PRESENT",
+                    NOW.minusSeconds(3600), null, "SYNTHETIC_TEST");
+            var summary = WeatherAggregator.summarize(location, true, WeatherTypes.Kind.FORECAST,
+                    WeatherPlanner.summary("FUTURE", 48, asOf, runningClock.instant()), asOf,
+                    runningClock.instant(), List.of(point));
+            snapshot.set("summary", CareCommandCodec.JSON.valueToTree(summary));
+            return snapshot;
+        };
+        try (var owner = owner(); var ai = ai(true, runningClock, storedWeather)) {
+            setupCycle();
+            candidate = CareAiTestData.output("INSPECT");
+            var request = request();
+            request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            duringModel = () -> changed.set("CHANGED".equals(scenario));
+            var admission = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            boolean forecastChanged = "CHANGED".equals(scenario);
+            assertThat(view.state()).isEqualTo(forecastChanged ? "VALIDATION_FAILED" : "VALIDATED_DRAFT");
+            assertThat(view.safeErrorCode()).isEqualTo(forecastChanged ? "CCPA_STALE_CONTEXT" : null);
+            assertThat(weatherAnchors).hasSize(2);
+            assertThat(weatherAnchors.get(0)).isEqualTo(weatherAnchors.get(1));
+            assertThat(ticks.get()).isGreaterThan(2);
+            assertThat(calls.get()).isEqualTo(1);
+            assertThat(count("ccp_ai_attempt")).isEqualTo(2);
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(count("ccp_task")).isZero();
+            assertThat(count("ccp_execution")).isZero();
+        }
     }
 
     @Test

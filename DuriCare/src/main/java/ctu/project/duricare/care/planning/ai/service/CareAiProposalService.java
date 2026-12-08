@@ -247,8 +247,10 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                             CarePlanRepository.number(row, "zone_id"), false);
                     return collector.capture(CarePlanRepository.number(row, "zone_id"), request);
                 });
-                context.put("weatherAsOf", clock.instant().toString());
-                context.set("weather", weather.snapshot(CarePlanRepository.number(row, "farm_id"), clock.instant()));
+                // Weather revalidation must use the exact instant that produced the original snapshot.
+                Instant weatherAsOf = clock.instant();
+                context.put("weatherAsOf", weatherAsOf.toString());
+                context.set("weather", weather.snapshot(CarePlanRepository.number(row, "farm_id"), weatherAsOf));
                 context.put("weatherHash", CareAiContextCollector.weatherHash(context.get("weather")));
                 if (System.nanoTime() - started > TimeUnit.SECONDS.toNanos(15)) {
                     throw new CareAiFailure(422, "CCPA_NEEDS_INPUT");
