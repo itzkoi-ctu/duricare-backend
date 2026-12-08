@@ -6,6 +6,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -102,8 +104,12 @@ class CareAiHttpTest extends CarePlanDatabaseFixture {
 
     @BeforeEach
     void start() {
+        start(false);
+    }
+
+    private void start(boolean enabled) {
         var rules = new CareRuleService(repository, refs -> false, clock);
-        ai = new CareAiProposalService(repository, users, new CareAiSettings(false), new CarePlanSettings(true, false),
+        ai = new CareAiProposalService(repository, users, new CareAiSettings(enabled), new CarePlanSettings(true, false),
                 new DataSourceTransactionManager(jdbc.getDataSource()),
                 new CareAiContextCollector(repository, rules, clock), new CareAiKnowledgePort() {
                     public JsonNode retrieve(String stage, JsonNode refs) {
@@ -184,6 +190,37 @@ class CareAiHttpTest extends CarePlanDatabaseFixture {
         var response = http.send(request, HttpResponse.BodyHandlers.ofString());
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.body()).contains("CCPA_INVALID_REQUEST");
+    }
+
+
+    @Test
+    void outsideCycleReturnsSpecific422OverHttpWithoutAdmittingAJob() throws Exception {
+        stop();
+        jdbc.execute("SET duricare.care_ai_migration='CCPA-EXPAND-1';SET duricare.care_ai_runtime_role='"
+                + System.getenv("IOTLAB_TEST_DB_USERNAME") + "';"
+                + Files.readString(Path.of("src/main/resources/db/crop-care-ai-plan-001.sql")));
+        try (var owner = owner()) {
+            setupCycle();
+        }
+        start(true);
+        var input = CareAiTestData.request(
+                jdbc.queryForObject("SELECT snapshot_hash FROM ccp_profile_revision", String.class), cycleVersion());
+        input.put("windowStart", "2026-12-30").put("windowEnd", "2027-01-01");
+        input.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+        var tokenRequest = HttpRequest.newBuilder(URI.create(url.replace("/api/v2/care", "/test/csrf")))
+                .header("X-TEST-ROLE", "OWNER").GET().build();
+        var csrf = CareCommandCodec.JSON.readTree(
+                http.send(tokenRequest, HttpResponse.BodyHandlers.ofString()).body());
+        var request = HttpRequest.newBuilder(URI.create(url + "/ai-proposals")).header("X-TEST-ROLE", "OWNER")
+                .header("Content-Type", "application/json")
+                .header(csrf.get("header").asString(), csrf.get("token").asString())
+                .POST(HttpRequest.BodyPublishers.ofString(input.toString())).build();
+        var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(422);
+        assertThat(response.body()).contains("CCPA_WINDOW_OUTSIDE_CYCLE")
+                .doesNotContain("SELECT", "jdbc:", "password");
+        assertThat(count("ccp_ai_job")).isZero();
+        assertThat(count("ccp_ai_attempt")).isZero();
     }
 
     private HttpResponse<String> get(String path, String role) throws Exception {

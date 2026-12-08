@@ -141,7 +141,9 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                     || !cycle.get("version").toString().equals(parsed.expectedCycleVersion())) {
                 throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
             }
-            jobs.reserveAdmission(actor.id(), clock.instant().atOffset(ZoneOffset.UTC).toLocalDate());
+            CareAiContextCollector.requireCycleWindow(request, cycle);
+            jobs.reserveAdmission(actor.id(), clock.instant().atOffset(ZoneOffset.UTC).toLocalDate(),
+                    settings.maxActorJobsPerUtcDay());
             jobs.create(actor.id(), parsed.operationId(), farm, zone, hash, CareCommandCodec.canonical(request),
                     request, clock.instant());
             return new Admission(view(jobs.find(actor.id(), parsed.operationId(), false).orElseThrow()), false);
@@ -470,7 +472,7 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
             if (CareAiProtocol.ACTIVE.contains(row.get("state"))
                     && CarePlanRepository.number(row, "fence_epoch") == epoch) {
                 String state = switch (code) {
-                    case "CCPA_NEEDS_INPUT" -> "NEEDS_INPUT";
+                    case "CCPA_NEEDS_INPUT", "CCPA_WINDOW_OUTSIDE_CYCLE" -> "NEEDS_INPUT";
                     case "CCPA_NO_APPROVED_ENVELOPE" -> "BLOCKED_RULE";
                     case "CCPA_EVIDENCE_UNAVAILABLE" -> "BLOCKED_EVIDENCE";
                     case "CCPA_PROVIDER_UNKNOWN" -> "UNKNOWN";

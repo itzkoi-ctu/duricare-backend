@@ -81,6 +81,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CareAiPostgresTest extends CarePlanDatabaseFixture {
     private final AtomicInteger calls = new AtomicInteger();
     private boolean evidenceEligible = true;
+    private int actorLimit = 5;
     private Runnable duringModel = () -> {
     };
     private ObjectNode candidate;
@@ -124,11 +125,11 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
             PlatformTransactionManager manager) {
         var rules = new CareRuleService(repository, references -> evidenceEligible, runtimeClock);
         var collector = new CareAiContextCollector(repository, rules, runtimeClock);
-        var support = new CareAiAdoptionService(repository, collector, knowledge, new CareAiSettings(enabled),
+        var support = new CareAiAdoptionService(repository, collector, knowledge, new CareAiSettings(enabled, actorLimit),
                 new CareDraftService(repository, rules, new FertilizerDoseCalculator(), runtimeClock), runtimeClock,
                 weatherPort);
         service.aiSupport(support);
-        return new CareAiProposalService(repository, users, new CareAiSettings(enabled),
+        return new CareAiProposalService(repository, users, new CareAiSettings(enabled, actorLimit),
                 new CarePlanSettings(true, false), manager, collector,
                 knowledge, weatherPort, (context, cancelled) -> {
                     calls.incrementAndGet();
@@ -238,6 +239,70 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
                 }
             } finally {
                 factory.destroy();
+            }
+        }
+    }
+
+
+    @ParameterizedTest
+    @ValueSource(strings = {"AT_END", "AFTER_END"})
+    void cycleWindowIsRejectedBeforeAdmissionAndProviderReservation(String boundary) {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var request = request();
+            String end = jdbc.queryForObject("SELECT end_date::text FROM ccp_cycle", String.class);
+            // A window spanning the cycle's exclusive end must reject synchronously.
+            request.put("windowStart", java.time.LocalDate.parse(end).minusDays(2).toString());
+            request.put("windowEnd", boundary.equals("AFTER_END")
+                    ? java.time.LocalDate.parse(end).plusDays(1).toString() : end);
+            assertThatThrownBy(() -> ai.create(request.toString().getBytes(StandardCharsets.UTF_8)))
+                    .isInstanceOf(CareAiFailure.class).hasMessageContaining("CCPA_WINDOW_OUTSIDE_CYCLE");
+            assertThat(count("ccp_ai_job")).isZero();
+            assertThat(count("ccp_ai_attempt")).isZero();
+            assertThat(calls.get()).isZero();
+        }
+    }
+
+    @Test
+    void configuredActorLimitAllowsOneExtraJobWithoutResetAndPreservesReplay() {
+        try (var owner = owner()) {
+            setupCycle();
+            candidate = CareAiTestData.output("INSPECT");
+            ObjectNode sixth = null;
+            try (var ai = ai(true)) {
+                assertThat(service.capabilities(4).at("/aiProposal/maxActorJobsPerUtcDay").asString()).isEqualTo("5");
+                for (int i = 0; i < 5; i++) {
+                    var request = request();
+                    request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+                    ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+                    ai.tick();
+                }
+                sixth = request();
+                sixth.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+                byte[] body = sixth.toString().getBytes(StandardCharsets.UTF_8);
+                assertThatThrownBy(() -> ai.create(body)).isInstanceOf(CareAiFailure.class)
+                        .hasMessageContaining("CCPA_BUDGET_EXHAUSTED");
+                assertThat(count("ccp_ai_job")).isEqualTo(5);
+            }
+            actorLimit = 6;
+            try (var ai = ai(true)) {
+                assertThat(service.capabilities(4).at("/aiProposal/maxActorJobsPerUtcDay").asString()).isEqualTo("6");
+                byte[] body = sixth.toString().getBytes(StandardCharsets.UTF_8);
+                ai.create(body);
+                ai.tick();
+                assertThat(ai.create(body).replay()).isTrue();
+                assertThat(count("ccp_ai_job")).isEqualTo(6);
+                assertThat(count("ccp_ai_attempt")).isEqualTo(12);
+                assertThat(calls.get()).isEqualTo(6);
+                var seventh = request();
+                seventh.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+                assertThatThrownBy(() -> ai.create(seventh.toString().getBytes(StandardCharsets.UTF_8)))
+                        .isInstanceOf(CareAiFailure.class).hasMessageContaining("CCPA_BUDGET_EXHAUSTED");
+            }
+            actorLimit = 5;
+            try (var off = ai(false)) {
+                assertThat(off.create(sixth.toString().getBytes(StandardCharsets.UTF_8)).replay()).isTrue();
+                assertThat(count("ccp_ai_job")).isEqualTo(6);
             }
         }
     }
