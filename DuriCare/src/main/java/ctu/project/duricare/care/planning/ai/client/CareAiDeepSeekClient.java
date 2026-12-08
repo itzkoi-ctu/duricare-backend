@@ -17,6 +17,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import tools.jackson.databind.JsonNode;
 
+import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic;
+import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Field;
+import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Reason;
 import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
 import ctu.project.duricare.care.planning.service.CarePlanDocuments;
@@ -87,15 +90,21 @@ public final class CareAiDeepSeekClient implements CareAiModelClient {
             }
             var value = CareCommandCodec.JSON.readTree(response.body());
             var choices = value.get("choices");
-            if (choices == null || !choices.isArray() || choices.size() != 1
-                    || !"stop".equals(choices.get(0).path("finish_reason").asString())
-                    || !model.equals(value.path("model").asString())) {
-                return new Reply("INVALID", null, model, null, null);
+            if (choices == null || !choices.isArray() || choices.size() != 1) {
+                return invalid(Reason.PROVIDER_CHOICES);
+            }
+            if (!"stop".equals(choices.get(0).path("finish_reason").asString())) {
+                return invalid(Reason.PROVIDER_FINISH);
+            }
+            if (!model.equals(value.path("model").asString())) {
+                return invalid(Reason.PROVIDER_MODEL);
             }
             var message = choices.get(0).path("message");
-            if (message.hasNonNull("tool_calls") || !message.path("content").isString()
-                    || message.get("content").asString().getBytes(StandardCharsets.UTF_8).length > 65536) {
-                return new Reply("INVALID", null, model, null, null);
+            if (message.hasNonNull("tool_calls") || !message.path("content").isString()) {
+                return invalid(Reason.PROVIDER_MESSAGE);
+            }
+            if (message.get("content").asString().getBytes(StandardCharsets.UTF_8).length > 65536) {
+                return invalid(Reason.PROVIDER_CONTENT_SIZE);
             }
             return new Reply("RETURNED", message.get("content").asString(), model,
                     usage(value.path("usage").get("prompt_tokens")),
@@ -106,8 +115,14 @@ public final class CareAiDeepSeekClient implements CareAiModelClient {
             return new Reply("UNKNOWN", null, null, null, null);
         } catch (Exception unavailable) {
             future.cancel(true);
-            return new Reply("UNKNOWN", null, null, null, null);
+            return new Reply("UNKNOWN", null, null, null, null,
+                    new CareAiOutputDiagnostic(Reason.PROVIDER_RESPONSE_UNREADABLE, Field.PROVIDER_ENVELOPE, -1));
         }
+    }
+
+    private Reply invalid(Reason reason) {
+        return new Reply("INVALID", null, model, null, null,
+                new CareAiOutputDiagnostic(reason, Field.PROVIDER_ENVELOPE, -1));
     }
 
     private Long usage(JsonNode value) {
