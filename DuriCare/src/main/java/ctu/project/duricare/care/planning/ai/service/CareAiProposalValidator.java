@@ -55,10 +55,7 @@ public final class CareAiProposalValidator {
         JsonNode request = context.get("request"), profile = context.get("profile");
         var kinds = new HashSet<String>();
         request.get("requestedKinds").forEach(k -> kinds.add(k.asString()));
-        var handles = new HashSet<String>();
-        for (String collection : new String[]{"sources", "observations", "history"}) {
-            context.get(collection).forEach(item -> handles.add(item.get("handle").asString()));
-        }
+        var handles = CareAiEvidenceIndex.handles(context);
         var localIds = new HashSet<String>();
         var tasks = CareCommandCodec.JSON.createArrayNode();
         var previous = new ArrayList<JsonNode>();

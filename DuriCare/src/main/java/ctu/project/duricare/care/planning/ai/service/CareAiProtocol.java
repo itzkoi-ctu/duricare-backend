@@ -59,11 +59,12 @@ public final class CareAiProtocol {
             + "summary and reason: at most 2000 UTF-16 units; title:160; localId:40; kind:32. "
             + "limitations, missingInputs, preconditions and evidenceHandles: at most 20 strings, "
             + "each at most 1000 UTF-16 units. All amounts are strings, never JSON numbers. "
-            + "The following complete JSON examples illustrate format only, not evidence or farming advice. "
-            + "For the first example ONLY, assume requestedKinds=[INSPECT], a window containing 2030-01-01 "
-            + "and an observation handle EXAMPLE_HANDLE_ONLY. Replace every example date, handle, text and kind "
-            + "with this request's authorized values; never copy an example handle absent from the context. "
-            + "Check-only example: " + CHECK_ONLY_EXAMPLE + "Needs-input example: " + NEEDS_INPUT_EXAMPLE;
+            + "The server-generated allowedEvidenceHandles list is authoritative for this request. "
+            + "Every handle in every task must be an exact member of that list, with identical spelling and case. "
+            + "Profile, weather, ledger, objectives and passages do not mint additional handles. "
+            + "The server-generated formatExample illustrates syntax only, not a recommendation or additional evidence. "
+            + "Use the actual request window, requested kinds and allowed handles; never invent an identifier. "
+            + "For fertilizer tasks use only the reviewed envelope, never infer a dose from the format example.";
 
     private CareAiProtocol() {
     }
