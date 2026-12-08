@@ -17,10 +17,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import tools.jackson.databind.JsonNode;
@@ -35,6 +39,7 @@ import ctu.project.duricare.care.planning.ai.service.CareAiAdoptionService;
 import ctu.project.duricare.care.planning.ai.service.CareAiContextCollector;
 import ctu.project.duricare.care.planning.ai.service.CareAiFailure;
 import ctu.project.duricare.care.planning.ai.service.CareAiKnowledgePort;
+import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic;
 import ctu.project.duricare.care.planning.ai.service.CareAiProposalService;
 import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
 import ctu.project.duricare.care.planning.config.CarePlanSettings;
@@ -149,6 +154,93 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
             assertThat(count("ccp_task")).isEqualTo(1);
             assertThat(count("ccp_execution")).isZero();
             assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"localId", "extraField", "newline"})
+    void invalidOutputIsDiagnosableWithoutRawContentRedispatchOrPartialPlan(String scenario) {
+        var logger = (Logger) LoggerFactory.getLogger(CareAiOutputDiagnostic.class);
+        var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try (var owner = owner(); var ai = ai(true); var off = ai(false)) {
+            setupCycle();
+            candidate = CareAiTestData.output("INSPECT");
+            var task = (ObjectNode) candidate.at("/tasks/0");
+            if (scenario.equals("localId")) {
+                task.put("localId", "1");
+            } else if (scenario.equals("extraField")) {
+                task.put("PRIVATE_UNKNOWN_PROPERTY", "PRIVATE_OUTPUT_SENTINEL");
+            } else {
+                task.put("reason", "PRIVATE_OUTPUT_SENTINEL\nPRIVATE_KB_PASSAGE");
+            }
+            var request = request();
+            request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
+            var admission = ai.create(body);
+            UUID id = UUID.fromString(admission.proposal().proposalId());
+            ai.tick();
+            var result = ai.read(4, 12, id);
+            assertThat(result.state())
+                    .isEqualTo(scenario.equals("extraField") ? "VALIDATION_FAILED" : "INVALID_OUTPUT");
+            assertThat(result.safeErrorCode()).isEqualTo(
+                    scenario.equals("extraField") ? "CCPA_VALIDATION_FAILED" : "CCPA_INVALID_OUTPUT");
+            assertThat(result.result()).isNull();
+            assertThat(result.resultHash()).isNull();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM ccp_ai_attempt WHERE status='RETURNED'",
+                    Integer.class))
+                    .isEqualTo(2);
+            assertThat(jdbc.queryForObject("SELECT input_tokens FROM ccp_ai_attempt WHERE kind='COMPLETION'",
+                    Long.class)).isEqualTo(20L);
+            assertThat(jdbc.queryForObject("SELECT output_tokens FROM ccp_ai_attempt WHERE kind='COMPLETION'",
+                    Long.class)).isEqualTo(30L);
+            assertThat(off.create(body).replay()).isTrue();
+            ai.tick();
+            assertThat(calls.get()).isEqualTo(1);
+            assertThat(count("ccp_ai_attempt")).isEqualTo(2);
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(count("ccp_ai_adoption")).isZero();
+            assertThat(count("ccp_execution")).isZero();
+            assertThat(count("care_log")).isZero();
+            assertThat(appender.list).hasSize(1);
+            var event = appender.list.get(0);
+            assertThat(event.getFormattedMessage()).contains("actorId=7", id.toString(), "epoch=", "reason=",
+                    "field=", "taskIndex=0", CareCommandCodec.hash(candidate.toString()))
+                    .doesNotContain("PRIVATE_OUTPUT_SENTINEL", "PRIVATE_KB_PASSAGE", "PRIVATE_UNKNOWN_PROPERTY");
+            assertThat(event.getThrowableProxy()).isNull();
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"INSPECT", "FERTILIZE"})
+    void evidenceRevokedAfterValidOutputDoesNotMislabelItAsInvalidOutputInLogs(String kind) {
+        var logger = (Logger) LoggerFactory.getLogger(CareAiOutputDiagnostic.class);
+        var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            if (kind.equals("FERTILIZE")) {
+                rule();
+            }
+            candidate = CareAiTestData.output(kind);
+            var request = request();
+            request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add(kind));
+            var admitted = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            duringModel = () -> evidenceEligible = false;
+            ai.tick();
+            assertThat(ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId())).state())
+                    .isEqualTo(kind.equals("FERTILIZE") ? "VALIDATION_FAILED" : "BLOCKED_EVIDENCE");
+            assertThat(appender.list).isEmpty();
+            assertThat(count("ccp_plan")).isZero();
+            assertThat(calls.get()).isEqualTo(1);
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
         }
     }
 

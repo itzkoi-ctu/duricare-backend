@@ -11,7 +11,10 @@ import java.util.Set;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Field;
+import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Reason;
 import ctu.project.duricare.care.planning.dto.Nutrients;
+import ctu.project.duricare.care.planning.exception.CarePlanFailure;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
 import ctu.project.duricare.care.planning.service.CareEnvelopeValidator;
 import ctu.project.duricare.care.planning.service.CareExecutionService;
@@ -27,27 +30,27 @@ public final class CareAiProposalValidator {
     }
 
     public ObjectNode validate(JsonNode output, JsonNode context) {
-        CareCommandCodec.exact(output,
+        exact(output, Field.DOCUMENT, -1,
                 Set.of("schemaVersion", "disposition", "summary", "limitations", "missingInputs", "tasks"));
         if (!"CCP-AI-OUTPUT-1".equals(output.path("schemaVersion").asString())) {
-            throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+            throw CareAiOutputDiagnostic.invalid(Reason.SCHEMA_VERSION, Field.SCHEMA_VERSION, -1);
         }
-        CareValue.text(output, "summary", 2000);
-        textArray(output.get("limitations"), 20);
-        textArray(output.get("missingInputs"), 20);
-        CareEnvelopeValidator.boundedArray(output.get("tasks"), 20, true);
+        text(output, "summary", 2000, Field.SUMMARY, -1);
+        textArray(output.get("limitations"), 20, Field.LIMITATIONS, -1);
+        textArray(output.get("missingInputs"), 20, Field.MISSING_INPUTS, -1);
+        array(output.get("tasks"), 20, Field.TASKS, -1);
         var result = CarePlanDocuments.object();
         // Explanations remain visibly untrusted candidate data, not executable instructions in the draft.
         result.set("candidate", output.deepCopy());
         if ("NEEDS_INPUT".equals(output.path("disposition").asString())) {
             if (!output.get("tasks").isEmpty() || output.get("missingInputs").isEmpty()) {
-                throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                throw CareAiOutputDiagnostic.invalid(Reason.DISPOSITION, Field.DISPOSITION, -1);
             }
             return result.put("disposition", "NEEDS_INPUT");
         }
         if (!"PROPOSED".equals(output.path("disposition").asString()) || output.get("tasks").isEmpty()
                 || !output.get("missingInputs").isEmpty()) {
-            throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+            throw CareAiOutputDiagnostic.invalid(Reason.DISPOSITION, Field.DISPOSITION, -1);
         }
         JsonNode request = context.get("request"), profile = context.get("profile");
         var kinds = new HashSet<String>();
@@ -62,36 +65,45 @@ public final class CareAiProposalValidator {
         context.get("priorEvents").forEach(previous::add);
         Nutrients total = Nutrients.ZERO;
         boolean numeric = false;
+        int taskIndex = -1;
         for (var item : output.get("tasks")) {
-            CareCommandCodec.exact(item, Set.of("localId", "kind", "title", "scheduledDate", "envelopeId",
+            taskIndex++;
+            exact(item, Field.TASK, taskIndex, Set.of("localId", "kind", "title", "scheduledDate", "envelopeId",
                     "eventConstraintId", "products", "reason", "evidenceHandles", "preconditions"));
-            String local = CareValue.text(item, "localId", 40);
+            String local = text(item, "localId", 40, Field.LOCAL_ID, taskIndex);
             if (!local.matches("[a-zA-Z][a-zA-Z0-9_-]{0,39}") || !localIds.add(local)) {
-                throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                throw CareAiOutputDiagnostic.invalid(Reason.TASK_ID, Field.LOCAL_ID, taskIndex);
             }
-            String kind = CareValue.text(item, "kind", 32);
+            String kind = text(item, "kind", 32, Field.KIND, taskIndex);
             if (!kinds.contains(kind)) {
-                throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                throw CareAiOutputDiagnostic.invalid(Reason.REQUESTED_KIND, Field.KIND, taskIndex);
             }
-            CareValue.text(item, "title", 160);
-            CareValue.text(item, "reason", 2000);
-            textArray(item.get("preconditions"), 20);
-            textArray(item.get("evidenceHandles"), 20);
+            text(item, "title", 160, Field.TITLE, taskIndex);
+            text(item, "reason", 2000, Field.REASON, taskIndex);
+            textArray(item.get("preconditions"), 20, Field.PRECONDITIONS, taskIndex);
+            textArray(item.get("evidenceHandles"), 20, Field.EVIDENCE_HANDLES, taskIndex);
             if (item.get("evidenceHandles").isEmpty()) {
-                throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                throw CareAiOutputDiagnostic.invalid(Reason.EVIDENCE_EMPTY, Field.EVIDENCE_HANDLES, taskIndex);
             }
             boolean sourceCited = false;
             for (var handle : item.get("evidenceHandles")) {
                 if (!handles.contains(handle.asString())) {
-                    throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                    throw CareAiOutputDiagnostic.invalid(Reason.EVIDENCE_UNKNOWN, Field.EVIDENCE_HANDLES, taskIndex);
                 }
                 sourceCited |= handle.asString().startsWith("source-");
             }
-            LocalDate day = CareValue.date(item, "scheduledDate");
+            LocalDate day;
+            try {
+                day = CareValue.date(item, "scheduledDate");
+            } catch (CarePlanFailure invalid) {
+                throw CareAiOutputDiagnostic.preserve(invalid.status(), invalid.getMessage(), Reason.FIELD_VALUE,
+                        Field.SCHEDULED_DATE, taskIndex);
+            }
             if (day.isBefore(CareValue.date(request, "windowStart"))
                     || day.isAfter(CareValue.date(request, "windowEnd"))
                     || day.isBefore(LocalDate.now(clock.withZone(CareExecutionService.ZONE)))) {
-                throw new CareAiFailure(422, "CCPA_VALIDATION_FAILED");
+                throw CareAiOutputDiagnostic.preserve(422, "CCPA_VALIDATION_FAILED", Reason.DATE_WINDOW,
+                        Field.SCHEDULED_DATE, taskIndex);
             }
             var task = CarePlanDocuments.object().put("localId", local).put("kind", kind)
                     .put("scheduledDate", day.toString()).put("title", label(kind))
@@ -101,7 +113,7 @@ public final class CareAiProposalValidator {
                 if (!sourceCited || !item.get("envelopeId").equals(context.get("envelopeId"))) {
                     throw new CareAiFailure(422, "CCPA_VALIDATION_FAILED");
                 }
-                String constraint = CareValue.text(item, "eventConstraintId", 160);
+                String constraint = text(item, "eventConstraintId", 160, Field.EVENT_CONSTRAINT_ID, taskIndex);
                 var normalized = new CareEnvelopeValidator().normalize(context.get("envelope"), constraint,
                         item.get("products"), CareValue.version(profile, "treeCount", false), day,
                         context.get("inputFacts"), clock.instant());
@@ -129,7 +141,7 @@ public final class CareAiProposalValidator {
             } else {
                 if (!item.get("envelopeId").isNull() || !item.get("eventConstraintId").isNull()
                         || !item.get("products").isArray() || !item.get("products").isEmpty()) {
-                    throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                    throw CareAiOutputDiagnostic.invalid(Reason.NONNUMERIC_FIELDS, Field.TASK, taskIndex);
                 }
                 task.putNull("ruleEventId");
                 task.set("reservation", CarePlanDocuments.nutrients(Nutrients.ZERO));
@@ -155,13 +167,45 @@ public final class CareAiProposalValidator {
         return result.put("disposition", "VALIDATED_DRAFT");
     }
 
-    private static void textArray(JsonNode node, int maximum) {
-        CareEnvelopeValidator.boundedArray(node, maximum, true);
+    private static void exact(JsonNode node, Field field, int taskIndex, Set<String> keys) {
+        try {
+            CareCommandCodec.exact(node, keys);
+        } catch (CarePlanFailure invalid) {
+            throw CareAiOutputDiagnostic.preserve(invalid.status(), invalid.getMessage(), Reason.OBJECT_FIELDS,
+                    field, taskIndex);
+        }
+    }
+
+    private static String text(JsonNode node, String key, int maximum, Field field, int taskIndex) {
+        try {
+            return CareValue.text(node, key, maximum);
+        } catch (CarePlanFailure invalid) {
+            throw CareAiOutputDiagnostic.preserve(invalid.status(), invalid.getMessage(), Reason.FIELD_VALUE,
+                    field, taskIndex);
+        }
+    }
+
+    private static void array(JsonNode node, int maximum, Field field, int taskIndex) {
+        try {
+            CareEnvelopeValidator.boundedArray(node, maximum, true);
+        } catch (CarePlanFailure invalid) {
+            throw CareAiOutputDiagnostic.preserve(invalid.status(), invalid.getMessage(), Reason.ARRAY_SHAPE,
+                    field, taskIndex);
+        }
+    }
+
+    private static void textArray(JsonNode node, int maximum, Field field, int taskIndex) {
+        array(node, maximum, field, taskIndex);
         for (var text : node) {
             if (!text.isString()) {
-                throw new CareAiFailure(400, "CCPA_INVALID_OUTPUT");
+                throw CareAiOutputDiagnostic.invalid(Reason.SCALAR_TYPE, field, taskIndex);
             }
-            CareValue.text(text.asString(), "text", 1000);
+            try {
+                CareValue.text(text.asString(), "text", 1000);
+            } catch (CarePlanFailure invalid) {
+                throw CareAiOutputDiagnostic.preserve(invalid.status(), invalid.getMessage(), Reason.FIELD_VALUE,
+                        field, taskIndex);
+            }
         }
     }
 

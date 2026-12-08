@@ -306,6 +306,11 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                             reply.inputTokens(), reply.outputTokens(), clock.instant());
                     return null;
                 });
+                if (reply.diagnostic() != null) {
+                    reply.diagnostic().record(CarePlanRepository.number(hint, "actor_id"),
+                            (UUID) hint.get("proposal_id"), CarePlanRepository.number(generating, "version"),
+                            transport.epoch(), null);
+                }
                 if (!"RETURNED".equals(reply.disposition())) {
                     String failedState = switch (reply.disposition()) {
                         case "UNKNOWN" -> "UNKNOWN";
@@ -326,8 +331,21 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                 var validating = transaction(true, () -> jobs
                         .find(CarePlanRepository.number(hint, "actor_id"), (UUID) hint.get("proposal_id"), false)
                         .orElseThrow());
-                var candidate = CareAiProtocol.decode(reply.content().getBytes(StandardCharsets.UTF_8), 65536);
-                var result = new CareAiProposalValidator(clock).validate(candidate, context);
+                JsonNode candidate;
+                ObjectNode result;
+                try {
+                    candidate = CareAiProtocol.decode(reply.content().getBytes(StandardCharsets.UTF_8), 65536);
+                    result = new CareAiProposalValidator(clock).validate(candidate, context);
+                } catch (CareAiFailure | CarePlanFailure refused) {
+                    CareAiOutputDiagnostic diagnostic = refused instanceof CareAiFailure ai ? ai.diagnostic() : null;
+                    if (diagnostic == null) {
+                        diagnostic = new CareAiOutputDiagnostic(CareAiOutputDiagnostic.Reason.DOMAIN_VALIDATION,
+                                CareAiOutputDiagnostic.Field.DOCUMENT, -1);
+                    }
+                    diagnostic.record(CarePlanRepository.number(hint, "actor_id"), (UUID) hint.get("proposal_id"),
+                            CarePlanRepository.number(validating, "version"), transport.epoch(), reply.content());
+                    throw refused;
+                }
                 // Actor-owned, expiring server evidence is reviewable; model-authored handles alone are insufficient.
                 result.set("evidence", context.get("sources").deepCopy());
                 var inputBasis = CarePlanDocuments.object();
