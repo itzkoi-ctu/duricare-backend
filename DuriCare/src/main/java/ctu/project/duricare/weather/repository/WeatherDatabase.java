@@ -8,6 +8,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import ctu.project.duricare.weather.exception.WeatherFailure;
 
@@ -17,12 +18,18 @@ public final class WeatherDatabase {
     public final String schema;
     private final TransactionTemplate transactions;
     public WeatherDatabase(DataSource dataSource, String schema) {
+        this(dataSource, schema, new JdbcTransactionManager(dataSource));
+    }
+
+    /** Use the application manager so JPA callers retain the same transaction and receipt context. */
+    /** Use the application manager so JPA callers retain the same transaction and receipt context. */
+    public WeatherDatabase(DataSource dataSource, String schema, PlatformTransactionManager manager) {
         if (schema == null || !schema.matches("[a-z_][a-z0-9_]{0,62}")) {
             throw new WeatherFailure(503, "weather_schema_not_ready");
         }
         this.schema = schema;
         this.jdbc = new JdbcTemplate(dataSource);
-        this.transactions = new TransactionTemplate(new JdbcTransactionManager(dataSource));
+        this.transactions = new TransactionTemplate(manager);
         transactions.setTimeout(15);
     }
     public String table(String name) {
