@@ -1,0 +1,10 @@
+{
+  "sourceHead": "9dfaad4bc46b75d3a0297279a5526d6481b259d9",
+  "sourceWorktreeClean": true,
+  "originalStagedPaths": 41,
+  "originalCachedPatchSha256": "9b6792890c3a7820667852e85a204f30ea69603af2e794abae1bc43b5890f4bb",
+  "originalR2HelperUnchanged": true,
+  "r2ReceiptSha256": "c16c5a1d942a98c1ba409eb2b4cc393c43ce189dfb2d6ceecfbc4723cc2ef3fb",
+  "independentReadbackSha256": "b3dffec2f75ce3b9417bcd56258239dcfdef1b32ee3bc9068de80f913817df10",
+  "gitWrites": 0
+}

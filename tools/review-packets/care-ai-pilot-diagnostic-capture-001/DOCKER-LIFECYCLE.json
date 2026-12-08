@@ -1,0 +1,16 @@
+{
+  "scope": "LOCAL_SYNTHETIC_DOCKER_LOG_LIFECYCLE",
+  "providerCalls": 0,
+  "databaseWrites": 0,
+  "productionChanges": 0,
+  "status": "PASS",
+  "capturedBeforeRemoval": true,
+  "survivesRemoval": true,
+  "emptyAfterRemovalDoesNotOverwrite": true,
+  "existingContainersPreserved": true,
+  "volumesPreserved": true,
+  "noMounts": true,
+  "network": "none",
+  "containerRemoved": true,
+  "snapshotSha256": "059b752e0390bd43ea2c270fd4e2322610e3be5e8e37e43a8af0582f14555210"
+}
