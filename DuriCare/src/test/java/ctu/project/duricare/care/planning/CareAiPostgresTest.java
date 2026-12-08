@@ -37,6 +37,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -56,6 +61,7 @@ import ctu.project.duricare.care.planning.ai.service.CareAiProposalService;
 import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
 import ctu.project.duricare.care.planning.ai.service.CareAiWeatherPort;
 import ctu.project.duricare.weather.dto.WeatherTypes;
+import ctu.project.duricare.weather.repository.WeatherDatabase;
 import ctu.project.duricare.weather.service.WeatherAggregator;
 import ctu.project.duricare.weather.service.WeatherPlanner;
 import ctu.project.duricare.care.planning.config.CarePlanSettings;
@@ -110,6 +116,12 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
     }
 
     private CareAiProposalService ai(boolean enabled, Clock runtimeClock, CareAiWeatherPort weatherPort) {
+        return ai(enabled, runtimeClock, weatherPort,
+                new DataSourceTransactionManager(jdbc.getDataSource()));
+    }
+
+    private CareAiProposalService ai(boolean enabled, Clock runtimeClock, CareAiWeatherPort weatherPort,
+            PlatformTransactionManager manager) {
         var rules = new CareRuleService(repository, references -> evidenceEligible, runtimeClock);
         var collector = new CareAiContextCollector(repository, rules, runtimeClock);
         var support = new CareAiAdoptionService(repository, collector, knowledge, new CareAiSettings(enabled),
@@ -117,7 +129,7 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
                 weatherPort);
         service.aiSupport(support);
         return new CareAiProposalService(repository, users, new CareAiSettings(enabled),
-                new CarePlanSettings(true, false), new DataSourceTransactionManager(jdbc.getDataSource()), collector,
+                new CarePlanSettings(true, false), manager, collector,
                 knowledge, weatherPort, (context, cancelled) -> {
                     calls.incrementAndGet();
                     if (modelTransport != null) {
@@ -126,6 +138,108 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
                     duringModel.run();
                     return new CareAiModelClient.Reply("RETURNED", candidate.toString(), "ISOLATED-FAKE", 20L, 30L);
                 }, runtimeClock);
+    }
+
+
+    @ParameterizedTest
+    @ValueSource(strings = {"COMMIT", "ADOPT_ROLLBACK", "ACTIVATE_ROLLBACK", "CHANGED_WEATHER"})
+    void jpaWeatherParticipationPreservesAdoptionAndActivationAtomicity(String scenario) throws Exception {
+        try (var owner = owner()) {
+            setupCycle();
+            var factory = new LocalContainerEntityManagerFactoryBean();
+            factory.setDataSource(jdbc.getDataSource());
+            factory.setPackagesToScan("ctu.project.duricare.care.planning");
+            factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+            factory.setJpaPropertyMap(java.util.Map.of("hibernate.hbm2ddl.auto", "none"));
+            factory.afterPropertiesSet();
+            try {
+                var manager = new JpaTransactionManager(factory.getObject());
+                service = service(new TransactionTemplate(manager), true);
+                var weather = new WeatherDatabase(
+                        jdbc.getDataSource(), schema, manager);
+
+                assertThat(weather.tx(() -> weather.jdbc.queryForObject(
+                        "SELECT current_setting('lock_timeout')", String.class))).isEqualTo("2s");
+                var changed = new AtomicBoolean();
+                CareAiWeatherPort port = (farm, capturedAt) -> {
+                    if (!org.springframework.transaction.support.TransactionSynchronizationManager
+                            .isActualTransactionActive()) {
+                        return weather.tx(() -> obj().put("fixture", changed.get() ? "CHANGED" : "UNCHANGED"));
+                    }
+                    String transaction = jdbc.queryForObject("SELECT pg_current_xact_id()::text", String.class);
+                    String operation = jdbc.queryForObject(
+                            "SELECT current_setting('duricare.ccp_operation',true)", String.class);
+                    var result = weather.tx(() -> obj().put("fixture", changed.get() ? "CHANGED" : "UNCHANGED"));
+                    assertThat(jdbc.queryForObject("SELECT pg_current_xact_id()::text", String.class))
+                            .isEqualTo(transaction);
+                    assertThat(jdbc.queryForObject("SELECT current_setting('duricare.ccp_operation',true)",
+                            String.class)).isEqualTo(operation);
+                    return result;
+                };
+                candidate = CareAiTestData.output("INSPECT");
+                var second = (ObjectNode) CareAiTestData.output("IRRIGATION_CHECK").at("/tasks/0").deepCopy();
+                second.put("localId", "second");
+                ((ArrayNode) candidate.get("tasks")).add(second);
+                try (var ai = ai(true, clock, port, manager)) {
+                    var request = request();
+                    request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode()
+                            .add("INSPECT").add("IRRIGATION_CHECK"));
+                    var admitted = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+                    ai.tick();
+                    var view = ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+                    assertThat(view.state()).isEqualTo("VALIDATED_DRAFT");
+                    long operations = count("ccp_operation");
+                    var adopt = command("ADOPT_AI_PROPOSAL", adoptPayload(view));
+                    if (scenario.equals("CHANGED_WEATHER")) {
+                        changed.set(true);
+                        assertThatThrownBy(() -> execute(adopt)).isInstanceOf(CareAiFailure.class);
+                        assertThat(count("ccp_plan")).isZero();
+                        assertThat(count("ccp_ai_adoption")).isZero();
+                        assertThat(count("ccp_operation")).isEqualTo(operations);
+                        return;
+                    }
+                    if (scenario.equals("ADOPT_ROLLBACK")) {
+                        jdbc.execute("CREATE FUNCTION reject_adoption() RETURNS trigger LANGUAGE plpgsql AS $$"
+                                + "BEGIN RAISE EXCEPTION 'TEST adoption rollback'; END $$;"
+                                + "CREATE TRIGGER reject_adoption BEFORE INSERT ON ccp_ai_adoption "
+                                + "FOR EACH ROW EXECUTE FUNCTION reject_adoption()");
+                        assertThatThrownBy(() -> execute(adopt)).isInstanceOf(RuntimeException.class);
+                        assertThat(count("ccp_plan")).isZero();
+                        assertThat(count("ccp_plan_revision")).isZero();
+                        assertThat(count("ccp_ai_adoption")).isZero();
+                        assertThat(count("ccp_operation")).isEqualTo(operations);
+                        assertThat(ai.read(4, 12, UUID.fromString(view.proposalId())).state())
+                                .isEqualTo("VALIDATED_DRAFT");
+                        return;
+                    }
+                    var receipt = execute(adopt);
+                    assertThat(count("ccp_ai_adoption")).isEqualTo(1);
+                    assertThat(execute(adopt)).isEqualTo(receipt);
+                    assertThat(count("ccp_operation")).isEqualTo(operations + 1);
+                    if (scenario.equals("ACTIVATE_ROLLBACK")) {
+                        jdbc.execute("CREATE FUNCTION reject_task() RETURNS trigger LANGUAGE plpgsql AS $$"
+                                + "BEGIN IF NEW.approved_payload->>'kind'='IRRIGATION_CHECK' THEN "
+                                + "RAISE EXCEPTION 'TEST second task rollback'; END IF; RETURN NEW; END $$;"
+                                + "CREATE TRIGGER reject_task BEFORE INSERT ON ccp_task "
+                                + "FOR EACH ROW EXECUTE FUNCTION reject_task()");
+                        assertThatThrownBy(() -> activate(receipt)).isInstanceOf(RuntimeException.class);
+                        assertThat(count("ccp_task")).isZero();
+                        assertThat(jdbc.queryForObject("SELECT state FROM ccp_plan", String.class)).isEqualTo("DRAFT");
+                        assertThat(count("ccp_operation")).isEqualTo(operations + 1);
+                        return;
+                    }
+                    activate(receipt);
+                    assertThat(jdbc.queryForObject("SELECT state FROM ccp_plan", String.class)).isEqualTo("ACTIVE");
+                    assertThat(count("ccp_task")).isEqualTo(2);
+                    assertThat(count("ccp_operation")).isEqualTo(operations + 2);
+                    assertThat(count("ccp_execution")).isZero();
+                    assertThat(count("care_log")).isZero();
+                    assertThat(calls.get()).isEqualTo(1);
+                }
+            } finally {
+                factory.destroy();
+            }
+        }
     }
 
     private ObjectNode request() {

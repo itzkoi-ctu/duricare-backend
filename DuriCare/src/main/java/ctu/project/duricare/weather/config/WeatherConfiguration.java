@@ -10,6 +10,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import ctu.project.duricare.assistant.tool.WeatherEvidenceTool;
 import ctu.project.duricare.farm.repository.ZoneRepository;
@@ -33,9 +35,10 @@ import ctu.project.duricare.weather.worker.WeatherWorker;
 public class WeatherConfiguration {
     @Bean
     WeatherDatabase weatherDatabase(DataSource source,
+            PlatformTransactionManager transactionManager,
             @Value("${spring.jpa.properties.hibernate.default_schema:public}") String schema,
             @Value("${weather.database.allow-legacy-postgres:false}") boolean allowLegacyPostgres) {
-        var db = new WeatherDatabase(source, schema);
+        var db = new WeatherDatabase(source, schema, transactionManager);
         WeatherCatalog.requireReady(db, allowLegacyPostgres);
         if (allowLegacyPostgres) {
             LoggerFactory.getLogger(WeatherConfiguration.class).warn(
