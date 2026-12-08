@@ -1,0 +1,22 @@
+{
+  "status": "CAPTURED",
+  "records": [
+    {
+      "actorId": "3",
+      "proposalId": "00000000-0000-4000-8000-000000000001",
+      "version": "4",
+      "epoch": "1",
+      "attemptKind": "COMPLETION",
+      "reason": "TASK_ID",
+      "field": "LOCAL_ID",
+      "taskIndex": 0,
+      "contentBytes": 20,
+      "contentSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "rawLogsSaved": false,
+  "actorId": "3",
+  "proposalId": "00000000-0000-4000-8000-000000000001",
+  "containerId": "f4153ef29309ccd765c4d37b49faa64a2a7687798262e6e03940bb346ede7619",
+  "observedUtc": "2026-12-08T10:51:57.538596+00:00"
+}

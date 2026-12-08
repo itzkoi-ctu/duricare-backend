@@ -1,0 +1,26 @@
+{
+  "status": "OFFLINE_HELPER_READY_FOR_REVIEW_R2_FUNCTIONAL_FAIL",
+  "createdUtc": "2026-12-08T11:27:34.863296+00:00",
+  "files": {
+    "build_candidate.py": "2fcd74d4ebb63036001b28971003fefc7152fb0135cf5ce045575aa49dfa128f",
+    "candidate.patch": "42c7b7829926bee8044ab38016e94dbe251ea69e3a5c3511ef392f109654616b",
+    "DERIVATION.json": "98ff6f79601cd27b82c3124fe37f58ae1506c74fd3661ff6520a812cc2c2f913",
+    "diagnostic_capture.py": "04291cc84102d2e9411d0fc25b92a3a0076351e645a2dcdf18a2cd32f5d24efb",
+    "DOCKER-LIFECYCLE.json": "e77c1b07287c547dcf8e20ced22f6d0fbba8bde1a00f163dbfb15181d2fb0a5e",
+    "DOCKER-SYNTHETIC-CAPTURE.json": "059b752e0390bd43ea2c270fd4e2322610e3be5e8e37e43a8af0582f14555210",
+    "docker_lifecycle_test.py": "05281c4bacdfd007cb3f52d6c2d1fff31cf5d773198696ce01bcdd761e8037e3",
+    "DOCS-BINDING.json": "8dd0c37b69a616379646eb5a930b83312104cc784bd8c4d275e3336ed9bc779d",
+    "finalize.py": "f0ad643c9bda13fab97f3e59e167b2f54cf2bcee8ec17f2fb7e00611692a30bb",
+    "OFFLINE-TESTS-initial-Windows.json": "f82c9efab962bf89c150e547d88fa7db244b581c02d99fdfc1909296fce36a14",
+    "OFFLINE-TESTS.json": "9e7e45d4c098ba40c268696404802cea994fff0b3dce8063a59d2493087e0816",
+    "pilot_runtime_candidate.py": "fe67e7e57967eae6cf2ab1f6ff78685d0d0b340544cd9721d24c7065ea33ebc7",
+    "PROTECTION-CHECK.json": "d0d8b86486892f6eeafc27e01e1847e6a1b48f05f50e43fc8a737fbf4f7fe1e3",
+    "REVIEW-REPORT.md": "7910d50e754bfdd936ae42c31f03c13ee5b57e77571341e36a3d2fedfcbf8c0f",
+    "test_capture.py": "7f8ed893d8cac4b17ebfdba16cc9eeae595259b71fa33eb8cf694db6e6d8de52",
+    "THESIS-PROPOSED.md": "4b9a61415912bb03eeb2d393eb389da176c1478ab2d0717003d6cf7107f72291"
+  },
+  "aggregateSha256": "1346ad83774c77e4ea20991b0d30b08a7c2f94223f935086d1a451c66612ee3f",
+  "newProviderCalls": 0,
+  "newProductionWrites": 0,
+  "liveExecutionEnabled": false
+}

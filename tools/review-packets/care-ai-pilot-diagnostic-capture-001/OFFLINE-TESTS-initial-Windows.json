@@ -1,0 +1,9 @@
+{
+  "tests": 33,
+  "failures": 1,
+  "errors": 7,
+  "skipped": 0,
+  "providerCalls": 0,
+  "productionChanges": 0,
+  "scope": "synthetic parser, local subprocesses and restore doubles; not application acceptance"
+}

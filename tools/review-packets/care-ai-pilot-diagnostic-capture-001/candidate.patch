@@ -1,0 +1,74 @@
+--- R2/pilot_runtime.py
++++ offline/pilot_runtime_candidate.py
+@@ -1,6 +1,7 @@
+ """Reviewed host-local pilot window. Install only during preparation; no auto-run."""
+-import argparse,datetime,fcntl,hashlib,json,os,pathlib,subprocess,time,urllib.request,urllib.error
+-ROOT=pathlib.Path('/opt/duricare/care-ai-check-pilot-r2-20261208')
++import argparse,datetime,hashlib,json,os,pathlib,subprocess,time,urllib.request,urllib.error
++from diagnostic_capture import before_restore
++ROOT=pathlib.Path(__file__).resolve().parent/'NOT_LIVE_BOUND'
+ CONTRACT_HASH='1262dd4d7907c1d6977f1f362f9c455a64351f1d284025142fee42f2249fde10'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
+ def save(name,value):
+@@ -9,9 +10,8 @@
+  os.replace(temp,ROOT/name)
+ def load(name):return json.loads((ROOT/name).read_text())
+ def run(args,timeout=15,data=None):
+- p=subprocess.run(args,input=data,capture_output=True,timeout=timeout,env=dict(os.environ,DEPLOY_IMAGE=load('plan.json')['image']))
+- if p.returncode:raise RuntimeError('COMMAND_FAILED_DETAILS_WITHHELD')
+- return p.stdout
++ raise RuntimeError('UNBOUND_OFFLINE_CANDIDATE_NO_COMMAND_EXECUTION')
++
+ def containers():
+  plan=load('plan.json');ids=run(['docker','ps','-a','--filter','label=com.docker.compose.project='+plan['project'],'--filter','label=com.docker.compose.service=backend','--format','{{.ID}}']).decode().split()
+  assert len(ids)==1,'BACKEND_COUNT_DRIFT'
+@@ -64,42 +64,17 @@
+  if current==before and b['State']['Running']:
+   result={'status':'PILOT_RESTORED_OFF','alreadyOff':True,'reason':reason,'image':plan['image'],'health':wait_health(),'aiEnabled':False,'remindersEnabled':False,'observedUtc':datetime.datetime.now(datetime.timezone.utc).isoformat()};save('restoration.json',result);return result
+  validate_env(before,current,True)
++ # Capture while the exact ON container still exists; failure never blocks OFF.
++ try:before_restore(ROOT,b)
++ except Exception:pass
+  save('window-state.json',{'status':'RESTORING_ORIGINAL_OFF','reason':reason,'observedUtc':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+  run(compose(False)+['up','-d','--no-deps','--force-recreate','--no-build','--pull','never','backend'],timeout=100)
+  b=containers();validate_env(before,env_of(b),False);assert b['State']['Running'] and b['Image']==plan['imageId']
+  result={'status':'PILOT_RESTORED_OFF','alreadyOff':False,'reason':reason,'image':plan['image'],'health':wait_health(),'aiEnabled':False,'remindersEnabled':False,'observedUtc':datetime.datetime.now(datetime.timezone.utc).isoformat()};save('restoration.json',result);save('window-state.json',result);return result
+ def open_window():
+- assert not (ROOT/'restore-request.json').exists(),'RESTORE_ALREADY_REQUESTED_NO_OPEN'
+- assert not (ROOT/'window-attempt.json').exists(),'PRIOR_WINDOW_REQUIRES_READBACK_NO_REOPEN'
+- contract=load('contract.json');assert contract['scope']=='ONE_CHECK_ONLY_PROPOSAL_NO_ADOPTION' and contract['request']['operationId']=='32b93880-2c56-4527-86d3-edbfdf48b788' and contract['request']['requestedKinds']==['INSPECT','IRRIGATION_CHECK'] and contract['maxWindowSeconds']==300,'CONTRACT_CONTENT_DRIFT'
+- assert sha(json.dumps(contract,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode())=='706a0c3d2fb227173f99e1a8a094b39d43d9298cbedf5d14bcbce0830d5e8874','CONTRACT_CANONICAL_DRIFT'
+- assert load('window-preparation.json')['contractSha256']==CONTRACT_HASH
+- assert sha((ROOT/'pilot.on.yml').read_bytes())==load('window-preparation.json')['overlaySha256'],'OVERLAY_DRIFT'
+- approval=load('human-window-approval.json');assert approval['contractSha256']==CONTRACT_HASH and approval['oneWindowOnly'] is True and approval['exclusiveWindowConfirmed'] is True,'EXACT_WINDOW_APPROVAL_REQUIRED'
+- assert contract['request']['windowStart']==datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date().isoformat(),'SERVER_LOCAL_DAY_DRIFT'
+- plan=load('plan.json');files_unchanged(plan);b=containers();assert b['Id']==plan['backendId'] and b['State']['Running'] and b['Image']==plan['imageId'],'RUNTIME_DRIFT'
+- before=env_of(b);assert sha(json.dumps(before,sort_keys=True,separators=(',',':')).encode())==plan['envSha256']
+- assert before.get('CROP_CARE_AI_ENABLED','false').lower()=='false' and before.get('CROP_CARE_REMINDERS_ENABLED')=='false'
+- assert_cohort_existing_history_unchanged();save('runtime-env.before.json',before)
+- # Arm recovery before the first recreate. The timer never opens admission.
+- run(['systemd-run','--unit=duricare-care-ai-r2-off-20261208','--on-active=300s','--timer-property=AccuracySec=1s','/usr/bin/python3','-B',str(ROOT/'pilot_runtime.py'),'off'],timeout=10)
+- marker={'status':'WINDOW_OPEN_ATTEMPTED','contractSha256':CONTRACT_HASH,'startedUtc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+- save('window-attempt.json',marker);save('window-state.json',marker)
+- try:
+-  run(compose(True)+['up','-d','--no-deps','--force-recreate','--no-build','--pull','never','backend'],timeout=100)
+-  health=wait_health();b=containers();validate_env(before,env_of(b),True);assert b['State']['Running'] and b['Image']==plan['imageId']
+-  result={'status':'PILOT_WINDOW_ON_READY','image':plan['image'],'health':health,'contractSha256':CONTRACT_HASH,'aiEnabled':True,'remindersEnabled':False,'watchdogSecondsFromOpenAttempt':300,'observedUtc':datetime.datetime.now(datetime.timezone.utc).isoformat()};save('window-state.json',result);return result
+- except Exception:
+-  try:restore('ON_START_FAILURE')
+-  except Exception as e:save('restoration.json',{'status':'RESTORE_FAILED_REQUIRES_OPERATOR','errorClass':type(e).__name__,'rawDetailsWithheld':True})
+-  raise
++ raise RuntimeError('UNBOUND_OFFLINE_CANDIDATE_NO_WINDOW')
++
+ def main():
+- mode=argparse.ArgumentParser();mode.add_argument('mode',choices=['on','off','status']);args=mode.parse_args()
+- if args.mode=='status':
+-  print(json.dumps({'status':'PILOT_WINDOW_STATUS','window':load('window-state.json') if (ROOT/'window-state.json').exists() else {'status':'NOT_OPENED'},'restoration':load('restoration.json') if (ROOT/'restoration.json').exists() else None}));return
+- with (ROOT/'operator.lock').open('a') as lock:
+-  fcntl.flock(lock,fcntl.LOCK_EX)
+-  try:print(json.dumps(open_window() if args.mode=='on' else restore('EXPLICIT_OR_WATCHDOG_OFF')))
+-  except Exception as e:
+-   result={'status':'PILOT_RUNTIME_STOPPED','mode':args.mode,'errorClass':type(e).__name__,'code':str(e) if isinstance(e,AssertionError) else 'DETAILS_WITHHELD','observedUtc':datetime.datetime.now(datetime.timezone.utc).isoformat()};save('runtime-error.json',result);print(json.dumps(result));raise SystemExit(2)
++ print('{"status":"UNBOUND_OFFLINE_CANDIDATE_NOT_AUTHORIZED_FOR_LIVE"}')
++ raise SystemExit(2)
+ if __name__=='__main__':main()
