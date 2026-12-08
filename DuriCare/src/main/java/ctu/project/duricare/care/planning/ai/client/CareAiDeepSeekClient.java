@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic;
 import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Field;
 import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Reason;
-import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
+import ctu.project.duricare.care.planning.ai.service.CareAiPrompt;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
 import ctu.project.duricare.care.planning.service.CarePlanDocuments;
 
@@ -56,13 +56,22 @@ public final class CareAiDeepSeekClient implements CareAiModelClient {
         if (key == null || key.isBlank() || model == null || model.isBlank() || cancelled.get()) {
             return new Reply("UNKNOWN", null, null, null, null);
         }
+        String system;
+        try {
+            if (envelope == null || envelope.getBytes(StandardCharsets.UTF_8).length > 49152) {
+                return invalid(Reason.DOMAIN_VALIDATION);
+            }
+            system = CareAiPrompt.system(CareCommandCodec.JSON.readTree(envelope));
+        } catch (RuntimeException invalidContext) {
+            return invalid(Reason.DOMAIN_VALIDATION);
+        }
         var body = CarePlanDocuments.object().put("model", model).put("temperature", 0).put("max_tokens", 4096)
                 .put("stream", false);
         body.set("thinking", CarePlanDocuments.object().put("type", "disabled"));
         body.set("response_format", CarePlanDocuments.object().put("type", "json_object"));
         body.set("messages",
                 CareCommandCodec.JSON.createArrayNode()
-                        .add(CarePlanDocuments.object().put("role", "system").put("content", CareAiProtocol.SYSTEM))
+                        .add(CarePlanDocuments.object().put("role", "system").put("content", system))
                         .add(CarePlanDocuments.object().put("role", "user").put("content", envelope)));
         var request = HttpRequest.newBuilder(endpoint).timeout(timeout).header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + key)

@@ -1,5 +1,7 @@
 package ctu.project.duricare.care.planning;
 
+import java.net.InetSocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,15 +9,19 @@ import java.sql.Timestamp;
 import java.text.Normalizer;
 import java.text.Normalizer.Form;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+
+import com.sun.net.httpserver.HttpServer;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -28,8 +34,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import ctu.project.duricare.care.planning.ai.client.CareAiDeepSeekClient;
 import ctu.project.duricare.care.planning.ai.client.CareAiModelClient;
 import ctu.project.duricare.care.planning.ai.config.CareAiSettings;
 import ctu.project.duricare.care.planning.ai.dto.CareAiView;
@@ -62,6 +70,7 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
     private Runnable duringModel = () -> {
     };
     private ObjectNode candidate;
+    private CareAiModelClient modelTransport;
     private CareAiKnowledgePort knowledge;
 
     @BeforeEach
@@ -99,6 +108,9 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
                 new CarePlanSettings(true, false), new DataSourceTransactionManager(jdbc.getDataSource()), collector,
                 knowledge, (farm, now) -> obj().put("status", "UNAVAILABLE"), (context, cancelled) -> {
                     calls.incrementAndGet();
+                    if (modelTransport != null) {
+                        return modelTransport.generate(context, cancelled);
+                    }
                     duringModel.run();
                     return new CareAiModelClient.Reply("RETURNED", candidate.toString(), "ISOLATED-FAKE", 20L, 30L);
                 }, clock);
@@ -735,6 +747,135 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
             assertThat(completed.at("/result/factualValidation").asString()).isEqualTo("REPORTED_NOT_VALIDATED");
             assertThat(count("ccp_execution")).isEqualTo(1);
             assertThat(count("care_log")).isEqualTo(1);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"valid", "foreign", "example"})
+    void actualHttpTwoTaskPipelineBindsEvidenceAndRejectsUnknownSecondTaskAtomically(String scenario) throws Exception {
+        var requests = new AtomicInteger();
+        var sentContext = new AtomicReference<JsonNode>();
+        var logger = (Logger) LoggerFactory.getLogger(CareAiOutputDiagnostic.class);
+        var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/chat", exchange -> {
+            requests.incrementAndGet();
+            var body = CareCommandCodec.JSON.readTree(exchange.getRequestBody().readAllBytes());
+            String system = body.at("/messages/0/content").asString();
+            var captured = CareCommandCodec.JSON.readTree(body.at("/messages/1/content").asString());
+            sentContext.set(captured);
+            String marker = "Server-generated binding: ";
+            var binding = CareCommandCodec.JSON
+                    .readTree(system.substring(system.lastIndexOf(marker) + marker.length()));
+            assertThat(binding.at("/allowedEvidenceHandles/0").asString()).isEqualTo("source-1");
+            assertThat(system).doesNotContain("EXAMPLE_HANDLE_ONLY", "2030-01-01");
+            assertThat(body.has("tools")).isFalse();
+            var output = CareAiTestData.output("INSPECT");
+            var second = (ObjectNode) CareAiTestData.output("IRRIGATION_CHECK").at("/tasks/0").deepCopy();
+            second.put("localId", "two");
+            if (!scenario.equals("valid")) {
+                second.set("evidenceHandles", CareCommandCodec.JSON.createArrayNode()
+                        .add(scenario.equals("example") ? "EXAMPLE_HANDLE_ONLY" : "source-999"));
+            }
+            ((ArrayNode) output.get("tasks")).add(second);
+            var response = obj().put("model", "stand-in");
+            response.set("usage", obj().put("prompt_tokens", 77).put("completion_tokens", 88));
+            response.set("choices", CareCommandCodec.JSON.createArrayNode().add(obj().put("finish_reason", "stop")
+                    .set("message", obj().put("content", output.toString()))));
+            byte[] bytes = response.toString().getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        server.start();
+        try {
+            // Test-only access to the existing loopback constructor; no production endpoint/config is widened.
+            var constructor = CareAiDeepSeekClient.class.getDeclaredConstructor(String.class, String.class,
+                    URI.class, Duration.class);
+            constructor.setAccessible(true);
+            modelTransport = constructor.newInstance("FICTIONAL-TEST-ONLY", "stand-in",
+                    URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/chat"), Duration.ofSeconds(15));
+            try (var owner = owner(); var ai = ai(true); var off = ai(false)) {
+                setupCycle();
+                var request = request();
+                request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode()
+                        .add("INSPECT").add("IRRIGATION_CHECK"));
+                byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
+                var admitted = ai.create(body);
+                ai.tick();
+                UUID id = UUID.fromString(admitted.proposal().proposalId());
+                var view = ai.read(4, 12, id);
+                assertThat(requests.get()).isEqualTo(1);
+                assertThat(calls.get()).isEqualTo(1);
+                assertThat(count("ccp_ai_attempt")).isEqualTo(2);
+                assertThat(count("ccp_plan")).isZero();
+                assertThat(count("ccp_task")).isZero();
+                assertThat(count("ccp_execution")).isZero();
+                assertThat(count("care_log")).isZero();
+                var persisted = CareCommandCodec.JSON.readTree(jdbc.queryForObject(
+                        "SELECT context_document::text FROM ccp_ai_job", String.class));
+                assertThat(sentContext.get()).isEqualTo(persisted);
+                assertThat(persisted.has("allowedEvidenceHandles")).isFalse();
+                assertThat(off.create(body).replay()).isTrue();
+                ai.tick();
+                assertThat(requests.get()).isEqualTo(1);
+                if (scenario.equals("valid")) {
+                    assertThat(view.state()).isEqualTo("VALIDATED_DRAFT");
+                    assertThat(view.result().at("/normalizedDraft/tasks").size()).isEqualTo(2);
+                    assertThat(view.result().at("/normalizedDraft/numeric").asBoolean()).isFalse();
+                    var receipt = execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view)));
+                    assertThat(count("ccp_plan")).isEqualTo(1);
+                    assertThat(count("ccp_task")).isZero();
+                    activate(receipt);
+                    assertThat(count("ccp_task")).isEqualTo(2);
+                    assertThat(appender.list).isEmpty();
+                } else {
+                    assertThat(view.state()).isEqualTo("INVALID_OUTPUT");
+                    assertThat(view.safeErrorCode()).isEqualTo("CCPA_INVALID_OUTPUT");
+                    assertThat(view.result()).isNull();
+                    assertThat(view.resultHash()).isNull();
+                    assertThat(count("ccp_ai_adoption")).isZero();
+                    assertThat(appender.list).hasSize(1);
+                    assertThat(appender.list.get(0).getFormattedMessage())
+                            .contains("reason=EVIDENCE_UNKNOWN", "field=EVIDENCE_HANDLES", "taskIndex=1");
+                }
+            }
+        } finally {
+            server.stop(0);
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
+    @Test
+    void oversizedTrustedBindingStopsBeforeCompletionReservation() {
+        knowledge = new CareAiKnowledgePort() {
+            public JsonNode retrieve(String stage, JsonNode refs) {
+                // Malformed internal-port fixture, not a claim about the bounded production RAG adapter.
+                var sources = CareCommandCodec.JSON.createArrayNode();
+                for (int i = 0; i < 30; i++) {
+                    sources.addObject().put("handle", "h" + i + "x".repeat(600));
+                }
+                return sources;
+            }
+            public <V> V admit(JsonNode refs, Supplier<V> action) {
+                throw new AssertionError("MUST_NOT_ADMIT");
+            }
+        };
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            var request = request();
+            request.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            var admitted = ai.create(request.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admitted.proposal().proposalId()));
+            assertThat(view.state()).isEqualTo("NEEDS_INPUT");
+            assertThat(calls.get()).isZero();
+            assertThat(count("ccp_ai_attempt")).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT kind FROM ccp_ai_attempt", String.class)).isEqualTo("EMBEDDING");
+            assertThat(count("ccp_plan")).isZero();
         }
     }
 

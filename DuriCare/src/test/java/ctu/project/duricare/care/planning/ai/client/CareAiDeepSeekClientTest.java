@@ -17,7 +17,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import ctu.project.duricare.care.planning.ai.service.CareAiOutputDiagnostic.Reason;
-import ctu.project.duricare.care.planning.ai.service.CareAiProtocol;
+import ctu.project.duricare.care.planning.CareAiTestData;
+import ctu.project.duricare.care.planning.ai.service.CareAiPrompt;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
 import ctu.project.duricare.care.planning.service.CarePlanDocuments;
 
@@ -46,7 +47,7 @@ class CareAiDeepSeekClientTest {
         try {
             var client = new CareAiDeepSeekClient("TEST-ONLY-NOT-A-CREDENTIAL", "test-model",
                     URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/chat"), Duration.ofSeconds(2));
-            var reply = client.generate("{}", new AtomicBoolean());
+            var reply = client.generate(CareAiTestData.context().toString(), new AtomicBoolean());
             assertThat(reply.disposition()).isEqualTo(status == 200 ? "RETURNED" : "FAILED");
             assertThat(requests.get()).isEqualTo(1);
             var sent = CareCommandCodec.JSON.readTree(bodies.get(0));
@@ -66,7 +67,8 @@ class CareAiDeepSeekClientTest {
         server.createContext("/chat", exchange -> {
             requests.incrementAndGet();
             var sent = CareCommandCodec.JSON.readTree(exchange.getRequestBody().readAllBytes());
-            assertThat(sent.at("/messages/0/content").asString()).isEqualTo(CareAiProtocol.SYSTEM);
+            assertThat(sent.at("/messages/0/content").asString())
+                    .isEqualTo(CareAiPrompt.system(CareAiTestData.context()));
             assertThat(sent.at("/response_format/type").asString()).isEqualTo("json_object");
             assertThat(sent.has("tools")).isFalse();
             var response = CarePlanDocuments.object().put("model", scenario.equals("model") ? "unexpected" : "test");
@@ -98,7 +100,7 @@ class CareAiDeepSeekClientTest {
         try {
             var client = new CareAiDeepSeekClient("FICTIONAL-TEST-CREDENTIAL", "test",
                     URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/chat"), Duration.ofSeconds(3));
-            var result = client.generate("{}", new AtomicBoolean());
+            var result = client.generate(CareAiTestData.context().toString(), new AtomicBoolean());
             assertThat(requests.get()).isEqualTo(1);
             if (scenario.equals("usage") || scenario.equals("blank")) {
                 assertThat(result.disposition()).isEqualTo("RETURNED");
@@ -153,7 +155,8 @@ class CareAiDeepSeekClientTest {
         try {
             var client = new CareAiDeepSeekClient("FICTIONAL-TEST-CREDENTIAL", "test",
                     URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/chat"), Duration.ofSeconds(15));
-            var reply = CompletableFuture.supplyAsync(() -> client.generate("{}", cancelled));
+            var reply = CompletableFuture
+                    .supplyAsync(() -> client.generate(CareAiTestData.context().toString(), cancelled));
             // Cold class loading on a read-only Windows bind mount precedes the actual HTTP dispatch.
             assertThat(entered.await(30, TimeUnit.SECONDS)).isTrue();
             cancelled.set(true);
@@ -168,9 +171,65 @@ class CareAiDeepSeekClientTest {
     }
 
     @Test
+    void invalidContextAndPromptBoundsDoNotDispatchAnyHttpRequest() throws Exception {
+        var calls = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/chat", exchange -> {
+            calls.incrementAndGet();
+            exchange.sendResponseHeaders(501, -1);
+            exchange.close();
+        });
+        server.start();
+        try {
+            var client = new CareAiDeepSeekClient("FICTIONAL", "test",
+                    URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/chat"), Duration.ofSeconds(3));
+            for (String input : new String[]{"{}", "not JSON", "x".repeat(49153)}) {
+                assertThat(client.generate(input, new AtomicBoolean()).disposition()).isEqualTo("INVALID");
+            }
+            assertThat(calls.get()).isZero();
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void preCancelledTransportNeverDispatches() {
         var client = new CareAiDeepSeekClient("TEST", "test-model", URI.create("http://127.0.0.1:9/chat"),
                 Duration.ofMillis(100));
-        assertThat(client.generate("{}", new AtomicBoolean(true)).disposition()).isEqualTo("UNKNOWN");
+        assertThat(client.generate(CareAiTestData.context().toString(), new AtomicBoolean(true)).disposition())
+                .isEqualTo("UNKNOWN");
     }
+    @Test
+    void actualHttpAcceptsExactUtf8EnvelopeLimitAndRejectsOneByteMoreWithoutRetry() throws Exception {
+        var calls = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/chat", exchange -> {
+            calls.incrementAndGet();
+            exchange.getRequestBody().readAllBytes();
+            var response = CarePlanDocuments.object().put("model", "test");
+            response.set("choices", CareCommandCodec.JSON.createArrayNode().add(CarePlanDocuments.object()
+                    .put("finish_reason", "stop").set("message", CarePlanDocuments.object().put("content", "{}"))));
+            byte[] bytes = response.toString().getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        server.start();
+        try {
+            var context = CareAiTestData.context().put("padding", "");
+            int remaining = 49152 - context.toString().getBytes(StandardCharsets.UTF_8).length;
+            String padding = "é".repeat(remaining / 2) + "x".repeat(remaining % 2);
+            context.put("padding", padding);
+            assertThat(context.toString().getBytes(StandardCharsets.UTF_8)).hasSize(49152);
+            var client = new CareAiDeepSeekClient("FICTIONAL", "test",
+                    URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/chat"), Duration.ofSeconds(15));
+            assertThat(client.generate(context.toString(), new AtomicBoolean()).disposition()).isEqualTo("RETURNED");
+            context.put("padding", padding + "x");
+            assertThat(client.generate(context.toString(), new AtomicBoolean()).disposition()).isEqualTo("INVALID");
+            assertThat(calls.get()).isEqualTo(1);
+        } finally {
+            server.stop(0);
+        }
+    }
+
 }

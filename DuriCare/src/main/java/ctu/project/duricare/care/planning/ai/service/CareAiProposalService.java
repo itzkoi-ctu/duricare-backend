@@ -291,6 +291,8 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                     jobs.settleAttempt(row, "EMBEDDING", "RETURNED", null, null, null, clock.instant());
                     return null;
                 });
+                // Check bounded trusted prompt binding before reserving the sole completion attempt.
+                CareAiPrompt.system(context);
                 if (!change(row, "GENERATING", context, null, null)) {
                     return;
                 }
