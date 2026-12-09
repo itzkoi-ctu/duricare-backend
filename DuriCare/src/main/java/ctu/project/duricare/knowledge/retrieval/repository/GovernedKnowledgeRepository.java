@@ -88,14 +88,17 @@ public class GovernedKnowledgeRepository {
                         + t("knowledge_origin_legacy_publication")
                         + " l ON l.publication_id=p.id AND l.manifest_hash=p.manifest_hash"
                 : "";
-        var rows = repo.jdbc().queryForList("SELECT p.*,r.id run_id" + originColumns + " FROM "
+        // Bound candidate rows before expensive proof checks. INDEX receipt verification already
+        // verifies the complete snapshot, approval and fingerprint hashes; do not hash it a second time.
+        var rows = repo.jdbc().queryForList("WITH candidates AS MATERIALIZED (SELECT p.*,r.id run_id"
+                + originColumns + " FROM "
                 + t("knowledge_publication") + " p JOIN " + t("knowledge_publication_head")
                 + " h ON h.source_id=p.source_id AND h.active_publication_id=p.id JOIN "
                 + t("knowledge_publication_run") + " r ON r.id=p.accepted_run_id AND r.publication_id=p.id JOIN "
                 + t("knowledge_publication_job") + " j ON j.id=r.job_id AND j.publication_id=p.id" + originJoins
                 + " WHERE p.id IN (" + placeholders
-                + ") AND p.status='ACTIVE' AND r.status='SUCCEEDED' AND j.kind='INDEX' AND j.status='SUCCEEDED' AND "
-                + t("kp_snapshot_valid") + "(p.id) AND " + t("kp_receipt_valid") + "(r.id)", ids.toArray());
+                + ") AND p.status='ACTIVE' AND r.status='SUCCEEDED' AND j.kind='INDEX' AND j.status='SUCCEEDED')"
+                + " SELECT p.* FROM candidates p WHERE " + t("kp_receipt_valid") + "(p.run_id)", ids.toArray());
         var result = new HashMap<UUID, Map<String, Object>>();
         for (var p : rows) {
             if (PublicationWorkerVerification.equivalent(PublicationConfig.projection(config.fingerprint()),

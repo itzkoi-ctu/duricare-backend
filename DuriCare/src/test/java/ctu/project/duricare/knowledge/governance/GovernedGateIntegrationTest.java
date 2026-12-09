@@ -38,6 +38,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -45,12 +46,17 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import ctu.project.duricare.assistant.service.AgentChatService;
+import ctu.project.duricare.care.planning.ai.service.CareAiFailure;
+import ctu.project.duricare.knowledge.retrieval.service.KnowledgeSearchService;
+import ctu.project.duricare.knowledge.retrieval.service.CareAiKnowledgeAdapter;
 import ctu.project.duricare.farm.entity.Farm;
 import ctu.project.duricare.farm.enums.GrowthStage;
 import ctu.project.duricare.farm.repository.FarmRepository;
@@ -82,6 +88,7 @@ import ctu.project.duricare.notification.service.NotificationSender;
 import ctu.project.duricare.testing.IsolatedDatabaseTest;
 import ctu.project.duricare.testing.TestDatabaseGuard;
 import ctu.project.duricare.weather.service.WeatherService;
+import ctu.project.duricare.weather.service.IWeatherHistoryService;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,6 +96,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.matches;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.startsWith;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.when;
@@ -157,6 +165,8 @@ class GovernedGateIntegrationTest {
     AgentChatService chat;
     @MockitoBean
     WeatherService weather;
+    @MockitoBean
+    IWeatherHistoryService weatherHistory;
     @MockitoBean
     VectorStore vectorStore;
     @MockitoBean
@@ -748,6 +758,127 @@ class GovernedGateIntegrationTest {
         nextCollector.accept(fresh);
         String admitted = gates.admit(nextCollector, b -> b);
         assertThat(admitted).contains(publication(next).toString()).doesNotContain(publication(first).toString());
+    }
+
+    @Autowired
+    PlatformTransactionManager transactionManager;
+
+    private long snapshotCalls() {
+        return jdbc.queryForObject("SELECT coalesce(sum(calls),0) FROM pg_stat_xact_user_functions"
+                + " WHERE schemaname=? AND funcname='kp_snapshot_valid'", Long.class, SCHEMA);
+    }
+
+    @Test
+    void careEvidenceAdmissionVerifiesLargeSnapshotOnceAndPersistsAtomically() throws Exception {
+        var input = body();
+        var chunks = input.putArray("chunks");
+        for (int i = 0; i < 8; i++) {
+            var chunk = chunks.addObject();
+            chunk.put("title", "TEST care evidence " + i);
+            chunk.put("topic", "GENERAL");
+            chunk.putNull("stage");
+            chunk.put("content", "TEST — nguồn tiếng Việt 🌱 ".repeat(65));
+            chunk.put("originalExcerpt", "TEST synthetic excerpt");
+            chunk.put("locator", "TEST section " + i);
+        }
+        var revision = approved(expect("POST", "/api/knowledge/sources", input, aToken, 201));
+        var publication = expect("POST", pubSource(revision), publishBody(revision, 0), adminToken, 202);
+        var hits = activeHits(publication);
+        assertThat(hits).hasSize(8);
+        var references = JSON.createArrayNode();
+        for (var hit : hits) {
+            references.addObject().set("reference", JSON.valueToTree(hit.provenance()));
+        }
+        var search = mock(
+                KnowledgeSearchService.class);
+        when(search.governedEnabled()).thenReturn(true);
+        var adapter = new CareAiKnowledgeAdapter(search, governedRows);
+        var tx = new TransactionTemplate(transactionManager);
+        tx.setTimeout(10);
+        jdbc.execute("CREATE TABLE " + SCHEMA + ".test_care_output(id int PRIMARY KEY)");
+        try {
+            tx.execute(status -> {
+                jdbc.execute("SET LOCAL track_functions='all'");
+                long before = snapshotCalls();
+                long started = System.nanoTime();
+                adapter.admit(references, () -> jdbc.update("INSERT INTO " + SCHEMA + ".test_care_output VALUES(1)"));
+                long calls = snapshotCalls() - before;
+                EVIDENCE.add(Map.of("case", "CARE_EVIDENCE_SNAPSHOT_WORK", "snapshotCalls", calls,
+                        "elapsedNanos", System.nanoTime() - started, "chunks", 8));
+                // Receipt validation already invokes snapshot validation. The shared gate must not repeat it.
+                assertThat(calls).isEqualTo(1);
+                return null;
+            });
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".test_care_output", Long.class))
+                    .isEqualTo(1);
+            assertThatThrownBy(() -> tx.execute(status -> adapter.admit(references, () -> {
+                jdbc.update("INSERT INTO " + SCHEMA + ".test_care_output VALUES(2)");
+                jdbc.execute("SET LOCAL statement_timeout='50ms'");
+                jdbc.execute("SELECT pg_sleep(1)");
+                return true;
+            }))).isInstanceOf(DataAccessException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".test_care_output", Long.class))
+                    .isEqualTo(1);
+            EVIDENCE.add(Map.of("case", "CARE_EVIDENCE_TIMEOUT_ROLLBACK", "rowsAfterTimeout", 1));
+            assertThatThrownBy(() -> tx.execute(status -> adapter.admit(references, () -> {
+                jdbc.update("INSERT INTO " + SCHEMA + ".test_care_output VALUES(2)");
+                throw new IllegalStateException("TEST rollback");
+            }))).isInstanceOf(IllegalStateException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".test_care_output", Long.class))
+                    .isEqualTo(1);
+            expect("POST", pub(publication) + "/revoke", mutation(2), adminToken, 200);
+            assertThatThrownBy(() -> tx.execute(status -> adapter.admit(references, () -> {
+                jdbc.update("INSERT INTO " + SCHEMA + ".test_care_output VALUES(3)");
+                return true;
+            }))).isInstanceOf(CareAiFailure.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".test_care_output", Long.class))
+                    .isEqualTo(1);
+        } finally {
+            jdbc.execute("DROP TABLE " + SCHEMA + ".test_care_output");
+        }
+    }
+
+    @Test
+    void careEvidenceAdmissionChecksEachPublicationOnceAcrossRepresentativeCorpus() throws Exception {
+        var references = JSON.createArrayNode();
+        int[] counts = {12, 11, 1};
+        for (int count : counts) {
+            var input = body();
+            var chunks = input.putArray("chunks");
+            for (int i = 0; i < count; i++) {
+                var chunk = chunks.addObject();
+                chunk.put("title", "TEST corpus " + i);
+                chunk.put("topic", "GENERAL");
+                chunk.putNull("stage");
+                int length = count == 11 && i == 0 ? 5214 : count == 1 ? 1653 : 1100;
+                chunk.put("content", "TEST đất và chăm sóc cây sầu riêng. ".repeat(200).substring(0, length));
+                chunk.put("originalExcerpt", "TEST synthetic excerpt");
+                chunk.put("locator", "TEST section " + i);
+            }
+            var revision = approved(expect("POST", "/api/knowledge/sources", input, aToken, 201));
+            var queued = expect("POST", pubSource(revision), publishBody(revision, 0), adminToken, 202);
+            var hit = activeHits(queued).get(0);
+            references.addObject().set("reference", JSON.valueToTree(hit.provenance()));
+        }
+        var search = mock(KnowledgeSearchService.class);
+        when(search.governedEnabled()).thenReturn(true);
+        var adapter = new CareAiKnowledgeAdapter(search, governedRows);
+        var tx = new TransactionTemplate(transactionManager);
+        tx.setTimeout(10);
+        var persisted = new AtomicInteger();
+        tx.execute(status -> {
+            jdbc.execute("SET LOCAL track_functions='all'");
+            jdbc.execute("SET LOCAL statement_timeout='10s'");
+            long before = snapshotCalls();
+            long started = System.nanoTime();
+            adapter.admit(references, persisted::incrementAndGet);
+            long calls = snapshotCalls() - before;
+            EVIDENCE.add(Map.of("case", "CARE_EVIDENCE_THREE_PUBLICATIONS", "snapshotCalls", calls,
+                    "elapsedNanos", System.nanoTime() - started, "chunks", 24));
+            assertThat(calls).isEqualTo(3);
+            return null;
+        });
+        assertThat(persisted.get()).isEqualTo(1);
     }
 
     @AfterAll
