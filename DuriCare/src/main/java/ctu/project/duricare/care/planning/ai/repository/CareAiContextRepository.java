@@ -91,6 +91,45 @@ public final class CareAiContextRepository {
         return result;
     }
 
+    /** One bounded anchor result per type; an intervening different value/source cannot be hidden by a later repeat. */
+    public List<Map<String, Object>> observationContinuity(long zone, JsonNode anchors, Instant now,
+            Instant capturedAt) {
+        String reading = store.table("sensor_reading"), sensor = store.table("sensor");
+        return store.jdbc().queryForList("WITH anchors AS (SELECT (x->>'readingId')::bigint AS id,"
+                + " (x->>'maxReadingId')::bigint AS high_water FROM jsonb_array_elements(?::jsonb)x), originals AS ("
+                + "SELECT r.id,s.type,r.record_at,a.high_water," + observationBasis("r", "s") + " AS basis"
+                + " FROM anchors a JOIN " + reading + " r ON r.id=a.id JOIN " + sensor
+                + " s ON s.id=r.sensor_id WHERE s.zone_id=? AND r.record_at<=?), bounded AS ("
+                + " SELECT o.*,coalesce(o.high_water,(SELECT max(w.id) FROM " + reading
+                + " w JOIN " + sensor + " ws ON ws.id=w.sensor_id WHERE ws.zone_id=? AND ws.type=o.type))"
+                + " AS max_reading_id FROM originals o) SELECT o.*,"
+                + "(SELECT jsonb_build_object('points',count(*)::text,'minimum',trim_scale((min(h.value)::text)::numeric)::text,"
+                + "'maximum',trim_scale((max(h.value)::text)::numeric)::text,'mean',trim_scale(avg((h.value::text)::numeric))::text)"
+                + " FROM " + reading + " h JOIN " + sensor + " hs ON hs.id=h.sensor_id"
+                + " WHERE hs.zone_id=? AND hs.type=o.type AND h.id<=o.max_reading_id"
+                + " AND h.record_at BETWEEN ? AND ?) AS statistics,"
+                + "NOT EXISTS(SELECT 1 FROM " + reading + " n JOIN " + sensor
+                + " q ON q.id=n.sensor_id WHERE q.zone_id=? AND q.type=o.type AND n.record_at<=?"
+                + " AND(n.record_at>o.record_at OR n.id>o.high_water) AND " + observationBasis("n", "q")
+                + " IS DISTINCT FROM o.basis) AS unchanged FROM bounded o ORDER BY o.type",
+                anchors.toString(), zone, Timestamp.from(now), zone, zone,
+                Timestamp.from(capturedAt.minusSeconds(7 * 86400)), Timestamp.from(capturedAt), zone, Timestamp.from(now));
+    }
+
+    private static String observationBasis(String reading, String sensor) {
+        // Optional provenance columns remain compatible with the pre-expansion schema. No private value is emitted.
+        String row = "to_jsonb(" + reading + ")";
+        return "jsonb_build_object('sensorId'," + sensor + ".id::text,'type'," + sensor + ".type::text,"
+                + "'unit'," + sensor + ".unit,'value',trim_scale((" + reading + ".value::text)::numeric)::text,"
+                + "'dataBasis',coalesce(" + row + "->>'data_basis','UNSPECIFIED'),"
+                + "'identityAssurance',coalesce(" + row + "->>'identity_assurance','UNVERIFIED'),"
+                + "'observedUnit'," + row + "->>'observed_unit','source'," + row + "->>'source',"
+                + "'streamId'," + row + "->>'source_stream_id','assignmentId'," + row + "->>'source_assignment_id',"
+                + "'identityVersion'," + row + "->>'identity_version','timeBasis'," + row + "->>'time_basis',"
+                + "'signatureKeyId'," + row + "->>'signature_key_id','identityEvidenceRef',"
+                + row + "->>'identity_evidence_ref')";
+    }
+
     public JsonNode telemetry(long zone, Instant now) {
         String reading = store.table("sensor_reading"), sensor = store.table("sensor");
         // At most eight types, one exact latest record per type. Seven-day aggregates exclude future observations.

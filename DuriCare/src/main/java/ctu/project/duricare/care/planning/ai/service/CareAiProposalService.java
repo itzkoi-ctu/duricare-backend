@@ -402,9 +402,7 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                                             Instant.parse(context.get("weatherAsOf").asString()))))) {
                         throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
                     }
-                    if (!context.get("factsHash").asString().equals(CareAiContextCollector.factsHash(fresh))) {
-                        throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
-                    }
+                    collector.requireFresh(CarePlanRepository.number(current, "zone_id"), context, fresh);
                     knowledge.admit(sources, () -> {
                         jobs.transition(current, state, clock.instant(), null, result, null);
                         return null;

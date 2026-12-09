@@ -105,6 +105,9 @@ public final class CareAiAdoptionService implements CareAiPlanSupport {
             requestAnchor.remove("objective");
             requestAnchor.remove("operationId");
             anchor.set("request", requestAnchor);
+            if (context.has("revalidation")) {
+                anchor.set("revalidation", context.get("revalidation").deepCopy());
+            }
             var sourceAnchors = CareCommandCodec.JSON.createArrayNode();
             for (var source : context.get("sources")) {
                 sourceAnchors.add(CarePlanDocuments.object().set("reference", source.get("reference").deepCopy()));
@@ -152,9 +155,7 @@ public final class CareAiAdoptionService implements CareAiPlanSupport {
                                 Instant.parse(context.get("weatherAsOf").asString()))))) {
             throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
         }
-        if (!context.get("factsHash").asString().equals(CareAiContextCollector.factsHash(fresh))) {
-            throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
-        }
+        collector.requireFresh(zone, context, fresh);
     }
 
     @Override
