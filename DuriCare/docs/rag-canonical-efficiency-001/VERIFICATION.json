@@ -1,0 +1,60 @@
+{
+  "method": "Latest completed execution per class; disjoint case IDs, NOT one clean 21-class execution",
+  "selectedClasses": 21,
+  "successfulCases": 401,
+  "skipped": 1,
+  "failedLatestCases": 0,
+  "initialMixedProfileRun": {
+    "tests": 402,
+    "pass": 314,
+    "fail": 87,
+    "skipped": 1
+  },
+  "workerRetest": {
+    "tests": 72,
+    "pass": 72,
+    "fail": 0,
+    "skipped": 0
+  },
+  "skippedCases": [
+    {
+      "class": "PublicationMigrationTest",
+      "method": "capturePristineDisposableCatalogOnlyWhenExplicitlyRequested",
+      "reason": "publication.capture-catalog=true is intentionally not configured; opt-in baseline artifact capture"
+    }
+  ],
+  "careRetest": {
+    "tests": 100,
+    "pass": 100,
+    "fail": 0,
+    "skipped": 0
+  },
+  "testRoleProfiles": {
+    "canonicalAndGoverned": "owner NOSUPERUSER NOBYPASSRLS; CREATEROLE for isolated role fixtures",
+    "worker": "same owner; SET track_functions privilege for fixture instrumentation only",
+    "care": "privileged operator seed profile used by existing care tests; not runtime privilege validation"
+  },
+  "classes": {
+    "ctu.project.duricare.care.planning.CareAiAdmissionSettingsTest": 9,
+    "ctu.project.duricare.care.planning.CareAiEvidenceBindingTest": 18,
+    "ctu.project.duricare.care.planning.CareAiHttpTest": 4,
+    "ctu.project.duricare.care.planning.CareAiPostgresTest": 80,
+    "ctu.project.duricare.care.planning.CareAiValidatorTest": 37,
+    "ctu.project.duricare.care.planning.CarePlanCodecTest": 2,
+    "ctu.project.duricare.care.planning.CarePlanHttpTest": 5,
+    "ctu.project.duricare.care.planning.CarePlanPostgresTest": 20,
+    "ctu.project.duricare.care.planning.CarePlanValueTest": 19,
+    "ctu.project.duricare.care.planning.ai.service.CareAiTransactionDiagnosticsTest": 4,
+    "ctu.project.duricare.knowledge.catalog.repository.CatalogFunctionBodiesTest": 4,
+    "ctu.project.duricare.knowledge.catalog.repository.PostgresCatalogRepresentationsTest": 2,
+    "ctu.project.duricare.knowledge.governance.CatalogFunctionBodiesIntegrationTest": 13,
+    "ctu.project.duricare.knowledge.governance.GovernedGateIntegrationTest": 18,
+    "ctu.project.duricare.knowledge.governance.PostgresCatalogCompatibilityTest": 31,
+    "ctu.project.duricare.knowledge.governance.PublicationCanonicalMigrationTest": 19,
+    "ctu.project.duricare.knowledge.governance.PublicationCatalogContextIntegrationTest": 9,
+    "ctu.project.duricare.knowledge.governance.PublicationCatalogContextTest": 2,
+    "ctu.project.duricare.knowledge.governance.PublicationMigrationTest": 23,
+    "ctu.project.duricare.knowledge.governance.PublicationWorkerIntegrationTest": 72,
+    "ctu.project.duricare.knowledge.governance.PublicationWorkerMigrationTest": 10
+  }
+}

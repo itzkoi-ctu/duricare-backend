@@ -86,6 +86,7 @@ import ctu.project.duricare.notification.service.NotificationSender;
 import ctu.project.duricare.testing.IsolatedDatabaseTest;
 import ctu.project.duricare.testing.TestDatabaseGuard;
 import ctu.project.duricare.weather.service.WeatherService;
+import ctu.project.duricare.weather.service.IWeatherHistoryService;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -147,6 +148,8 @@ class PublicationWorkerIntegrationTest {
                     + ".knowledge_publication," + SCHEMA + ".knowledge_publication_head CASCADE");
             statement.execute(sql("knowledge-publication-foundation.sql"));
             statement.execute(sql("knowledge-publication-worker.sql"));
+            // Exercise workers against the explicitly migrated canonical/catalog pair.
+            statement.execute(sql("knowledge-publication-canonical-apply.sql"));
         }
         registry.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
@@ -174,6 +177,8 @@ class PublicationWorkerIntegrationTest {
     AgentChatService chat;
     @MockitoBean
     WeatherService weather;
+    @MockitoBean
+    IWeatherHistoryService weatherHistory;
     @MockitoBean
     VectorStore vectorStore;
     @MockitoBean
