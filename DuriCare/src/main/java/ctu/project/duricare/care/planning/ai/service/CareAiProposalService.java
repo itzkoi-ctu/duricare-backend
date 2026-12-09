@@ -91,6 +91,11 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
     }
 
     public <T> T transaction(boolean snapshot, Supplier<T> work) {
+        return transaction(snapshot, snapshot ? CareAiTransactionDiagnostics.Phase.SNAPSHOT
+                : CareAiTransactionDiagnostics.Phase.MUTATION, work);
+    }
+
+    private <T> T transaction(boolean snapshot, CareAiTransactionDiagnostics.Phase phase, Supplier<T> work) {
         var tx = new TransactionTemplate(manager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         tx.setIsolationLevel(snapshot
@@ -101,6 +106,7 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
         try {
             return tx.execute(status -> work.get());
         } catch (DataAccessException | TransactionException unavailable) {
+            CareAiTransactionDiagnostics.record(phase, unavailable);
             throw new CareAiFailure(503, "CCPA_SCHEMA_NOT_READY");
         }
     }
@@ -382,7 +388,7 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
                 }
                 result.set("usage", usage);
                 String state = result.get("disposition").asString();
-                transaction(false, () -> {
+                transaction(false, CareAiTransactionDiagnostics.Phase.FINAL_EVIDENCE_ADMISSION, () -> {
                     var current = current(validating);
                     if (current == null) {
                         return null;
