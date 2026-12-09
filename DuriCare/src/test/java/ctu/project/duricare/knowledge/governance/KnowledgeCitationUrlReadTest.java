@@ -88,7 +88,9 @@ class KnowledgeCitationUrlReadTest {
             }
             @Override
             public List<Map<String, Object>> queryForList(String sql, Object... args) {
-                return sql.startsWith("SELECT p.*") ? List.of(row) : List.of();
+                // Recognize the publication projection in direct and materialized-CTE reads.
+                return sql.contains("SELECT p.*") && sql.contains("FROM public.knowledge_publication")
+                        ? List.of(row) : List.of();
             }
         };
         var config = mock(PublicationConfig.class);
