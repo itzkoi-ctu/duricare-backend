@@ -37,7 +37,9 @@ public final class PublicationCatalogReadiness {
             String workerHash) {
         // A single read-only statement evaluates every existing predicate using one
         // catalog snapshot. No verifier function is executed and no readiness is cached.
-        String worker = "(SELECT body_hash='" + workerHash + "' FROM publication_auth)";
+        String optimizedHash = PublicationCanonicalCatalog.verifierHash(schema);
+        String worker = "(SELECT body_hash IN ('" + workerHash + "','" + optimizedHash
+                + "') FROM publication_auth)";
         String names = "'kp_canonical','kp_guard','kp_coherent'," + "CASE WHEN " + worker
                 + " THEN 'kp_snapshot_valid' END," + "CASE WHEN " + worker + " THEN 'kp_point_id' END," + "CASE WHEN "
                 + worker + " THEN 'kp_receipt_valid' END";
@@ -63,7 +65,7 @@ public final class PublicationCatalogReadiness {
                 + names
                 + ",'kp_schema_problem') AND (f.proowner<>(SELECT relowner FROM pg_class WHERE oid=to_regclass(?)) OR EXISTS(SELECT FROM aclexplode(coalesce(f.proacl,acldefault('f',f.proowner))) WHERE grantee=0) OR EXISTS(SELECT FROM ("
                 + browser + ") b WHERE has_function_privilege(b.oid,f.oid,'EXECUTE'))))";
-        String auth = "SELECT count(*)=1 AND coalesce(bool_and(NOT p.prosecdef AND p.prokind='f' AND NOT p.proisstrict AND NOT p.proretset AND NOT p.proleakproof AND p.provolatile='v' AND p.proparallel='u' AND p.prolang=(SELECT oid FROM pg_language WHERE lanname='plpgsql') AND p.pronargs=0 AND p.prorettype='text'::regtype AND p.proconfig=ARRAY['search_path=pg_catalog']::text[] AND p.proowner=(SELECT relowner FROM pg_class WHERE oid=to_regclass(?)) AND md5(replace(p.prosrc,chr(13)||chr(10),chr(10))) IN (?,?) AND has_function_privilege(current_user,p.oid,'EXECUTE')),false) AS trusted,min(md5(replace(p.prosrc,chr(13)||chr(10),chr(10)))) AS body_hash FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=? AND p.proname='kp_schema_problem'";
+        String auth = "SELECT count(*)=1 AND coalesce(bool_and(NOT p.prosecdef AND p.prokind='f' AND NOT p.proisstrict AND NOT p.proretset AND NOT p.proleakproof AND p.provolatile='v' AND p.proparallel='u' AND p.prolang=(SELECT oid FROM pg_language WHERE lanname='plpgsql') AND p.pronargs=0 AND p.prorettype='text'::regtype AND p.proconfig=ARRAY['search_path=pg_catalog']::text[] AND p.proowner=(SELECT relowner FROM pg_class WHERE oid=to_regclass(?)) AND md5(replace(p.prosrc,chr(13)||chr(10),chr(10))) IN (?,?,?) AND has_function_privilege(current_user,p.oid,'EXECUTE')),false) AS trusted,min(md5(replace(p.prosrc,chr(13)||chr(10),chr(10)))) AS body_hash FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=? AND p.proname='kp_schema_problem'";
         String count = "SELECT count(*) total FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=? AND c.relkind='r' AND c.relname IN ('knowledge_revision_origin','knowledge_decision_origin','knowledge_publication_origin','knowledge_origin_legacy_publication')";
         var result = jdbc.queryForMap(
                 "WITH publication_auth AS MATERIALIZED (" + auth + "), origin_state AS MATERIALIZED (" + count
@@ -71,13 +73,13 @@ public final class PublicationCatalogReadiness {
                         + ") END AS origin_catalog,(" + query + ") AS publication_catalog,NOT ((" + invalid + ") OR ("
                         + tableLeakQuery(tables) + ") OR (" + functionLeak
                         + ")) AS private_catalog FROM publication_auth a CROSS JOIN origin_state o",
-                schema + ".knowledge_source", workerOnly ? workerHash : foundationHash, workerHash, schema, schema,
+                schema + ".knowledge_source", workerOnly ? workerHash : foundationHash, workerHash, optimizedHash, schema, schema,
                 schema, schema + ".knowledge_source", schema, schema, schema + ".knowledge_source");
         if (!Boolean.TRUE.equals(result.get("trusted"))) {
             throw unavailable();
         }
         String actualHash = (String) result.get("body_hash");
-        if (!foundationHash.equals(actualHash) && !workerHash.equals(actualHash)) {
+        if (!foundationHash.equals(actualHash) && !workerHash.equals(actualHash) && !optimizedHash.equals(actualHash)) {
             throw unavailable();
         }
         int originTables = ((Number) result.get("total")).intValue();
@@ -88,7 +90,8 @@ public final class PublicationCatalogReadiness {
             OriginSchema.requireCatalog(schema, result.get("origin_catalog").toString());
         }
         String expected = resource(
-                "db/knowledge-publication" + (workerHash.equals(actualHash) ? "-worker" : "") + "-catalog.json")
+                optimizedHash.equals(actualHash) ? "db/knowledge-publication-canonical-catalog.json"
+                        : "db/knowledge-publication" + (workerHash.equals(actualHash) ? "-worker" : "") + "-catalog.json")
                 .replace("__SCHEMA__", schema);
         if (!PostgresCatalogRepresentations
                 .publication(schema, PublicationJson.readTree(result.get("publication_catalog").toString()))

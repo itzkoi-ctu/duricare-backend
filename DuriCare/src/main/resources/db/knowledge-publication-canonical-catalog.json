@@ -1,0 +1,1357 @@
+{
+  "columns": [
+    [
+      "knowledge_publication",
+      "id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "source_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "revision_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "revision_number",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "generation",
+      "bigint",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "approved_revision_version",
+      "bigint",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "decision_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "tier_policy_version",
+      "text",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "assessed_tier",
+      "text",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "approval_binding",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "approval_hash",
+      "character varying(64)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "requested_by",
+      "bigint",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "requested_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "request_reason",
+      "text",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "disclosure_confirmed",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "projection_version",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "manifest",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "manifest_hash",
+      "character varying(64)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "chunk_count",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "fingerprint",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "fingerprint_hash",
+      "character varying(64)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "status",
+      "character varying(32)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "accepted_run_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "activated_at",
+      "timestamp with time zone",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "superseded_at",
+      "timestamp with time zone",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication",
+      "revoked_at",
+      "timestamp with time zone",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "source_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "publication_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "job_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "run_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "actor_kind",
+      "character varying(32)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "actor_user_id",
+      "bigint",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "occurred_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "action",
+      "character varying(32)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "previous_status",
+      "character varying(32)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "new_status",
+      "character varying(32)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "reason",
+      "text",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "request_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "request_fingerprint",
+      "character varying(64)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "operation",
+      "character varying(32)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "response_status",
+      "integer",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_event",
+      "response_snapshot",
+      "jsonb",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_head",
+      "source_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_head",
+      "version",
+      "bigint",
+      true,
+      "0"
+    ],
+    [
+      "knowledge_publication_head",
+      "generation",
+      "bigint",
+      true,
+      "0"
+    ],
+    [
+      "knowledge_publication_head",
+      "active_publication_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_head",
+      "pending_publication_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_head",
+      "updated_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "publication_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "kind",
+      "character varying(32)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "previous_job_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "status",
+      "character varying(32)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "phase",
+      "character varying(32)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "created_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "updated_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "claim_count",
+      "bigint",
+      true,
+      "0"
+    ],
+    [
+      "knowledge_publication_job",
+      "max_claims",
+      "integer",
+      true,
+      "5"
+    ],
+    [
+      "knowledge_publication_job",
+      "next_attempt_at",
+      "timestamp with time zone",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "error_code",
+      "character varying(32)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "fence",
+      "bigint",
+      true,
+      "0"
+    ],
+    [
+      "knowledge_publication_job",
+      "lease_owner",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "lease_until",
+      "timestamp with time zone",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "current_run_id",
+      "uuid",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_job",
+      "cleanup_target",
+      "jsonb",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "job_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "publication_id",
+      "uuid",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "fence",
+      "bigint",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "status",
+      "character varying(32)",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "started_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "finished_at",
+      "timestamp with time zone",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "last_lease_until",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "expected_points",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "verified_points",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "verification_receipt",
+      "jsonb",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "receipt_hash",
+      "character varying(64)",
+      false,
+      null
+    ],
+    [
+      "knowledge_publication_run",
+      "error_code",
+      "character varying(32)",
+      false,
+      null
+    ]
+  ],
+  "indexes": [
+    [
+      "knowledge_publication_event_pkey",
+      "CREATE UNIQUE INDEX knowledge_publication_event_pkey ON __SCHEMA__.knowledge_publication_event USING btree (id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_head_pkey",
+      "CREATE UNIQUE INDEX knowledge_publication_head_pkey ON __SCHEMA__.knowledge_publication_head USING btree (source_id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_id_revision_id_key",
+      "CREATE UNIQUE INDEX knowledge_publication_id_revision_id_key ON __SCHEMA__.knowledge_publication USING btree (id, revision_id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_id_source_id_key",
+      "CREATE UNIQUE INDEX knowledge_publication_id_source_id_key ON __SCHEMA__.knowledge_publication USING btree (id, source_id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_job_id_publication_id_key",
+      "CREATE UNIQUE INDEX knowledge_publication_job_id_publication_id_key ON __SCHEMA__.knowledge_publication_job USING btree (id, publication_id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_job_pkey",
+      "CREATE UNIQUE INDEX knowledge_publication_job_pkey ON __SCHEMA__.knowledge_publication_job USING btree (id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_pkey",
+      "CREATE UNIQUE INDEX knowledge_publication_pkey ON __SCHEMA__.knowledge_publication USING btree (id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_run_id_publication_id_key",
+      "CREATE UNIQUE INDEX knowledge_publication_run_id_publication_id_key ON __SCHEMA__.knowledge_publication_run USING btree (id, publication_id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_run_job_id_fence_key",
+      "CREATE UNIQUE INDEX knowledge_publication_run_job_id_fence_key ON __SCHEMA__.knowledge_publication_run USING btree (job_id, fence)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_run_pkey",
+      "CREATE UNIQUE INDEX knowledge_publication_run_pkey ON __SCHEMA__.knowledge_publication_run USING btree (id)",
+      true,
+      true
+    ],
+    [
+      "knowledge_publication_source_id_generation_key",
+      "CREATE UNIQUE INDEX knowledge_publication_source_id_generation_key ON __SCHEMA__.knowledge_publication USING btree (source_id, generation)",
+      true,
+      true
+    ],
+    [
+      "kp_decision",
+      "CREATE INDEX kp_decision ON __SCHEMA__.knowledge_publication USING btree (decision_id)",
+      true,
+      true
+    ],
+    [
+      "kp_event_actor",
+      "CREATE INDEX kp_event_actor ON __SCHEMA__.knowledge_publication_event USING btree (actor_user_id)",
+      true,
+      true
+    ],
+    [
+      "kp_event_job",
+      "CREATE INDEX kp_event_job ON __SCHEMA__.knowledge_publication_event USING btree (job_id)",
+      true,
+      true
+    ],
+    [
+      "kp_event_run",
+      "CREATE INDEX kp_event_run ON __SCHEMA__.knowledge_publication_event USING btree (run_id)",
+      true,
+      true
+    ],
+    [
+      "kp_event_source",
+      "CREATE INDEX kp_event_source ON __SCHEMA__.knowledge_publication_event USING btree (source_id)",
+      true,
+      true
+    ],
+    [
+      "kp_events",
+      "CREATE INDEX kp_events ON __SCHEMA__.knowledge_publication_event USING btree (publication_id, occurred_at DESC, id DESC)",
+      true,
+      true
+    ],
+    [
+      "kp_job_history",
+      "CREATE INDEX kp_job_history ON __SCHEMA__.knowledge_publication_job USING btree (publication_id, created_at DESC, id DESC)",
+      true,
+      true
+    ],
+    [
+      "kp_one_active",
+      "CREATE UNIQUE INDEX kp_one_active ON __SCHEMA__.knowledge_publication USING btree (source_id) WHERE ((status)::text = 'ACTIVE'::text)",
+      true,
+      true
+    ],
+    [
+      "kp_one_live_job",
+      "CREATE UNIQUE INDEX kp_one_live_job ON __SCHEMA__.knowledge_publication_job USING btree (publication_id) WHERE ((status)::text = ANY ((ARRAY['QUEUED'::character varying, 'RUNNING'::character varying, 'RETRY_WAIT'::character varying, 'WAITING_GATE'::character varying])::text[]))",
+      true,
+      true
+    ],
+    [
+      "kp_one_pending",
+      "CREATE UNIQUE INDEX kp_one_pending ON __SCHEMA__.knowledge_publication USING btree (source_id) WHERE ((status)::text = 'PENDING'::text)",
+      true,
+      true
+    ],
+    [
+      "kp_previous_job",
+      "CREATE INDEX kp_previous_job ON __SCHEMA__.knowledge_publication_job USING btree (previous_job_id)",
+      true,
+      true
+    ],
+    [
+      "kp_publisher",
+      "CREATE INDEX kp_publisher ON __SCHEMA__.knowledge_publication USING btree (requested_by)",
+      true,
+      true
+    ],
+    [
+      "kp_queue",
+      "CREATE INDEX kp_queue ON __SCHEMA__.knowledge_publication_job USING btree (status, next_attempt_at, id)",
+      true,
+      true
+    ],
+    [
+      "kp_receipt_version",
+      "CREATE UNIQUE INDEX kp_receipt_version ON __SCHEMA__.knowledge_publication_event USING btree (source_id, (((response_snapshot #>> '{head,version}'::text[]))::bigint)) WHERE ((actor_kind)::text = 'ADMIN'::text)",
+      true,
+      true
+    ],
+    [
+      "kp_request_key",
+      "CREATE UNIQUE INDEX kp_request_key ON __SCHEMA__.knowledge_publication_event USING btree (actor_user_id, request_id) WHERE (request_id IS NOT NULL)",
+      true,
+      true
+    ],
+    [
+      "kp_revision",
+      "CREATE INDEX kp_revision ON __SCHEMA__.knowledge_publication USING btree (revision_id)",
+      true,
+      true
+    ],
+    [
+      "kp_runs",
+      "CREATE INDEX kp_runs ON __SCHEMA__.knowledge_publication_run USING btree (job_id, started_at DESC, id DESC)",
+      true,
+      true
+    ],
+    [
+      "kp_source",
+      "CREATE INDEX kp_source ON __SCHEMA__.knowledge_publication USING btree (source_id, requested_at DESC, id DESC)",
+      true,
+      true
+    ],
+    [
+      "kp_status",
+      "CREATE INDEX kp_status ON __SCHEMA__.knowledge_publication USING btree (status, requested_at DESC, id DESC)",
+      true,
+      true
+    ]
+  ],
+  "triggers": [
+    [
+      "knowledge_publication",
+      "kp_coherent",
+      "CREATE CONSTRAINT TRIGGER kp_coherent AFTER INSERT OR UPDATE ON __SCHEMA__.knowledge_publication DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_coherent()",
+      "O"
+    ],
+    [
+      "knowledge_publication",
+      "kp_guard",
+      "CREATE TRIGGER kp_guard BEFORE INSERT OR DELETE OR UPDATE ON __SCHEMA__.knowledge_publication FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication",
+      "kp_no_truncate",
+      "CREATE TRIGGER kp_no_truncate BEFORE TRUNCATE ON __SCHEMA__.knowledge_publication FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_event",
+      "kp_coherent",
+      "CREATE CONSTRAINT TRIGGER kp_coherent AFTER INSERT OR UPDATE ON __SCHEMA__.knowledge_publication_event DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_coherent()",
+      "O"
+    ],
+    [
+      "knowledge_publication_event",
+      "kp_guard",
+      "CREATE TRIGGER kp_guard BEFORE INSERT OR DELETE OR UPDATE ON __SCHEMA__.knowledge_publication_event FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_event",
+      "kp_no_truncate",
+      "CREATE TRIGGER kp_no_truncate BEFORE TRUNCATE ON __SCHEMA__.knowledge_publication_event FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_head",
+      "kp_coherent",
+      "CREATE CONSTRAINT TRIGGER kp_coherent AFTER INSERT OR UPDATE ON __SCHEMA__.knowledge_publication_head DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_coherent()",
+      "O"
+    ],
+    [
+      "knowledge_publication_head",
+      "kp_guard",
+      "CREATE TRIGGER kp_guard BEFORE INSERT OR DELETE OR UPDATE ON __SCHEMA__.knowledge_publication_head FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_head",
+      "kp_no_truncate",
+      "CREATE TRIGGER kp_no_truncate BEFORE TRUNCATE ON __SCHEMA__.knowledge_publication_head FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_job",
+      "kp_coherent",
+      "CREATE CONSTRAINT TRIGGER kp_coherent AFTER INSERT OR UPDATE ON __SCHEMA__.knowledge_publication_job DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_coherent()",
+      "O"
+    ],
+    [
+      "knowledge_publication_job",
+      "kp_guard",
+      "CREATE TRIGGER kp_guard BEFORE INSERT OR DELETE OR UPDATE ON __SCHEMA__.knowledge_publication_job FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_job",
+      "kp_no_truncate",
+      "CREATE TRIGGER kp_no_truncate BEFORE TRUNCATE ON __SCHEMA__.knowledge_publication_job FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_run",
+      "kp_coherent",
+      "CREATE CONSTRAINT TRIGGER kp_coherent AFTER INSERT OR UPDATE ON __SCHEMA__.knowledge_publication_run DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_coherent()",
+      "O"
+    ],
+    [
+      "knowledge_publication_run",
+      "kp_guard",
+      "CREATE TRIGGER kp_guard BEFORE INSERT OR DELETE OR UPDATE ON __SCHEMA__.knowledge_publication_run FOR EACH ROW EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ],
+    [
+      "knowledge_publication_run",
+      "kp_no_truncate",
+      "CREATE TRIGGER kp_no_truncate BEFORE TRUNCATE ON __SCHEMA__.knowledge_publication_run FOR EACH STATEMENT EXECUTE FUNCTION __SCHEMA__.kp_guard()",
+      "O"
+    ]
+  ],
+  "functions": [
+    [
+      "kp_canonical",
+      "\nDECLARE kind text:=jsonb_typeof(value); result text; item jsonb; k text; keys text[]; ch text; i integer;\nBEGIN\n IF kind='object' THEN\n  IF value ? 'points' AND value->>'kind'='INDEX' THEN keys:=ARRAY['kind','publicationId','jobId','runId','fence','manifestHash','fingerprintHash','points'];\n  ELSIF value ? 'targetIndexRunIds' AND value->>'kind'='CLEANUP' THEN keys:=ARRAY['kind','publicationId','jobId','runId','fence','targetIndexRunIds','absent'];\n  ELSIF value ? 'pointId' THEN keys:=ARRAY['pointId','chunkId','chunkHash','contentHash'];\n  ELSIF value ? 'chunks' THEN keys:=ARRAY['sourceId','revisionId','revisionNumber','sourceTitle','sourceUrl','year','edition','assessedTier','tierPolicyVersion','chunks'];\n  ELSIF value ? 'originalExcerpt' THEN RAISE EXCEPTION 'Private projection rejected';\n  ELSIF value ? 'chunkTitle' THEN keys:=ARRAY['chunkId','position','chunkTitle','topic','stage','content','locator'];\n  ELSIF value ? 'decisionId' THEN keys:=ARRAY['sourceId','revisionId','revisionNumber','approvedRevisionVersion','decisionId','assignmentId','reviewerUserId','contributorUserId','policyVersion','assessedTier','checkedSource','checkedFaithfulness','checkedApplicability','conflictOfInterestDeclared'];\n  ELSIF value ? 'embeddingModelId' THEN keys:=ARRAY['projectionVersion','embeddingModelId','embeddingModelRevision','dimension','distance','collection'];\n  ELSE RAISE EXCEPTION 'Unknown canonical object'; END IF;\n  IF (SELECT count(*) FROM jsonb_object_keys(value))<>cardinality(keys) OR NOT value ?& keys THEN RAISE EXCEPTION 'Canonical key mismatch'; END IF;\n  result:='{'; FOREACH k IN ARRAY keys LOOP result:=result||CASE WHEN result='{' THEN '' ELSE ',' END||to_json(k)::text||':'||__SCHEMA__.kp_canonical(value->k); END LOOP; RETURN result||'}';\n ELSIF kind='array' THEN result:='['; FOR item IN SELECT * FROM jsonb_array_elements(value) LOOP result:=result||CASE WHEN result='[' THEN '' ELSE ',' END||__SCHEMA__.kp_canonical(item); END LOOP; RETURN result||']';\n ELSIF kind='string' THEN\n  SELECT '\"'||coalesce(string_agg(CASE WHEN part IN ('\"',E'\\\\') THEN E'\\\\'||part\n    WHEN ascii(part)<32 THEN E'\\\\u'||lpad(to_hex(ascii(part)),4,'0') ELSE part END,'' ORDER BY ordinal),'')||'\"'\n   INTO result FROM regexp_split_to_table(value#>>'{}','') WITH ORDINALITY AS chars(part,ordinal) WHERE part<>'';\n  RETURN result;\n ELSIF kind='number' THEN IF value::text !~ '^-?[0-9]+$' THEN RAISE EXCEPTION 'Canonical integer required'; END IF; RETURN value::text;\n ELSE RETURN value::text; END IF;\nEND\n",
+      false,
+      "v",
+      "u",
+      false,
+      false,
+      false,
+      "plpgsql",
+      [
+        "search_path=pg_catalog"
+      ],
+      "value jsonb",
+      "text"
+    ],
+    [
+      "kp_coherent",
+      "\nDECLARE s uuid; h record; publication_row record; event_count integer;\nBEGIN\n IF TG_TABLE_NAME='knowledge_publication_head' THEN s:=NEW.source_id;\n ELSIF TG_TABLE_NAME IN ('knowledge_publication','knowledge_publication_event') THEN s:=NEW.source_id;\n ELSE SELECT source_id INTO s FROM __SCHEMA__.knowledge_publication WHERE id=NEW.publication_id; END IF;\n SELECT * INTO h FROM __SCHEMA__.knowledge_publication_head WHERE source_id=s;\n IF h.source_id IS NULL THEN RAISE EXCEPTION 'Missing publication head' USING ERRCODE='23514'; END IF;\n IF (SELECT count(*) FROM __SCHEMA__.knowledge_publication WHERE source_id=s AND status='ACTIVE')<>(CASE WHEN h.active_publication_id IS NULL THEN 0 ELSE 1 END)\n  OR (h.active_publication_id IS NOT NULL AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication WHERE id=h.active_publication_id AND source_id=s AND status='ACTIVE'))\n  THEN RAISE EXCEPTION 'Active head mismatch' USING ERRCODE='23514'; END IF;\n IF (SELECT count(*) FROM __SCHEMA__.knowledge_publication WHERE source_id=s AND status='PENDING')<>(CASE WHEN h.pending_publication_id IS NULL THEN 0 ELSE 1 END) OR\n (h.pending_publication_id IS NOT NULL AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication WHERE id=h.pending_publication_id AND source_id=s AND status='PENDING')) THEN RAISE EXCEPTION 'Head/publication mismatch' USING ERRCODE='23514'; END IF;\n SELECT count(*) INTO event_count FROM __SCHEMA__.knowledge_publication_event e WHERE e.source_id=s AND (e.actor_kind='ADMIN' OR e.action='ACTIVATED');\n IF event_count<>h.version THEN RAISE EXCEPTION 'Missing receipt/version transition' USING ERRCODE='23514'; END IF;\n IF h.generation<>(SELECT count(*) FROM __SCHEMA__.knowledge_publication WHERE source_id=s) THEN RAISE EXCEPTION 'Generation mismatch' USING ERRCODE='23514'; END IF;\n FOR publication_row IN SELECT * FROM __SCHEMA__.knowledge_publication WHERE source_id=s LOOP\n  IF NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_event WHERE publication_id=publication_row.id AND action='REQUESTED' AND operation='PUBLISH') THEN RAISE EXCEPTION 'Missing publish audit' USING ERRCODE='23514'; END IF;\n  IF publication_row.status='PENDING' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job WHERE publication_id=publication_row.id AND kind='INDEX') THEN RAISE EXCEPTION 'Missing durable index job' USING ERRCODE='23514'; END IF;\n  IF publication_row.status='REVOKED' AND (NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_event WHERE publication_id=publication_row.id AND action='REVOKED' AND operation='REVOKE') OR EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job WHERE publication_id=publication_row.id AND kind='INDEX' AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE'))) THEN RAISE EXCEPTION 'Incoherent revoke' USING ERRCODE='23514'; END IF;\n END LOOP;\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id WHERE p.source_id=s AND j.kind='INDEX' AND j.status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE') AND p.status<>'PENDING') THEN RAISE EXCEPTION 'Ineligible live index job' USING ERRCODE='23514'; END IF;\n\n -- Expired siblings remain structurally coherent until independently recovered.\n -- Mutation guards and deferred proof checks below still enforce live lease time.\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id\n  WHERE p.source_id=s AND j.status='RUNNING' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run r\n   WHERE r.id=j.current_run_id AND r.job_id=j.id AND r.publication_id=j.publication_id AND r.fence=j.fence\n    AND r.status IN ('RUNNING','VERIFIED') AND r.last_lease_until=j.lease_until))\n  THEN RAISE EXCEPTION 'Incoherent live run' USING ERRCODE='23514'; END IF;\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run r JOIN __SCHEMA__.knowledge_publication_job j ON j.id=r.job_id\n  JOIN __SCHEMA__.knowledge_publication p ON p.id=r.publication_id WHERE p.source_id=s AND\n   ((r.status IN ('VERIFIED','SUCCEEDED') AND NOT __SCHEMA__.kp_receipt_valid(r.id))\n    OR (r.status='RUNNING' AND (j.status<>'RUNNING' OR j.current_run_id<>r.id OR j.fence<>r.fence))\n    OR NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_event e WHERE e.run_id=r.id AND e.job_id=j.id AND e.action='CLAIMED' AND e.actor_kind='WORKER')))\n  THEN RAISE EXCEPTION 'Incoherent run proof or claim event' USING ERRCODE='23514'; END IF;\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id\n  WHERE p.source_id=s AND j.status='WAITING_GATE' AND (j.kind<>'INDEX' OR NOT EXISTS(\n   SELECT FROM __SCHEMA__.knowledge_publication_run r WHERE r.job_id=j.id AND r.fence=j.fence AND r.status='VERIFIED' AND __SCHEMA__.kp_receipt_valid(r.id))))\n  THEN RAISE EXCEPTION 'Waiting job lacks proof' USING ERRCODE='23514'; END IF;\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id\n  WHERE p.source_id=s AND j.status='SUCCEEDED' AND NOT EXISTS(\n   SELECT FROM __SCHEMA__.knowledge_publication_run r WHERE r.job_id=j.id AND r.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(r.id)\n    AND EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_event e WHERE e.run_id=r.id AND e.job_id=j.id AND e.action=(CASE WHEN j.kind='INDEX' THEN 'ACTIVATED' ELSE 'CLEANUP_SUCCEEDED' END))))\n  THEN RAISE EXCEPTION 'Job success lacks proof/event' USING ERRCODE='23514'; END IF;\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication p WHERE p.source_id=s AND p.status='ACTIVE' AND\n   (p.id IS DISTINCT FROM h.active_publication_id OR NOT __SCHEMA__.kp_snapshot_valid(p.id) OR NOT EXISTS(\n    SELECT FROM __SCHEMA__.knowledge_publication_run r JOIN __SCHEMA__.knowledge_publication_job j ON j.id=r.job_id\n    WHERE r.id=p.accepted_run_id AND r.publication_id=p.id AND r.status='SUCCEEDED' AND j.kind='INDEX' AND j.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(r.id))))\n  THEN RAISE EXCEPTION 'Active publication lacks exact proof' USING ERRCODE='23514'; END IF;\n IF EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job j JOIN __SCHEMA__.knowledge_publication p ON p.id=j.publication_id\n  WHERE p.source_id=s AND j.kind='CLEANUP' AND j.status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE') AND\n   (j.cleanup_target->>'publicationId' IS DISTINCT FROM p.id::text OR\n    (j.cleanup_target->'indexRunIds'='null'::jsonb AND p.status NOT IN ('SUPERSEDED','REVOKED'))))\n  THEN RAISE EXCEPTION 'Unsafe cleanup target' USING ERRCODE='23514'; END IF;\n IF TG_TABLE_NAME='knowledge_publication_run' THEN\n  IF TG_OP='UPDATE' AND NEW.status IN ('VERIFIED','SUCCEEDED') AND OLD.status IN ('RUNNING','VERIFIED') AND NEW.last_lease_until<=clock_timestamp()\n   THEN RAISE EXCEPTION 'Proof lease expired before commit' USING ERRCODE='23514'; END IF;\n END IF;\n RETURN NULL;\nEND\n",
+      false,
+      "v",
+      "u",
+      false,
+      false,
+      false,
+      "plpgsql",
+      [
+        "search_path=pg_catalog"
+      ],
+      "",
+      "trigger"
+    ],
+    [
+      "kp_guard",
+      "\nDECLARE r record; d record; a record; owner_id bigint; expected jsonb; binding jsonb; chunks jsonb; m jsonb; j record;\nBEGIN\n IF TG_OP='DELETE' OR TG_OP='TRUNCATE' THEN RAISE EXCEPTION 'Publication history is retained' USING ERRCODE='23514'; END IF;\n IF TG_TABLE_NAME='knowledge_publication_event' THEN\n  IF TG_OP<>'INSERT' THEN RAISE EXCEPTION 'Publication audit is append only' USING ERRCODE='23514'; END IF;\n  IF NEW.actor_kind='ADMIN' THEN\n   IF NOT EXISTS(SELECT FROM __SCHEMA__.app_user WHERE id=NEW.actor_user_id AND enabled AND role='ADMIN' AND farm_id IS NULL) THEN RAISE EXCEPTION 'Publisher unavailable' USING ERRCODE='23514'; END IF;\n   IF NEW.response_snapshot->>'requestId' IS DISTINCT FROM NEW.request_id::text OR NEW.response_snapshot->>'operation' IS DISTINCT FROM NEW.operation\n    OR NEW.response_snapshot->>'replayed' IS DISTINCT FROM 'false' OR NEW.response_snapshot#>>'{publication,id}' IS DISTINCT FROM NEW.publication_id::text\n    OR NEW.response_snapshot#>>'{publication,sourceId}' IS DISTINCT FROM NEW.source_id::text OR NEW.response_snapshot#>>'{head,sourceId}' IS DISTINCT FROM NEW.source_id::text\n    OR NEW.response_snapshot#>>'{publication,status}' IS DISTINCT FROM NEW.new_status OR NEW.response_snapshot#>>'{job,id}' IS DISTINCT FROM NEW.job_id::text\n    OR jsonb_typeof(NEW.response_snapshot#>'{head,version}') IS DISTINCT FROM 'number'\n    OR NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_head WHERE source_id=NEW.source_id AND version=(NEW.response_snapshot#>>'{head,version}')::bigint)\n    OR NEW.response_status<>(CASE WHEN NEW.operation='REVOKE' THEN 200 ELSE 202 END)\n    OR NEW.action<>(CASE WHEN NEW.operation='PUBLISH' THEN 'REQUESTED' WHEN NEW.operation='REVOKE' THEN 'REVOKED' ELSE 'RETRY_REQUESTED' END)\n    THEN RAISE EXCEPTION 'Incoherent receipt' USING ERRCODE='23514'; END IF;\n  END IF;\n\n  IF NEW.actor_kind='WORKER' THEN\n   IF NEW.action IN ('REQUESTED','RETRY_REQUESTED','REVOKED') THEN RAISE EXCEPTION 'Worker cannot impersonate request actor' USING ERRCODE='23514'; END IF;\n   IF NEW.run_id IS NOT NULL AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.job_id=NEW.job_id AND x.publication_id=NEW.publication_id)\n    THEN RAISE EXCEPTION 'Worker event run/job mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='CLAIMED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.run_id AND x.status='RUNNING' AND y.status='RUNNING' AND y.current_run_id=x.id AND y.fence=x.fence AND y.lease_until>clock_timestamp())\n    THEN RAISE EXCEPTION 'Claim event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='VERIFIED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.status='VERIFIED' AND __SCHEMA__.kp_receipt_valid(x.id))\n    THEN RAISE EXCEPTION 'Verified event lacks proof' USING ERRCODE='23514'; END IF;\n   IF NEW.action='WAITING_GATE' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.run_id AND x.status='VERIFIED' AND y.status='WAITING_GATE')\n    THEN RAISE EXCEPTION 'Waiting event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='ACTIVATED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication p JOIN __SCHEMA__.knowledge_publication_run x ON x.id=p.accepted_run_id JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE p.id=NEW.publication_id AND p.status='ACTIVE' AND x.id=NEW.run_id AND x.status='SUCCEEDED' AND y.status='SUCCEEDED' AND NEW.previous_status='PENDING' AND NEW.new_status='ACTIVE' AND __SCHEMA__.kp_receipt_valid(x.id))\n    THEN RAISE EXCEPTION 'Activation event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='SUPERSEDED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication p WHERE p.id=NEW.publication_id AND p.status='SUPERSEDED' AND NEW.previous_status='ACTIVE' AND NEW.new_status='SUPERSEDED')\n    THEN RAISE EXCEPTION 'Supersession event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='CLEANUP_QUEUED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job y WHERE y.id=NEW.job_id AND y.kind='CLEANUP' AND y.status='QUEUED')\n    THEN RAISE EXCEPTION 'Cleanup queue event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='CLEANUP_SUCCEEDED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.run_id AND x.status='SUCCEEDED' AND y.kind='CLEANUP' AND y.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(x.id))\n    THEN RAISE EXCEPTION 'Cleanup event lacks proof' USING ERRCODE='23514'; END IF;\n   IF NEW.action='LEASE_EXPIRED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.status='EXPIRED')\n    THEN RAISE EXCEPTION 'Expiry event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='CANCELLED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x WHERE x.id=NEW.run_id AND x.status='CANCELLED')\n    THEN RAISE EXCEPTION 'Cancellation event mismatch' USING ERRCODE='23514'; END IF;\n   IF NEW.action='JOB_FAILED' AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job y WHERE y.id=NEW.job_id AND y.status IN ('RETRY_WAIT','FAILED'))\n    THEN RAISE EXCEPTION 'Failure event mismatch' USING ERRCODE='23514'; END IF;\n  END IF;\n  RETURN NEW;\n END IF;\n IF TG_TABLE_NAME='knowledge_publication_head' THEN\n  IF TG_OP='UPDATE' AND (NEW.source_id<>OLD.source_id OR NEW.version<>OLD.version+1 OR NEW.generation<OLD.generation OR NEW.generation>OLD.generation+1) THEN RAISE EXCEPTION 'Invalid head transition' USING ERRCODE='23514'; END IF; RETURN NEW;\n END IF;\n IF TG_TABLE_NAME='knowledge_publication' THEN\n  IF TG_OP='UPDATE' THEN\n   IF (to_jsonb(NEW)-ARRAY['status','accepted_run_id','activated_at','superseded_at','revoked_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','accepted_run_id','activated_at','superseded_at','revoked_at']) THEN RAISE EXCEPTION 'Immutable manifest' USING ERRCODE='23514'; END IF;\n   IF OLD.status IN ('REVOKED','SUPERSEDED') AND NEW.status<>OLD.status AND NOT(OLD.status='SUPERSEDED' AND NEW.status='REVOKED') THEN RAISE EXCEPTION 'Terminal publication' USING ERRCODE='23514'; END IF;\n   IF NEW.status IS DISTINCT FROM OLD.status AND NOT ((OLD.status='PENDING' AND NEW.status IN ('ACTIVE','REVOKED'))\n     OR (OLD.status='ACTIVE' AND NEW.status IN ('SUPERSEDED','REVOKED')) OR (OLD.status='SUPERSEDED' AND NEW.status='REVOKED'))\n    THEN RAISE EXCEPTION 'Invalid publication transition' USING ERRCODE='23514'; END IF;\n   IF NEW.status='ACTIVE' AND (OLD.status<>'PENDING' OR NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_run x\n     JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id WHERE x.id=NEW.accepted_run_id AND x.publication_id=NEW.id\n     AND x.status='SUCCEEDED' AND y.kind='INDEX' AND y.status='SUCCEEDED' AND __SCHEMA__.kp_receipt_valid(x.id)))\n    THEN RAISE EXCEPTION 'Activation requires verified run' USING ERRCODE='23514'; END IF;\n   IF NOT(OLD.status='PENDING' AND NEW.status='ACTIVE') AND (NEW.accepted_run_id IS DISTINCT FROM OLD.accepted_run_id OR NEW.activated_at IS DISTINCT FROM OLD.activated_at)\n    THEN RAISE EXCEPTION 'Immutable activation history' USING ERRCODE='23514'; END IF;\n   IF NEW.status='ACTIVE' AND (NEW.superseded_at IS NOT NULL OR NEW.revoked_at IS NOT NULL)\n    OR NEW.status='SUPERSEDED' AND NEW.superseded_at IS NULL THEN RAISE EXCEPTION 'Invalid lifecycle timestamps' USING ERRCODE='23514'; END IF;\n   IF NOT(OLD.status='ACTIVE' AND NEW.status='SUPERSEDED') AND NEW.superseded_at IS DISTINCT FROM OLD.superseded_at\n    OR NOT(OLD.status IN ('PENDING','ACTIVE','SUPERSEDED') AND NEW.status='REVOKED') AND NEW.revoked_at IS DISTINCT FROM OLD.revoked_at\n    THEN RAISE EXCEPTION 'Immutable lifecycle history' USING ERRCODE='23514'; END IF;\n   RETURN NEW;\n  END IF;\n  SELECT * INTO r FROM __SCHEMA__.knowledge_source_revision WHERE id=NEW.revision_id;\n  SELECT * INTO d FROM __SCHEMA__.knowledge_review_decision WHERE id=NEW.decision_id;\n  SELECT * INTO a FROM __SCHEMA__.knowledge_review_assignment WHERE id=d.assignment_id;\n  SELECT owner_user_id INTO owner_id FROM __SCHEMA__.knowledge_source WHERE id=NEW.source_id AND latest_revision_id=NEW.revision_id;\n  IF owner_id IS NULL OR r.source_id<>NEW.source_id OR r.status<>'APPROVED' OR r.version<>NEW.approved_revision_version OR r.revision_number<>NEW.revision_number\n   OR d.id IS NULL OR d.revision_id<>r.id OR d.outcome<>'APPROVED' OR a.id IS NULL OR a.revision_id<>r.id OR a.status<>'COMPLETED' OR a.reviewer_user_id<>d.reviewer_user_id OR d.reviewer_user_id=owner_id\n   OR NOT d.checked_source OR NOT d.checked_faithfulness OR NOT d.checked_applicability OR d.conflict_of_interest_declared OR d.assessed_tier NOT IN ('A','B','C','D','E') OR length(btrim(coalesce(d.tier_rationale,'')))=0\n   OR r.tier_policy_version<>'DURI-1B-v1' OR NEW.assessed_tier<>d.assessed_tier OR NEW.status<>'PENDING' OR NOT EXISTS(SELECT FROM __SCHEMA__.app_user WHERE id=NEW.requested_by AND enabled AND role='ADMIN' AND farm_id IS NULL)\n   THEN RAISE EXCEPTION 'Publication ineligible' USING ERRCODE='23514'; END IF;\n  SELECT jsonb_agg(jsonb_build_object('chunkId',chunk_id,'position',position,'chunkTitle',title,'topic',topic,'stage',stage,'content',content,'locator',locator) ORDER BY position) INTO chunks FROM __SCHEMA__.knowledge_chunk_revision WHERE revision_id=r.id;\n  m:=r.metadata;\n  expected:=jsonb_build_object('sourceId',NEW.source_id,'revisionId',r.id,'revisionNumber',r.revision_number,'sourceTitle',m->'title','sourceUrl',m->'sourceUrl','year',m->'year','edition',m->'edition','assessedTier',d.assessed_tier,'tierPolicyVersion',r.tier_policy_version,'chunks',chunks);\n  binding:=jsonb_build_object('sourceId',NEW.source_id,'revisionId',r.id,'revisionNumber',r.revision_number,'approvedRevisionVersion',r.version,'decisionId',d.id,'assignmentId',a.id,'reviewerUserId',d.reviewer_user_id,'contributorUserId',owner_id,'policyVersion',r.tier_policy_version,'assessedTier',d.assessed_tier,'checkedSource',d.checked_source,'checkedFaithfulness',d.checked_faithfulness,'checkedApplicability',d.checked_applicability,'conflictOfInterestDeclared',d.conflict_of_interest_declared);\n  IF NEW.manifest IS DISTINCT FROM expected OR NEW.approval_binding IS DISTINCT FROM binding OR jsonb_array_length(chunks)<>NEW.chunk_count\n   OR NEW.manifest_hash<>encode(sha256(convert_to(__SCHEMA__.kp_canonical(expected),'UTF8')),'hex')\n   OR NEW.approval_hash<>encode(sha256(convert_to(E'DURI-PUB-APPROVAL-1\\n'||__SCHEMA__.kp_canonical(binding),'UTF8')),'hex')\n   OR NEW.fingerprint_hash<>encode(sha256(convert_to(E'DURI-PUB-FINGERPRINT-1\\n'||__SCHEMA__.kp_canonical(NEW.fingerprint),'UTF8')),'hex') THEN RAISE EXCEPTION 'Publication binding mismatch' USING ERRCODE='23514'; END IF;\n  IF NEW.fingerprint->>'distance'<>'COSINE' OR (NEW.fingerprint->>'dimension')::int NOT BETWEEN 1 AND 65536 OR NEW.fingerprint->>'projectionVersion'<>'1' OR length(coalesce(NEW.fingerprint->>'embeddingModelRevision',''))=0 OR length(coalesce(NEW.fingerprint->>'collection',''))=0 THEN RAISE EXCEPTION 'Invalid fingerprint' USING ERRCODE='23514'; END IF;\n  RETURN NEW;\n END IF;\n\n IF TG_TABLE_NAME='knowledge_publication_job' THEN\n  IF NEW.kind='CLEANUP' THEN\n   SELECT * INTO r FROM __SCHEMA__.knowledge_publication WHERE id=NEW.publication_id;\n   IF jsonb_typeof(NEW.cleanup_target) IS DISTINCT FROM 'object' OR NOT NEW.cleanup_target ?& ARRAY['publicationId','indexRunIds']\n    OR (SELECT count(*) FROM jsonb_object_keys(NEW.cleanup_target))<>2\n    OR NEW.cleanup_target->>'publicationId' IS DISTINCT FROM NEW.publication_id::text THEN RAISE EXCEPTION 'Invalid cleanup identity' USING ERRCODE='23514'; END IF;\n   IF NEW.cleanup_target->'indexRunIds'='null'::jsonb THEN\n    IF r.status NOT IN ('SUPERSEDED','REVOKED') THEN RAISE EXCEPTION 'Unsafe whole cleanup' USING ERRCODE='23514'; END IF;\n   ELSE\n    IF jsonb_typeof(NEW.cleanup_target->'indexRunIds') IS DISTINCT FROM 'array' OR jsonb_array_length(NEW.cleanup_target->'indexRunIds')=0\n     THEN RAISE EXCEPTION 'Invalid cleanup namespaces' USING ERRCODE='23514'; END IF;\n    IF (SELECT count(*)<>count(DISTINCT value) FROM jsonb_array_elements(NEW.cleanup_target->'indexRunIds')) OR EXISTS(\n     SELECT FROM jsonb_array_elements(NEW.cleanup_target->'indexRunIds') v WHERE NOT EXISTS(\n      SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id\n      WHERE x.id=(v#>>'{}')::uuid AND x.publication_id=NEW.publication_id AND y.kind='INDEX'\n       AND NOT(r.status='ACTIVE' AND r.accepted_run_id=x.id)\n       AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job live WHERE live.current_run_id=x.id AND live.status='RUNNING')))\n     THEN RAISE EXCEPTION 'Unsafe cleanup namespace' USING ERRCODE='23514'; END IF;\n   END IF;\n  END IF;\n  IF TG_OP='INSERT' THEN\n   IF NEW.status<>'QUEUED' OR NEW.fence<>0 OR NEW.claim_count<>0 THEN RAISE EXCEPTION 'Invalid initial job' USING ERRCODE='23514'; END IF;\n  ELSE\n   IF (to_jsonb(NEW)-ARRAY['status','phase','updated_at','claim_count','next_attempt_at','error_code','fence','lease_owner','lease_until','current_run_id']) IS DISTINCT FROM\n      (to_jsonb(OLD)-ARRAY['status','phase','updated_at','claim_count','next_attempt_at','error_code','fence','lease_owner','lease_until','current_run_id'])\n    OR OLD.status IN ('SUCCEEDED','FAILED','CANCELLED') OR NEW.fence<OLD.fence OR NEW.fence>OLD.fence+1 THEN RAISE EXCEPTION 'Immutable or terminal job' USING ERRCODE='23514'; END IF;\n   IF NEW.status='RUNNING' AND OLD.status IN ('QUEUED','RETRY_WAIT') THEN\n    IF NEW.claim_count<>OLD.claim_count+1 OR NEW.fence<>OLD.fence+1 OR OLD.claim_count>=5 OR\n     (OLD.next_attempt_at IS NOT NULL AND OLD.next_attempt_at>clock_timestamp()) OR NEW.lease_until<=clock_timestamp()\n     OR NEW.lease_until>clock_timestamp()+interval '121 seconds' THEN RAISE EXCEPTION 'Invalid claim' USING ERRCODE='23514'; END IF;\n   ELSE\n    IF NEW.claim_count<>OLD.claim_count THEN RAISE EXCEPTION 'Invalid claim budget' USING ERRCODE='23514'; END IF;\n    IF OLD.status='RUNNING' AND NEW.status='RUNNING' THEN\n     IF OLD.lease_until<=clock_timestamp() OR NEW.fence<>OLD.fence OR NEW.lease_owner<>OLD.lease_owner OR NEW.current_run_id<>OLD.current_run_id\n      OR NEW.lease_until<OLD.lease_until OR NEW.lease_until>clock_timestamp()+interval '121 seconds'\n      OR (OLD.kind='INDEX' AND array_position(ARRAY['VALIDATE','EMBED','INDEX','VERIFY','ACTIVATE'],NEW.phase)<array_position(ARRAY['VALIDATE','EMBED','INDEX','VERIFY','ACTIVATE'],OLD.phase))\n      THEN RAISE EXCEPTION 'Stale worker or phase' USING ERRCODE='23514'; END IF;\n    ELSIF NEW.status='CANCELLED' THEN\n     IF NEW.fence<>OLD.fence+1 THEN RAISE EXCEPTION 'Missing cancel fence' USING ERRCODE='23514'; END IF;\n    ELSIF OLD.status='RUNNING' AND NEW.status IN ('RETRY_WAIT','FAILED','WAITING_GATE','SUCCEEDED') THEN\n     IF OLD.lease_until<=clock_timestamp() AND (NEW.error_code IS DISTINCT FROM 'LEASE_EXPIRED' OR NEW.fence<>OLD.fence+1)\n      THEN RAISE EXCEPTION 'Expired lease' USING ERRCODE='23514'; END IF;\n     IF NEW.status='RETRY_WAIT' AND (NEW.claim_count>=5 OR NEW.next_attempt_at IS NULL) THEN RAISE EXCEPTION 'Invalid retry budget' USING ERRCODE='23514'; END IF;\n    ELSIF OLD.status='WAITING_GATE' AND NEW.status IN ('QUEUED','FAILED') THEN\n     IF NEW.fence<>OLD.fence THEN RAISE EXCEPTION 'Invalid gate requeue' USING ERRCODE='23514'; END IF;\n    ELSE RAISE EXCEPTION 'Invalid worker transition' USING ERRCODE='23514'; END IF;\n   END IF;\n  END IF;\n  IF NEW.kind='INDEX' AND NEW.phase='CLEANUP' OR NEW.kind='CLEANUP' AND NEW.phase IS NOT NULL AND NEW.phase<>'CLEANUP'\n   THEN RAISE EXCEPTION 'Invalid job phase' USING ERRCODE='23514'; END IF;\n  RETURN NEW;\n END IF;\n IF TG_TABLE_NAME='knowledge_publication_run' THEN\n  SELECT * INTO j FROM __SCHEMA__.knowledge_publication_job WHERE id=NEW.job_id;\n  IF TG_OP='INSERT' THEN\n   IF NEW.status<>'RUNNING' OR NEW.receipt_hash IS NOT NULL OR NEW.finished_at IS NOT NULL OR NEW.verified_points<>0\n    OR j.status<>'RUNNING' OR j.current_run_id<>NEW.id OR j.fence<>NEW.fence OR j.lease_until<=clock_timestamp()\n    OR NEW.last_lease_until<>j.lease_until OR (j.kind='INDEX' AND NEW.verification_receipt IS NOT NULL)\n    THEN RAISE EXCEPTION 'Invalid initial run' USING ERRCODE='23514'; END IF;\n  ELSE\n   IF (to_jsonb(NEW)-ARRAY['status','finished_at','last_lease_until','verified_points','verification_receipt','receipt_hash','error_code']) IS DISTINCT FROM\n      (to_jsonb(OLD)-ARRAY['status','finished_at','last_lease_until','verified_points','verification_receipt','receipt_hash','error_code'])\n    OR OLD.status IN ('SUCCEEDED','FAILED','EXPIRED','CANCELLED')\n    OR (OLD.receipt_hash IS NOT NULL AND (NEW.receipt_hash IS DISTINCT FROM OLD.receipt_hash OR NEW.verification_receipt IS DISTINCT FROM OLD.verification_receipt OR NEW.verified_points<>OLD.verified_points))\n    OR NEW.last_lease_until<OLD.last_lease_until THEN RAISE EXCEPTION 'Immutable or terminal run' USING ERRCODE='23514'; END IF;\n   IF NEW.status IN ('RUNNING','VERIFIED','SUCCEEDED') AND (j.fence<>NEW.fence OR\n     j.status<>'RUNNING' OR j.current_run_id IS DISTINCT FROM NEW.id OR j.lease_until<=clock_timestamp()) THEN RAISE EXCEPTION 'Stale run' USING ERRCODE='23514'; END IF;\n   IF OLD.status='VERIFIED' AND NEW.status NOT IN ('VERIFIED','SUCCEEDED','EXPIRED','CANCELLED') THEN RAISE EXCEPTION 'Sealed verification' USING ERRCODE='23514'; END IF;\n   IF NEW.status='EXPIRED' AND OLD.last_lease_until>clock_timestamp() AND j.status<>'QUEUED' THEN RAISE EXCEPTION 'Lease not expired' USING ERRCODE='23514'; END IF;\n   IF NEW.status<>'RUNNING' AND NEW.finished_at IS NULL THEN RAISE EXCEPTION 'Missing run finish' USING ERRCODE='23514'; END IF;\n   IF j.kind='CLEANUP' AND OLD.verification_receipt->'targetIndexRunIds' IS DISTINCT FROM NEW.verification_receipt->'targetIndexRunIds'\n    THEN RAISE EXCEPTION 'Immutable cleanup namespace' USING ERRCODE='23514'; END IF;\n  END IF;\n  RETURN NEW;\n END IF;\n RAISE EXCEPTION 'Unknown publication table';\nEND\n",
+      false,
+      "v",
+      "u",
+      false,
+      false,
+      false,
+      "plpgsql",
+      [
+        "search_path=pg_catalog"
+      ],
+      "",
+      "trigger"
+    ],
+    [
+      "kp_point_id",
+      "\nDECLARE h text:=md5('duricare:govpub:v1:'||p_id::text||':'||r_id::text||':'||c_id::text);\nBEGIN RETURN (substr(h,1,12)||'3'||substr(h,14,3)||lpad(to_hex((get_byte(decode(h,'hex'),8)&63)|128),2,'0')||substr(h,19))::uuid; END\n",
+      false,
+      "v",
+      "u",
+      false,
+      false,
+      false,
+      "plpgsql",
+      [
+        "search_path=pg_catalog"
+      ],
+      "p_id uuid, r_id uuid, c_id uuid",
+      "uuid"
+    ],
+    [
+      "kp_receipt_valid",
+      "\nDECLARE r record; j record; p record; points jsonb; expected jsonb; target jsonb;\nBEGIN\n SELECT * INTO r FROM __SCHEMA__.knowledge_publication_run WHERE id=r_id;\n IF NOT FOUND OR r.receipt_hash IS NULL OR r.verification_receipt IS NULL THEN RETURN false; END IF;\n SELECT * INTO j FROM __SCHEMA__.knowledge_publication_job WHERE id=r.job_id;\n SELECT * INTO p FROM __SCHEMA__.knowledge_publication WHERE id=r.publication_id;\n IF j.id IS NULL OR p.id IS NULL OR j.publication_id<>p.id THEN RETURN false; END IF;\n IF j.kind='INDEX' THEN\n  SELECT jsonb_agg(jsonb_build_object('pointId',__SCHEMA__.kp_point_id(p.id,r.id,(c->>'chunkId')::uuid),'chunkId',c->'chunkId',\n    'chunkHash',encode(sha256(convert_to(__SCHEMA__.kp_canonical(c),'UTF8')),'hex'),\n    'contentHash',encode(sha256(convert_to(c->>'content','UTF8')),'hex')) ORDER BY (c->>'position')::int)\n  INTO points FROM jsonb_array_elements(p.manifest->'chunks') c;\n  expected:=jsonb_build_object('kind','INDEX','publicationId',p.id,'jobId',j.id,'runId',r.id,'fence',r.fence,\n   'manifestHash',p.manifest_hash,'fingerprintHash',p.fingerprint_hash,'points',points);\n  IF r.expected_points<>p.chunk_count OR r.verified_points<>p.chunk_count OR NOT __SCHEMA__.kp_snapshot_valid(p.id) THEN RETURN false; END IF;\n ELSE\n  target:=r.verification_receipt->'targetIndexRunIds';\n  IF jsonb_typeof(target) IS DISTINCT FROM 'array' OR r.expected_points<>0 OR r.verified_points<>0 THEN RETURN false; END IF;\n  IF target IS DISTINCT FROM (SELECT coalesce(jsonb_agg(id ORDER BY id),'[]'::jsonb) FROM (\n    SELECT DISTINCT (v#>>'{}')::uuid id FROM jsonb_array_elements(target) v) x) THEN RETURN false; END IF;\n  IF EXISTS(SELECT FROM jsonb_array_elements(target) v WHERE NOT EXISTS(\n    SELECT FROM __SCHEMA__.knowledge_publication_run x JOIN __SCHEMA__.knowledge_publication_job y ON y.id=x.job_id\n    WHERE x.id=(v#>>'{}')::uuid AND x.publication_id=p.id AND y.kind='INDEX'\n     AND NOT(p.status='ACTIVE' AND p.accepted_run_id=x.id)\n     AND NOT EXISTS(SELECT FROM __SCHEMA__.knowledge_publication_job live WHERE live.current_run_id=x.id AND live.status='RUNNING'))) THEN RETURN false; END IF;\n  expected:=jsonb_build_object('kind','CLEANUP','publicationId',p.id,'jobId',j.id,'runId',r.id,'fence',r.fence,'targetIndexRunIds',target,'absent',true);\n END IF;\n RETURN r.verification_receipt=expected AND r.receipt_hash=encode(sha256(convert_to(E'DURI-PUB-RECEIPT-1\\n'||__SCHEMA__.kp_canonical(expected),'UTF8')),'hex');\nEXCEPTION WHEN invalid_text_representation OR invalid_parameter_value THEN RETURN false;\nEND\n",
+      false,
+      "v",
+      "u",
+      false,
+      false,
+      false,
+      "plpgsql",
+      [
+        "search_path=pg_catalog"
+      ],
+      "r_id uuid",
+      "boolean"
+    ],
+    [
+      "kp_snapshot_valid",
+      "\nDECLARE p record; r record; d record; a record; owner_id bigint; expected jsonb; binding jsonb; chunks jsonb;\nBEGIN\n SELECT * INTO p FROM __SCHEMA__.knowledge_publication WHERE id=p_id;\n IF NOT FOUND THEN RETURN false; END IF;\n SELECT * INTO r FROM __SCHEMA__.knowledge_source_revision WHERE id=p.revision_id;\n SELECT * INTO d FROM __SCHEMA__.knowledge_review_decision WHERE id=p.decision_id;\n SELECT * INTO a FROM __SCHEMA__.knowledge_review_assignment WHERE id=d.assignment_id;\n SELECT owner_user_id INTO owner_id FROM __SCHEMA__.knowledge_source WHERE id=p.source_id;\n IF r.id IS NULL OR d.id IS NULL OR a.id IS NULL OR owner_id IS NULL OR r.source_id<>p.source_id\n  OR r.status<>'APPROVED' OR r.version<>p.approved_revision_version OR r.revision_number<>p.revision_number\n  OR d.revision_id<>r.id OR d.outcome<>'APPROVED' OR a.revision_id<>r.id OR a.status<>'COMPLETED'\n  OR a.reviewer_user_id<>d.reviewer_user_id OR d.reviewer_user_id=owner_id OR NOT d.checked_source\n  OR NOT d.checked_faithfulness OR NOT d.checked_applicability OR d.conflict_of_interest_declared\n  OR d.assessed_tier NOT IN ('A','B','C','D','E') OR length(btrim(coalesce(d.tier_rationale,'')))=0\n  OR r.tier_policy_version<>'DURI-1B-v1' OR p.assessed_tier<>d.assessed_tier THEN RETURN false; END IF;\n SELECT jsonb_agg(jsonb_build_object('chunkId',chunk_id,'position',position,'chunkTitle',title,'topic',topic,'stage',stage,'content',content,'locator',locator) ORDER BY position)\n INTO chunks FROM __SCHEMA__.knowledge_chunk_revision WHERE revision_id=r.id;\n expected:=jsonb_build_object('sourceId',p.source_id,'revisionId',r.id,'revisionNumber',r.revision_number,'sourceTitle',r.metadata->'title',\n  'sourceUrl',r.metadata->'sourceUrl','year',r.metadata->'year','edition',r.metadata->'edition','assessedTier',d.assessed_tier,'tierPolicyVersion',r.tier_policy_version,'chunks',chunks);\n binding:=jsonb_build_object('sourceId',p.source_id,'revisionId',r.id,'revisionNumber',r.revision_number,'approvedRevisionVersion',r.version,\n  'decisionId',d.id,'assignmentId',a.id,'reviewerUserId',d.reviewer_user_id,'contributorUserId',owner_id,'policyVersion',r.tier_policy_version,\n  'assessedTier',d.assessed_tier,'checkedSource',true,'checkedFaithfulness',true,'checkedApplicability',true,'conflictOfInterestDeclared',false);\n RETURN p.manifest=expected AND p.approval_binding=binding AND jsonb_array_length(chunks)=p.chunk_count\n  AND p.manifest_hash=encode(sha256(convert_to(__SCHEMA__.kp_canonical(expected),'UTF8')),'hex')\n  AND p.approval_hash=encode(sha256(convert_to(E'DURI-PUB-APPROVAL-1\\n'||__SCHEMA__.kp_canonical(binding),'UTF8')),'hex')\n  AND p.fingerprint_hash=encode(sha256(convert_to(E'DURI-PUB-FINGERPRINT-1\\n'||__SCHEMA__.kp_canonical(p.fingerprint),'UTF8')),'hex');\nEND\n",
+      false,
+      "v",
+      "u",
+      false,
+      false,
+      false,
+      "plpgsql",
+      [
+        "search_path=pg_catalog"
+      ],
+      "p_id uuid",
+      "boolean"
+    ]
+  ],
+  "constraints": [
+    [
+      "knowledge_publication",
+      "knowledge_publication_approval_hash_check",
+      "CHECK (((approval_hash)::text ~ '^[a-f0-9]{64}$'::text))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_approved_revision_version_check",
+      "CHECK ((approved_revision_version >= 0))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_assessed_tier_check",
+      "CHECK ((assessed_tier = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text, 'E'::text])))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_check",
+      "CHECK (((((status)::text = 'PENDING'::text) AND (accepted_run_id IS NULL) AND (activated_at IS NULL) AND (superseded_at IS NULL) AND (revoked_at IS NULL)) OR (((status)::text = 'REVOKED'::text) AND (revoked_at IS NOT NULL)) OR (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'SUPERSEDED'::character varying])::text[])) AND (accepted_run_id IS NOT NULL) AND (activated_at IS NOT NULL))))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_chunk_count_check",
+      "CHECK (((chunk_count >= 1) AND (chunk_count <= 20)))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_decision_id_fkey",
+      "FOREIGN KEY (decision_id) REFERENCES __SCHEMA__.knowledge_review_decision(id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_disclosure_confirmed_check",
+      "CHECK (disclosure_confirmed)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_fingerprint_hash_check",
+      "CHECK (((fingerprint_hash)::text ~ '^[a-f0-9]{64}$'::text))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_generation_check",
+      "CHECK ((generation > 0))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_id_revision_id_key",
+      "UNIQUE (id, revision_id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_id_source_id_key",
+      "UNIQUE (id, source_id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_manifest_check",
+      "CHECK ((((manifest ->> 'sourceUrl'::text) IS NULL) OR ((manifest ->> 'sourceUrl'::text) ~ '^https?://'::text)))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_manifest_hash_check",
+      "CHECK (((manifest_hash)::text ~ '^[a-f0-9]{64}$'::text))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_pkey",
+      "PRIMARY KEY (id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_projection_version_check",
+      "CHECK ((projection_version = 1))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_request_reason_check",
+      "CHECK (((length(btrim(request_reason)) >= 1) AND (length(btrim(request_reason)) <= 4000)))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_requested_by_fkey",
+      "FOREIGN KEY (requested_by) REFERENCES __SCHEMA__.app_user(id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_revision_id_fkey",
+      "FOREIGN KEY (revision_id) REFERENCES __SCHEMA__.knowledge_source_revision(id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_revision_number_check",
+      "CHECK ((revision_number > 0))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_source_id_fkey",
+      "FOREIGN KEY (source_id) REFERENCES __SCHEMA__.knowledge_source(id)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_source_id_generation_key",
+      "UNIQUE (source_id, generation)",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_status_check",
+      "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACTIVE'::character varying, 'SUPERSEDED'::character varying, 'REVOKED'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "knowledge_publication_tier_policy_version_check",
+      "CHECK ((tier_policy_version = 'DURI-1B-v1'::text))",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "kp_accepted_run",
+      "FOREIGN KEY (accepted_run_id, id) REFERENCES __SCHEMA__.knowledge_publication_run(id, publication_id) DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication",
+      "kp_coherent",
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_action_check",
+      "CHECK (((action)::text = ANY ((ARRAY['REQUESTED'::character varying, 'RETRY_REQUESTED'::character varying, 'REVOKED'::character varying, 'CLAIMED'::character varying, 'LEASE_EXPIRED'::character varying, 'VERIFIED'::character varying, 'WAITING_GATE'::character varying, 'ACTIVATED'::character varying, 'SUPERSEDED'::character varying, 'JOB_FAILED'::character varying, 'CLEANUP_QUEUED'::character varying, 'CLEANUP_SUCCEEDED'::character varying, 'CANCELLED'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_actor_kind_check",
+      "CHECK (((actor_kind)::text = ANY ((ARRAY['ADMIN'::character varying, 'WORKER'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_actor_user_id_fkey",
+      "FOREIGN KEY (actor_user_id) REFERENCES __SCHEMA__.app_user(id)",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_check",
+      "CHECK (((((actor_kind)::text = 'ADMIN'::text) AND (actor_user_id IS NOT NULL) AND (request_id IS NOT NULL) AND (request_fingerprint IS NOT NULL) AND ((request_fingerprint)::text ~ '^[a-f0-9]{64}$'::text) AND (operation IS NOT NULL) AND ((operation)::text = ANY ((ARRAY['PUBLISH'::character varying, 'RETRY_INDEX'::character varying, 'REVOKE'::character varying, 'RETRY_CLEANUP'::character varying])::text[])) AND (response_status IS NOT NULL) AND (response_status = ANY (ARRAY[200, 202])) AND (response_snapshot IS NOT NULL) AND (reason IS NOT NULL)) OR (((actor_kind)::text = 'WORKER'::text) AND (actor_user_id IS NULL) AND (request_id IS NULL) AND (request_fingerprint IS NULL) AND (operation IS NULL) AND (response_status IS NULL) AND (response_snapshot IS NULL))))",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_job_id_publication_id_fkey",
+      "FOREIGN KEY (job_id, publication_id) REFERENCES __SCHEMA__.knowledge_publication_job(id, publication_id)",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_new_status_check",
+      "CHECK (((new_status IS NULL) OR ((new_status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACTIVE'::character varying, 'SUPERSEDED'::character varying, 'REVOKED'::character varying])::text[]))))",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_pkey",
+      "PRIMARY KEY (id)",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_previous_status_check",
+      "CHECK (((previous_status IS NULL) OR ((previous_status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACTIVE'::character varying, 'SUPERSEDED'::character varying, 'REVOKED'::character varying])::text[]))))",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_publication_id_source_id_fkey",
+      "FOREIGN KEY (publication_id, source_id) REFERENCES __SCHEMA__.knowledge_publication(id, source_id)",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_reason_check",
+      "CHECK (((reason IS NULL) OR ((length(btrim(reason)) >= 1) AND (length(btrim(reason)) <= 4000))))",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "knowledge_publication_event_run_id_publication_id_fkey",
+      "FOREIGN KEY (run_id, publication_id) REFERENCES __SCHEMA__.knowledge_publication_run(id, publication_id)",
+      true
+    ],
+    [
+      "knowledge_publication_event",
+      "kp_coherent",
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "knowledge_publication_head_check",
+      "CHECK (((active_publication_id IS DISTINCT FROM pending_publication_id) OR (active_publication_id IS NULL)))",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "knowledge_publication_head_generation_check",
+      "CHECK ((generation >= 0))",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "knowledge_publication_head_pkey",
+      "PRIMARY KEY (source_id)",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "knowledge_publication_head_source_id_fkey",
+      "FOREIGN KEY (source_id) REFERENCES __SCHEMA__.knowledge_source(id)",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "knowledge_publication_head_version_check",
+      "CHECK ((version >= 0))",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "kp_coherent",
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "kp_head_active",
+      "FOREIGN KEY (active_publication_id, source_id) REFERENCES __SCHEMA__.knowledge_publication(id, source_id) DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_head",
+      "kp_head_pending",
+      "FOREIGN KEY (pending_publication_id, source_id) REFERENCES __SCHEMA__.knowledge_publication(id, source_id) DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_check",
+      "CHECK (((((kind)::text = 'INDEX'::text) AND (cleanup_target IS NULL)) OR (((kind)::text = 'CLEANUP'::text) AND (cleanup_target IS NOT NULL))))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_check1",
+      "CHECK (((((status)::text = 'RUNNING'::text) AND (lease_owner IS NOT NULL) AND (lease_until IS NOT NULL) AND (current_run_id IS NOT NULL)) OR (((status)::text <> 'RUNNING'::text) AND (lease_owner IS NULL) AND (lease_until IS NULL) AND (current_run_id IS NULL))))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_claim_count_check",
+      "CHECK (((claim_count >= 0) AND (claim_count <= 5)))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_error_code_check",
+      "CHECK (((error_code IS NULL) OR ((error_code)::text = ANY ((ARRAY['EMBEDDING_TIMEOUT'::character varying, 'VECTOR_UNAVAILABLE'::character varying, 'RATE_LIMITED'::character varying, 'MANIFEST_MISMATCH'::character varying, 'FINGERPRINT_MISMATCH'::character varying, 'LEASE_EXPIRED'::character varying, 'CANCELLED'::character varying, 'INELIGIBLE_SNAPSHOT'::character varying, 'CLEANUP_FAILED'::character varying, 'GATE_UNAVAILABLE'::character varying, 'RETRY_EXHAUSTED'::character varying])::text[]))))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_fence_check",
+      "CHECK ((fence >= 0))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_id_publication_id_key",
+      "UNIQUE (id, publication_id)",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_kind_check",
+      "CHECK (((kind)::text = ANY ((ARRAY['INDEX'::character varying, 'CLEANUP'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_max_claims_check",
+      "CHECK ((max_claims = 5))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_phase_check",
+      "CHECK (((phase)::text = ANY ((ARRAY['VALIDATE'::character varying, 'EMBED'::character varying, 'INDEX'::character varying, 'VERIFY'::character varying, 'ACTIVATE'::character varying, 'CLEANUP'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_pkey",
+      "PRIMARY KEY (id)",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_previous_job_id_publication_id_fkey",
+      "FOREIGN KEY (previous_job_id, publication_id) REFERENCES __SCHEMA__.knowledge_publication_job(id, publication_id)",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_publication_id_fkey",
+      "FOREIGN KEY (publication_id) REFERENCES __SCHEMA__.knowledge_publication(id)",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "knowledge_publication_job_status_check",
+      "CHECK (((status)::text = ANY ((ARRAY['QUEUED'::character varying, 'RUNNING'::character varying, 'RETRY_WAIT'::character varying, 'WAITING_GATE'::character varying, 'SUCCEEDED'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "kp_coherent",
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_job",
+      "kp_current_run",
+      "FOREIGN KEY (current_run_id, publication_id) REFERENCES __SCHEMA__.knowledge_publication_run(id, publication_id) DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_expected_points_check",
+      "CHECK (((expected_points >= 0) AND (expected_points <= 20)))",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_fence_check",
+      "CHECK ((fence > 0))",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_id_publication_id_key",
+      "UNIQUE (id, publication_id)",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_job_id_fence_key",
+      "UNIQUE (job_id, fence)",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_job_id_publication_id_fkey",
+      "FOREIGN KEY (job_id, publication_id) REFERENCES __SCHEMA__.knowledge_publication_job(id, publication_id) DEFERRABLE INITIALLY DEFERRED",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_pkey",
+      "PRIMARY KEY (id)",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_publication_id_fkey",
+      "FOREIGN KEY (publication_id) REFERENCES __SCHEMA__.knowledge_publication(id)",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_receipt_hash_check",
+      "CHECK (((receipt_hash)::text ~ '^[a-f0-9]{64}$'::text))",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_status_check",
+      "CHECK (((status)::text = ANY ((ARRAY['RUNNING'::character varying, 'VERIFIED'::character varying, 'SUCCEEDED'::character varying, 'FAILED'::character varying, 'EXPIRED'::character varying, 'CANCELLED'::character varying])::text[])))",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "knowledge_publication_run_verified_points_check",
+      "CHECK (((verified_points >= 0) AND (verified_points <= 20)))",
+      true
+    ],
+    [
+      "knowledge_publication_run",
+      "kp_coherent",
+      "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      true
+    ]
+  ]
+}

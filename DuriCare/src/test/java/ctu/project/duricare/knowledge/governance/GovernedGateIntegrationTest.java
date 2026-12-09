@@ -881,6 +881,49 @@ class GovernedGateIntegrationTest {
         assertThat(persisted.get()).isEqualTo(1);
     }
 
+    @Test
+    void optimizedCanonicalAdoptsAndActivatesRealCarePlanWithThreeGovernedPublications() throws Exception {
+        jdbc.execute(sql("knowledge-publication-canonical-apply.sql"));
+        var sources = JSON.createArrayNode();
+        var publications = new ArrayList<JsonNode>();
+        int[] counts = {1, 12, 11};
+        int[] minimumBytes = {2685, 15278, 24866};
+        for (int number = 0; number < counts.length; number++) {
+            int count = counts[number];
+            var input = body();
+            var chunks = input.putArray("chunks");
+            for (int i = 0; i < count; i++) {
+                var chunk = chunks.addObject();
+                chunk.put("title", "TEST corpus " + i).put("topic", "GENERAL").putNull("stage");
+                int length = count == 1 ? 2000 : count == 11 && i == 0 ? 5214 : 1400;
+                chunk.put("content", "TEST đất và chăm sóc cây sầu riêng. ".repeat(250).substring(0, length));
+                chunk.put("originalExcerpt", "SYNTHETIC TEST ONLY").put("locator", "TEST section " + i);
+            }
+            var revision = approved(expect("POST", "/api/knowledge/sources", input, aToken, 201));
+            var queued = expect("POST", pubSource(revision), publishBody(revision, 0), adminToken, 202);
+            var hits = activeHits(queued);
+            publications.add(queued);
+            // Select a <=2000-codepoint passage; the entire larger manifest is still verified by PG.
+            var hit = hits.get(hits.size() - 1);
+            sources.addObject().put("handle", "source-" + sources.size()).put("content", hit.content())
+                    .set("reference", JSON.valueToTree(hit.provenance()));
+            int bytes = jdbc.queryForObject("SELECT octet_length(manifest::text) FROM " + SCHEMA
+                    + ".knowledge_publication WHERE id=?", Integer.class, hit.provenance().publicationId());
+            assertThat(bytes).isGreaterThanOrEqualTo(minimumBytes[number]);
+            EVIDENCE.add(Map.of("case", "CANONICAL_CORPUS_SIZE", "chunks", count, "manifestBytes", bytes));
+        }
+        var result = ctu.project.duricare.care.planning.CareCanonicalGateTestAccess.exercise(SCHEMA, apiConfig,
+                sources, () -> {
+                    try {
+                        expect("POST", pub(publications.get(0)) + "/revoke", mutation(2), adminToken, 200);
+                    } catch (Exception failed) {
+                        throw new IllegalStateException("ISOLATED_REVOKE_FAILED", failed);
+                    }
+                });
+        EVIDENCE.add(Map.of("case", "REAL_CARE_GOVERNED_ADOPT_ACTIVATE_AND_REVOKE", "result", result));
+        jdbc.execute(sql("knowledge-publication-canonical-rollback.sql"));
+    }
+
     @AfterAll
     static void cleanup() throws Exception {
         Files.createDirectories(OUT);
