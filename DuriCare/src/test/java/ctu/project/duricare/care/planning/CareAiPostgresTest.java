@@ -392,6 +392,231 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"DURING_MODEL", "BEFORE_ADOPT", "BEFORE_ACTIVATE", "PREEXISTING_BACKFILL",
+            "EIGHT_TYPES", "MANY_REPEATS"})
+    void repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String phase) {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            candidate = CareAiTestData.output("INSPECT");
+            seedObservation();
+            if (phase.equals("PREEXISTING_BACKFILL")) {
+                jdbc.update("INSERT INTO sensor_reading VALUES(1003,101,20,?,'SYNTHETIC_TEST',"
+                        + "'ROUTING_ONLY','%',NULL,NULL,NULL)", Timestamp.from(NOW.minusSeconds(900)));
+            }
+            if (phase.equals("EIGHT_TYPES")) {
+                for (int i = 0; i < 7; i++) {
+                    String type = List.of("TEMPERATURE", "HUMIDITY", "SOIL_PH", "SOIL_EC", "SOIL_N", "SOIL_P", "SOIL_K")
+                            .get(i);
+                    jdbc.update("INSERT INTO sensor VALUES(?,12,?,'TEST-UNIT')", 200 + i, type);
+                    jdbc.update("INSERT INTO sensor_reading VALUES(?,?,1,?,'SYNTHETIC_TEST',"
+                            + "'ROUTING_ONLY','TEST-UNIT',NULL,NULL,NULL)", 2000 + i, 200 + i,
+                            Timestamp.from(NOW.minusSeconds(300)));
+                }
+            }
+            if (phase.equals("DURING_MODEL")) {
+                duringModel = () -> repeatObservation("65.00");
+            }
+            var input = request();
+            input.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            var admission = ai.create(input.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            assertThat(view.state()).isEqualTo("VALIDATED_DRAFT");
+            if (phase.equals("BEFORE_ADOPT")) {
+                repeatObservation("65.00");
+            }
+            var receipt = execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view)));
+            String capturedContext = jdbc.queryForObject("SELECT context_document::text FROM ccp_ai_job", String.class);
+            if (phase.equals("BEFORE_ACTIVATE") || phase.equals("PREEXISTING_BACKFILL")) {
+                repeatObservation("65.00");
+            } else if (phase.equals("EIGHT_TYPES")) {
+                jdbc.update("INSERT INTO sensor_reading SELECT id+10000,sensor_id,value,?,data_basis,"
+                        + "identity_assurance,observed_unit,source,source_assignment_id,source_stream_id"
+                        + " FROM sensor_reading WHERE id=1002 OR id BETWEEN 2000 AND 2006",
+                        Timestamp.from(NOW.minusSeconds(1)));
+            } else if (phase.equals("MANY_REPEATS")) {
+                jdbc.update("INSERT INTO sensor_reading SELECT 10000+i,101,65,?,'SYNTHETIC_TEST',"
+                        + "'ROUTING_ONLY','%',NULL,NULL,NULL FROM generate_series(1,10000)i",
+                        Timestamp.from(NOW.minusSeconds(1)));
+            }
+            activate(receipt);
+            assertThat(jdbc.queryForObject("SELECT context_document::text FROM ccp_ai_job", String.class))
+                    .isEqualTo(capturedContext);
+            assertThat(jdbc.queryForObject("SELECT state FROM ccp_plan", String.class)).isEqualTo("ACTIVE");
+            assertThat(count("ccp_task")).isEqualTo(1);
+            assertThat(count("ccp_execution")).isZero();
+            assertThat(count("ccp_ai_attempt")).isEqualTo(2);
+            assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"DURING_MODEL", "BEFORE_ADOPT", "VALUE", "INTERMEDIATE_VALUE", "LATE_BACKFILL",
+            "UNIT", "OBSERVED_UNIT", "BASIS", "IDENTITY", "SENSOR", "SOURCE", "ASSIGNMENT", "STREAM",
+            "ORIGINAL_MUTATED", "ORIGINAL_TIME", "ORIGINAL_REMOVED", "HISTORICAL_VALUE", "HISTORICAL_REMOVED",
+            "NEW_TYPE", "PRECISION_VALUE", "AGED", "TTL"})
+    void materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String change) {
+        var time = new AtomicReference<>(NOW);
+        var runtimeClock = new Clock() {
+            public ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
+            public Clock withZone(ZoneId zone) {
+                return this;
+            }
+            public Instant instant() {
+                return time.get();
+            }
+        };
+        try (var owner = owner(); var ai = ai(true, runtimeClock, (farm, now) -> obj().put("status", "UNAVAILABLE"))) {
+            setupCycle();
+            candidate = CareAiTestData.output("INSPECT");
+            seedObservation();
+            if (change.equals("PRECISION_VALUE")) {
+                jdbc.execute("ALTER TABLE sensor_reading ALTER COLUMN value TYPE double precision USING value::double precision");
+            }
+            if (change.equals("AGED")) {
+                jdbc.update("UPDATE sensor_reading SET record_at=? WHERE id=1001",
+                        Timestamp.from(NOW.minusSeconds(4000)));
+                jdbc.update("UPDATE sensor_reading SET record_at=? WHERE id=1002",
+                        Timestamp.from(NOW.minusSeconds(3599)));
+            }
+            if (change.equals("DURING_MODEL")) {
+                duringModel = () -> repeatObservation("20");
+            }
+            var input = request();
+            input.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            var admission = ai.create(input.toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            if (change.equals("DURING_MODEL")) {
+                assertThat(view.state()).isEqualTo("VALIDATION_FAILED");
+                assertThat(view.safeErrorCode()).isEqualTo("CCPA_STALE_CONTEXT");
+            } else if (change.equals("BEFORE_ADOPT")) {
+                repeatObservation("20");
+                assertThatThrownBy(() -> execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view))))
+                        .hasMessage("CCPA_STALE_CONTEXT");
+                assertThat(count("ccp_plan")).isZero();
+            } else {
+                var receipt = execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view)));
+                if (change.equals("AGED")) {
+                    time.set(NOW.plusSeconds(2));
+                } else if (change.equals("TTL")) {
+                    time.set(NOW.plusSeconds(1800));
+                } else if (change.equals("ORIGINAL_MUTATED")) {
+                    jdbc.update("UPDATE sensor_reading SET value=20 WHERE id=1002");
+                } else if (change.equals("ORIGINAL_TIME")) {
+                    jdbc.update("UPDATE sensor_reading SET record_at=? WHERE id=1002",
+                            Timestamp.from(NOW.minusSeconds(301)));
+                } else if (change.equals("HISTORICAL_VALUE")) {
+                    jdbc.update("UPDATE sensor_reading SET value=20 WHERE id=1001");
+                } else if (change.equals("HISTORICAL_REMOVED")) {
+                    jdbc.update("DELETE FROM sensor_reading WHERE id=1001");
+                } else if (change.equals("ORIGINAL_REMOVED")) {
+                    jdbc.update("DELETE FROM sensor_reading WHERE id=1002");
+                } else if (change.equals("NEW_TYPE")) {
+                    jdbc.update("INSERT INTO sensor VALUES(102,12,'HUMIDITY','%')");
+                    jdbc.update("INSERT INTO sensor_reading VALUES(1003,102,80,?,'SYNTHETIC_TEST','ROUTING_ONLY','%',NULL,NULL,NULL)",
+                            Timestamp.from(NOW.minusSeconds(1)));
+                } else {
+                    repeatObservation(change.equals("VALUE") ? "20"
+                            : change.equals("PRECISION_VALUE") ? "65.00000000000001" : "65");
+                    switch (change) {
+                        case "INTERMEDIATE_VALUE", "LATE_BACKFILL" -> {
+                            jdbc.update("INSERT INTO sensor_reading VALUES(1004,101,20,?,'SYNTHETIC_TEST',"
+                                    + "'ROUTING_ONLY','%',NULL,NULL,NULL)", Timestamp.from(NOW.minusSeconds(
+                                            change.equals("LATE_BACKFILL") ? 900 : 200)));
+                        }
+                        case "UNIT" -> jdbc.update("UPDATE sensor SET unit='mg/kg' WHERE id=101");
+                        case "OBSERVED_UNIT" -> jdbc.update("UPDATE sensor_reading SET observed_unit='mg/kg' WHERE id=1003");
+                        case "BASIS" -> jdbc.update("UPDATE sensor_reading SET data_basis='UNSPECIFIED' WHERE id=1003");
+                        case "IDENTITY" -> jdbc.update("UPDATE sensor_reading SET identity_assurance='UNVERIFIED' WHERE id=1003");
+                        case "SOURCE" -> jdbc.update("UPDATE sensor_reading SET source='DIFFERENT' WHERE id=1003");
+                        case "ASSIGNMENT" -> jdbc.update("UPDATE sensor_reading SET source_assignment_id=3 WHERE id=1003");
+                        case "STREAM" -> jdbc.update("UPDATE sensor_reading SET source_stream_id=4 WHERE id=1003");
+                        case "SENSOR" -> {
+                            jdbc.update("INSERT INTO sensor VALUES(102,12,'SOIL_MOISTURE','%')");
+                            jdbc.update("UPDATE sensor_reading SET sensor_id=102 WHERE id=1003");
+                        }
+                        default -> {
+                        }
+                    }
+                }
+                assertThatThrownBy(() -> activate(receipt)).hasMessage("CCPA_STALE_CONTEXT");
+                assertThat(jdbc.queryForObject("SELECT state FROM ccp_plan", String.class)).isEqualTo("DRAFT");
+                assertThat(count("ccp_operation")).isEqualTo(3); // profile, cycle and adoption only
+            }
+            assertThat(count("ccp_task")).isZero();
+            assertThat(count("ccp_execution")).isZero();
+            assertThat(count("ccp_ai_attempt")).isEqualTo(2);
+            assertThat(calls.get()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void legacyFreshnessAnchorRemainsStrictAndIsNotSilentlyUpgraded() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            seedObservation();
+            var collector = new CareAiContextCollector(repository,
+                    new CareRuleService(repository, references -> true, clock), clock);
+            var input = request();
+            input.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            var legacy = collector.capture(12, input);
+            legacy.remove("revalidation");
+            legacy.put("factsHash", CareAiContextCollector.factsHash(legacy));
+            collector.requireFresh(12, legacy, collector.capture(12, input));
+            repeatObservation("65.00");
+            assertThatThrownBy(() -> collector.requireFresh(12, legacy, collector.capture(12, input)))
+                    .hasMessage("CCPA_STALE_CONTEXT");
+            assertThat(legacy.has("revalidation")).isFalse();
+        }
+    }
+
+    @Test
+    void rollingWindowAdvanceKeepsOriginalStatisticsButHistoricalEditsStillBlock() {
+        try (var owner = owner()) {
+            setupCycle();
+            seedObservation();
+            jdbc.update("UPDATE sensor_reading SET record_at=? WHERE id=1001",
+                    Timestamp.from(NOW.minusSeconds(7 * 86400 - 1)));
+            var collector = new CareAiContextCollector(repository,
+                    new CareRuleService(repository, references -> true, clock), clock);
+            var input = request();
+            input.set("requestedKinds", CareCommandCodec.JSON.createArrayNode().add("INSPECT"));
+            var original = collector.capture(12, input);
+            original.put("factsHash", CareAiContextCollector.factsHash(original));
+            var before = original.deepCopy();
+            var later = Clock.fixed(NOW.plusSeconds(2), ZoneOffset.UTC);
+            var current = new CareAiContextCollector(repository,
+                    new CareRuleService(repository, references -> true, later), later);
+            var fresh = current.capture(12, input);
+            assertThat(original.at("/observations/0/sevenDays/points").asString()).isEqualTo("2");
+            assertThat(fresh.at("/observations/0/sevenDays/points").asString()).isEqualTo("1");
+            current.requireFresh(12, original, fresh);
+            assertThat(original).isEqualTo(before);
+            jdbc.update("UPDATE sensor_reading SET value=20 WHERE id=1001");
+            assertThatThrownBy(() -> current.requireFresh(12, original, current.capture(12, input)))
+                    .hasMessage("CCPA_STALE_CONTEXT");
+        }
+    }
+
+    private void seedObservation() {
+        jdbc.execute("ALTER TABLE sensor_reading ADD COLUMN source text,ADD COLUMN source_assignment_id bigint,"
+                + "ADD COLUMN source_stream_id bigint");
+        jdbc.update("INSERT INTO sensor VALUES(101,12,'SOIL_MOISTURE','%')");
+        jdbc.update("INSERT INTO sensor_reading VALUES(1001,101,55,?,'SYNTHETIC_TEST','ROUTING_ONLY','%',NULL,NULL,NULL)",
+                Timestamp.from(NOW.minusSeconds(600)));
+        jdbc.update("INSERT INTO sensor_reading VALUES(1002,101,65,?,'SYNTHETIC_TEST','ROUTING_ONLY','%',NULL,NULL,NULL)",
+                Timestamp.from(NOW.minusSeconds(300)));
+    }
+
+    private void repeatObservation(String value) {
+        jdbc.update("INSERT INTO sensor_reading SELECT max(id)+1,101,?,?,'SYNTHETIC_TEST','ROUTING_ONLY','%',NULL,NULL,NULL FROM sensor_reading",
+                new BigDecimal(value), Timestamp.from(NOW.minusSeconds(1)));
+    }
+
     @Test
     void proposalAdoptActivateAndReplayUseExistingReceiptsAtomically() {
         try (var owner = owner(); var ai = ai(true)) {

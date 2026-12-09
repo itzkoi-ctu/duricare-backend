@@ -64,7 +64,8 @@ public final class CareAiContextCollector {
         ledger.remove("capturedAt"); // This digest identifies facts, not the time at which they were re-read.
         view.set("ledger", ledger);
         var readings = new CareAiContextRepository(store);
-        view.set("observations", readings.telemetry(zone, clock.instant()));
+        var observedAsOf = clock.instant();
+        view.set("observations", readings.telemetry(zone, observedAsOf));
         view.set("history", readings.history(zone));
         var prior = CareCommandCodec.JSON.createArrayNode();
         for (var row : store.reserved((UUID) cycle.get("id"))) {
@@ -124,7 +125,12 @@ public final class CareAiContextCollector {
             view.putNull("envelope");
         }
         view.put("observationQuality", "DESCRIPTIVE_ONLY_NOT_CALIBRATED_FIELD_FACTS");
+        new CareAiContextFreshness(store).capture(zone, view, observedAsOf);
         return view;
+    }
+
+    public void requireFresh(long zone, JsonNode original, JsonNode fresh) {
+        new CareAiContextFreshness(store).requireFresh(zone, original, fresh, clock.instant());
     }
 
     public static String weatherHash(JsonNode weather) {
@@ -139,7 +145,8 @@ public final class CareAiContextCollector {
 
     public static String factsHash(JsonNode context) {
         var copy = (ObjectNode) context.deepCopy();
-        for (String key : new String[]{"sources", "capturedAt", "factsHash", "weather", "weatherAsOf", "weatherHash"}) {
+        for (String key : new String[]{"sources", "capturedAt", "factsHash", "weather", "weatherAsOf",
+                "weatherHash", "revalidation"}) {
             copy.remove(key);
         }
         if (copy.has("request")) {
