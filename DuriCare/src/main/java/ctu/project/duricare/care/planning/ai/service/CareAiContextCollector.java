@@ -14,6 +14,7 @@ import ctu.project.duricare.care.planning.ai.repository.CareAiContextRepository;
 import ctu.project.duricare.care.planning.exception.CarePlanFailure;
 import ctu.project.duricare.care.planning.repository.CarePlanRepository;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
+import ctu.project.duricare.care.planning.service.CareBudgetPreviewService;
 import ctu.project.duricare.care.planning.service.CareEnvelopeValidator;
 import ctu.project.duricare.care.planning.service.CareExecutionService;
 import ctu.project.duricare.care.planning.service.CarePlanDocuments;
@@ -26,11 +27,17 @@ public final class CareAiContextCollector {
     private final CarePlanRepository store;
     private final CareRuleService rules;
     private final Clock clock;
+    private final CareBudgetPreviewService budgetPreview;
 
     public CareAiContextCollector(CarePlanRepository store, CareRuleService rules, Clock clock) {
         this.store = store;
         this.rules = rules;
         this.clock = clock;
+        this.budgetPreview = new CareBudgetPreviewService(store, rules, clock);
+    }
+
+    CareBudgetPreviewService budgetPreview() {
+        return budgetPreview;
     }
 
     public static void requireCycleWindow(JsonNode request, Map<String, Object> cycle) {
@@ -43,6 +50,14 @@ public final class CareAiContextCollector {
     }
 
     public ObjectNode capture(long zone, JsonNode request) {
+        return capture(zone, request, false);
+    }
+
+    ObjectNode captureRead(long zone, JsonNode request) {
+        return capture(zone, request, true);
+    }
+
+    private ObjectNode capture(long zone, JsonNode request, boolean read) {
         var profile = store.profile(zone).orElseThrow(() -> new CareAiFailure(422, "CCPA_NEEDS_INPUT"));
         var cycle = store.cycle(zone, false).orElseThrow(() -> new CareAiFailure(422, "CCPA_NEEDS_INPUT"));
         if (!profile.get("snapshot_hash").equals(request.get("expectedProfileHash").asString())
@@ -102,8 +117,13 @@ public final class CareAiContextCollector {
                     continue;
                 }
                 try {
-                    rules.require((UUID) row.get("id"), view.get("profile"), start);
-                    rules.require((UUID) row.get("id"), view.get("profile"), end);
+                    if (read) {
+                        rules.requireRead((UUID) row.get("id"), view.get("profile"), start);
+                        rules.requireRead((UUID) row.get("id"), view.get("profile"), end);
+                    } else {
+                        rules.require((UUID) row.get("id"), view.get("profile"), start);
+                        rules.require((UUID) row.get("id"), view.get("profile"), end);
+                    }
                     applicable.add(row);
                 } catch (CarePlanFailure inapplicable) {
                     // A rejected rule is not a fallback recipe.

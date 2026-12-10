@@ -21,6 +21,7 @@ public interface ICarePlanService {
     JsonNode tasks(long farm, long zone, UUID after, int limit, LocalDate from, LocalDate to);
 
     JsonNode plan(long farm, long zone, UUID id);
+    JsonNode plan(long farm, long zone, UUID id, UUID replacingPlanId);
 
     JsonNode eligibility(long farm, long zone, UUID id);
 

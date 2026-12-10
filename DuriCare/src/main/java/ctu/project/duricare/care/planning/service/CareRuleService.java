@@ -26,6 +26,14 @@ public final class CareRuleService {
     }
 
     public JsonNode require(UUID id, JsonNode profile, LocalDate day) {
+        return require(id, profile, day, false);
+    }
+
+    public JsonNode requireRead(UUID id, JsonNode profile, LocalDate day) {
+        return require(id, profile, day, true);
+    }
+
+    private JsonNode require(UUID id, JsonNode profile, LocalDate day, boolean read) {
         var row = repository.rule(id);
         JsonNode artifact = CarePlanRepository.json(row, "artifact");
         String prefix = CareEnvelopeValidator.variable(artifact) ? "CCP-ENVELOPE-2\n" : "CCP-RULE-1\n";
@@ -36,7 +44,8 @@ public final class CareRuleService {
                 || day.isAfter(LocalDate.parse(row.get("valid_until").toString()))
                 || LocalDate.now(clock.withZone(CareExecutionService.ZONE))
                         .isAfter(LocalDate.parse(row.get("valid_until").toString()))
-                || !evidence.eligible(artifact.get("sourceReferences"))) {
+                || !(read ? evidence.eligibleRead(artifact.get("sourceReferences"))
+                        : evidence.eligible(artifact.get("sourceReferences")))) {
             throw new CarePlanFailure(422, "CCP_NEEDS_AGRONOMIC_REVIEW");
         }
         if (CareEnvelopeValidator.variable(artifact)) {

@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.zaxxer.hikari.HikariDataSource;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +58,7 @@ abstract class CarePlanDatabaseFixture {
     protected CarePlanService service;
     protected UUID profile;
     protected UUID cycle;
+    private HikariDataSource pooledDatasource;
     protected final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
     @BeforeEach
@@ -66,8 +69,16 @@ abstract class CarePlanDatabaseFixture {
         var base = new JdbcTemplate(new DriverManagerDataSource(url, System.getenv("IOTLAB_TEST_DB_USERNAME"),
                 System.getenv("IOTLAB_TEST_DB_PASSWORD")));
         base.execute("CREATE SCHEMA " + schema);
-        var datasource = new DriverManagerDataSource(url + (url.contains("?") ? "&" : "?") + "currentSchema=" + schema,
-                System.getenv("IOTLAB_TEST_DB_USERNAME"), System.getenv("IOTLAB_TEST_DB_PASSWORD"));
+        // Reuse a bounded pool within this owned schema; thousands of short-lived catalog connections
+        // otherwise exhaust Windows ephemeral ports before the assertions can run.
+        pooledDatasource = new HikariDataSource();
+        pooledDatasource.setJdbcUrl(url + (url.contains("?") ? "&" : "?") + "currentSchema=" + schema);
+        pooledDatasource.setUsername(System.getenv("IOTLAB_TEST_DB_USERNAME"));
+        pooledDatasource.setPassword(System.getenv("IOTLAB_TEST_DB_PASSWORD"));
+        pooledDatasource.setMaximumPoolSize(6);
+        pooledDatasource.setMinimumIdle(0);
+        pooledDatasource.setPoolName("TEST-" + schema);
+        var datasource = pooledDatasource;
         jdbc = new JdbcTemplate(datasource);
         jdbc.execute("CREATE TABLE farm(id bigint PRIMARY KEY);"
                 + "CREATE TABLE zone(id bigint PRIMARY KEY,farm_id bigint REFERENCES farm(id),code text UNIQUE);"
@@ -115,9 +126,15 @@ abstract class CarePlanDatabaseFixture {
     @AfterEach
     void cleanupOwnedSchema() {
         SecurityContextHolder.clearContext();
-        if (jdbc != null && schema != null && schema.matches("ccp_test_[a-f0-9]{32}")) {
-            TestDatabaseGuard.validateConfigured();
-            jdbc.execute("DROP SCHEMA " + schema + " CASCADE");
+        try {
+            if (jdbc != null && schema != null && schema.matches("ccp_test_[a-f0-9]{32}")) {
+                TestDatabaseGuard.validateConfigured();
+                jdbc.execute("DROP SCHEMA " + schema + " CASCADE");
+            }
+        } finally {
+            if (pooledDatasource != null) {
+                pooledDatasource.close();
+            }
         }
     }
 

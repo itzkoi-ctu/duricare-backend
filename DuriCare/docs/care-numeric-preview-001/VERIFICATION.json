@@ -1,0 +1,306 @@
+{
+  "feature": "CARE-NUMERIC-PREVIEW-001",
+  "clientDate": "2026-12-11",
+  "base": "97d4fc8207f035961a6fedb4aab7487e53e1551c",
+  "approvedC0Sha256": "a988f90d3520ba02adc73a6b69bdf01e8e4904d8c66610e810f0d64fdc70d44f",
+  "status": "TESTED_ISOLATED_NOT_LIVE",
+  "newCasesWithinCareCohort": 39,
+  "totalDistinctFinalCases": 316,
+  "cohorts": {
+    "final-care-reports": {
+      "tests": 314,
+      "passed": 314,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "name": "ctu.project.duricare.assistant.tool.CareHistoryToolTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.548"
+        },
+        {
+          "name": "ctu.project.duricare.care.CareLogHttpJpaTest",
+          "tests": "12",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "7.327"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.ai.client.CareAiDeepSeekClientTest",
+          "tests": "19",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.543"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.ai.service.CareAiBudgetPreviewTest",
+          "tests": "9",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.193"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.ai.service.CareAiTransactionDiagnosticsTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.01"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiAdmissionSettingsTest",
+          "tests": "9",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.068"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiEvidenceBindingTest",
+          "tests": "18",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.056"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiHttpTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.596"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiOutputDiagnosticsTest",
+          "tests": "32",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.064"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiPostgresTest",
+          "tests": "82",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "61.32"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiStartupTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.322"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareAiValidatorTest",
+          "tests": "37",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.033"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareBudgetEvidenceReadTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.137"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareBudgetPreviewPostgresTest",
+          "tests": "7",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.241"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CareBudgetPreviewTest",
+          "tests": "17",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.052"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CarePlanCodecTest",
+          "tests": "2",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.006"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CarePlanHttpTest",
+          "tests": "6",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.045"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CarePlanPostgresTest",
+          "tests": "20",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "4.708"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CarePlanReminderTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.887"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CarePlanStartupTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.599"
+        },
+        {
+          "name": "ctu.project.duricare.care.planning.CarePlanValueTest",
+          "tests": "19",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.012"
+        }
+      ]
+    },
+    "governed-reports": {
+      "tests": 2,
+      "passed": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "name": "ctu.project.duricare.knowledge.governance.GovernedGateIntegrationTest",
+          "tests": "2",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "31.202"
+        }
+      ]
+    }
+  },
+  "evidenceRoot": "C:\\Users\\default.LAPTOP-9T9UMS3I\\.codex\\visualizations\\2026\\11\\13\\01a1d4ac-c8c0-7b03-95c4-cc66c914340c\\care-numeric-preview-001-implementation-20261211",
+  "junitEvidence": [
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.assistant.tool.CareHistoryToolTest.xml",
+      "sha256": "9d151bc9d581db76c1c376c7a0b8d885207ee6a4b8ab8f50efad8ffbd8b905db"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.CareLogHttpJpaTest.xml",
+      "sha256": "ee18d063b4dc2fb4189e15d8633fbd23409455506b1c028eb2f1aeb52bdec3d0"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.ai.client.CareAiDeepSeekClientTest.xml",
+      "sha256": "078ca4ae18934b0ac7760341f2be754c6a27336f646f19294858ee6d0b133e55"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.ai.service.CareAiBudgetPreviewTest.xml",
+      "sha256": "fc5c9cefdea5c10e0983536c407d95b3302d46b0345c04f88e65cffd2517867f"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.ai.service.CareAiTransactionDiagnosticsTest.xml",
+      "sha256": "6b88c8b952e58af758fba8595317e1ed3dbb8173c919cbff6fb993a06ea6c4d3"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiAdmissionSettingsTest.xml",
+      "sha256": "27db4ee4193416821f3ae480520b132270918fd65809412c1bf848f0373baff6"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiEvidenceBindingTest.xml",
+      "sha256": "b2bcb5436553c4328333a8d81dbda662728f73a6027048b74b847e363ed150d4"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiHttpTest.xml",
+      "sha256": "8e8cf5ecc665f7b865dd2e8a3ef7f75799648bada748fa19a6c30c52ea4c6d30"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiOutputDiagnosticsTest.xml",
+      "sha256": "06a1c781903a1a57beb321dac22e5322fd39388318aaaccfcc4ccedfbc3d3881"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiPostgresTest.xml",
+      "sha256": "05cd6fd8aecf1847e1bea2078c3bb0f4e416f9782c852f204a579afcbafd47ef"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiStartupTest.xml",
+      "sha256": "de7090f64edc8f92d55a1931bb79270b7c5496959bdd7fd68d64174c9f13edfe"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareAiValidatorTest.xml",
+      "sha256": "10ba0d7b842a54625e79faf6a9c8ac4ba6fbc0acda0688fbe0efe3e0902c3a4a"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareBudgetEvidenceReadTest.xml",
+      "sha256": "001e91ebff9f12c07ee32f371654de9a68995e8e78deccdc6a91598fab8e29e2"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareBudgetPreviewPostgresTest.xml",
+      "sha256": "d2bbd21fc5726dc35b651f2c251681f83a7ef182c6adc7c3285ec06e7204b75a"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CareBudgetPreviewTest.xml",
+      "sha256": "71ce36ce2798fe96189dee45e4c41e2f5345b10490dded24ff7c92a10435a1dd"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CarePlanCodecTest.xml",
+      "sha256": "a49a80ff6efe6e6c84907efaf7a1ce7903cf688bb0d01a584497888f43e9f17d"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CarePlanHttpTest.xml",
+      "sha256": "8fd9d156bb73f5c38125b1032f9b6af8a78025b90f6dcf5d066cc105cb9bad12"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CarePlanPostgresTest.xml",
+      "sha256": "d3023daa1f9d8ee6c0dd0f66c9cb47e984f7697a938e131478c2c8e413e72d7f"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CarePlanReminderTest.xml",
+      "sha256": "1606d4cda46f8043afcfd0ea46696e0a5c8ea224b16ae65801cfc6baf08d90f1"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CarePlanStartupTest.xml",
+      "sha256": "6cbdd752b771fc1c71135c9de1a1744fb1a96d95de7a024da1ed1f9d083a8c62"
+    },
+    {
+      "path": "final-care-reports\\TEST-ctu.project.duricare.care.planning.CarePlanValueTest.xml",
+      "sha256": "f74abcc30b2d9782e6f7253674993d0dbf5de09d9a79cd7fbf0744168c6eca0e"
+    },
+    {
+      "path": "governed-reports\\TEST-ctu.project.duricare.knowledge.governance.GovernedGateIntegrationTest.xml",
+      "sha256": "80b37297ea79c911e083361011df12465d009338982aae1bf32e7807cc8b13b5"
+    }
+  ],
+  "externalProviderCalls": 0,
+  "productionWrites": 0,
+  "frontendProtocols": "NOT_RUN",
+  "productionAcceptance": "NOT_RUN",
+  "entireBackendRegression": "NOT_RUN",
+  "schemaEngine": "No additional JSON Schema engine installed; Java serialization assertions and C0 artifact verifier only",
+  "recoveryNotes": [
+    "Intermediate test-authoring errors and Windows short-lived connection exhaustion corrected; bounded test pool used.",
+    "Final Care cohort passed in final-regression-r2.log; governed fixture setup initially lacked dev URL placeholder and passed in separate governed-read-r2.log after isolated invocation inputs were corrected."
+  ]
+}

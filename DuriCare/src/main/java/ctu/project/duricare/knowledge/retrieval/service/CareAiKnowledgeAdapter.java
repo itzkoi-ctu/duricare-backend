@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import org.springframework.stereotype.Component;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 
@@ -18,6 +20,8 @@ import ctu.project.duricare.farm.enums.GrowthStage;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeEntry.Tier;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeEntry.Topic;
 import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeProvenance;
+import ctu.project.duricare.knowledge.retrieval.dto.GovernedEvidence;
+import ctu.project.duricare.knowledge.publication.exception.PublicationException;
 import ctu.project.duricare.knowledge.retrieval.repository.GovernedKnowledgeRepository;
 
 /** Same retrieval/index/gates as chat; no additional tool registry, collection or provider configuration. */
@@ -89,5 +93,24 @@ public final class CareAiKnowledgeAdapter implements CareAiKnowledgePort {
         }
         // The exact referenced content hash is part of each current eligible provenance.
         return persistence.get();
+    }
+
+    @Override
+    public boolean eligible(JsonNode references) {
+        if (!search.governedEnabled() || !TransactionSynchronizationManager.isActualTransactionActive()
+                || references == null || !references.isArray() || references.isEmpty() || references.size() > 8) {
+            return false;
+        }
+        try {
+            var parsed = new ArrayList<KnowledgeProvenance>();
+            for (var node : references) {
+                parsed.add(CareCommandCodec.JSON.treeToValue(node.get("reference"), KnowledgeProvenance.class));
+            }
+            return repository.eligible(parsed);
+        } catch (PublicationException unavailable) {
+            throw new DataAccessResourceFailureException("Governed eligibility unavailable", unavailable);
+        } catch (JacksonException | IllegalArgumentException | NullPointerException | GovernedEvidence.Rejected rejected) {
+            return false;
+        }
     }
 }

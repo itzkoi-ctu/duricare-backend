@@ -2,7 +2,6 @@ package ctu.project.duricare.care.planning.ai.service;
 
 import java.sql.Timestamp;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -16,9 +15,11 @@ import ctu.project.duricare.care.planning.ai.repository.CareAiCatalog;
 import ctu.project.duricare.care.planning.ai.repository.CareAiProposalRepository;
 import ctu.project.duricare.care.planning.dto.CareActor;
 import ctu.project.duricare.care.planning.dto.CareCommand;
+import ctu.project.duricare.care.planning.exception.CarePlanFailure;
 import ctu.project.duricare.care.planning.repository.CarePlanRepository;
 import ctu.project.duricare.care.planning.service.CareAiPlanSupport;
 import ctu.project.duricare.care.planning.service.CareCommandCodec;
+import ctu.project.duricare.care.planning.service.CareBudgetPreviewService;
 import ctu.project.duricare.care.planning.service.CareDraftService;
 import ctu.project.duricare.care.planning.service.CarePlanDocuments;
 import ctu.project.duricare.care.planning.service.CareValue;
@@ -148,14 +149,19 @@ public final class CareAiAdoptionService implements CareAiPlanSupport {
     }
 
     private void requireFresh(long zone, JsonNode context) {
-        var fresh = collector.capture(zone, context.get("request"));
-        if (!context.get("weatherHash").asString()
-                .equals(CareAiContextCollector
-                        .weatherHash(weather.snapshot(CareValue.version(context.get("request"), "farmId", false),
-                                Instant.parse(context.get("weatherAsOf").asString()))))) {
-            throw new CareAiFailure(409, "CCPA_STALE_CONTEXT");
+        new CareAiReadChecks(collector, knowledge, weather).requireFresh(zone, context);
+    }
+
+    @Override
+    public void validateRead(long zone, JsonNode snapshot) {
+        if (snapshot.has("aiContext")) {
+            CareAiCatalog.verify(care);
+            try {
+                new CareAiReadChecks(collector, knowledge, weather).validateRead(zone, snapshot.get("aiContext"));
+            } catch (CareAiFailure failure) {
+                throw new CarePlanFailure(failure.status(), CareBudgetPreviewService.reason(failure.getMessage()));
+            }
         }
-        collector.requireFresh(zone, context, fresh);
     }
 
     @Override
