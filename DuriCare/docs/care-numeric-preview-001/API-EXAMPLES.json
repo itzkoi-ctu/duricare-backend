@@ -1,0 +1,1669 @@
+{
+  "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+  "exampleSemantics": "response fragments; synthetic fixtures, not production data",
+  "examples": [
+    {
+      "name": "proposal_unbound_complete",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "draft_first_activation",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ACTIVATE",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "PLAN_DRAFT",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": null,
+          "resultHash": null,
+          "draftHash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "draft_bound_activation",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ACTIVATE",
+        "ceilingBasis": "BOUND_CYCLE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "PLAN_DRAFT",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": null,
+          "resultHash": null,
+          "draftHash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          }
+        }
+      }
+    },
+    {
+      "name": "draft_supersede_release_once",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "SUPERSEDE",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "PLAN_DRAFT",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": null,
+          "resultHash": null,
+          "draftHash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": {
+          "planId": "4d9c8fea-2146-5dc2-8033-56c38480ee7b",
+          "version": "2",
+          "draftHash": "6666666666666666666666666666666666666666666666666666666666666666"
+        },
+        "totals": {
+          "completedTotal": {
+            "N": "1000",
+            "P2O5": "500",
+            "K2O": "250"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "12000",
+            "P2O5": "8000",
+            "K2O": "6000"
+          },
+          "releasedByReplacedPlan": {
+            "N": "2000",
+            "P2O5": "1000",
+            "K2O": "750"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "10000",
+            "P2O5": "7000",
+            "K2O": "5250"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "16000",
+            "P2O5": "12500",
+            "K2O": "9250"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "blocked_cpb_expired",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "BLOCKED",
+        "reason": "CPB_EXPIRED",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "blocked_cpb_redacted",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "BLOCKED",
+        "reason": "CPB_REDACTED",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "blocked_cpb_stale_context",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "BLOCKED",
+        "reason": "CPB_STALE_CONTEXT",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "blocked_cpb_ledger_incomplete",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "BLOCKED",
+        "reason": "CPB_LEDGER_INCOMPLETE",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "blocked_cpb_replacement_required",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "BLOCKED",
+        "reason": "CPB_REPLACEMENT_REQUIRED",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "blocked_cpb_evidence_unavailable",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "BLOCKED",
+        "reason": "CPB_EVIDENCE_UNAVAILABLE",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "nonnumeric",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "NOT_APPLICABLE",
+        "reason": "CPB_NOT_NUMERIC",
+        "operation": null,
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": null,
+        "cycle": null,
+        "rule": null,
+        "window": null,
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "read_limit",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": true,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "UNAVAILABLE",
+        "reason": "CPB_READ_LIMIT",
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": null,
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "reject_ready_without_totals",
+      "syntheticFixture": true,
+      "expectedContractShape": false,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": null
+      }
+    },
+    {
+      "name": "reject_unknown_status",
+      "syntheticFixture": true,
+      "expectedContractShape": false,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "UNKNOWN_FUTURE",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_supersede_without_target",
+      "syntheticFixture": true,
+      "expectedContractShape": false,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "SUPERSEDE",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "PLAN_DRAFT",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": null,
+          "resultHash": null,
+          "draftHash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_unbound_with_bound_ceiling",
+      "syntheticFixture": true,
+      "expectedContractShape": false,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          }
+        }
+      }
+    },
+    {
+      "name": "reject_arithmetic_mismatch",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5001",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_ready_over_ceiling",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "60001",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "60001",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_ready_unreconciled",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "1",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_ai_hash_mixture",
+      "syntheticFixture": true,
+      "expectedContractShape": false,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_signed_bigint_overflow",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "9223372036854775808",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_tree_count_over_limit",
+      "syntheticFixture": true,
+      "expectedContractShape": true,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "100001"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    },
+    {
+      "name": "reject_noncanonical_decimal",
+      "syntheticFixture": true,
+      "expectedContractShape": false,
+      "expectedSemanticConsistency": false,
+      "prospectiveBudget": {
+        "schemaVersion": "CCP-BUDGET-PREVIEW-1",
+        "computedAt": "2026-12-10T12:00:00Z",
+        "status": "READY",
+        "reason": null,
+        "operation": "ADOPT_DRAFT",
+        "ceilingBasis": "UNBOUND_RULE",
+        "scope": {
+          "actorId": "2",
+          "farmId": "1",
+          "zoneId": "1"
+        },
+        "candidate": {
+          "kind": "AI_PROPOSAL",
+          "id": "cea51c21-6bc8-5bb7-b0e7-1b8dfe50ba43",
+          "version": "5",
+          "contextHash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "resultHash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "draftHash": null
+        },
+        "profile": {
+          "revisionId": "3c39958b-b1cc-59d9-9a47-8fa3c5cb9bd5",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "treeCount": "200"
+        },
+        "cycle": {
+          "id": "ad9768e5-3344-5846-a8de-db3e5b1a1a26",
+          "version": "5",
+          "historyEpoch": "0",
+          "reconciledEpoch": "0"
+        },
+        "rule": {
+          "revisionId": "ca092f0a-22ac-56b8-96f8-958b585309dd",
+          "version": "1",
+          "artifactHash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "schemaVersion": "CCP-ENVELOPE-2"
+        },
+        "window": {
+          "start": "2026-12-10",
+          "end": "2026-12-19"
+        },
+        "replacement": null,
+        "totals": {
+          "completedTotal": {
+            "N": "0.0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalBeforeRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "releasedByReplacedPlan": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "reservedTotalAfterRelease": {
+            "N": "0",
+            "P2O5": "0",
+            "K2O": "0"
+          },
+          "candidateTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "projectedTotal": {
+            "N": "5000",
+            "P2O5": "5000",
+            "K2O": "3750"
+          },
+          "ceilingTotal": {
+            "N": "60000",
+            "P2O5": "40000",
+            "K2O": "40000"
+          },
+          "boundCycleCeilingTotal": null
+        }
+      }
+    }
+  ]
+}

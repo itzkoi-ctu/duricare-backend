@@ -67,8 +67,11 @@ public class CarePlanController {
 
     @GetMapping("/plans/{planId}")
     public JsonNode plan(@RequestParam String farmId, @RequestParam(required = false) String zoneId,
-            @PathVariable String planId) {
-        return service.plan(id(farmId), zoneId == null ? 0 : id(zoneId), CareValue.uuid(planId));
+            @PathVariable String planId, @RequestParam(required = false) String replacingPlanId) {
+        return replacingPlanId == null
+                ? service.plan(id(farmId), zoneId == null ? 0 : id(zoneId), CareValue.uuid(planId))
+                : service.plan(id(farmId), zoneId == null ? 0 : id(zoneId), CareValue.uuid(planId),
+                        CareValue.uuid(replacingPlanId));
     }
 
     @GetMapping("/tasks")

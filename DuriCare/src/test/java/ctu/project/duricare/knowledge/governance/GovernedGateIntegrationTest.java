@@ -795,6 +795,16 @@ class GovernedGateIntegrationTest {
         var adapter = new CareAiKnowledgeAdapter(search, governedRows);
         var tx = new TransactionTemplate(transactionManager);
         tx.setTimeout(10);
+        var previewRead = new TransactionTemplate(transactionManager);
+        previewRead.setReadOnly(true);
+        previewRead.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        previewRead.setTimeout(10);
+        previewRead.execute(status -> {
+            assertThat(TransactionSynchronizationManager.isCurrentTransactionReadOnly()).isTrue();
+            assertThat(jdbc.queryForObject("SHOW transaction_read_only", String.class)).isEqualTo("on");
+            assertThat(adapter.eligible(references)).isTrue();
+            return null;
+        });
         jdbc.execute("CREATE TABLE " + SCHEMA + ".test_care_output(id int PRIMARY KEY)");
         try {
             tx.execute(status -> {
@@ -827,6 +837,8 @@ class GovernedGateIntegrationTest {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".test_care_output", Long.class))
                     .isEqualTo(1);
             expect("POST", pub(publication) + "/revoke", mutation(2), adminToken, 200);
+            Boolean stillEligible = previewRead.execute(status -> adapter.eligible(references));
+            assertThat(stillEligible).isFalse();
             assertThatThrownBy(() -> tx.execute(status -> adapter.admit(references, () -> {
                 jdbc.update("INSERT INTO " + SCHEMA + ".test_care_output VALUES(3)");
                 return true;

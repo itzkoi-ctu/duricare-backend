@@ -15,6 +15,7 @@ import tools.jackson.databind.JsonNode;
 
 import ctu.project.duricare.care.planning.config.CarePlanSettings;
 import ctu.project.duricare.care.planning.dto.CareCommand;
+import ctu.project.duricare.care.planning.dto.CareBudgetPreview;
 import ctu.project.duricare.care.planning.exception.CarePlanFailure;
 import ctu.project.duricare.care.planning.repository.CarePlanRepository;
 
@@ -195,18 +196,36 @@ public final class CarePlanService implements ICarePlanService {
 
     @Override
     public JsonNode plan(long farm, long zone, UUID id) {
+        return plan(farm, zone, id, null);
+    }
+
+    @Override
+    public JsonNode plan(long farm, long zone, UUID id, UUID replacingPlanId) {
         if (zone == 0) {
-            return plan(farm, resourceZone("ccp_plan", farm, id), id);
+            return plan(farm, resourceZone("ccp_plan", farm, id), id, replacingPlanId);
         }
-        return run(farm, zone, false, true, () -> {
+        return snapshot(farm, zone, () -> {
             var plan = repository.plan(id, zone, false);
+            var revision = repository.revision(CarePlanRepository.uuid(plan, "current_revision_id"));
             var result = CarePlanDocuments.object();
             result.set("head", CarePlanDocuments.row(plan));
-            result.set("revision",
-                    CarePlanDocuments.row(repository.revision(CarePlanRepository.uuid(plan, "current_revision_id"))));
+            result.set("revision", CarePlanDocuments.row(revision));
             var tasks = CareCommandCodec.JSON.createArrayNode();
             repository.tasks(id).forEach(task -> tasks.add(CarePlanDocuments.row(task)));
-            return result.set("tasks", tasks);
+            result.set("tasks", tasks);
+            var scope = new CareBudgetPreview.Scope(Long.toString(access.authorize(farm, zone, false).id()),
+                    Long.toString(farm), Long.toString(zone));
+            var preview = new CareBudgetPreviewService(repository, ruleService, clock)
+                    .plan(scope, plan, revision, replacingPlanId, () -> {
+                        var draft = CarePlanRepository.json(revision, "snapshot");
+                        if (draft.hasNonNull("aiContext")) {
+                            if (aiSupport == null) {
+                                throw CareBudgetPreviewService.failure("CPB_READ_UNAVAILABLE");
+                            }
+                            aiSupport.validateRead(zone, draft);
+                        }
+                    });
+            return result.set("prospectiveBudget", CareCommandCodec.JSON.valueToTree(preview));
         });
     }
 

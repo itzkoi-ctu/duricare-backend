@@ -107,6 +107,11 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
                 }
                 return action.get();
             }
+            public boolean eligible(JsonNode references) {
+                assertThat(org.springframework.transaction.support.TransactionSynchronizationManager
+                        .isCurrentTransactionReadOnly()).isTrue();
+                return evidenceEligible;
+            }
         };
         candidate = CareAiTestData.output("FERTILIZE");
         CareAiCatalog.verify(repository);
@@ -311,6 +316,59 @@ class CareAiPostgresTest extends CarePlanDatabaseFixture {
         return CareAiTestData.request(
                 jdbc.queryForObject("SELECT snapshot_hash FROM ccp_profile_revision LIMIT 1", String.class),
                 cycleVersion());
+    }
+
+    @Test
+    void numericPreviewReadPreservesJobHashesAttemptsAndSupportsAdmissionOff() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admission = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            assertThat(admission.proposal().prospectiveBudget()).isNull();
+            ai.tick();
+            UUID id = UUID.fromString(admission.proposal().proposalId());
+            String before = jdbc.queryForObject("SELECT to_jsonb(j)::text FROM ccp_ai_job j WHERE proposal_id=?",
+                    String.class, id);
+            long attempts = count("ccp_ai_attempt");
+            var first = ai.read(4, 12, id);
+            assertThat(first.prospectiveBudget().status()).isEqualTo("READY");
+            assertThat(first.prospectiveBudget().operation()).isEqualTo("ADOPT_DRAFT");
+            assertThat(first.prospectiveBudget().ceilingBasis()).isEqualTo("UNBOUND_RULE");
+            assertThat(first.prospectiveBudget().totals().candidateTotal().n()).isEqualTo("100");
+            assertThat(ai.read(4, 12, id)).isEqualTo(first);
+            try (var off = ai(false)) {
+                assertThat(off.read(4, 12, id).prospectiveBudget().status()).isEqualTo("READY");
+            }
+            assertThat(jdbc.queryForObject("SELECT to_jsonb(j)::text FROM ccp_ai_job j WHERE proposal_id=?",
+                    String.class, id)).isEqualTo(before);
+            assertThat(count("ccp_ai_attempt")).isEqualTo(attempts);
+            assertThat(calls.get()).isEqualTo(1);
+            evidenceEligible = false;
+            assertThat(ai.read(4, 12, id).prospectiveBudget().reason()).isEqualTo("CPB_EVIDENCE_UNAVAILABLE");
+            assertThat(count("ccp_plan")).isZero();
+        }
+    }
+
+    @Test
+    void adoptedV2DraftPreviewUsesReadEligibilityAndImmutableDraftHash() {
+        try (var owner = owner(); var ai = ai(true)) {
+            setupCycle();
+            rule();
+            var admission = ai.create(request().toString().getBytes(StandardCharsets.UTF_8));
+            ai.tick();
+            var view = ai.read(4, 12, UUID.fromString(admission.proposal().proposalId()));
+            var receipt = execute(command("ADOPT_AI_PROPOSAL", adoptPayload(view)));
+            UUID plan = UUID.fromString(receipt.at("/result/planId").asString());
+            var read = service.plan(4, 12, plan);
+            assertThat(read.at("/prospectiveBudget/status").asString()).isEqualTo("READY");
+            assertThat(read.at("/prospectiveBudget/rule/schemaVersion").asString()).isEqualTo("CCP-ENVELOPE-2");
+            assertThat(read.at("/revision/draft_hash").asString()).isEqualTo(receipt.at("/result/draftHash").asString());
+            assertThat(count("ccp_task")).isZero();
+            evidenceEligible = false;
+            assertThat(service.plan(4, 12, plan).at("/prospectiveBudget/reason").asString())
+                    .isEqualTo("CPB_EVIDENCE_UNAVAILABLE");
+            assertThat(count("ccp_task")).isZero();
+        }
     }
 
     private void rule() {

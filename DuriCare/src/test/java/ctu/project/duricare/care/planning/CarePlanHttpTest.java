@@ -8,6 +8,7 @@ import java.net.http.HttpResponse;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
@@ -139,6 +140,31 @@ class CarePlanHttpTest extends CarePlanDatabaseFixture {
         assertThat(response.headers().firstValue("Cache-Control")).contains("no-store");
         assertThat(response.body()).contains("TEST-CCP", "representativeTreeIsNotCensus");
         assertThat(get("/zones/13/context?farmId=5", "OWNER").statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void planPreviewGetKeepsLegacyShapeAndScopesReplacementBeforeReturningIt() throws Exception {
+        UUID plan;
+        try (var ignored = owner()) {
+            setupCycle();
+            plan = UUID.fromString(draft("INSPECT", null).at("/result/planId").asString());
+        }
+        String path = "/plans/" + plan + "?farmId=4&zoneId=12";
+        assertThat(get(path, null).statusCode()).isEqualTo(401);
+        assertThat(get(path, "EXPERT").statusCode()).isEqualTo(403);
+        var response = get(path, "OWNER");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Cache-Control")).contains("no-store");
+        var json = CareCommandCodec.JSON.readTree(response.body());
+        assertThat(json.has("head") && json.has("revision") && json.has("tasks")).isTrue();
+        assertThat(json.at("/prospectiveBudget/status").asString()).isEqualTo("NOT_APPLICABLE");
+        assertThat(json.at("/prospectiveBudget/scope/actorId").asString()).isEqualTo("7");
+        assertThat(get(path + "&replacingPlanId=" + UUID.randomUUID(), "OWNER").statusCode()).isEqualTo(404);
+        assertThat(get(path + "&replacingPlanId=NOT-UUID", "OWNER").statusCode()).isEqualTo(400);
+        assertThat(get(path.replace("farmId=4&zoneId=12", "farmId=5&zoneId=13"), "OWNER").statusCode())
+                .isEqualTo(403);
+        assertThat(get("/plans/" + plan + "?farmId=4", "OWNER").statusCode()).isEqualTo(200);
+        assertThat(count("ccp_task")).isZero();
     }
 
     @Test

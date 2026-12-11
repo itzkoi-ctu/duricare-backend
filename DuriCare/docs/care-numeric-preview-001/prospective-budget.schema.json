@@ -1,0 +1,764 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:duricare:ccp-budget-preview:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "computedAt",
+    "status",
+    "reason",
+    "operation",
+    "ceilingBasis",
+    "scope",
+    "candidate",
+    "profile",
+    "cycle",
+    "rule",
+    "window",
+    "replacement",
+    "totals"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "CCP-BUDGET-PREVIEW-1"
+    },
+    "computedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "status": {
+      "enum": [
+        "READY",
+        "NOT_APPLICABLE",
+        "BLOCKED",
+        "UNAVAILABLE"
+      ]
+    },
+    "reason": {
+      "enum": [
+        null,
+        "CPB_NOT_NUMERIC",
+        "CPB_CANDIDATE_NOT_READY",
+        "CPB_EXPIRED",
+        "CPB_REDACTED",
+        "CPB_STALE_CONTEXT",
+        "CPB_PROFILE_MISMATCH",
+        "CPB_HISTORY_UNRECONCILED",
+        "CPB_LEDGER_INCOMPLETE",
+        "CPB_RULE_UNAVAILABLE",
+        "CPB_RULE_MISMATCH",
+        "CPB_EVIDENCE_UNAVAILABLE",
+        "CPB_DATE_NOT_APPLICABLE",
+        "CPB_REPLACEMENT_REQUIRED",
+        "CPB_REPLACEMENT_MISMATCH",
+        "CPB_BUDGET_EXCEEDED",
+        "CPB_RECIPE_INVALID",
+        "CPB_READ_LIMIT",
+        "CPB_READ_UNAVAILABLE",
+        "CPB_UNSUPPORTED_CANDIDATE"
+      ]
+    },
+    "operation": {
+      "enum": [
+        null,
+        "ADOPT_DRAFT",
+        "ACTIVATE",
+        "SUPERSEDE"
+      ]
+    },
+    "ceilingBasis": {
+      "enum": [
+        null,
+        "UNBOUND_RULE",
+        "BOUND_CYCLE"
+      ]
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "candidate": {
+      "$ref": "#/$defs/candidate"
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/profile"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cycle": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/cycle"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rule": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/rule"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "window": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/window"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "replacement": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/replacement"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "totals": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/totals"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "positive": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "nonnegative": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "nutrients": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "N",
+        "P2O5",
+        "K2O"
+      ],
+      "properties": {
+        "N": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})(\\.[0-9]{0,15}[1-9])?$"
+        },
+        "P2O5": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})(\\.[0-9]{0,15}[1-9])?$"
+        },
+        "K2O": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})(\\.[0-9]{0,15}[1-9])?$"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorId",
+        "farmId",
+        "zoneId"
+      ],
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "farmId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "zoneId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "contextHash",
+        "resultHash",
+        "draftHash"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "AI_PROPOSAL",
+            "PLAN_DRAFT"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "contextHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resultHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "draftHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revisionId",
+        "hash",
+        "treeCount"
+      ],
+      "properties": {
+        "revisionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "treeCount": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        }
+      }
+    },
+    "cycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "historyEpoch",
+        "reconciledEpoch"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "historyEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "reconciledEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revisionId",
+        "version",
+        "artifactHash",
+        "schemaVersion"
+      ],
+      "properties": {
+        "revisionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "artifactHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schemaVersion": {
+          "enum": [
+            "CCP-ENVELOPE-2",
+            "CCP-RULE-1"
+          ]
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "end": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "replacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "version",
+        "draftHash"
+      ],
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "draftHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completedTotal",
+        "reservedTotalBeforeRelease",
+        "releasedByReplacedPlan",
+        "reservedTotalAfterRelease",
+        "candidateTotal",
+        "projectedTotal",
+        "ceilingTotal",
+        "boundCycleCeilingTotal"
+      ],
+      "properties": {
+        "completedTotal": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "reservedTotalBeforeRelease": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "releasedByReplacedPlan": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "reservedTotalAfterRelease": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "candidateTotal": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "projectedTotal": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "ceilingTotal": {
+          "$ref": "#/$defs/nutrients"
+        },
+        "boundCycleCeilingTotal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nutrients"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "readOnly": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "BLOCKED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "CPB_EXPIRED",
+              "CPB_REDACTED",
+              "CPB_STALE_CONTEXT",
+              "CPB_PROFILE_MISMATCH",
+              "CPB_HISTORY_UNRECONCILED",
+              "CPB_LEDGER_INCOMPLETE",
+              "CPB_RULE_UNAVAILABLE",
+              "CPB_RULE_MISMATCH",
+              "CPB_EVIDENCE_UNAVAILABLE",
+              "CPB_DATE_NOT_APPLICABLE",
+              "CPB_REPLACEMENT_REQUIRED",
+              "CPB_REPLACEMENT_MISMATCH",
+              "CPB_BUDGET_EXCEEDED",
+              "CPB_RECIPE_INVALID",
+              "CPB_UNSUPPORTED_CANDIDATE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "null"
+          },
+          "operation": {
+            "enum": [
+              "ADOPT_DRAFT",
+              "ACTIVATE",
+              "SUPERSEDE"
+            ]
+          },
+          "ceilingBasis": {
+            "enum": [
+              "UNBOUND_RULE",
+              "BOUND_CYCLE"
+            ]
+          },
+          "profile": {
+            "$ref": "#/$defs/profile"
+          },
+          "cycle": {
+            "$ref": "#/$defs/cycle"
+          },
+          "rule": {
+            "$ref": "#/$defs/rule"
+          },
+          "window": {
+            "$ref": "#/$defs/window"
+          },
+          "totals": {
+            "$ref": "#/$defs/totals"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "CPB_NOT_NUMERIC",
+              "CPB_CANDIDATE_NOT_READY",
+              "CPB_EXPIRED",
+              "CPB_REDACTED",
+              "CPB_STALE_CONTEXT",
+              "CPB_PROFILE_MISMATCH",
+              "CPB_HISTORY_UNRECONCILED",
+              "CPB_LEDGER_INCOMPLETE",
+              "CPB_RULE_UNAVAILABLE",
+              "CPB_RULE_MISMATCH",
+              "CPB_EVIDENCE_UNAVAILABLE",
+              "CPB_DATE_NOT_APPLICABLE",
+              "CPB_REPLACEMENT_REQUIRED",
+              "CPB_REPLACEMENT_MISMATCH",
+              "CPB_BUDGET_EXCEEDED",
+              "CPB_RECIPE_INVALID",
+              "CPB_READ_LIMIT",
+              "CPB_READ_UNAVAILABLE",
+              "CPB_UNSUPPORTED_CANDIDATE"
+            ]
+          },
+          "totals": {
+            "type": "null"
+          },
+          "ceilingBasis": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          },
+          "operation": {
+            "const": "SUPERSEDE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "replacement": {
+            "$ref": "#/$defs/replacement"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          },
+          "operation": {
+            "enum": [
+              "ACTIVATE",
+              "ADOPT_DRAFT"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "replacement": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          },
+          "ceilingBasis": {
+            "const": "BOUND_CYCLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "totals": {
+            "properties": {
+              "boundCycleCeilingTotal": {
+                "$ref": "#/$defs/nutrients"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          },
+          "ceilingBasis": {
+            "const": "UNBOUND_RULE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "totals": {
+            "properties": {
+              "boundCycleCeilingTotal": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "NOT_APPLICABLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "CPB_NOT_NUMERIC",
+              "CPB_CANDIDATE_NOT_READY"
+            ]
+          },
+          "operation": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "UNAVAILABLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "CPB_READ_LIMIT",
+              "CPB_READ_UNAVAILABLE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          },
+          "candidate": {
+            "properties": {
+              "kind": {
+                "const": "AI_PROPOSAL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "ADOPT_DRAFT"
+          },
+          "candidate": {
+            "properties": {
+              "contextHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "resultHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "draftHash": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY"
+          },
+          "candidate": {
+            "properties": {
+              "kind": {
+                "const": "PLAN_DRAFT"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "ACTIVATE",
+              "SUPERSEDE"
+            ]
+          },
+          "candidate": {
+            "properties": {
+              "contextHash": {
+                "type": "null"
+              },
+              "resultHash": {
+                "type": "null"
+              },
+              "draftHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

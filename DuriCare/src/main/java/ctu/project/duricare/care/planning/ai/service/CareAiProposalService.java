@@ -164,7 +164,8 @@ public final class CareAiProposalService implements ICareAiService, AutoCloseabl
             requireInstalled();
             var row = jobs.find(actor.id(), id, false).orElseThrow(() -> new CareAiFailure(404, "not_found"));
             scope(row, farm, zone);
-            return view(row);
+            return view(row).withProspectiveBudget(new CareAiBudgetPreview(collector, knowledge, weather, clock)
+                    .read(actor, row));
         });
     }
 
