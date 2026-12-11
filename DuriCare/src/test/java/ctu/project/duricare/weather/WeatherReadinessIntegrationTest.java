@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import ctu.project.duricare.farm.repository.ZoneRepository;
 import ctu.project.duricare.farm.service.FarmZoneScopeLookupAdapter;
@@ -37,6 +39,7 @@ class WeatherReadinessIntegrationTest {
     ApplicationContextRunner context(WeatherTestDatabase f, boolean enabled) {
         return new ApplicationContextRunner().withUserConfiguration(WeatherConfiguration.class, WeatherSettings.class)
                 .withBean(DataSource.class, () -> f.runtime)
+                .withBean(PlatformTransactionManager.class, () -> new JdbcTransactionManager(f.runtime))
                 .withBean(CurrentUserContext.class,
                         () -> new CurrentUserContext(new FarmZoneScopeLookupAdapter(mock(ZoneRepository.class))))
                 .withBean(JwtService.class, () -> mock(JwtService.class))
@@ -77,6 +80,7 @@ class WeatherReadinessIntegrationTest {
         var runner = new ApplicationContextRunner()
                 .withUserConfiguration(WeatherConfiguration.class, WeatherSettings.class)
                 .withBean(DataSource.class, () -> source)
+                .withBean(PlatformTransactionManager.class, () -> new JdbcTransactionManager(source))
                 .withPropertyValues("spring.jpa.properties.hibernate.default_schema=" + schema);
         runner.run(c -> {
             assertNull(c.getStartupFailure());

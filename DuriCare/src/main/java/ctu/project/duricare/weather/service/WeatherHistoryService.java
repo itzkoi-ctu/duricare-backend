@@ -80,6 +80,9 @@ public final class WeatherHistoryService implements IWeatherHistoryService {
         this.jobs = jobs;
     }
     private Actor actor() {
+        return actor(true);
+    }
+    private Actor actor(boolean lock) {
         var identity = users.requireOperationalUser();
         if (identity.systemInvocation()) {
             if (identity.role() != Role.OWNER || identity.farmId() == null) {
@@ -88,7 +91,8 @@ public final class WeatherHistoryService implements IWeatherHistoryService {
             return new Actor("SYSTEM_FARM:" + identity.farmId(), null);
         }
         var rows = db.jdbc.queryForList(
-                "SELECT id,role,farm_id,enabled FROM " + db.table("app_user") + " WHERE email=? FOR SHARE",
+                "SELECT id,role,farm_id,enabled FROM " + db.table("app_user")
+                        + " WHERE email=?" + (lock ? " FOR SHARE" : ""),
                 identity.email());
         if (rows.size() != 1 || !Boolean.TRUE.equals(rows.get(0).get("enabled"))) {
             throw new AuthenticationCredentialsNotFoundException("Authentication required");
@@ -115,11 +119,14 @@ public final class WeatherHistoryService implements IWeatherHistoryService {
         settings.requireHistory();
     }
     private <T> T scoped(long farm, Function<Actor, T> operation) {
+        return scoped(farm, true, operation);
+    }
+    private <T> T scoped(long farm, boolean lock, Function<Actor, T> operation) {
         scope(farm);
         try {
             return db.tx(() -> {
-                var actor = actor();
-                currentRevision(farm);
+                var actor = actor(lock);
+                currentRevision(farm, lock);
                 return operation.apply(actor);
             });
         } catch (DataAccessException unavailable) {
@@ -127,7 +134,11 @@ public final class WeatherHistoryService implements IWeatherHistoryService {
         }
     }
     private long currentRevision(long farm) {
-        var rows = db.jdbc.query("SELECT weather_location_revision FROM " + db.table("farm") + " WHERE id=? FOR SHARE",
+        return currentRevision(farm, true);
+    }
+    private long currentRevision(long farm, boolean lock) {
+        var rows = db.jdbc.query("SELECT weather_location_revision FROM " + db.table("farm")
+                        + " WHERE id=?" + (lock ? " FOR SHARE" : ""),
                 (r, n) -> r.getLong(1), farm);
         if (rows.isEmpty()) {
             throw new WeatherFailure(404, "farm_not_found");
@@ -135,9 +146,12 @@ public final class WeatherHistoryService implements IWeatherHistoryService {
         return rows.get(0);
     }
     private Location location(long farm, Long revision) {
-        long current = currentRevision(farm);
+        return location(farm, revision, true);
+    }
+    private Location location(long farm, Long revision, boolean lock) {
+        long current = currentRevision(farm, lock);
         if (revision == null || revision == current) {
-            return acquisitions.currentLocation(farm, true);
+            return lock ? acquisitions.currentLocation(farm, true) : acquisitions.currentLocationRead(farm);
         }
         if (revision <= 0) {
             throw WeatherFailure.invalid("invalid_location");
@@ -261,12 +275,16 @@ public final class WeatherHistoryService implements IWeatherHistoryService {
     @Override
     public Summary summary(long farm, String direction, int hours, Kind kind, Instant asOf, Instant requestedKnownAt,
             Long revision) {
-        return scoped(farm, actor -> {
-            var loc = location(farm, revision);
+        // Care budget GET shares its repeatable-read snapshot. Do not take row locks or
+        // initialize location rows in that read-only transaction; writer paths retain locks.
+        boolean lock = !TransactionSynchronizationManager.isCurrentTransactionReadOnly();
+        return scoped(farm, lock, actor -> {
+            var loc = location(farm, revision, lock);
             Instant now = db.now(), cutoff = known(requestedKnownAt, now);
             var s = selection(new SummaryRequest(direction, hours, kind, asOf), now);
-            var rows = queries.selectWindows(loc, List.of(s), cutoff).getOrDefault(0, List.of());
-            return WeatherAggregator.summarize(loc, currentRevision(farm) == loc.revision(), s.kind(), s.window(),
+            var rows = loc.id() == null ? List.<StoredValue>of()
+                    : queries.selectWindows(loc, List.of(s), cutoff).getOrDefault(0, List.of());
+            return WeatherAggregator.summarize(loc, currentRevision(farm, lock) == loc.revision(), s.kind(), s.window(),
                     asOf == null ? now : asOf, cutoff, rows);
         });
     }

@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import ctu.project.duricare.farm.repository.ZoneRepository;
 import ctu.project.duricare.farm.service.FarmZoneScopeLookupAdapter;
@@ -40,6 +42,7 @@ class WeatherLegacyRoleIntegrationTest {
         var runner = new ApplicationContextRunner()
                 .withUserConfiguration(WeatherConfiguration.class, WeatherSettings.class)
                 .withBean(DataSource.class, () -> source)
+                .withBean(PlatformTransactionManager.class, () -> new JdbcTransactionManager(source))
                 .withBean(CurrentUserContext.class,
                         () -> new CurrentUserContext(
                                 new FarmZoneScopeLookupAdapter(Mockito.mock(ZoneRepository.class))))
