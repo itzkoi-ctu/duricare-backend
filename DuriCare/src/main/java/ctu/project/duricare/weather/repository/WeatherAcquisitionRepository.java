@@ -25,8 +25,15 @@ public final class WeatherAcquisitionRepository {
         this.db = db;
     }
     public Location currentLocation(long farmId, boolean create) {
+        return currentLocation(farmId, create, true);
+    }
+    /** Resolve saved or transient location metadata without writes or row locks. */
+    public Location currentLocationRead(long farmId) {
+        return currentLocation(farmId, false, false);
+    }
+    private Location currentLocation(long farmId, boolean create, boolean lock) {
         var farms = db.jdbc.query("SELECT id,weather_location_revision,latitude,longitude FROM " + db.table("farm")
-                + " WHERE id=? FOR SHARE", (r, n) -> {
+                + " WHERE id=?" + (lock ? " FOR SHARE" : ""), (r, n) -> {
                     Double lat = (Double) r.getObject(3), lon = (Double) r.getObject(4);
                     WeatherPlanner.coordinates(lat, lon);
                     return new Location(null, r.getLong(1), r.getLong(2), lat, lon, false);
