@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import ctu.project.duricare.assistant.config.AuthorizedToolCallback;
@@ -32,6 +33,10 @@ import ctu.project.duricare.telemetry.service.SensorReadingQueryService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -133,11 +138,18 @@ class ExpertFoundationTest {
         verifyNoInteractions(zones);
     }
 
+    private ToolCallback sensorCallback() {
+        var delegate = mock(ToolCallback.class);
+        when(delegate.getToolDefinition()).thenReturn(ToolDefinition.builder().name("getSensorData")
+                .description("TEST operational sensor callback").inputSchema("{}").build());
+        return delegate;
+    }
+
     @Test
     void expertDirectToolAndCallbackWithTrustedExpertContextReturnSafeRefusal() {
         var readings = mock(SensorReadingQueryService.class);
         var tool = new SensorDataTool(readings, context);
-        var delegate = mock(ToolCallback.class);
+        var delegate = sensorCallback();
         var callback = new AuthorizedToolCallback(delegate, context);
         try (var scope = context
                 .withIdentity(new CurrentUserContext.Identity("expert@test.invalid", Role.EXPERT, null, false))) {
@@ -147,13 +159,15 @@ class ExpertFoundationTest {
         var trusted = new ToolContext(Map.of(CurrentUserContext.TOOL_CONTEXT_KEY,
                 new CurrentUserContext.Identity("expert@test.invalid", Role.EXPERT, null, false)));
         assertThat(callback.call("{}", trusted)).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
-        verifyNoInteractions(zones, readings, delegate);
+        verifyNoInteractions(zones, readings);
+        verify(delegate, never()).call(anyString());
+        verify(delegate, never()).call(anyString(), any(ToolContext.class));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
     @Test
     void fallbackPreservesToolContextForOperationalUserAndDeniesExpertAndAnonymous() {
-        var delegate = mock(ToolCallback.class);
+        var delegate = sensorCallback();
         var callback = new AuthorizedToolCallback(delegate, context);
         var toolContext = new ToolContext(Map.of("TEST-marker", "preserved"));
         when(delegate.call("{}", toolContext)).thenReturn("TEST-result");
@@ -162,13 +176,14 @@ class ExpertFoundationTest {
                 .withIdentity(new CurrentUserContext.Identity("expert@test.invalid", Role.EXPERT, null, false))) {
             assertThat(callback.call("{}", toolContext)).isEqualTo(CurrentUserContext.TOOL_REFUSAL);
         }
-        verifyNoInteractions(delegate);
+        verify(delegate, never()).call(anyString());
+        verify(delegate, never()).call(anyString(), any(ToolContext.class));
         try (var scope = context
                 .withIdentity(new CurrentUserContext.Identity("admin@test.invalid", Role.ADMIN, null, false))) {
             assertThat(callback.call("{}", toolContext)).isEqualTo("TEST-result");
         }
         verify(delegate).call("{}", toolContext);
-        verifyNoMoreInteractions(delegate);
+        verifyNoMoreInteractions(ignoreStubs(delegate));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 }
