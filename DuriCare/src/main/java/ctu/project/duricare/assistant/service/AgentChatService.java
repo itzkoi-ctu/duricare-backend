@@ -180,6 +180,7 @@ public class AgentChatService {
                 ? new GovernedEvidence(recorder == null ? UUID.randomUUID().toString() : recorder.requestId()) : null;
         var toolContext = new HashMap<String, Object>();
         toolContext.put(CurrentUserContext.TOOL_CONTEXT_KEY, identity);
+        toolContext.put(CareActionProjection.ENTRY_POINT_KEY, CareActionProjection.EntryPoint.CHAT_ASK);
         toolContext.put(CitationEvidence.CONTEXT_KEY, evidence);
         toolContext.put(ChatRoundBudget.CONTEXT_KEY, new ChatRoundBudget());
         if (governed != null) {

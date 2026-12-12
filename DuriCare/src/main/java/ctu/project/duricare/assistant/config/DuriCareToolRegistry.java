@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import ctu.project.duricare.assistant.tool.AlertTool;
 import ctu.project.duricare.assistant.tool.CareHistoryTool;
+import ctu.project.duricare.assistant.tool.CarePlanPreparationTool;
 import ctu.project.duricare.assistant.tool.KnowledgeSearchTool;
 import ctu.project.duricare.assistant.tool.MoistureTrendTool;
 import ctu.project.duricare.assistant.tool.SensorDataTool;
@@ -33,6 +34,7 @@ public class DuriCareToolRegistry {
     private final WeatherEvidenceTool weatherEvidence;
     private final KnowledgeSearchTool knowledge;
     private final CareHistoryTool history;
+    private final CarePlanPreparationTool carePreparation;
     private final AlertTool alerts;
     private final ZoneProfileTool profile;
     private final MoistureTrendTool trend;
@@ -45,16 +47,24 @@ public class DuriCareToolRegistry {
         this(sensors, weather, knowledge, history, alerts, profile, trend, soilProfile, users, null);
     }
 
-    @Autowired
     public DuriCareToolRegistry(SensorDataTool sensors, WeatherTool weather, KnowledgeSearchTool knowledge,
             CareHistoryTool history, AlertTool alerts, ZoneProfileTool profile, MoistureTrendTool trend,
             SoilProfileTool soilProfile, CurrentUserContext users,
             ObjectProvider<WeatherEvidenceTool> weatherEvidence) {
+        this(sensors, weather, knowledge, history, alerts, profile, trend, soilProfile, users, weatherEvidence, null);
+    }
+
+    @Autowired
+    public DuriCareToolRegistry(SensorDataTool sensors, WeatherTool weather, KnowledgeSearchTool knowledge,
+            CareHistoryTool history, AlertTool alerts, ZoneProfileTool profile, MoistureTrendTool trend,
+            SoilProfileTool soilProfile, CurrentUserContext users, ObjectProvider<WeatherEvidenceTool> weatherEvidence,
+            ObjectProvider<CarePlanPreparationTool> carePreparation) {
         this.sensors = sensors;
         this.weather = weather;
         this.weatherEvidence = weatherEvidence == null ? null : weatherEvidence.getIfAvailable();
         this.knowledge = knowledge;
         this.history = history;
+        this.carePreparation = carePreparation == null ? null : carePreparation.getIfAvailable();
         this.alerts = alerts;
         this.profile = profile;
         this.trend = trend;
@@ -63,6 +73,9 @@ public class DuriCareToolRegistry {
                 List.of(sensors, weather, knowledge, history, alerts, profile, trend, soilProfile));
         if (this.weatherEvidence != null) {
             instances.add(this.weatherEvidence);
+        }
+        if (this.carePreparation != null) {
+            instances.add(this.carePreparation);
         }
         this.callbacks = Arrays.stream(ToolCallbacks.from(instances.toArray()))
                 .map(callback -> (ToolCallback) new AuthorizedToolCallback(callback, users)).toList();

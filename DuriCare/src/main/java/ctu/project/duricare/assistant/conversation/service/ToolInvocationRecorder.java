@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import ctu.project.duricare.assistant.dto.CarePreparationInput;
 import ctu.project.duricare.identity.security.CurrentUserContext;
 import ctu.project.duricare.telemetry.source.dto.SourceReadingEvidence;
 
@@ -68,6 +69,10 @@ public class ToolInvocationRecorder {
 
     public void record(String name, String input, String output) {
         Outcome status = outcome(name, output);
+        if (CarePreparationInput.TOOL_NAME.equals(name) && status == Outcome.OK
+                && !CarePreparationInput.matchesOutput(input, output)) {
+            status = Outcome.EMPTY;
+        }
         record(name, input, status);
         if (name.equals("getSensorData") && status == Outcome.OK) {
             captureAcquisition(input, output);
@@ -122,6 +127,12 @@ public class ToolInvocationRecorder {
 
     public synchronized void record(String name, String input, Outcome outcome) {
         Map<String, Object> arguments = new LinkedHashMap<>();
+        if (CarePreparationInput.TOOL_NAME.equals(name)) {
+            CarePreparationInput.decode(input).ifPresent(value -> arguments.putAll(value.arguments()));
+            calls.add(new Invocation(name, Collections.unmodifiableMap(arguments), outcome));
+            log.info("AI tool invoked requestId={} name={} arguments={} outcome={}", requestId, name, arguments, outcome);
+            return;
+        }
         try {
             var node = JSON.readTree(input);
             for (String key : KEYS) {
@@ -147,6 +158,9 @@ public class ToolInvocationRecorder {
             var node = JSON.readTree(output);
             if (denied(node)) {
                 return Outcome.DENIED;
+            }
+            if (CarePreparationInput.TOOL_NAME.equals(name)) {
+                return CarePreparationInput.validOutput(node) ? Outcome.OK : Outcome.EMPTY;
             }
             if (node == null || node.isNull() || (node.isArray() && node.isEmpty())) {
                 return Outcome.EMPTY;
