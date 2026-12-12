@@ -49,6 +49,8 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.deepseek.DeepSeekChatOptions;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
@@ -113,6 +115,7 @@ import ctu.project.duricare.notification.service.NotificationSender;
 import ctu.project.duricare.testing.IsolatedDatabaseTest;
 import ctu.project.duricare.testing.TestDatabaseGuard;
 import ctu.project.duricare.weather.service.WeatherService;
+import ctu.project.duricare.weather.service.IWeatherHistoryService;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -205,6 +208,8 @@ class GovernedConsumerIntegrationTest {
     AgentChatService chat;
     @MockitoBean
     WeatherService weather;
+    @MockitoBean
+    IWeatherHistoryService weatherHistory;
     @MockitoBean
     VectorStore vectorStore;
     @MockitoBean
@@ -645,13 +650,33 @@ class GovernedConsumerIntegrationTest {
         when(fallback.getOptions()).thenReturn(DeepSeekChatOptions.builder().build());
         var advisor = new GovernedDispatchAdvisor(runtime, gates);
         var g = ChatClient
-                .builder(new GeminiQuotaGuard(primary, false), ObservationRegistry.NOOP, null, null,
+                .builder(new GeminiQuotaGuard(scopeAwareFixture(primary), false), ObservationRegistry.NOOP, null, null,
                         ToolCallingAdvisor.builder())
                 .defaultToolCallbacks(toolRegistry.getCallbacks()).defaultAdvisors(advisor).build();
-        var d = ChatClient.builder(fallback, ObservationRegistry.NOOP, null, null, ToolCallingAdvisor.builder())
+        var d = ChatClient.builder(scopeAwareFixture(fallback), ObservationRegistry.NOOP, null, null, ToolCallingAdvisor.builder())
                 .defaultToolCallbacks(toolRegistry.getCallbacks()).defaultAdvisors(advisor).build();
         doAnswer(i -> g.prompt()).when(primaryClient).prompt();
         doAnswer(i -> d.prompt()).when(fallbackClient).prompt();
+    }
+
+    // Classifier and domain-model responses are distinct phases. Keep the real scope
+    // advisor/parser, but feed an explicit fixture label for the in-scope test questions.
+    ChatModel scopeAwareFixture(ChatModel domain) {
+        return new ChatModel() {
+            @Override
+            public ChatOptions getOptions() {
+                return domain.getOptions();
+            }
+
+            @Override
+            public ChatResponse call(Prompt prompt) {
+                if (prompt.getSystemMessage().getText().startsWith("DURICARE_SCOPE_CLASSIFICATION_V1")) {
+                    assertThat(((ToolCallingChatOptions) prompt.getOptions()).getToolCallbacks()).isEmpty();
+                    return modelAnswer("IN_SCOPE");
+                }
+                return domain.call(prompt);
+            }
+        };
     }
 
     ChatResponse modelAnswer(String text) {
@@ -701,7 +726,7 @@ class GovernedConsumerIntegrationTest {
                 return n++ == 0 ? modelTool() : modelAnswer("TEST grounded answer");
             }
         });
-        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST grounded question"), adminToken, 200);
+        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST: Sầu riêng cần chăm sóc dinh dưỡng thế nào?"), adminToken, 200);
         assertThat(response.propertyNames()).containsExactlyInAnyOrder("answer", "modelUsed", "conversationId",
                 "toolsUsed", "messageId", "citations");
         assertThat(response.path("answer").asText())
@@ -744,7 +769,7 @@ class GovernedConsumerIntegrationTest {
             expect("POST", pub(q) + "/revoke", mutation(2), adminToken, 200);
             return modelAnswer("TEST GENERATED SECRET MUST DISAPPEAR");
         });
-        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST revoke race"), adminToken, 200);
+        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST: Hướng dẫn bón phân cho cây sầu riêng?"), adminToken, 200);
         assertThat(response.path("answer").asText()).isEqualTo(GovernedEvidence.REFUSAL);
         assertThat(messages(UUID.fromString(response.path("conversationId").asText()))).isZero();
         assertThat(calls).hasValue(2);
@@ -757,7 +782,7 @@ class GovernedConsumerIntegrationTest {
         when(primary.call(any(Prompt.class))).thenReturn(modelTool(), modelAnswer("TEST unverified answer"));
         doThrow(new DataAccessResourceFailureException("TEST injected PG unavailable at B")).when(rows)
                 .eligible(anyCollection());
-        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST PG B failure"), adminToken, 200);
+        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST: Tưới nước cho cây sầu riêng cần lưu ý gì?"), adminToken, 200);
         assertThat(response.path("answer").asText()).isEqualTo(GovernedEvidence.REFUSAL);
         assertThat(messages(UUID.fromString(response.path("conversationId").asText()))).isZero();
         verify(primary, times(2)).call(any(Prompt.class));
@@ -769,9 +794,10 @@ class GovernedConsumerIntegrationTest {
         when(primary.call(any(Prompt.class))).thenReturn(modelTool(), modelAnswer("TEST atomic answer"));
         doThrow(new DataIntegrityViolationException("TEST assistant persistence failure")).when(messageWrites)
                 .saveAndFlush(any());
-        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST atomic output"), adminToken, 200);
+        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST: Chăm sóc vườn sầu riêng cần chú ý gì?"), adminToken, 200);
         assertThat(response.path("answer").asText()).isEqualTo(GovernedEvidence.REFUSAL);
         assertThat(messages(UUID.fromString(response.path("conversationId").asText()))).isZero();
+        verify(primary, times(2)).call(any(Prompt.class));
     }
 
     @Test
@@ -779,7 +805,7 @@ class GovernedConsumerIntegrationTest {
         publishForConsumer(false);
         when(primary.call(any(Prompt.class))).thenThrow(new ApiException(429, "RESOURCE_EXHAUSTED", "TEST quota"));
         when(fallback.call(any(Prompt.class))).thenReturn(modelTool(), modelAnswer("TEST fallback grounded answer"));
-        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST fallback"), adminToken, 200);
+        var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST: Bón phân cho sầu riêng giai đoạn ra hoa thế nào?"), adminToken, 200);
         assertThat(response.path("modelUsed").asText()).startsWith("deepseek/");
         assertThat(response.path("answer").asText()).contains("Căn cứ đã xác minh:");
         String bundle = jdbc.queryForObject(

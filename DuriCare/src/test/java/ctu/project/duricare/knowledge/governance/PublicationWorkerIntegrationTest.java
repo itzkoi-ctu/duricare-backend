@@ -23,13 +23,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 import io.qdrant.client.QdrantClient;
 import org.eclipse.paho.client.mqttv3.MqttClient;
@@ -83,6 +84,9 @@ import ctu.project.duricare.knowledge.publication.service.PublicationWorkerVerif
 import ctu.project.duricare.knowledge.publication.worker.PublicationWorkerService;
 import ctu.project.duricare.knowledge.publication.worker.PublicationWorkerTestAccess;
 import ctu.project.duricare.notification.service.NotificationSender;
+import ctu.project.duricare.knowledge.retrieval.dto.KnowledgeProvenance;
+import ctu.project.duricare.knowledge.retrieval.repository.GovernedKnowledgeRepository;
+import org.springframework.transaction.support.TransactionTemplate;
 import ctu.project.duricare.testing.IsolatedDatabaseTest;
 import ctu.project.duricare.testing.TestDatabaseGuard;
 import ctu.project.duricare.weather.service.WeatherService;
@@ -96,6 +100,10 @@ import static org.assertj.core.api.Assertions.fail;
 import static org.assertj.core.api.Assertions.filter;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.anyInt;
+import static org.mockito.Mockito.anyMap;
+import static org.mockito.Mockito.anySet;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.doAnswer;
@@ -414,6 +422,8 @@ class PublicationWorkerIntegrationTest {
         final List<String> content = Collections.synchronizedList(new ArrayList<>());
         final List<UUID> deletions = Collections.synchronizedList(new ArrayList<>());
         volatile String fault = "";
+        final List<UUID> counts = Collections.synchronizedList(new ArrayList<>());
+        volatile Runnable beforeCount = () -> { };
         volatile Runnable beforeUpsert = () -> {
         };
         volatile Runnable beforeEmbed = () -> {
@@ -472,6 +482,12 @@ class PublicationWorkerIntegrationTest {
         }
 
         public long countNamespace(UUID p, UUID r) {
+            assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+            beforeCount.run();
+            counts.add(r);
+            if (fault.equals("countFailure")) {
+                throw new PublicationWork.Failure("VECTOR_UNAVAILABLE", false);
+            }
             return namespaces.getOrDefault(r, List.of()).size() + (fault.equals("extra") ? 1 : 0);
         }
 
@@ -753,7 +769,7 @@ class PublicationWorkerIntegrationTest {
             assertThat(provider.namespaces.get(l.runId())).hasSize(1);
             assertThat(value("knowledge_publication", "status", publication(q))).isEqualTo("REVOKED");
             age(l.jobId(), l.runId(), false, true);
-            assertThat(workerStore.reconcileOrphans()).isGreaterThanOrEqualTo(1);
+            assertThat(queueOrphansForFixture(workerStore)).isGreaterThanOrEqualTo(1);
             UUID cleanupJob = jdbc.queryForObject("SELECT id FROM " + SCHEMA
                     + ".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP' AND status='QUEUED'",
                     UUID.class, publication(q));
@@ -1107,6 +1123,216 @@ class PublicationWorkerIntegrationTest {
         return result;
     }
 
+    @Test
+    void emptyOrphanNamespaceDoesNotCreateCleanupJobs() throws Exception {
+        var q = queued();
+        terminalOrphans(q, 1);
+        long before = jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA
+                + ".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP'", Long.class, publication(q));
+        var worker = engine(new Provider());
+        try {
+            PublicationWorkerTestAccess.reconcile(worker);
+        } finally {
+            worker.close();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA
+                + ".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP'", Long.class, publication(q)))
+                .isEqualTo(before);
+    }
+
+    PublicationWork.OrphanNamespace orphanHint(JsonNode q) {
+        return workerStore.orphanCandidates(Set.of(), null, 100).stream()
+                .filter(h -> h.publicationId().equals(publication(q))).findFirst().orElseThrow();
+    }
+
+    // Isolate scheduling hints from other test methods; enqueue/locks/receipts still use real PG.
+    void onlyOrphanHint(PublicationWork.OrphanNamespace hint) {
+        doAnswer(call -> {
+            Set<UUID> recent = call.getArgument(0);
+            return recent.contains(hint.runId()) ? List.of() : List.of(hint);
+        }).when(workerStore).orphanCandidates(anySet(), nullable(UUID.class), anyInt(), anyMap());
+    }
+
+    long cleanupJobs(JsonNode q) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA
+                + ".knowledge_publication_job WHERE publication_id=? AND kind='CLEANUP'", Long.class, publication(q));
+    }
+
+    @Test
+    void positiveOrphanProbeQueuesOnceThenUsesExistingVerifiedCleanup() throws Exception {
+        var q = queued();
+        var old = terminalOrphans(q, 1).get(0);
+        var hint = orphanHint(q);
+        onlyOrphanHint(hint);
+        var provider = new Provider();
+        provider.upsert(old.publicationId(), old.runId(), List.of(PublicationWorkerVerification.point(old,
+                PublicationWorkerVerification.chunks(old).get(0), new float[]{1, 0, 0})));
+        long before = cleanupJobs(q);
+        var worker = engine(provider);
+        try {
+            PublicationWorkerTestAccess.reconcile(worker);
+            PublicationWorkerTestAccess.reconcile(worker);
+            assertThat(cleanupJobs(q)).isEqualTo(before + 1);
+            assertThat(provider.counts).containsExactly(old.runId());
+            var cleanup = claimOrphanCleanup(publication(q));
+            PublicationWorkerTestAccess.execute(worker, cleanup);
+            assertThat(value("knowledge_publication_job", "status", cleanup.jobId())).isEqualTo("SUCCEEDED");
+            assertThat(provider.namespaces).doesNotContainKey(old.runId());
+            assertThat(provider.content).isEmpty();
+        } finally {
+            worker.close();
+        }
+    }
+
+    @Test
+    void lateExternalPointsAfterEmptyProbeAreDetectedOnWorkerRestart() throws Exception {
+        var q = queued();
+        var old = terminalOrphans(q, 1).get(0);
+        onlyOrphanHint(orphanHint(q));
+        var provider = new Provider();
+        long before = cleanupJobs(q);
+        var first = engine(provider);
+        try {
+            PublicationWorkerTestAccess.reconcile(first);
+            assertThat(cleanupJobs(q)).isEqualTo(before);
+        } finally {
+            first.close();
+        }
+        provider.upsert(old.publicationId(), old.runId(), List.of(PublicationWorkerVerification.point(old,
+                PublicationWorkerVerification.chunks(old).get(0), new float[]{1, 0, 0})));
+        var restarted = engine(provider);
+        try {
+            PublicationWorkerTestAccess.reconcile(restarted);
+            assertThat(cleanupJobs(q)).isEqualTo(before + 1);
+            assertThat(provider.counts).containsExactly(old.runId(), old.runId());
+        } finally {
+            restarted.close();
+        }
+    }
+
+    @Test
+    void unknownOrphanCountDoesNotCreateJobsOrReceipts() throws Exception {
+        var q = queued();
+        terminalOrphans(q, 1);
+        onlyOrphanHint(orphanHint(q));
+        long before = cleanupJobs(q);
+        var provider = new Provider();
+        provider.fault = "countFailure";
+        var worker = engine(provider);
+        try {
+            PublicationWorkerTestAccess.reconcile(worker);
+            PublicationWorkerTestAccess.reconcile(worker);
+            assertThat(cleanupJobs(q)).isEqualTo(before);
+            assertThat(provider.deletions).isEmpty();
+            assertThat(provider.counts).hasSize(1);
+        } finally {
+            worker.close();
+        }
+    }
+
+    @Test
+    void orphanHintReadIsReadOnlyAndExclusionAdvancesWithinOnePublication() throws Exception {
+        var q = queued();
+        terminalOrphans(q, 2);
+        long before = cleanupJobs(q);
+        var first = orphanHint(q);
+        var second = workerStore.orphanCandidates(Set.of(first.runId()), null, 100).stream()
+                .filter(h -> h.publicationId().equals(publication(q))).findFirst().orElseThrow();
+        assertThat(second.runId()).isNotEqualTo(first.runId());
+        var cursorNext = workerStore.orphanCandidates(Set.of(), null, 100,
+                Map.of(first.publicationId(), first.runId())).stream()
+                .filter(h -> h.publicationId().equals(publication(q))).findFirst().orElseThrow();
+        assertThat(cursorNext.runId()).isNotEqualTo(first.runId());
+        assertThat(cleanupJobs(q)).isEqualTo(before);
+        assertThatThrownBy(() -> workerStore.orphanCandidates(Set.of(), null, 0))
+                .isInstanceOf(DataAccessException.class);
+        assertThat(workerStore.enqueueOrphanCleanup(first)).isTrue();
+        assertThat(workerStore.enqueueOrphanCleanup(second)).isFalse();
+        assertThat(cleanupJobs(q)).isEqualTo(before + 1);
+    }
+
+    @Test
+    void activeAcceptedRunCannotBecomeCleanupFromAStaleOrForgedHint() throws Exception {
+        openTestGate();
+        var q = queued();
+        var l = claim(q);
+        run(l, new Provider());
+        assertThat(value("knowledge_publication", "status", publication(q))).isEqualTo("ACTIVE");
+        age(l.jobId(), l.runId(), false, true);
+        long before = cleanupJobs(q);
+        assertThat(workerStore.orphanCandidates(Set.of(), null, 100))
+                .noneMatch(h -> h.runId().equals(l.runId()));
+        assertThat(workerStore.enqueueOrphanCleanup(
+                new PublicationWork.OrphanNamespace(l.publicationId(), l.runId(), l.jobId()))).isFalse();
+        assertThat(cleanupJobs(q)).isEqualTo(before);
+        assertThat(value("knowledge_publication", "status", publication(q))).isEqualTo("ACTIVE");
+    }
+
+    @Test
+    void ragSourceLocksStillWaitForWriterWhileEmptyProbeCreatesNoSourceWrite() throws Exception {
+        var q = queued();
+        var old = terminalOrphans(q, 1).get(0);
+        onlyOrphanHint(orphanHint(q));
+        var ref = new KnowledgeProvenance("GOVERNED", old.publicationId(), old.runId(), old.sourceId(),
+                UUID.randomUUID(), 1, UUID.randomUUID(), "TEST lock scope only", "a".repeat(64),
+                "b".repeat(64), "DURI-1B-v1");
+        // This test checks the real repository lock path, not admission of the synthetic passage.
+        var governed = new GovernedKnowledgeRepository(workerRepository,
+                new PublicationSchema(jdbc, SCHEMA, false), apiConfig);
+        var tx = new TransactionTemplate(workerTransactions);
+        tx.setTimeout(10);
+        var readerPid = new AtomicInteger();
+        var ready = new CountDownLatch(1);
+        var pool = Executors.newSingleThreadExecutor();
+        var probe = engine(new Provider());
+        try (var writer = TestDatabaseGuard.connection(); var lock = writer.prepareStatement(
+                "SELECT id FROM " + SCHEMA + ".knowledge_source WHERE id=? FOR UPDATE")) {
+            writer.setAutoCommit(false);
+            lock.setObject(1, old.sourceId());
+            lock.executeQuery().close();
+            var read = pool.submit(() -> tx.execute(status -> {
+                readerPid.set(jdbc.queryForObject("SELECT pg_backend_pid()", Integer.class));
+                ready.countDown();
+                governed.lockHeads(List.of(ref));
+                return true;
+            }));
+            try {
+                assertThat(ready.await(2, TimeUnit.SECONDS)).isTrue();
+                boolean waiting = false;
+                long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+                while (System.nanoTime() < until && !waiting) {
+                    waiting = Boolean.TRUE.equals(jdbc.queryForObject(
+                            "SELECT cardinality(pg_blocking_pids(?))>0", Boolean.class, readerPid.get()));
+                    if (!waiting) {
+                        Thread.sleep(20);
+                    }
+                }
+                assertThat(waiting).as("RAG must retain its source lock against a concurrent writer").isTrue();
+                long before = cleanupJobs(q);
+                PublicationWorkerTestAccess.reconcile(probe);
+                assertThat(cleanupJobs(q)).isEqualTo(before);
+                assertThat(read.isDone()).isFalse();
+            } finally {
+                writer.rollback();
+            }
+            assertThat(read.get(5, TimeUnit.SECONDS)).isTrue();
+        } finally {
+            probe.close();
+            pool.shutdownNow();
+        }
+    }
+
+    // Lifecycle fixtures deliberately assert "points exist"; actual probe behavior is tested separately.
+    int queueOrphansForFixture(PublicationWorkerStore store) {
+        int count = 0;
+        for (var hint : store.orphanCandidates(Set.of(), null, 100)) {
+            if (store.enqueueOrphanCleanup(hint)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     PublicationWork.Lease claimOrphanCleanup(UUID publication) {
         var id = jdbc.queryForObject(
                 "SELECT id FROM " + SCHEMA
@@ -1126,7 +1352,7 @@ class PublicationWorkerIntegrationTest {
         var provider = new Provider();
         var visited = new LinkedHashSet<UUID>();
         for (int i = 0; i < 101; i++) {
-            assertThat(workerStore.reconcileOrphans()).isBetween(1, 100);
+            assertThat(queueOrphansForFixture(workerStore)).isBetween(1, 100);
             var cleanup = claimOrphanCleanup(publication(q));
             assertThat(cleanup.cleanupRuns()).hasSize(1);
             UUID target = cleanup.cleanupRuns().get(0);
@@ -1150,7 +1376,7 @@ class PublicationWorkerIntegrationTest {
                 .containsExactlyInAnyOrderElementsOf(orphans.stream().map(PublicationWork.Lease::runId).toList());
         UUID oldest = visited.iterator().next();
         assertThat(provider.namespaces).containsKey(oldest);
-        assertThat(workerStore.reconcileOrphans()).isBetween(1, 100);
+        assertThat(queueOrphansForFixture(workerStore)).isBetween(1, 100);
         var revisit = claimOrphanCleanup(publication(q));
         assertThat(revisit.cleanupRuns()).containsExactly(oldest);
         run(revisit, provider);
@@ -1170,17 +1396,17 @@ class PublicationWorkerIntegrationTest {
         var q = queued();
         terminalOrphans(q, 2);
         var provider = new Provider();
-        assertThat(workerStore.reconcileOrphans()).isBetween(1, 100);
+        assertThat(queueOrphansForFixture(workerStore)).isBetween(1, 100);
         var first = claimOrphanCleanup(publication(q));
         assertThat(workerStore.fail(first, "CLEANUP_FAILED", true)).isTrue();
         // No in-memory cursor: a freshly constructed store uses the same immutable PG history.
         var restarted = new PublicationWorkerStore(workerRepository, new PublicationSchema(jdbc, SCHEMA, false),
                 activationGate, apiConfig, workerTransactions);
-        assertThat(restarted.reconcileOrphans()).isBetween(1, 100);
+        assertThat(queueOrphansForFixture(restarted)).isBetween(1, 100);
         var next = claimOrphanCleanup(publication(q));
         assertThat(next.cleanupRuns()).isNotEqualTo(first.cleanupRuns());
         run(next, provider);
-        assertThat(restarted.reconcileOrphans()).isBetween(1, 100);
+        assertThat(queueOrphansForFixture(restarted)).isBetween(1, 100);
         var revisit = claimOrphanCleanup(publication(q));
         assertThat(revisit.cleanupRuns()).isEqualTo(first.cleanupRuns());
         run(revisit, provider);
@@ -1266,7 +1492,7 @@ class PublicationWorkerIntegrationTest {
                 .put("reason", "TEST explicit retry over queued cleanup");
         assertThat(expect("GET", "/api/admin/knowledge/publications/" + publication(q) + "/jobs?status=QUEUED", null,
                 adminToken, 200).path("totalElements").asInt()).isZero();
-        workerStore.reconcileOrphans(); // The race is deliberately between the client read and POST.
+        queueOrphansForFixture(workerStore); // The race is deliberately between the client read and POST.
         UUID cleanup = cleanupKpr3(q);
         assertThat(value("knowledge_publication_job", "status", cleanup)).isEqualTo("QUEUED");
         var retried = expect("POST", "/api/admin/knowledge/publications/" + publication(q) + "/retry", request,
@@ -1353,7 +1579,7 @@ class PublicationWorkerIntegrationTest {
     @Test
     void retryKpr3RetryWaitCleanupRetainsFailedRunAndTargetHistory() throws Exception {
         var q = failedKpr3IndexWithOrphan();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q);
         var l = workerStore.claim(cleanup, UUID.randomUUID());
         var provider = new Provider();
@@ -1378,7 +1604,7 @@ class PublicationWorkerIntegrationTest {
     @Test
     void retryKpr3RunningCleanupIsNotPreemptedOrRewritten() throws Exception {
         var q = failedKpr3IndexWithOrphan();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q);
         var l = workerStore.claim(cleanup, UUID.randomUUID());
         String before = value("knowledge_publication_job", "lease_until", cleanup);
@@ -1399,7 +1625,7 @@ class PublicationWorkerIntegrationTest {
     @ValueSource(strings = {"STALE", "OWNER", "FINGERPRINT"})
     void retryKpr3ValidationBeforeHandoffPreservesQueuedCleanup(String fault) throws Exception {
         var q = failedKpr3IndexWithOrphan();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q);
         var body = retryKpr3Body(fault.equals("STALE") ? 0 : 1);
         if (fault.equals("FINGERPRINT")) {
@@ -1420,7 +1646,7 @@ class PublicationWorkerIntegrationTest {
     @ValueSource(strings = {"ENQUEUE", "AUDIT", "DEFERRED_COMMIT"})
     void retryKpr3FailureRollsBackCancelIndexHeadAndReceipt(String fault) throws Exception {
         var q = failedKpr3IndexWithOrphan();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q), pub = publication(q);
         var body = retryKpr3Body(1);
         String url = "/api/admin/knowledge/publications/" + pub + "/retry";
@@ -1457,7 +1683,7 @@ class PublicationWorkerIntegrationTest {
     @Test
     void retryKpr3TwoAdminsHaveOneSuccessAndOneRetainedCleanupCancellation() throws Exception {
         var q = failedKpr3IndexWithOrphan();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q);
         String other = jwt.generateAccessToken(account(Role.ADMIN, null));
         var start = new CyclicBarrier(2);
@@ -1502,7 +1728,7 @@ class PublicationWorkerIntegrationTest {
             var retry = pool.submit(() -> request("POST",
                     "/api/admin/knowledge/publications/" + publication(q) + "/retry", retryKpr3Body(1), adminToken));
             assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
-            workerStore.reconcileOrphans(); // Same source locked by retry, so this hint must be skipped.
+            queueOrphansForFixture(workerStore); // Same source locked by retry, so this hint must be skipped.
             release.countDown();
             assertThat(retry.get(15, TimeUnit.SECONDS).statusCode()).isEqualTo(202);
             assertThat(jdbc.queryForObject(
@@ -1518,7 +1744,7 @@ class PublicationWorkerIntegrationTest {
     @Test
     void retryKpr3WorkerHintLosesToRetryHoldingSourceLock() throws Exception {
         var q = failedKpr3IndexWithOrphan();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q);
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
@@ -1815,7 +2041,7 @@ class PublicationWorkerIntegrationTest {
         String protectedSnapshot = snapshotKpr5(publication(neighbor));
         assertThat(expect("GET", pub(q) + "/jobs?status=QUEUED", null, adminToken, 200).path("totalElements").asInt())
                 .isZero();
-        workerStore.reconcileOrphans(); // Commit a real orphan job after the successful client GET.
+        queueOrphansForFixture(workerStore); // Commit a real orphan job after the successful client GET.
         UUID oldCleanup = cleanupKpr3(q);
         String target = value("knowledge_publication_job", "cleanup_target", oldCleanup);
         var body = mutation(3);
@@ -1851,7 +2077,7 @@ class PublicationWorkerIntegrationTest {
     void revokeKpr5RetryWaitCleanupRetainsFailedRunAndHistoricalTarget() throws Exception {
         var active = activeKpr5WithOrphan();
         var q = active.request();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID old = cleanupKpr3(q);
         var lease = workerStore.claim(old, UUID.randomUUID());
         var failing = new Provider();
@@ -1877,7 +2103,7 @@ class PublicationWorkerIntegrationTest {
     void revokeKpr5RunningCleanupReturnsConflictWithoutPreemptionOrPartialRevoke() throws Exception {
         var active = activeKpr5WithOrphan();
         var q = active.request();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID cleanup = cleanupKpr3(q);
         var lease = workerStore.claim(cleanup, UUID.randomUUID());
         String before = snapshotKpr5(publication(q));
@@ -1892,7 +2118,7 @@ class PublicationWorkerIntegrationTest {
     void revokeKpr5ValidationPrecedesCleanupHandoff(String fault) throws Exception {
         var active = activeKpr5WithOrphan();
         var q = active.request();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         String before = snapshotKpr5(publication(q));
         String token = fault.equals("OWNER") ? ownerToken : fault.equals("EXPERT") ? aToken : adminToken;
         expect("POST", pub(q) + "/revoke", mutation(fault.equals("STALE") ? 2 : 3), token,
@@ -1906,7 +2132,7 @@ class PublicationWorkerIntegrationTest {
         var active = activeKpr5WithOrphan();
         var q = active.request();
         UUID pub = publication(q);
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         String before = snapshotKpr5(pub);
         if (fault.equals("ENQUEUE")) {
             doThrow(new DataAccessResourceFailureException("TEST enqueue failure")).when(publicationWrites)
@@ -1931,7 +2157,7 @@ class PublicationWorkerIntegrationTest {
     void revokeKpr5TwoAdminsHaveOneSuccessWithoutDuplicateCleanup() throws Exception {
         var active = activeKpr5WithOrphan();
         var q = active.request();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID old = cleanupKpr3(q);
         String other = jwt.generateAccessToken(account(Role.ADMIN, null));
         var start = new CyclicBarrier(2);
@@ -1962,7 +2188,7 @@ class PublicationWorkerIntegrationTest {
     void revokeKpr5ConcurrentSameUuidReplaysOneReceiptAndOneHeadAdvance() throws Exception {
         var active = activeKpr5WithOrphan();
         var q = active.request();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         var body = mutation(3);
         var start = new CyclicBarrier(2);
         var pool = Executors.newFixedThreadPool(2);
@@ -1993,7 +2219,7 @@ class PublicationWorkerIntegrationTest {
     void revokeKpr5ReconcilerAndWorkerCannotInsertOrClaimAcrossLockedHandoff() throws Exception {
         var active = activeKpr5WithOrphan();
         var q = active.request();
-        workerStore.reconcileOrphans();
+        queueOrphansForFixture(workerStore);
         UUID old = cleanupKpr3(q);
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
@@ -2007,7 +2233,7 @@ class PublicationWorkerIntegrationTest {
         try {
             var revoking = pool.submit(() -> request("POST", pub(q) + "/revoke", mutation(3), adminToken));
             assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
-            workerStore.reconcileOrphans(); // Must skip the source lock held by REVOKE.
+            queueOrphansForFixture(workerStore); // Must skip the source lock held by REVOKE.
             assertThat(workerStore.claim(old, UUID.randomUUID())).isNull();
             release.countDown();
             assertThat(revoking.get(15, TimeUnit.SECONDS).statusCode()).isEqualTo(200);

@@ -1,5 +1,7 @@
 package ctu.project.duricare.knowledge.publication.repository;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -20,6 +22,7 @@ import ctu.project.duricare.knowledge.publication.service.PublicationJson;
 import ctu.project.duricare.knowledge.publication.service.PublicationWorkerVerification;
 
 import static ctu.project.duricare.knowledge.publication.dto.PublicationWork.Lease;
+import static ctu.project.duricare.knowledge.publication.dto.PublicationWork.OrphanNamespace;
 import static ctu.project.duricare.knowledge.publication.dto.PublicationWork.mismatch;
 import static ctu.project.duricare.knowledge.publication.service.PublicationCanonical.encode;
 import static ctu.project.duricare.knowledge.publication.service.PublicationCanonical.hash;
@@ -411,16 +414,47 @@ public class PublicationWorkerStore {
                 + t("knowledge_publication") + " WHERE id=?", UUID.randomUUID(), job, publication);
     }
 
-    public int reconcileOrphans() {
+    /** Bounded read-only hints. Recent probes are soft scheduling state, never eligibility evidence. */
+    public List<OrphanNamespace> orphanCandidates(Set<UUID> recentlyProbed, UUID afterPublication, int limit) {
+        return orphanCandidates(recentlyProbed, afterPublication, limit, Map.of());
+    }
+
+    public List<OrphanNamespace> orphanCandidates(Set<UUID> recentlyProbed, UUID afterPublication, int limit,
+            Map<UUID, UUID> runCursors) {
+        if (runCursors == null || runCursors.size() > 4096 || recentlyProbed == null || recentlyProbed.size() > 4096 || limit < 1 || limit > 100) {
+            throw new IllegalArgumentException("Invalid orphan scan bounds");
+        }
         schema.requireWorkerReady();
-        // Persisted scheduling history rotates namespaces across ticks and restarts.
-        // Never permanently exclude a cleaned run: stale external writes can repopulate it.
-        // Select one namespace per publication before LIMIT so one large history cannot
-        // consume the entire hint batch while the one-live-job rule blocks its siblings.
-        var runs = repo.jdbc().queryForList("SELECT id,job_id,publication_id FROM ("
+        var args = new ArrayList<Object>();
+        String prefix = "", probeJoin = "", runOrder = "coalesce(history.last_cleanup_at,r.last_lease_until),r.id";
+        if (!runCursors.isEmpty()) {
+            prefix = "WITH probe_cursor(publication_id,run_id) AS (VALUES "
+                    + String.join(",", Collections.nCopies(runCursors.size(), "(?::uuid,?::uuid)")) + ") ";
+            for (var publication : runCursors.keySet().stream().sorted(Comparator.comparing(UUID::toString)).toList()) {
+                args.add(publication);
+                args.add(runCursors.get(publication));
+            }
+            probeJoin = " LEFT JOIN probe_cursor pc ON pc.publication_id=r.publication_id ";
+            runOrder = "CASE WHEN pc.run_id IS NULL OR r.id>pc.run_id THEN 0 ELSE 1 END,"
+                    + "CASE WHEN pc.run_id IS NULL THEN coalesce(history.last_cleanup_at,r.last_lease_until) END,r.id";
+        }
+        String cursor = "";
+        if (afterPublication != null) {
+            cursor = " AND r.publication_id>?";
+            args.add(afterPublication);
+        }
+        String excluded = "";
+        if (!recentlyProbed.isEmpty()) {
+            excluded = " AND r.id NOT IN (" + String.join(",", Collections.nCopies(recentlyProbed.size(), "?")) + ")";
+            args.addAll(recentlyProbed.stream().sorted(Comparator.comparing(UUID::toString)).toList());
+        }
+        args.add(limit);
+        // Rotate publications by UUID, and namespaces within each publication by retained cleanup history.
+        // Excluding recently probed EMPTY runs lets other namespaces advance without inventing a cleanup job.
+        return repo.jdbc().query(prefix + "SELECT id,job_id,publication_id FROM ("
                 + "SELECT DISTINCT ON (r.publication_id) r.id,r.job_id,r.publication_id,coalesce(history.last_cleanup_at,r.last_lease_until) scan_at FROM "
-                + t("knowledge_publication_run") + " r " + "JOIN " + t("knowledge_publication_job")
-                + " j ON j.id=r.job_id JOIN " + t("knowledge_publication") + " p ON p.id=r.publication_id "
+                + t("knowledge_publication_run") + " r JOIN " + t("knowledge_publication_job")
+                + " j ON j.id=r.job_id JOIN " + t("knowledge_publication") + " p ON p.id=r.publication_id " + probeJoin
                 + "LEFT JOIN LATERAL (SELECT max(c.created_at) last_cleanup_at FROM " + t("knowledge_publication_job")
                 + " c WHERE c.publication_id=r.publication_id AND c.kind='CLEANUP' AND ("
                 + "c.cleanup_target->'indexRunIds' @> jsonb_build_array(r.id::text) OR EXISTS(SELECT FROM "
@@ -429,34 +463,38 @@ public class PublicationWorkerStore {
                 + "WHERE j.kind='INDEX' AND r.status IN ('FAILED','EXPIRED','CANCELLED','VERIFIED','SUCCEEDED') AND r.last_lease_until<clock_timestamp()-interval '10 minutes' "
                 + "AND NOT(p.status='ACTIVE' AND p.accepted_run_id=r.id) AND NOT EXISTS(SELECT FROM "
                 + t("knowledge_publication_job")
-                + " live WHERE live.publication_id=p.id AND live.status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')) "
-                + "ORDER BY r.publication_id,scan_at,r.id) candidates ORDER BY scan_at,id LIMIT 100");
-        int count = 0;
-        for (var hint : runs) {
-            if (tx(() -> {
-                var j = lock(id(hint.get("job_id")));
-                if (j == null) {
-                    return false;
-                }
-                UUID pub = id(hint.get("publication_id")), run = id(hint.get("id"));
-                if (repo.jdbc().queryForObject("SELECT count(*) FROM " + t("knowledge_publication_job")
-                        + " WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')",
-                        Long.class, pub) > 0) {
-                    return false;
-                }
-                if (!Boolean.TRUE.equals(repo.jdbc().queryForObject(
-                        "SELECT r.last_lease_until<clock_timestamp()-interval '10 minutes' AND NOT(p.status='ACTIVE' AND p.accepted_run_id=r.id) FROM "
-                                + t("knowledge_publication_run") + " r JOIN " + t("knowledge_publication")
-                                + " p ON p.id=r.publication_id WHERE r.id=?",
-                        Boolean.class, run))) {
-                    return false;
-                }
-                enqueueCleanup(pub, List.of(run));
-                return true;
-            })) {
-                count++;
+                + " live WHERE live.publication_id=p.id AND live.status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE'))"
+                + cursor + excluded
+                + " ORDER BY r.publication_id," + runOrder + ") candidates ORDER BY publication_id LIMIT ?",
+                (r, n) -> new OrphanNamespace(r.getObject("publication_id", UUID.class),
+                        r.getObject("id", UUID.class), r.getObject("job_id", UUID.class)), args.toArray());
+    }
+
+    /** A positive external probe is only a hint; current DB eligibility wins after the probe. */
+    public boolean enqueueOrphanCleanup(OrphanNamespace hint) {
+        return tx(() -> {
+            var j = lock(hint.jobId());
+            if (j == null || !"INDEX".equals(j.get("kind"))
+                    || !hint.publicationId().equals(id(j.get("publication_id")))) {
+                return false;
             }
-        }
-        return count;
+            UUID pub = hint.publicationId(), run = hint.runId();
+            if (repo.jdbc().queryForObject("SELECT count(*) FROM " + t("knowledge_publication_job")
+                    + " WHERE publication_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT','WAITING_GATE')",
+                    Long.class, pub) > 0) {
+                return false;
+            }
+            var eligible = repo.jdbc().query("SELECT r.last_lease_until<clock_timestamp()-interval '10 minutes' "
+                    + "AND r.status IN ('FAILED','EXPIRED','CANCELLED','VERIFIED','SUCCEEDED') "
+                    + "AND NOT(p.status='ACTIVE' AND p.accepted_run_id=r.id) FROM "
+                    + t("knowledge_publication_run") + " r JOIN " + t("knowledge_publication")
+                    + " p ON p.id=r.publication_id WHERE r.id=? AND r.job_id=? AND p.id=?",
+                    (r, n) -> r.getBoolean(1), run, hint.jobId(), pub);
+            if (eligible.size() != 1 || !eligible.get(0)) {
+                return false;
+            }
+            enqueueCleanup(pub, List.of(run));
+            return true;
+        });
     }
 }
