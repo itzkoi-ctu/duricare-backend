@@ -1,0 +1,1030 @@
+{
+  "task": "CHAT-CARE-ORCHESTRATION-001",
+  "dateLocal": "2026-12-12",
+  "base": "3f4d290e8bc647fcfbddef86cb39e2a7dbeb327a",
+  "contractSha256": "72d4a35f6d092e4fbfcf367f76d96b346d6367dd6ea5d8580252ba7fa7ec5efa",
+  "totals": {
+    "tests": 559,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "deduplicatedClassCount": 49,
+  "newUnitTests": 59,
+  "newHttpPostgresCases": 4,
+  "postgresCohortCases": 123,
+  "method": "Offline Maven; real local PostgreSQL 17.6 and real HTTP/Spring AI callbacks; mocked provider and notification ports.",
+  "runs": [
+    "unit-r1 (one test assertion error, corrected)",
+    "integration-r1 (59 PASS before final hardening)",
+    "final-r1 (one missing-ToolContext callback error, fixed; other class results retained)",
+    "final-r2 (affected chat/HTTP cohort rerun after final production edit; replaces those class results)"
+  ],
+  "limits": [
+    "Not a full repository test run",
+    "No real provider/production/UI/semantic-quality test",
+    "Real care workers stay OFF in new HTTP fixture; enabled entry policy is an explicitly isolated spy delegate"
+  ],
+  "classes": [
+    {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.AgentChatServiceTest",
+      "cases": [
+        "timeoutNeverFallsBack",
+        "forcedFallbackCarriesReturnedSourceThroughToolContextAndRetainsCitation",
+        "emptyRetrievalCannotLeakUnfoundedNumbersIntoAskOrSchedulerAdvice",
+        "wrapped429ReplaysSamePromptExactlyOnceAndTagsActualModel",
+        "primarySuccessIsTaggedInControllerAndNeverCallsDeepseek",
+        "structuredFallbackUsesSameSchemaAndMalformedOutputDoesNotFallback",
+        "midConversation429ReplaysExactRoleHistoryAndViewingContext",
+        "simulationSkipsGeminiAndFallbackFailureIsNotRetried",
+        "tool429DoesNotTriggerChatFallback",
+        "otherHttpErrorsNeverFallback(int)[1]",
+        "otherHttpErrorsNeverFallback(int)[2]",
+        "otherHttpErrorsNeverFallback(int)[3]",
+        "otherHttpErrorsNeverFallback(int)[4]",
+        "otherHttpErrorsNeverFallback(int)[5]",
+        "otherHttpErrorsNeverFallback(int)[6]"
+      ]
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.AgentConversationServiceTest",
+      "cases": [
+        "unauthorizedHintIsRejectedBeforeCreationOrLlmAndListingIsRepositoryScoped",
+        "existingHistoryAndNewZoneHintArePassedWithoutReusingOldZoneAsAnAuthorizationBypass",
+        "foreignConversationCannotBeReadDeletedOrContinuedEvenByAdmin",
+        "newChatSavesCompletedPairWithTraceAndReturnsCompatibleFields"
+      ]
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.AgentHistoryServiceTest",
+      "cases": [
+        "messageOverflowFailsBeforeParsingStoredContent",
+        "ownedListAtCapIsCompleteAndOrderIsPreservedWithDatabaseLimit",
+        "listOverflowFailsBeforeMappingInsteadOfReturningAPartialArray",
+        "emptyOwnedHistoriesRemainEmptyArrays",
+        "missingOrForeignConversationIs404BeforeReadingAnyMessagesEvenForAdmin",
+        "ownedMessagesAtCapKeepIdChronologyAndExistingDtoFields"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.AgentMemoryTest",
+      "cases": [
+        "latestCompleteTurnsAreChronologicalAndBoundedByCount",
+        "budgetExcludesWholeOldPairInsteadOfOrphaningOrTruncatingAdvice"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.service.AgentRateLimiterTest",
+      "cases": [
+        "simultaneousRequestsCannotExceedTheLimit",
+        "eleventhRequestIs429AndUserWindowsAreIndependentAndExpireAt60Seconds"
+      ]
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.AlertToolTest",
+      "cases": [
+        "missingSourceDoesNotDiscardAlert",
+        "missingZoneAndBlankCodeDoNotQueryAlerts",
+        "missingDataAndLookupFailuresReturnEmpty",
+        "mapsBothSourcesFromUnresolvedQueryForResolvedZoneId"
+      ]
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.AssessmentEvidenceServiceTest",
+      "cases": [
+        "usesRealToolComponentsAndIncludesRetrievedGuidanceAndCanonicalThreshold"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.AssessmentGroundingCheckTest",
+      "cases": [
+        "inventedNumbersProduceWarningWithoutThrowing(CapturedOutput)",
+        "integerAndVietnameseDecimalFormattingAreRecognized(CapturedOutput)"
+      ]
+    },
+    {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.CareActionConversationTest",
+      "cases": [
+        "foreignConversationCannotExposeActionEvenToAdmin",
+        "oldHistoryAndNormalAskHaveEmptyActions",
+        "disabledDeletedAnonymousOrExpertActorCannotReadHistoricalAction",
+        "immediateResponseAndOwnedHistorySharePersistedProjectionAndUserMessageHasNoAction",
+        "capabilityChangeSuppressesPreviouslyStoredEntry",
+        "malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead(String)[1]",
+        "malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead(String)[2]",
+        "malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead(String)[3]",
+        "malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead(String)[4]",
+        "malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead(String)[5]",
+        "malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead(String)[6]",
+        "userTextCannotForgeActionEvenIfItContainsDescriptorOrStoredToolShape"
+      ]
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.CareActionProjectionTest",
+      "cases": [
+        "recorderRetainsOnlyBoundedMetadataAndRejectsMismatchedOrForgedOutput",
+        "trustedChatPreparesOnlyGenericDescriptorWithoutScopeOrDoses",
+        "adminAndOwnerProjectTheSameFormWithoutAnyFarmLookup",
+        "missingOrStringMarkerCannotForgeJavaEntryPoint",
+        "disabledCareOrAiDoesNotProduceCurrentOrHistoricalActions",
+        "expertAnonymousAndMalformedOwnerIdentityAreRefused",
+        "projectionUsesFirstValidInvocationAndNeverParsesModelAnswerText",
+        "schedulerSystemIdentityRefusesEvenIfSomeoneReusesTheChatMarker"
+      ]
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.CareHistoryToolTest",
+      "cases": [
+        "missingHistoryAndRepositoryFailureReturnEmpty",
+        "preservesNewestFirstOrderAndMapsPerformerWithRequestedLimit",
+        "omittedAndNonPositiveLimitsDefaultToFive",
+        "missingZoneAndBlankCodeReturnEmptyWithoutCareQuery"
+      ]
+    },
+    {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.CarePlanPreparationCallbackTest",
+      "cases": [
+        "missingOrForgedEntryPointAndUnattendedIdentityCannotPrepare",
+        "actualSpringAiCallbackPreparesFormAndRestoresThreadIdentity",
+        "schemaHasNoActorScopeUrlsCommandsOrToolContextArgument",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[1]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[2]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[3]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[4]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[5]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[6]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[7]",
+        "rawBoundaryRejectsBeforeFrameworkCoercion(String)[8]",
+        "callbackWithoutContextCannotPrepareEvenOnAnAuthenticatedThread"
+      ]
+    },
+    {
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.CarePreparationInputTest",
+      "cases": [
+        "acceptsOnlyBoundedOptionalInteger(String)[1]",
+        "acceptsOnlyBoundedOptionalInteger(String)[2]",
+        "acceptsOnlyBoundedOptionalInteger(String)[3]",
+        "acceptsOnlyBoundedOptionalInteger(String)[4]",
+        "acceptsOnlyBoundedOptionalInteger(String)[5]",
+        "additiveResponseDefaultsAreEmptyAndSourceCompatible",
+        "storedArgumentsAreStrictAndDoNotConvertStringsOrFloatingPointNumbers",
+        "successfulOutputMustMatchTheActualRequestedDaysAndExactShape",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[1]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[2]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[3]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[4]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[5]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[6]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[7]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[8]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[9]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[10]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[11]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[12]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[13]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[14]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[15]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[16]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[17]",
+        "refusesCoercionUnknownFieldsDuplicatesAndTrailingInput(String)[18]",
+        "nullAndOversizedInputFailClosed"
+      ]
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatEvidenceDiagnosticsTest",
+      "cases": [
+        "validAnswerKeepsOutputAndDoesNotEmitRejectionDiagnostic",
+        "lastAdmissionRejectionProducesCorrelatedDiagnosticWithoutLeakingAnswer",
+        "unsupportedCitationKeepsRefusalAndCorrelatesWithToolRequest(String)[1]",
+        "unsupportedCitationKeepsRefusalAndCorrelatesWithToolRequest(String)[2]",
+        "deepseekQuotaFallbackKeepsSameCorrelationAndDoesNotRetryRejectedAnswer",
+        "missingFreshRetrievalIsDistinguishedFromAnUnsupportedPairAfterRetrieval"
+      ]
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatLoopBudgetRegressionTest",
+      "cases": [
+        "chatCannotDispatchBeyondEightRoundsWhenGovernedReaderIsOff"
+      ]
+    },
+    {
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatQualityScenariosTest",
+      "cases": [
+        "thirtyDialogueBoundaryScenarios()[1]",
+        "thirtyDialogueBoundaryScenarios()[2]",
+        "thirtyDialogueBoundaryScenarios()[3]",
+        "thirtyDialogueBoundaryScenarios()[4]",
+        "thirtyDialogueBoundaryScenarios()[5]",
+        "thirtyDialogueBoundaryScenarios()[6]",
+        "thirtyDialogueBoundaryScenarios()[7]",
+        "thirtyDialogueBoundaryScenarios()[8]",
+        "thirtyDialogueBoundaryScenarios()[9]",
+        "thirtyDialogueBoundaryScenarios()[10]",
+        "thirtyDialogueBoundaryScenarios()[11]",
+        "thirtyDialogueBoundaryScenarios()[12]",
+        "thirtyDialogueBoundaryScenarios()[13]",
+        "thirtyDialogueBoundaryScenarios()[14]",
+        "thirtyDialogueBoundaryScenarios()[15]",
+        "thirtyDialogueBoundaryScenarios()[16]",
+        "thirtyDialogueBoundaryScenarios()[17]",
+        "thirtyDialogueBoundaryScenarios()[18]",
+        "thirtyDialogueBoundaryScenarios()[19]",
+        "thirtyDialogueBoundaryScenarios()[20]",
+        "thirtyDialogueBoundaryScenarios()[21]",
+        "thirtyDialogueBoundaryScenarios()[22]",
+        "thirtyDialogueBoundaryScenarios()[23]",
+        "thirtyDialogueBoundaryScenarios()[24]",
+        "thirtyDialogueBoundaryScenarios()[25]",
+        "thirtyDialogueBoundaryScenarios()[26]",
+        "thirtyDialogueBoundaryScenarios()[27]",
+        "thirtyDialogueBoundaryScenarios()[28]",
+        "thirtyDialogueBoundaryScenarios()[29]",
+        "thirtyDialogueBoundaryScenarios()[30]"
+      ]
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatQuestionScopeTest",
+      "cases": [
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[1]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[2]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[3]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[4]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[5]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[6]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[7]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[8]",
+        "acceptsExactlyDefinedLabelsWithSurroundingWhitespace(ChatQuestionScope)[9]",
+        "rejectsMissingMultipleOrLongCompletions"
+      ]
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatRoundBudgetIntegrationTest",
+      "cases": [
+        "quotaFallbackSharesEightRoundsRatherThanStartingAnotherBudget(String)[1]",
+        "quotaFallbackSharesEightRoundsRatherThanStartingAnotherBudget(String)[2]",
+        "legacySchedulerIsUnaffectedByChatOnlyBudget",
+        "nextQuestionHasFreshBudgetAfterPreviousExhaustion",
+        "shorterGovernedRoundLimitRetainsItsExistingRefusal",
+        "finalAnswerOnEighthRoundIsStillAccepted",
+        "askPathWithoutTrustedBudgetCannotReachModel(String)[1]",
+        "askPathWithoutTrustedBudgetCannotReachModel(String)[2]"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatRoundBudgetTest",
+      "cases": [
+        "independentRequestHasItsOwnBudget",
+        "parallelReservationsNeverAdmitMoreThanEightDispatches"
+      ]
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatRoutingConfigurationTest",
+      "cases": [
+        "actualSpringConstructorDefaultsToDeepSeek",
+        "unknownSettingPreventsServiceStartup",
+        "actualSpringConstructorSupportsExplicitGeminiRollback"
+      ]
+    },
+    {
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.ChatScopeIntegrationTest",
+      "cases": [
+        "allowedFollowupsNamesAndProductHelpPreserveTurnsAndRestoreRegisteredTools(String, String)[1]",
+        "allowedFollowupsNamesAndProductHelpPreserveTurnsAndRestoreRegisteredTools(String, String)[2]",
+        "allowedFollowupsNamesAndProductHelpPreserveTurnsAndRestoreRegisteredTools(String, String)[3]",
+        "allowedFollowupsNamesAndProductHelpPreserveTurnsAndRestoreRegisteredTools(String, String)[4]",
+        "allowedFollowupsNamesAndProductHelpPreserveTurnsAndRestoreRegisteredTools(String, String)[5]",
+        "allowedFollowupsNamesAndProductHelpPreserveTurnsAndRestoreRegisteredTools(String, String)[6]",
+        "eachQuestionGetsFreshClassificationAndBudget",
+        "historyCannotInjectSystemPolicyIntoClassifierAndViewingDataIsNotForwarded",
+        "mixedAmbiguousAndSocialLabelsUseFixedMessages(String)[1]",
+        "mixedAmbiguousAndSocialLabelsUseFixedMessages(String)[2]",
+        "mixedAmbiguousAndSocialLabelsUseFixedMessages(String)[3]",
+        "mixedAmbiguousAndSocialLabelsUseFixedMessages(String)[4]",
+        "mixedAmbiguousAndSocialLabelsUseFixedMessages(String)[5]",
+        "mixedAmbiguousAndSocialLabelsUseFixedMessages(String)[6]",
+        "classificationQuotaAttemptAndFallbackAlsoConsumeTheEightDispatchCap(String)[1]",
+        "classificationQuotaAttemptAndFallbackAlsoConsumeTheEightDispatchCap(String)[2]",
+        "stricterGovernedCapAlsoIncludesClassifier",
+        "providerToolCallDuringClassificationCannotExecuteEvenIfItIgnoresNone",
+        "classificationTimeoutDoesNotFallbackOrRetry",
+        "enabledThinkingFailsBeforeScopeModelDispatch",
+        "unsupportedProviderOptionsFailBeforeModelAndDoNotFallback",
+        "allowedQuestionStillRequiresCurrentRetrievalAndRetainsOriginalSharedCollectors",
+        "outsideScopeReturnsOnlyFixedReplyWithoutGenerationOrFarmData(String, String, String)[1]",
+        "outsideScopeReturnsOnlyFixedReplyWithoutGenerationOrFarmData(String, String, String)[2]",
+        "outsideScopeReturnsOnlyFixedReplyWithoutGenerationOrFarmData(String, String, String)[3]",
+        "outsideScopeReturnsOnlyFixedReplyWithoutGenerationOrFarmData(String, String, String)[4]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[1]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[2]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[3]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[4]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[5]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[6]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[7]",
+        "malformedOrFreeTextClassificationFailsClosedWithoutSecondModelDispatch(String)[8]",
+        "schedulerDoesNotClassifyOrReceiveAskScopeInstructions",
+        "scopeQuotaFallbackSharesBudgetIdentityAndDecisionThenGeneratesNormally(String)[1]",
+        "scopeQuotaFallbackSharesBudgetIdentityAndDecisionThenGeneratesNormally(String)[2]",
+        "governedOutsideScopeHasNoCitationEvidenceAndRemainsPersistable",
+        "classificationIsPartOfEightDispatchBudgetAndCannotEnableNinthCall",
+        "finalAnswerOnEighthDispatchRemainsAcceptedIncludingScope"
+      ]
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.config.ChatScopeWireTest",
+      "cases": [
+        "outOfScopeDoesNotMakeAnswerRequest",
+        "providerToolCallDespiteNoneIsRefusedBeforeCallback",
+        "classificationHasNoToolDeclarationsAndGenerationRestoresRegistry",
+        "httpFailureDoesNotRetryOrSwitchProvider(int)[1]",
+        "httpFailureDoesNotRetryOrSwitchProvider(int)[2]",
+        "httpFailureDoesNotRetryOrSwitchProvider(int)[3]",
+        "httpFailureDoesNotRetryOrSwitchProvider(int)[4]",
+        "httpFailureDoesNotRetryOrSwitchProvider(int)[5]",
+        "httpFailureDoesNotRetryOrSwitchProvider(int)[6]",
+        "malformedClassificationCannotLeakProviderTextOrStartRetry"
+      ]
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.ConversationApiTest",
+      "cases": [
+        "allConversationEndpointsAreAuthenticated",
+        "ownerOtherFarmHintReturns403AndQuestionValidationReturns400",
+        "otherUsersConversationReadDeleteAndContinueReturn404"
+      ]
+    },
+    {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.CurrentKnowledgeRecoveryTest",
+      "cases": [
+        "badPairAfterCurrentRetrievalIsNotGivenAnExtraModelAttempt",
+        "unrelatedReplyWithoutAttributionDoesNotTriggerKnowledgeOrExtraDispatch",
+        "lowerGovernedBudgetCannotBeResetByRecovery",
+        "followUpKeepsHistoryButRequiresNewKnowledgeRatherThanTrustingOldCitation",
+        "recoveryDoesNotRelaxNameTierMatching",
+        "recoveryTransportFailurePropagatesWithoutAnotherAttemptOrFallback",
+        "nextQuestionCannotBorrowPreviousRequestsCollectorOrBudget",
+        "firstQuestionRecoversThroughRegisteredToolWithSameTrustedContext(String)[1]",
+        "firstQuestionRecoversThroughRegisteredToolWithSameTrustedContext(String)[2]",
+        "failedRecoveryDiscardsGovernedEvidenceWithoutAdmission",
+        "emptyRecoveredSearchReturnsInsufficientEvidenceRatherThanInventedGuidance",
+        "recoveryCannotCreateNinthModelDispatch",
+        "successfulCurrentRetrievalDoesNotAddRecovery",
+        "repeatedUnsupportedCitationGetsOnlyOneRecovery",
+        "quotaDuringRecoveryKeepsSameBudgetAcrossFallback(String)[1]",
+        "quotaDuringRecoveryKeepsSameBudgetAcrossFallback(String)[2]",
+        "secondOmissionFailsClosedEvenWhenModelRemovesTheCitation",
+        "recoveredAnswerStillRequiresGovernedAdmission"
+      ]
+    },
+    {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.advisor.CurrentKnowledgeRequiredAdvisorTest",
+      "cases": [
+        "ignoredReminderNowCarriesRequiredChoiceAndActualSourceSearch(String)[1]",
+        "ignoredReminderNowCarriesRequiredChoiceAndActualSourceSearch(String)[2]",
+        "providerIgnoringRequiredChoiceIsStillRefused",
+        "schedulerDoesNotAcquireRequiredChoiceFromRecoveryState",
+        "missingRegisteredSearchFailsBeforeRecoveryProviderCall",
+        "recoveryQuotaFallbackKeepsRequiredSelectionOnOtherProvider(String)[1]",
+        "recoveryQuotaFallbackKeepsRequiredSelectionOnOtherProvider(String)[2]",
+        "unknownProviderOptionsFailClosedBeforeDispatch",
+        "existingSearchAndUnrelatedAnswerDoNotForceTools",
+        "emptyRequiredSearchRetainsNoKnowledgeGuard",
+        "repeatedProfileCallsRemainInsideEightDispatches",
+        "toolOutsideRequiredAllowlistNeverExecutes",
+        "afterRequiredSearchPublicationAdmissionIsStillMandatory",
+        "profileMayBeResolvedFirstThenOrdinaryToolsReturnAfterKnowledge",
+        "thinkingEnabledIsRejectedRatherThanSilentlyOverridden"
+      ]
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.config.CurrentKnowledgeRequiredWireTest",
+      "cases": [
+        "providerReturningTextDespiteRequiredIsRefusedWithoutThirdHttpAttempt",
+        "sdkSendsRequiredAndNarrowCallbacksThenRestoresAutoAfterActualToolExecution",
+        "recovery503DoesNotStartAnotherHttpAttemptOrModelFallback"
+      ]
+    },
+    {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.config.DeepSeekConfigurationTest",
+      "cases": [
+        "actualNon429HttpResponseNeverFallsBackEvenWhenBodyMentions429(int)[1]",
+        "actualNon429HttpResponseNeverFallsBackEvenWhenBodyMentions429(int)[2]",
+        "actualNon429HttpResponseNeverFallsBackEvenWhenBodyMentions429(int)[3]",
+        "actualNon429HttpResponseNeverFallsBackEvenWhenBodyMentions429(int)[4]",
+        "unsafeOptionsFailClosed",
+        "actualChatHttp429UsesTypedQuotaSignalAndFallsBackOnce",
+        "deepseekTransportFailureIsNotRetried",
+        "bothClientsAreAvailableWithGeminiSelected",
+        "yamlDisablesThinkingOnWireIncludingToolContinuation"
+      ]
+    },
+    {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.DeepSeekPrimaryRoutingTest",
+      "cases": [
+        "deepSeekPrimaryStillRejectsFabricatedCitation",
+        "defaultChatUsesDeepSeekAndActualModelTag",
+        "quotaFallbackReplaysHistoryIdentityAndEvidenceCollectorsExactlyOnce",
+        "nonQuotaHttpErrorsNeverInvokeGemini(int)[1]",
+        "nonQuotaHttpErrorsNeverInvokeGemini(int)[2]",
+        "nonQuotaHttpErrorsNeverInvokeGemini(int)[3]",
+        "nonQuotaHttpErrorsNeverInvokeGemini(int)[4]",
+        "invalidProviderFailsBeforeAnyModelCall(String)[1]",
+        "invalidProviderFailsBeforeAnyModelCall(String)[2]",
+        "invalidProviderFailsBeforeAnyModelCall(String)[3]",
+        "explicitGeminiSelectionRemainsAvailableForRollback",
+        "missingModelMetadataUsesDeepSeekConfiguredName",
+        "geminiFallback503PropagatesWithoutRetry",
+        "geminiFallback429CannotBounceBackToDeepSeek",
+        "timeoutMentioning429NeverInvokesGemini",
+        "scheduler503NeverInvokesDeepSeek",
+        "schedulerStillUsesGeminiFirstEvenWhenChatDefaultsToDeepSeek",
+        "toolHttp429DoesNotMasqueradeAsDeepSeekChatQuota"
+      ]
+    },
+    {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.service.GovernedAgentConsumerTest",
+      "cases": [
+        "rejectedCitationCannotInvokePersistenceCallbackAtActualGateB",
+        "supportedAttributionStillPassesCurrentGateBAndServerRendering",
+        "deepSeekContinuationQuotaFallbackPreservesSameGovernedCollector",
+        "deepSeekPrimaryStillRequiresCurrentEvidenceAndExactAttribution(String)[1]",
+        "deepSeekPrimaryStillRequiresCurrentEvidenceAndExactAttribution(String)[2]",
+        "advisorBoundsToolLoopAndCarriesAuthorizationWithoutNetworkTransaction",
+        "fallbackAttributionCannotBorrowApprovedServerCitations",
+        "chatFallbackRetainsSameCollectorGateAndServerCitation",
+        "revokedEvidenceAfterDeepSeekQuotaIsRejectedBeforeGeminiDispatch",
+        "revokeOrPgFailureAtBDropsWholeGeneratedAnswerWithoutAnotherModelCall",
+        "emptyRetrievalStillUsesExistingDeterministicGuard",
+        "revokedPreloadedSchedulerEvidenceNeverReachesModel",
+        "unsupportedAttributionDropsDraftBeforeGateBOrServerCitation(String)[1]",
+        "unsupportedAttributionDropsDraftBeforeGateBOrServerCitation(String)[2]",
+        "unsupportedAttributionDropsDraftBeforeGateBOrServerCitation(String)[3]"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.KnowledgeSearchToolTest",
+      "cases": [
+        "failureReturnsEmptyGuidance",
+        "passesStageAndTopicAndRecordsSourcesForCitationCheck(CapturedOutput)"
+      ]
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.SoilProfileToolTest",
+      "cases": [
+        "soilToolUsesTrustedContextScopesQueriesAndRecordsOkEmptyAndRefusal"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.conversation.ToolInvocationRecorderTest",
+      "cases": [
+        "sharedCallbackRecordsEachInvocationAndSchedulerWithoutRecorderIsUnaffected",
+        "capturesArgumentsAndOutcomesIncludingDenialWithoutPersistingPayloadOrExtraSecrets"
+      ]
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.WeatherChatBoundaryTest",
+      "cases": [
+        "preservesWindowsCoverageNullTotalsAndModelProvenanceAtModelBoundary(String)[1]",
+        "preservesWindowsCoverageNullTotalsAndModelProvenanceAtModelBoundary(String)[2]",
+        "preservesWindowsCoverageNullTotalsAndModelProvenanceAtModelBoundary(String)[3]",
+        "preservesWindowsCoverageNullTotalsAndModelProvenanceAtModelBoundary(String)[4]"
+      ]
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.WeatherToolTest",
+      "cases": [
+        "getWeather_zeroRainfall_setsRainExpectedToFalse",
+        "getWeather_zoneNotFound_returnsEmptySnapshot",
+        "getWeather_weatherServiceReturnsNull_returnsEmptySnapshot",
+        "getWeather_validZone_delegatesToWeatherService"
+      ]
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.assistant.tool.ZoneProfileToolTest",
+      "cases": [
+        "usesTheLowestIdRepresentativeTreeAndSameThresholdPolicyAsOverview"
+      ]
+    },
+    {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareAiAdmissionSettingsTest",
+      "cases": [
+        "environmentLimitBindsThroughSpring(int)[1]",
+        "environmentLimitBindsThroughSpring(int)[2]",
+        "environmentLimitBindsThroughSpring(int)[3]",
+        "lowerCycleBoundaryRejectsOnlyDatesBeforeStart",
+        "outOfRangeConfigurationStopsStartup(int)[1]",
+        "outOfRangeConfigurationStopsStartup(int)[2]",
+        "outOfRangeConfigurationStopsStartup(int)[3]",
+        "defaultAndExistingBooleanConstructorKeepFiveAdmissions",
+        "propertyOverrideHasPrecedenceOverEnvironmentAlias"
+      ]
+    },
+    {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareAiEvidenceBindingTest",
+      "cases": [
+        "indexBoundAndInvalidHandleTextRemainFailClosed",
+        "untrustedPassagesObjectivesAndFakeManifestsNeverEnterTrustedSystemBinding",
+        "generatedExampleUsesActualAllowedKindDateAndHandleAndPassesRealValidation(String)[1]",
+        "generatedExampleUsesActualAllowedKindDateAndHandleAndPassesRealValidation(String)[2]",
+        "generatedExampleUsesActualAllowedKindDateAndHandleAndPassesRealValidation(String)[3]",
+        "bindingNeverMutatesStoredContextOrFactsAndWeatherHashes",
+        "emptyEvidenceProducesNeedsInputExampleWithoutInventingAHandle",
+        "twoDistinctCheckTasksWithSourceObservationAndHistoryHandlesValidateTogether",
+        "fertilizerOnlyDoesNotGenerateAnExampleDoseOrNonrequestedCheckTask",
+        "exampleRespectsCapturedLocalDayAndExpiredWindowDoesNotInventADate",
+        "secondTaskUnknownHandleIsRejectedWithoutDroppingOrRepairingIt(String)[1]",
+        "secondTaskUnknownHandleIsRejectedWithoutDroppingOrRepairingIt(String)[2]",
+        "secondTaskUnknownHandleIsRejectedWithoutDroppingOrRepairingIt(String)[3]",
+        "secondTaskUnknownHandleIsRejectedWithoutDroppingOrRepairingIt(String)[4]",
+        "secondTaskUnknownHandleIsRejectedWithoutDroppingOrRepairingIt(String)[5]",
+        "secondTaskUnknownHandleIsRejectedWithoutDroppingOrRepairingIt(String)[6]",
+        "malformedContextHandlesAndOversizedSystemBindingFailBeforeModelDispatch",
+        "oneImmutableDeterministicIndexCoversOnlySourceObservationHistory"
+      ]
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareAiHttpTest",
+      "cases": [
+        "csrfAuthorizedOversizedBodyIsBoundedAndSafe400",
+        "anonymousAndExpertCannotObserveFlagOrMissingSchema",
+        "outsideCycleReturnsSpecific422OverHttpWithoutAdmittingAJob",
+        "csrfProtectedPostDoesNotAdmitJob"
+      ]
+    },
+    {
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareAiValidatorTest",
+      "cases": [
+        "strictOutputParsingRejectsNumbersDuplicatesTrailingOrMarkdown(String)[1]",
+        "strictOutputParsingRejectsNumbersDuplicatesTrailingOrMarkdown(String)[2]",
+        "strictOutputParsingRejectsNumbersDuplicatesTrailingOrMarkdown(String)[3]",
+        "strictOutputParsingRejectsNumbersDuplicatesTrailingOrMarkdown(String)[4]",
+        "acceptsVariableDosesAndRecomputesEveryNutrient(String)[1]",
+        "acceptsVariableDosesAndRecomputesEveryNutrient(String)[2]",
+        "acceptsVariableDosesAndRecomputesEveryNutrient(String)[3]",
+        "acceptsVariableDosesAndRecomputesEveryNutrient(String)[4]",
+        "acceptsVariableDosesAndRecomputesEveryNutrient(String)[5]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[1]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[2]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[3]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[4]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[5]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[6]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[7]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[8]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[9]",
+        "rejectsDoseOutsideCanonicalReviewedEnvelope(String)[10]",
+        "requestUnionAndSignedBigintBoundary",
+        "rejectsRepeatedEventsWithinMinimumSpacing",
+        "normalPathRejectsSimulationOnlyEnvelope",
+        "historicalDoseUsesEffectiveActualsAndNeverCopiesPrivateNotesOrPlannedDose",
+        "rejectsOutOfWindowDates(String)[1]",
+        "rejectsOutOfWindowDates(String)[2]",
+        "rejectsOutOfWindowDates(String)[3]",
+        "rejectsSelfAuthoredAuthorityAndTotals(String)[1]",
+        "rejectsSelfAuthoredAuthorityAndTotals(String)[2]",
+        "rejectsSelfAuthoredAuthorityAndTotals(String)[3]",
+        "rejectsSelfAuthoredAuthorityAndTotals(String)[4]",
+        "rejectsSelfAuthoredAuthorityAndTotals(String)[5]",
+        "rejectsSelfAuthoredAuthorityAndTotals(String)[6]",
+        "sharedCanonicalVectorsMatchScalarOrderingAndUtf8Hash",
+        "rejectsUnknownAndMissingSourceHandles",
+        "fixtureExceedingCycleCeilingIsNotAdoptable",
+        "normalizedTaskMutationIsDetectedAtActivation",
+        "requiredVerifiedFieldFactCannotBeReplacedByRawMgKg"
+      ]
+    },
+    {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareBudgetPreviewTest",
+      "cases": [
+        "eachNutrientHasIndependentCeiling(String)[1]",
+        "eachNutrientHasIndependentCeiling(String)[2]",
+        "eachNutrientHasIndependentCeiling(String)[3]",
+        "releasedAmountCannotExceedScheduledReservation",
+        "malformedOrMissingCompletedLedgerNeverDefaultsToZero(String)[1]",
+        "malformedOrMissingCompletedLedgerNeverDefaultsToZero(String)[2]",
+        "malformedOrMissingCompletedLedgerNeverDefaultsToZero(String)[3]",
+        "malformedOrMissingCompletedLedgerNeverDefaultsToZero(String)[4]",
+        "malformedOrMissingCompletedLedgerNeverDefaultsToZero(String)[5]",
+        "malformedOrMissingCompletedLedgerNeverDefaultsToZero(String)[6]",
+        "taskOutsideWindowAndRecipeMismatchAreRejected",
+        "unknownTechnicalCodeCannotLeakThroughReason",
+        "readLimitIsUnavailableAndSqlFailureEscapesForOuter503",
+        "missingReservationIsIncompleteNotZero",
+        "boundMatchingRuleAndProfileIsExplicitlyDifferentFromProspectiveCeiling",
+        "adoptionIncludesExistingReservationsWithoutReleasingThem",
+        "profileHistoryAndCurrentCycleVersionChangesBlock"
+      ]
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CarePlanCodecTest",
+      "cases": [
+        "matchesApprovedCrossLanguageCanonicalHashAndLargeVersion",
+        "duplicateKeyUnknownKeyNumericAndMalformedUtf8Rejected"
+      ]
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CarePlanHttpTest",
+      "cases": [
+        "csrfWriteCannotBypassAcceptance",
+        "planPreviewGetKeepsLegacyShapeAndScopesReplacementBeforeReturningIt",
+        "actualHttpReturnsScopedContextAndNoStore",
+        "invalidDateAndIdentifiersGiveSafe400",
+        "anonymousEveryReadDeniedAndExpertHasNoOperationalAccess",
+        "csrfAuthorizedRealHttpCommandPersistsAndReplaysExactReceipt"
+      ]
+    },
+    {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CarePlanValueTest",
+      "cases": [
+        "productAndAllThreeNutrientsOnExplicitTreeCount",
+        "rejectsMalformedAmount(String)[1]",
+        "rejectsMalformedAmount(String)[2]",
+        "rejectsMalformedAmount(String)[3]",
+        "rejectsMalformedAmount(String)[4]",
+        "rejectsMalformedAmount(String)[5]",
+        "rejectsMalformedAmount(String)[6]",
+        "rejectsMalformedAmount(String)[7]",
+        "roundsProductDownAndKeepsPreciseContributions",
+        "cursorCannotBeReusedForDifferentFarmZoneOrResource",
+        "reservationsShareCycleAndCannotReplenish",
+        "rejectsAmbiguousUnicodeAndUppercaseUuid",
+        "rejectsVersion(String)[1]",
+        "rejectsVersion(String)[2]",
+        "rejectsVersion(String)[3]",
+        "rejectsVersion(String)[4]",
+        "rejectsVersion(String)[5]",
+        "rejectsVersion(String)[6]",
+        "exactLargeIntegerAndOverflow"
+      ]
+    },
+    {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CarePlanPostgresTest",
+      "cases": [
+        "ordinaryLegacyLogInvalidatesMonotonicEpochEvenAfterDelete",
+        "scopeAndDisabledAccountCheckedBeforeFeatureState",
+        "zeroReceipt404DoesNotFabricateCompletionAndDraftReservesNothing",
+        "manualCancelReleasesTasksWithoutCreatingActualCare",
+        "approvedSyntheticFixtureRuleComputesAndSharedCyclePreventsDuplicateEvent",
+        "scopeTransferAndCycleResetCannotDiscardHistory",
+        "competingStaleCycleVersionCannotActivateSecondPlan",
+        "canonicalUuidReuseWithChangedBodyRejectedWithoutSecondEffect",
+        "manualPlanAcceptanceCompletionAndReplayUseActualDatabase",
+        "withdrawingRuleBlocksNewActivationButOldOperationStillReplays",
+        "twoSimultaneousIdenticalCommandsHaveOneReceiptAndEffect",
+        "dueEligibilityDoesNotInventReadinessFromMissingFieldEvidence",
+        "managedCareLogCannotBeEditedOrDeletedViaLegacySql",
+        "receiptAndAuditCannotBeMutatedOrReset",
+        "futureActualCannotBecomeCompletedLog",
+        "actualOverBudgetRemainsRecordedAndCorrectionDoesNotDoubleCount",
+        "oldReceiptCannotAuthorizeNewUnreceiptedMutation",
+        "contextStageChangedAfterDraftCannotBeAccepted",
+        "startupRejectsAlteredGuardFunctionAndDisabledDeferredTrigger",
+        "deferredEffectWithoutReceiptRollsBack"
+      ]
+    },
+    {
+      "tests": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareAiPostgresTest",
+      "cases": [
+        "oversizedTrustedBindingStopsBeforeCompletionReservation",
+        "configuredActorLimitAllowsOneExtraJobWithoutResetAndPreservesReplay",
+        "pendingCancellationIsActorScopedAndIdempotent",
+        "existingProposalMayBeAdoptedWithNewAdmissionOff",
+        "expiredLeaseIsUnknownWithReservationRetainedAndNoAutomaticDispatch",
+        "immutableJobScopeCannotBeChangedBySql",
+        "ledgerReadIsCompleteAndUnknownNeverBecomesZero",
+        "numericPreviewReadPreservesJobHashesAttemptsAndSupportsAdmissionOff",
+        "exactReplayWorksWhenNewAdmissionOffAndBodyChangeConflicts",
+        "oneAttemptReservationCannotBeReusedAfterCrash",
+        "noEnvelopeFailsBeforeEmbeddingAndCompletion",
+        "staleEpochCompareAndSetCannotPublish",
+        "rollingWindowAdvanceKeepsOriginalStatisticsButHistoricalEditsStillBlock",
+        "proposalAdoptActivateAndReplayUseExistingReceiptsAtomically",
+        "adoptedV2DraftPreviewUsesReadEligibilityAndImmutableDraftHash",
+        "actorConcurrentJobAndDailyBudgetAreDurable",
+        "correctionChainReturnsOnlyCurrentLeafForCorrectionsAndBudget",
+        "legacyFreshnessAnchorRemainsStrictAndIsNotSilentlyUpgraded",
+        "adoptedDraftRetainsAnchorsWithoutCopyingPrivateModelContext",
+        "objectiveNfcNormalizationAndTrimHaveStableReplayHash",
+        "evidenceRevokedAfterValidOutputDoesNotMislabelItAsInvalidOutputInLogs(String)[1]",
+        "evidenceRevokedAfterValidOutputDoesNotMislabelItAsInvalidOutputInLogs(String)[2]",
+        "globalBudgetLastSlotSerializesConcurrentAdmissions",
+        "permissionAndOwnershipCheckedBeforeDisabledFlag",
+        "expiredResultIsNotAdoptableAndCleanupRetainsOnlyTombstone",
+        "actualHttpTwoTaskPipelineBindsEvidenceAndRejectsUnknownSecondTaskAtomically(String)[1]",
+        "actualHttpTwoTaskPipelineBindsEvidenceAndRejectsUnknownSecondTaskAtomically(String)[2]",
+        "actualHttpTwoTaskPipelineBindsEvidenceAndRejectsUnknownSecondTaskAtomically(String)[3]",
+        "sameBodyAndUuidConcurrentCallsAdmitOneDurableJob",
+        "modifiedFunctionBodyRejectedByPinnedCatalog",
+        "sourceRevokedDuringGenerationCannotPublish",
+        "cycleWindowIsRejectedBeforeAdmissionAndProviderReservation(String)[1]",
+        "cycleWindowIsRejectedBeforeAdmissionAndProviderReservation(String)[2]",
+        "operationReceiptFailureRollsBackDraftAdoptionAndJobStateTogether",
+        "lateSuccessfulResponseCannotPublishAfterCancel",
+        "changedHistoryRejectsAdoptionWithoutPartialPlanOrReceipt",
+        "newAdmissionOffDoesNotCreateOrDispatch",
+        "newerSyntheticObservationInvalidatesOldGeneratedContext",
+        "jpaWeatherParticipationPreservesAdoptionAndActivationAtomicity(String)[1]",
+        "jpaWeatherParticipationPreservesAdoptionAndActivationAtomicity(String)[2]",
+        "jpaWeatherParticipationPreservesAdoptionAndActivationAtomicity(String)[3]",
+        "jpaWeatherParticipationPreservesAdoptionAndActivationAtomicity(String)[4]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[1]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[2]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[3]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[4]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[5]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[6]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[7]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[8]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[9]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[10]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[11]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[12]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[13]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[14]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[15]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[16]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[17]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[18]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[19]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[20]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[21]",
+        "materialObservationChangeStillBlocksWithoutPartialTasksOrNewModelCall(String)[22]",
+        "advancingClockWeatherRecheckUsesCapturedAnchorAndStillDetectsChangedForecast(String)[1]",
+        "advancingClockWeatherRecheckUsesCapturedAnchorAndStillDetectsChangedForecast(String)[2]",
+        "advancingClockWeatherRecheckUsesCapturedAnchorAndStillDetectsChangedForecast(String)[3]",
+        "disabledOrMissingCatalogGuardRejectsReadiness(String)[1]",
+        "disabledOrMissingCatalogGuardRejectsReadiness(String)[2]",
+        "disabledOrMissingCatalogGuardRejectsReadiness(String)[3]",
+        "disabledOrMissingCatalogGuardRejectsReadiness(String)[4]",
+        "v2ActualOutsideReviewedWindowIsRecordedTruthfullyAsNotValidated",
+        "invalidOutputIsDiagnosableWithoutRawContentRedispatchOrPartialPlan(String)[1]",
+        "invalidOutputIsDiagnosableWithoutRawContentRedispatchOrPartialPlan(String)[2]",
+        "invalidOutputIsDiagnosableWithoutRawContentRedispatchOrPartialPlan(String)[3]",
+        "changedWeatherBetweenProposalAndAdoptionBlocksWithoutNewAiCall",
+        "repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String)[1]",
+        "repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String)[2]",
+        "repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String)[3]",
+        "repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String)[4]",
+        "repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String)[5]",
+        "repeatedTelemetryDoesNotInvalidateUnchangedCareDecision(String)[6]"
+      ]
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.care.planning.CareBudgetPreviewPostgresTest",
+      "cases": [
+        "replacementReleasesOnlyScheduledTargetAndRetainsCompletedContribution",
+        "unboundPreviewUsesWholeCohortNutrientsAndNeverBindsOrReservesOnRepeatedGet",
+        "historyChangeAfterReadyStillBlocksAuthoritativeActivation",
+        "nonNumericAndActiveCandidatesHaveExplicitNotApplicableStatus",
+        "actualReadOnlyRepeatableReadDoesNotLockSourceAndUsesOneSnapshot",
+        "unknownForeignAndSameDraftReplacementFailWithoutLeakingScope",
+        "simulationOnlyRuleIsNeverPresentedAsReady"
+      ]
+    },
+    {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.knowledge.governance.GovernedConsumerIntegrationTest",
+      "cases": [
+        "schedulerRevalidatesAgainAtAlertCommitThenDeliversOnlyAfterB",
+        "actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation(boolean)[1]",
+        "actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation(boolean)[2]",
+        "assistantPersistenceFailureRollsBackUserMessageAndEvidenceTogether",
+        "pgUnavailableAtBDiscardsGeneratedAnswerAndDoesNotRetryModel",
+        "actualHttpDisabledCareReturnsEmptyActionsAndMalformedStoredMetadataIsSafe",
+        "revokeDuringModelDiscardsWholeAnswerAndAllMessageWritesWithoutRetry",
+        "schedulerRevokeAfterModelSuppressesAlertAndNotification",
+        "fallbackIsGatedAndSharesExactlyTheSameRequestEvidence",
+        "genericCareFormDoesNotOverrideRevokedEvidenceOrPersistAnUnadmittedAnswer",
+        "schedulerPersistsBundleAndLaterRevokeDoesNotRetractAdmittedDelivery",
+        "actualHttpChatPersistsAdmittedEvidenceAtomicallyAndKeepsRestShapesPrivate",
+        "schedulerLongAllowedMetadataPersistsBoundedDisplayAndEveryAdmittedReference(int)[1]",
+        "schedulerLongAllowedMetadataPersistsBoundedDisplayAndEveryAdmittedReference(int)[2]"
+      ]
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.identity.security.CurrentUserScopePortTest",
+      "cases": [
+        "ownerCanResolveOwnZoneThroughNarrowLookup",
+        "closingScopeRestoresPreviousAuthentication",
+        "expertIsDeniedBeforeAnyResourceLookup",
+        "zoneIdLookupRetainsCodeThenFarmOrder",
+        "absentZoneKeepsNotFoundSemanticsForOperationalActor",
+        "ownerCannotResolveForeignFarmAsAuthorized"
+      ]
+    },
+    {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "className": "ctu.project.duricare.knowledge.retrieval.KnowledgeCitationsTest",
+      "cases": [
+        "groupingKeepsAllLocatorsAndSeparatesRevisionsAndPublications",
+        "httpSchemeCasingPreservesExactSnapshotUrl(String)[1]",
+        "httpSchemeCasingPreservesExactSnapshotUrl(String)[2]",
+        "httpSchemeCasingPreservesExactSnapshotUrl(String)[3]",
+        "httpSchemeCasingPreservesExactSnapshotUrl(String)[4]",
+        "citationUrlsStillRejectCredentialsMissingHostsAndUnsupportedSchemes(String)[1]",
+        "citationUrlsStillRejectCredentialsMissingHostsAndUnsupportedSchemes(String)[2]",
+        "citationUrlsStillRejectCredentialsMissingHostsAndUnsupportedSchemes(String)[3]",
+        "citationUrlsStillRejectCredentialsMissingHostsAndUnsupportedSchemes(String)[4]",
+        "citationUrlsStillRejectCredentialsMissingHostsAndUnsupportedSchemes(String)[5]",
+        "citationUrlsStillRejectCredentialsMissingHostsAndUnsupportedSchemes(String)[6]",
+        "oversizedSnapshotEnvelopeRefusesAdmissionInsteadOfDroppingSources",
+        "reviewedNameMustMatchItsBoundHashAndIsHiddenFromProviderHitSerialization",
+        "malformedOrPlainModelContentCannotCreateVerifiedMetadata"
+      ]
+    }
+  ]
+}

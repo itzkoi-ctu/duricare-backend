@@ -1,0 +1,419 @@
+{
+  "task": "CHAT-CARE-ORCHESTRATION-001",
+  "runtimeProtocols": [
+    {
+      "id": "BE01",
+      "name": "prepare tool returns one bounded descriptor, no model/care writes",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CarePlanPreparationCallbackTest.actualSpringAiCallbackPreparesFormAndRestoresThreadIdentity",
+        "GovernedConsumerIntegrationTest.actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE02",
+      "name": "missing trusted CHAT_ASK context refuses preparation",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CarePlanPreparationCallbackTest.missingOrForgedEntryPointAndUnattendedIdentityCannotPrepare",
+        "CarePlanPreparationCallbackTest.callbackWithoutContextCannotPrepareEvenOnAnAuthenticatedThread"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE03",
+      "name": "scheduler cannot produce care actions",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionProjectionTest.schedulerSystemIdentityRefusesEvenIfSomeoneReusesTheChatMarker"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE04",
+      "name": "EXPERT, disabled/deleted actor and anonymous scope denied",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionConversationTest.disabledDeletedAnonymousOrExpertActorCannotReadHistoricalAction",
+        "CareActionProjectionTest.expertAnonymousAndMalformedOwnerIdentityAreRefused"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE05",
+      "name": "care or care AI OFF yields no prep action; normal ask unchanged",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionProjectionTest.disabledCareOrAiDoesNotProduceCurrentOrHistoricalActions",
+        "GovernedConsumerIntegrationTest.actualHttpDisabledCareReturnsEmptyActionsAndMalformedStoredMetadataIsSafe"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE06",
+      "name": "windowDays null/1/30 accepted;0/31/fraction/string/overflow rejected",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CarePreparationInputTest",
+        "CarePlanPreparationCallbackTest.rawBoundaryRejectsBeforeFrameworkCoercion"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE07",
+      "name": "model/user cannot supply actor farm zone URLs commands or dose authority",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CarePlanPreparationCallbackTest.schemaHasNoActorScopeUrlsCommandsOrToolContextArgument",
+        "CarePreparationInputTest"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE08",
+      "name": "ordinary ask and old history return careActions []",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionConversationTest.oldHistoryAndNormalAskHaveEmptyActions",
+        "AgentConversationServiceTest",
+        "ConversationApiTest"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE09",
+      "name": "successful invocation survives owned-history projection and duplicates collapse",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionProjectionTest.projectionUsesFirstValidInvocationAndNeverParsesModelAnswerText",
+        "CareActionConversationTest.immediateResponseAndOwnedHistorySharePersistedProjectionAndUserMessageHasNoAction"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE10",
+      "name": "DENIED EMPTY malformed or unknown invocation does not yield action",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionProjectionTest.projectionUsesFirstValidInvocationAndNeverParsesModelAnswerText",
+        "CareActionProjectionTest.recorderRetainsOnlyBoundedMetadataAndRejectsMismatchedOrForgedOutput"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE11",
+      "name": "another user including ADMIN cannot read someone else conversation/action",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionConversationTest.foreignConversationCannotExposeActionEvenToAdmin",
+        "AgentConversationServiceTest.foreignConversationCannotBeReadDeletedOrContinuedEvenByAdmin",
+        "ConversationApiTest"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE12",
+      "name": "unknown/malformed existing tools JSON fails safely without raw payload exposure",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionConversationTest.malformedHistoricalMetadataDoesNotExposePayloadOrBreakMessageRead",
+        "GovernedConsumerIntegrationTest.actualHttpDisabledCareReturnsEmptyActionsAndMalformedStoredMetadataIsSafe"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE13",
+      "name": "old Java convenience constructors and old JSON clients remain compatible",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CarePreparationInputTest.additiveResponseDefaultsAreEmptyAndSourceCompatible",
+        "AgentConversationServiceTest",
+        "AgentHistoryServiceTest"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE14",
+      "name": "classification has no tools; round cap and quota fallback retain same context",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "ChatScopeIntegrationTest",
+        "ChatRoundBudgetIntegrationTest",
+        "ChatLoopBudgetRegressionTest",
+        "DeepSeekPrimaryRoutingTest",
+        "GovernedConsumerIntegrationTest.actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE15",
+      "name": "current-request RAG admission/citations/refusals unchanged; form link is not evidence",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "GovernedConsumerIntegrationTest.genericCareFormDoesNotOverrideRevokedEvidenceOrPersistAnUnadmittedAnswer",
+        "GovernedAgentConsumerTest",
+        "CurrentKnowledgeRecoveryTest"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE16",
+      "name": "curated windowDays logging contains no objective prompt sensor data or secrets",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionProjectionTest.recorderRetainsOnlyBoundedMetadataAndRejectsMismatchedOrForgedOutput",
+        "GovernedConsumerIntegrationTest.actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE17",
+      "name": "history role/capability revalidation removes unsupported action after privilege change",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "CareActionConversationTest.capabilityChangeSuppressesPreviouslyStoredEntry",
+        "CareActionConversationTest.disabledDeletedAnonymousOrExpertActorCannotReadHistoricalAction"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "BE18",
+      "name": "HTTP response and owned-history response use identical generic descriptor projection",
+      "owner": "backend",
+      "status": "PASS_LOCAL_BACKEND",
+      "evidence": [
+        "GovernedConsumerIntegrationTest.actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation"
+      ],
+      "limitations": "Synthetic fixture, not live provider or frontend proof"
+    },
+    {
+      "id": "FE01",
+      "name": "new BE action renders accessible inline entry; old BE missing field remains usable",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE02",
+      "name": "unknown version/kind/extra fields/oversized list hidden; normal text/citations intact",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE03",
+      "name": "opening card or explicit entry performs zero ask/create/adopt/activate requests",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE04",
+      "name": "ADMIN must choose current farm; wrong-farm zone mismatch cannot submit",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE05",
+      "name": "OWNER cannot override own farm; duplicate zone names require explicit choice",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE06",
+      "name": "objective/day hint editable; no silent scope/date/task mutation or checked consent",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE07",
+      "name": "one click creates exactly one canonical request and one persisted operation identity",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE08",
+      "name": "double click delayed render Enter key and two host mounts cannot duplicate write",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE09",
+      "name": "F5/poll/history/closed panel restores reference through readback only",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE10",
+      "name": "unknown creation reads known proposal/request outcome; no new UUID or auto retry",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE11",
+      "name": "unknown adoption reads exact receipt; conflicting result hash blocks reuse",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE12",
+      "name": "unknown activation/replacement reads receipt and actual state; no second command",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE13",
+      "name": "expiry/stale context/revoked evidence/budget exhaustion shown without regeneration",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE14",
+      "name": "two tabs with unresolved pending operation offer recovery/conflict not takeover",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE15",
+      "name": "actor logout/login farm zone conversation transitions fence all late callbacks",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE16",
+      "name": "shared care host has a single active mutation owner; standalone route regression",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE17",
+      "name": "no cross-device reference means open calendar not invented per-message status",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE18",
+      "name": "product grams and N P2O5 K2O totals missing/zero semantics match server",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE19",
+      "name": "replacement lists affected tasks; completed history retained after acceptance",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE20",
+      "name": "consent resets on result/draft/scope/actor/replacement identity changes",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE21",
+      "name": "activation is not completion; reminders need separate explicit choice",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE22",
+      "name": "stale/unverified sensors and field-review status remain visible",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE23",
+      "name": "desktop/mobile VI/EN light/dark keyboard Escape focus44px zoom200 layout",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "FE24",
+      "name": "all original chat source-disclosure error history and care recovery suites rerun",
+      "owner": "frontend",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "INT01",
+      "name": "mock full chat prep to explicit care create to preview to adopt activate",
+      "owner": "isolated_integration",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "INT02",
+      "name": "mock retry/revoke/expiry and source failure preserve current care service invariants",
+      "owner": "isolated_integration",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "INT03",
+      "name": "mock replacement preserves completed execution and exact nutrient reservation",
+      "owner": "isolated_integration",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "LIVE01",
+      "name": "separately approved bounded one-proposal UI pilot with provider budget known",
+      "owner": "live_separate_approval",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "LIVE02",
+      "name": "independent state/hash/budget/receipt readback and F5 after approved adoption",
+      "owner": "live_separate_approval",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    },
+    {
+      "id": "LIVE03",
+      "name": "separately approved activation or concrete replacement; no fabricated execution",
+      "owner": "live_separate_approval",
+      "status": "NOT_RUN",
+      "reason": "Frontend/full inline chain or separately approved live acceptance is outside this backend-only implementation"
+    }
+  ],
+  "historicalResultsAreNotNewFeatureTests": true
+}

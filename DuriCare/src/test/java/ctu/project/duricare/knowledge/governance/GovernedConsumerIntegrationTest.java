@@ -80,6 +80,10 @@ import ctu.project.duricare.assistant.advisor.GovernedDispatchAdvisor;
 import ctu.project.duricare.assistant.config.DuriCareToolRegistry;
 import ctu.project.duricare.assistant.conversation.repository.AgentMessageRepository;
 import ctu.project.duricare.assistant.service.AgentChatService;
+import ctu.project.duricare.assistant.service.CareActionProjection;
+import ctu.project.duricare.care.planning.config.CarePlanSettings;
+import ctu.project.duricare.care.planning.ai.config.CareAiSettings;
+import ctu.project.duricare.identity.security.CurrentUserContext;
 import ctu.project.duricare.assistant.service.GeminiQuotaGuard;
 import ctu.project.duricare.farm.entity.Farm;
 import ctu.project.duricare.farm.entity.Tree;
@@ -623,6 +627,10 @@ class GovernedConsumerIntegrationTest {
     @Autowired
     DuriCareToolRegistry toolRegistry;
     @MockitoSpyBean
+    CareActionProjection careEntry;
+    @Autowired
+    CurrentUserContext careIdentity;
+    @MockitoSpyBean
     GovernedGateService gates;
     @MockitoSpyBean
     GovernedKnowledgeRepository rows;
@@ -728,7 +736,7 @@ class GovernedConsumerIntegrationTest {
         });
         var response = expect("POST", "/api/agent/ask", Map.of("question", "TEST: Sầu riêng cần chăm sóc dinh dưỡng thế nào?"), adminToken, 200);
         assertThat(response.propertyNames()).containsExactlyInAnyOrder("answer", "modelUsed", "conversationId",
-                "toolsUsed", "messageId", "citations");
+                "toolsUsed", "messageId", "citations", "careActions");
         assertThat(response.path("answer").asText())
                 .contains("Căn cứ đã xác minh:", "TEST — Nguồn tổng hợp",
                         "tầng " + q.path("publication").path("assessedTier").asText(), publication(q).toString())
@@ -755,6 +763,100 @@ class GovernedConsumerIntegrationTest {
                 .collect(Collectors.joining("\n"));
         assertThat(sent).contains("TEST content").doesNotContain("TEST-PRIVATE-AUTHOR-CANARY",
                 "TEST-PRIVATE-REVIEW-CANARY");
+    }
+
+    private void enableCareEntryPolicyOnly() {
+        // Enable the generic entry policy without starting care workers or provisioning unrelated schemas.
+        var enabled = new CareActionProjection(careIdentity, new CarePlanSettings(true, false),
+                new CareAiSettings(true));
+        doAnswer(i -> enabled.prepare(i.getArgument(0), i.getArgument(1)))
+                .when(careEntry).prepare(any(), any());
+        doAnswer(i -> enabled.project(i.getArgument(0))).when(careEntry).project(any());
+    }
+
+    private ChatResponse careTool() {
+        return new ChatResponse(List.of(new Generation(AssistantMessage.builder().content("")
+                .toolCalls(List.of(new ToolCall("TEST-care-call", "function", "prepareCarePlan",
+                        "{\"windowDays\":7}"))).build())));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void actualHttpCareEntrySurvivesDatabaseHistoryWithoutBusinessMutation(boolean useFallback) throws Exception {
+        enableCareEntryPolicyOnly();
+        if (useFallback) {
+            when(primary.call(any(Prompt.class)))
+                    .thenThrow(new ApiException(429, "RESOURCE_EXHAUSTED", "TEST quota"));
+            when(fallback.call(any(Prompt.class))).thenReturn(careTool(), modelAnswer("TEST open care form"));
+        } else {
+            when(primary.call(any(Prompt.class))).thenReturn(careTool(), modelAnswer("TEST open care form"));
+        }
+        long alerts = jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".alert", Long.class);
+        var reply = expect("POST", "/api/agent/ask",
+                Map.of("question", "TEST: Open the DuriCare care planning form for seven days"), adminToken, 200);
+        assertThat(reply.path("careActions")).hasSize(1);
+        assertThat(reply.path("careActions").get(0).propertyNames())
+                .containsExactlyInAnyOrder("schemaVersion", "kind", "windowDays");
+        assertThat(reply.path("careActions").get(0).path("windowDays").asInt()).isEqualTo(7);
+        var id = UUID.fromString(reply.path("conversationId").asText());
+        assertThat(messages(id)).isEqualTo(2);
+        String stored = jdbc.queryForObject("SELECT tools_used::text FROM " + SCHEMA
+                + ".agent_message WHERE conversation_id=? AND role='ASSISTANT'", String.class, id);
+        assertThat(stored).contains("prepareCarePlan", "windowDays")
+                .doesNotContain("farmId", "zoneId", "actorId", "proposalId", "url");
+        var history = expect("GET", "/api/agent/conversations/" + id + "/messages", null, adminToken, 200);
+        assertThat(history.isArray()).isTrue();
+        assertThat(history.get(0).path("careActions")).isEmpty();
+        assertThat(history.get(1).path("careActions")).isEqualTo(reply.path("careActions"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + SCHEMA + ".alert", Long.class)).isEqualTo(alerts);
+        assertThat(query.embeddings).hasValue(0);
+        verify(notifications, never()).send(anyString());
+        if (useFallback) {
+            assertThat(reply.path("modelUsed").asText()).startsWith("deepseek/");
+            verify(fallback, times(2)).call(any(Prompt.class));
+        } else {
+            verify(fallback, never()).call(any(Prompt.class));
+        }
+    }
+
+    @Test
+    void genericCareFormDoesNotOverrideRevokedEvidenceOrPersistAnUnadmittedAnswer() throws Exception {
+        enableCareEntryPolicyOnly();
+        var q = publishForConsumer(false);
+        var calls = new AtomicInteger();
+        when(primary.call(any(Prompt.class))).thenAnswer(i -> {
+            if (calls.getAndIncrement() == 0) {
+                return new ChatResponse(List.of(new Generation(AssistantMessage.builder().content("")
+                        .toolCalls(List.of(new ToolCall("TEST-care", "function", "prepareCarePlan",
+                                        "{\"windowDays\":7}"),
+                                new ToolCall("TEST-knowledge", "function", "searchKnowledge",
+                                        "{\"query\":\"TEST governed guidance\"}"))).build())));
+            }
+            expect("POST", pub(q) + "/revoke", mutation(2), adminToken, 200);
+            return modelAnswer("TEST unadmitted text must disappear");
+        });
+        var reply = expect("POST", "/api/agent/ask",
+                Map.of("question", "TEST: Open care planner with current durian knowledge"), adminToken, 200);
+        assertThat(reply.path("answer").asText()).isEqualTo(GovernedEvidence.REFUSAL);
+        assertThat(reply.path("careActions")).hasSize(1);
+        assertThat(reply.path("careActions").get(0).path("kind").asText()).isEqualTo("OPEN_CARE_PLANNER");
+        assertThat(messages(UUID.fromString(reply.path("conversationId").asText()))).isZero();
+        verify(fallback, never()).call(any(Prompt.class));
+    }
+
+    @Test
+    void actualHttpDisabledCareReturnsEmptyActionsAndMalformedStoredMetadataIsSafe() throws Exception {
+        when(primary.call(any(Prompt.class))).thenReturn(careTool(), modelAnswer("TEST unavailable care form"));
+        var reply = expect("POST", "/api/agent/ask",
+                Map.of("question", "TEST: Open the DuriCare care planning form"), adminToken, 200);
+        assertThat(reply.path("careActions")).isEmpty();
+        var id = UUID.fromString(reply.path("conversationId").asText());
+        jdbc.update("UPDATE " + SCHEMA + ".agent_message SET tools_used=? WHERE conversation_id=?",
+                "not-json TEST-PRIVATE-METADATA", id);
+        var history = expect("GET", "/api/agent/conversations/" + id + "/messages", null, adminToken, 200);
+        assertThat(history).hasSize(2);
+        assertThat(history.toString()).doesNotContain("TEST-PRIVATE-METADATA");
+        assertThat(history.get(1).path("careActions")).isEmpty();
     }
 
     @Test

@@ -3,6 +3,7 @@ package ctu.project.duricare.assistant.conversation.service;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -30,7 +31,9 @@ import ctu.project.duricare.assistant.conversation.repository.AgentConversationR
 import ctu.project.duricare.assistant.conversation.repository.AgentMessageRepository;
 import ctu.project.duricare.assistant.dto.AgentAskRequest;
 import ctu.project.duricare.assistant.dto.AgentAskResponse;
+import ctu.project.duricare.assistant.dto.CareAction;
 import ctu.project.duricare.assistant.service.AgentChatService;
+import ctu.project.duricare.assistant.service.CareActionProjection;
 import ctu.project.duricare.farm.repository.ZoneRepository;
 import ctu.project.duricare.identity.entity.User;
 import ctu.project.duricare.identity.repository.UserRepository;
@@ -69,6 +72,7 @@ public class AgentConversationService implements IAgentConversationService {
     private final TransactionTemplate transactions;
     private final TransactionTemplate preparation;
     private final GovernedRetrievalRuntime governedRuntime;
+    private final CareActionProjection careActions;
     private boolean weatherEvidenceEnabled;
     private ObjectProvider<IWeatherHistoryService> weatherServices;
 
@@ -89,11 +93,21 @@ public class AgentConversationService implements IAgentConversationService {
                 null);
     }
 
-    @Autowired
     public AgentConversationService(AgentConversationRepository conversations, AgentMessageRepository messages,
             UserRepository users, CurrentUserContext currentUser, ZoneRepository zones, AgentChatService chat,
             AgentMemory memory, AgentRateLimiter rateLimit, ObjectMapper json, ApiHistoryLimits historyLimits,
             ObjectProvider<PlatformTransactionManager> managers, ObjectProvider<GovernedRetrievalRuntime> runtimes) {
+        this(conversations, messages, users, currentUser, zones, chat, memory, rateLimit, json, historyLimits,
+                managers, runtimes, null);
+    }
+
+    @Autowired
+    public AgentConversationService(AgentConversationRepository conversations, AgentMessageRepository messages,
+            UserRepository users, CurrentUserContext currentUser, ZoneRepository zones, AgentChatService chat,
+            AgentMemory memory, AgentRateLimiter rateLimit, ObjectMapper json, ApiHistoryLimits historyLimits,
+            ObjectProvider<PlatformTransactionManager> managers, ObjectProvider<GovernedRetrievalRuntime> runtimes,
+            ObjectProvider<CareActionProjection> careActions) {
+        this.careActions = careActions == null ? null : careActions.getIfAvailable();
         this.conversations = conversations;
         this.messages = messages;
         this.users = users;
@@ -164,7 +178,7 @@ public class AgentConversationService implements IAgentConversationService {
                 requestId, conversation.getId(), result.modelUsed(), json.writeValueAsString(recorder.snapshot()),
                 elapsed);
         return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(), recorder.snapshot(),
-                assistant.getId(), KnowledgeCitations.none());
+                assistant.getId(), KnowledgeCitations.none(), careActions(recorder.snapshot()));
     }
 
     private record Prepared(UUID conversationId, Long userId, String context, List<Message> history, Instant started) {
@@ -235,7 +249,7 @@ public class AgentConversationService implements IAgentConversationService {
                 conversation.setUpdatedAt(completed);
                 return new AgentAskResponse(result.value(), result.modelUsed(), conversation.getId(),
                         recorder.snapshot(), assistant.getId(),
-                        citations(bundle, conversation.getId(), assistant.getId()));
+                        citations(bundle, conversation.getId(), assistant.getId()), careActions(recorder.snapshot()));
             };
             // Weather-only mode also commits preparation/receipts before model input.
             // Gate B remains the existing admit path whenever governed evidence is enabled.
@@ -246,7 +260,7 @@ public class AgentConversationService implements IAgentConversationService {
             EvidenceDiagnostics.rejected(result.evidence(), Phase.CONVERSATION,
                     RejectionReason.TRANSACTION_FAILED, rejected);
             return new AgentAskResponse(GovernedEvidence.REFUSAL, result.modelUsed(), prepared.conversationId(),
-                    recorder.snapshot());
+                    recorder.snapshot(), null, KnowledgeCitations.none(), careActions(recorder.snapshot()));
         }
     }
 
@@ -367,10 +381,28 @@ public class AgentConversationService implements IAgentConversationService {
     }
 
     private MessageResponse message(AgentMessage value, UUID conversationId) {
-        List<ToolInvocationRecorder.Invocation> tools = json.readValue(value.getToolsUsed(),
-                json.getTypeFactory().constructCollectionType(List.class, ToolInvocationRecorder.Invocation.class));
+        List<ToolInvocationRecorder.Invocation> tools = storedTools(value.getToolsUsed());
         return new MessageResponse(value.getId(), value.getRole(), value.getContent(), value.getModelUsed(), tools,
                 value.getLatencyMs(), value.getCreatedAt(),
-                citations(value.getKnowledgeEvidence(), conversationId, value.getId()));
+                citations(value.getKnowledgeEvidence(), conversationId, value.getId()),
+                value.getRole() == AgentMessage.Role.ASSISTANT ? careActions(tools) : List.of());
+    }
+
+    private List<CareAction> careActions(List<ToolInvocationRecorder.Invocation> tools) {
+        return careActions == null ? List.of() : careActions.project(tools);
+    }
+
+    private List<ToolInvocationRecorder.Invocation> storedTools(String document) {
+        if (document == null || document.isBlank() || document.length() > 262144) {
+            return List.of();
+        }
+        try {
+            List<ToolInvocationRecorder.Invocation> parsed = json.readValue(document,
+                    json.getTypeFactory().constructCollectionType(List.class, ToolInvocationRecorder.Invocation.class));
+            return parsed == null ? List.of() : parsed.stream().filter(Objects::nonNull).toList();
+        } catch (RuntimeException malformed) {
+            log.warn("Agent stored tool metadata unavailable; private payload withheld");
+            return List.of();
+        }
     }
 }

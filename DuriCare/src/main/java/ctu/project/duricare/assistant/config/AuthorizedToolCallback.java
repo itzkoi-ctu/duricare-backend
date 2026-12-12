@@ -8,6 +8,8 @@ import org.springframework.security.core.AuthenticationException;
 
 import ctu.project.duricare.assistant.conversation.service.ToolInvocationRecorder;
 import ctu.project.duricare.assistant.conversation.service.ToolInvocationRecorder.Outcome;
+import ctu.project.duricare.assistant.dto.CarePreparationInput;
+import ctu.project.duricare.assistant.dto.CarePreparationResult;
 import ctu.project.duricare.identity.exception.ForbiddenException;
 import ctu.project.duricare.identity.security.CurrentUserContext;
 
@@ -36,6 +38,9 @@ public class AuthorizedToolCallback implements ToolCallback {
 
     @Override
     public String call(String input) {
+        if (CarePreparationInput.TOOL_NAME.equals(getToolDefinition().name())) {
+            return call(input, null);
+        }
         try {
             users.requireOperationalUser();
         } catch (ForbiddenException | AuthenticationException denied) {
@@ -48,6 +53,13 @@ public class AuthorizedToolCallback implements ToolCallback {
     public String call(String input, ToolContext context) {
         Object recorder = context == null ? null : context.getContext().get(ToolInvocationRecorder.CONTEXT_KEY);
         String output;
+        if (CarePreparationInput.TOOL_NAME.equals(getToolDefinition().name())
+                && (context == null || CarePreparationInput.decode(input).isEmpty())) {
+            if (recorder instanceof ToolInvocationRecorder recording) {
+                recording.record(getToolDefinition().name(), input, Outcome.EMPTY);
+            }
+            return CarePreparationResult.UNAVAILABLE_JSON;
+        }
         try {
             output = invoke(input, context);
         } catch (RuntimeException failure) {
