@@ -24,6 +24,10 @@ public final class PublicationWork {
         }
     }
 
+    /** Untrusted scheduling hint; enqueue rechecks it under the existing source/head locks. */
+    public record OrphanNamespace(UUID publicationId, UUID runId, UUID jobId) {
+    }
+
     public record Point(UUID id, Map<String, Object> payload, float[] vector) {
         public Point {
             payload = Collections.unmodifiableMap(new LinkedHashMap<>(payload));

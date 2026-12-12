@@ -7,6 +7,9 @@ import ctu.project.duricare.knowledge.publication.dto.PublicationWork.Lease;
 public final class PublicationWorkerTestAccess {
     private PublicationWorkerTestAccess() {
     }
+    public static void reconcile(PublicationWorkerService worker) {
+        worker.reconcile();
+    }
     public static void execute(PublicationWorkerService worker, Lease lease) {
         worker.execute(lease);
     }

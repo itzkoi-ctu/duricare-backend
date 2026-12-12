@@ -21,11 +21,13 @@ import jakarta.annotation.PreDestroy;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import ctu.project.duricare.knowledge.publication.config.PublicationConfig;
 import ctu.project.duricare.knowledge.publication.port.PublicationEmbeddingPort;
@@ -50,6 +52,8 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
     private final PublicationSchema schema;
     private final ObjectProvider<PublicationEmbeddingPort> embeddings;
     private final ObjectProvider<PublicationVectorPort> vectors;
+    private final OrphanProbeWindow orphanProbes;
+    private final AtomicBoolean reconciling = new AtomicBoolean();
     private final UUID owner = UUID.randomUUID();
     private final AtomicBoolean ticking = new AtomicBoolean();
     private final AtomicBoolean started = new AtomicBoolean();
@@ -77,8 +81,16 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
         return executor;
     }
 
+    @Autowired
     public PublicationWorkerService(PublicationWorkerStore store, PublicationConfig config, PublicationSchema schema,
             ObjectProvider<PublicationEmbeddingPort> embeddings, ObjectProvider<PublicationVectorPort> vectors) {
+        this(store, config, schema, embeddings, vectors, new OrphanProbeWindow(System::nanoTime));
+    }
+
+    PublicationWorkerService(PublicationWorkerStore store, PublicationConfig config, PublicationSchema schema,
+            ObjectProvider<PublicationEmbeddingPort> embeddings, ObjectProvider<PublicationVectorPort> vectors,
+            OrphanProbeWindow orphanProbes) {
+        this.orphanProbes = orphanProbes;
         this.store = store;
         this.config = config;
         this.schema = schema;
@@ -138,14 +150,64 @@ public class PublicationWorkerService implements IPublicationWorkerService, Init
     }
 
     void reconcile() {
+        if (!reconciling.compareAndSet(false, true)) {
+            return;
+        }
         try {
             config.requireApi();
             schema.requireWorkerReady();
             log.info("Publication reconciliation expired={} resumed={} cleanupQueued={}", store.expireLeases(),
-                    store.resumeWaiting(), store.reconcileOrphans());
+                    store.resumeWaiting(), probeOrphans());
         } catch (Exception failure) {
             log.error("Publication reconciliation unavailable type={}", failure.getClass().getSimpleName());
+        } finally {
+            reconciling.set(false);
         }
+    }
+
+    private int probeOrphans() {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("Orphan probe requires no transaction");
+        }
+        var recent = orphanProbes.recent();
+        int capacity = Math.min(4, orphanProbes.remaining());
+        if (capacity == 0) {
+            return 0;
+        }
+        var hints = store.orphanCandidates(recent, orphanProbes.cursor(), capacity, orphanProbes.runCursors());
+        if (hints.isEmpty()) {
+            orphanProbes.rewind();
+            return 0;
+        }
+        var vector = vectors.getObject();
+        if (!config.fingerprint().equals(vector.fingerprint())) {
+            throw new Failure("FINGERPRINT_MISMATCH", true);
+        }
+        int queued = 0;
+        for (var hint : hints) {
+            // Count calls are outside PG transactions/locks. Failed probes are throttled too,
+            // but are never reported as EMPTY, cleanup success, or an eligibility decision.
+            orphanProbes.attempted(hint);
+            try {
+                long count = call(() -> vector.countNamespace(hint.publicationId(), hint.runId()), "VECTOR_UNAVAILABLE");
+                if (count < 0) {
+                    throw new Failure("VECTOR_UNAVAILABLE", false);
+                }
+                boolean enqueued = count > 0 && store.enqueueOrphanCleanup(hint);
+                if (enqueued) {
+                    queued++;
+                }
+                log.info("Publication orphan probe outcome={} queued={} publication={} run={}",
+                        count == 0 ? "EMPTY" : "PRESENT", enqueued, hint.publicationId(), hint.runId());
+            } catch (Exception unavailable) {
+                log.warn("Publication orphan probe outcome=UNAVAILABLE type={} publication={} run={}",
+                        unavailable.getClass().getSimpleName(), hint.publicationId(), hint.runId());
+                if (Thread.currentThread().isInterrupted()) {
+                    break;
+                }
+            }
+        }
+        return queued;
     }
 
     @Override
