@@ -10,6 +10,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import ctu.project.duricare.care.planning.exception.CarePlanFailure;
+import ctu.project.duricare.care.planning.exception.CarePlanFailure.ValidationReason;
 
 /** Shared exact variable-dose validation. No provider calls, database writes or inferred agronomy. */
 public final class CareEnvelopeValidator {
@@ -73,8 +74,13 @@ public final class CareEnvelopeValidator {
     public ObjectNode normalize(JsonNode artifact, String constraintId, JsonNode choices, long count, LocalDate date,
             JsonNode facts, Instant now) {
         requireEnvelope(artifact);
-        requireFacts(artifact.get("requiredInputs"), facts, now);
-        JsonNode event = named(artifact.get("eventConstraints"), "constraintId", constraintId);
+        try {
+            requireFacts(artifact.get("requiredInputs"), facts, now);
+        } catch (CarePlanFailure failure) {
+            throw failure.withValidationReason(ValidationReason.REQUIRED_INPUT);
+        }
+        JsonNode event = namedForValidation(artifact.get("eventConstraints"), "constraintId", constraintId,
+                ValidationReason.EVENT_CONSTRAINT_LOOKUP);
         if (date.isBefore(CareValue.date(event, "windowStart")) || date.isAfter(CareValue.date(event, "windowEnd"))) {
             throw new CarePlanFailure(422, "CCP_RULE_NOT_APPLICABLE");
         }
@@ -88,7 +94,8 @@ public final class CareEnvelopeValidator {
             if (!seen.add(id)) {
                 throw CarePlanFailure.invalid("productId");
             }
-            var product = named(artifact.get("allowedProducts"), "productId", id);
+            var product = namedForValidation(artifact.get("allowedProducts"), "productId", id,
+                    ValidationReason.PRODUCT_LOOKUP);
             BigDecimal grams = CareValue.amount(choice, "gramsPerTree");
             if (!CareValue.plain(grams).equals(choice.get("gramsPerTree").asString())) {
                 throw CarePlanFailure.invalid("gramsPerTree");
@@ -96,11 +103,12 @@ public final class CareEnvelopeValidator {
             BigDecimal min = CareValue.amount(product, "gramsPerTreeMin");
             if (grams.compareTo(min) < 0 || grams.compareTo(CareValue.amount(product, "gramsPerTreeMax")) > 0
                     || grams.subtract(min).remainder(CareValue.amount(product, "gramsPerTreeStep")).signum() != 0) {
-                throw new CarePlanFailure(422, "CCP_INVALID_RECIPE");
+                throw new CarePlanFailure(422, "CCP_INVALID_RECIPE").withValidationReason(ValidationReason.PRODUCT_DOSE);
             }
             String nextGroup = product.get("mixtureGroup").asString();
             if (group != null && (!group.equals(nextGroup) || "SINGLE_ONLY".equals(group))) {
-                throw new CarePlanFailure(422, "CCP_INVALID_RECIPE");
+                throw new CarePlanFailure(422, "CCP_INVALID_RECIPE")
+                        .withValidationReason(ValidationReason.PRODUCT_MIXTURE);
             }
             group = nextGroup;
             var item = CarePlanDocuments.object().put("productCode", id).put("gramsPerTree", CareValue.plain(grams))
@@ -111,7 +119,8 @@ public final class CareEnvelopeValidator {
         var calculated = new FertilizerDoseCalculator().calculate(CarePlanDocuments.products(products), count);
         if (CarePlanDocuments.nutrients(event.get("minimumPerTree")).exceeds(calculated.perTree())
                 || calculated.perTree().exceeds(CarePlanDocuments.nutrients(event.get("maximumPerTree")))) {
-            throw new CarePlanFailure(422, "CCP_INVALID_RECIPE");
+            throw new CarePlanFailure(422, "CCP_INVALID_RECIPE")
+                    .withValidationReason(ValidationReason.EVENT_NUTRIENTS);
         }
         var result = CarePlanDocuments.object().put("envelopeVersion", VERSION).put("ruleEventId", constraintId)
                 .put("minimumSpacingDays", event.get("minimumSpacingDays").asString())
@@ -160,6 +169,14 @@ public final class CareEnvelopeValidator {
                     || measured.plusSeconds(CareValue.version(requirement, "maxAgeSeconds", false)).isBefore(now)) {
                 throw new CarePlanFailure(422, "CCPA_NEEDS_INPUT");
             }
+        }
+    }
+
+    private static JsonNode namedForValidation(JsonNode values, String key, String id, ValidationReason reason) {
+        try {
+            return named(values, key, id);
+        } catch (CarePlanFailure failure) {
+            throw failure.withValidationReason(reason);
         }
     }
 

@@ -107,13 +107,23 @@ public final class CareAiProposalValidator {
                     .put("note", "AI đề xuất; cần kiểm tra hiện trường và xác nhận trước khi thực hiện.");
             if (kind.equals("FERTILIZE")) {
                 numeric = true;
-                if (!sourceCited || !item.get("envelopeId").equals(context.get("envelopeId"))) {
-                    throw new CareAiFailure(422, "CCPA_VALIDATION_FAILED");
+                if (!sourceCited) {
+                    throw CareAiOutputDiagnostic.preserve(422, "CCPA_VALIDATION_FAILED",
+                            Reason.FERTILIZER_SOURCE_REQUIRED, Field.EVIDENCE_HANDLES, taskIndex);
+                }
+                if (!item.get("envelopeId").equals(context.get("envelopeId"))) {
+                    throw CareAiOutputDiagnostic.preserve(422, "CCPA_VALIDATION_FAILED",
+                            Reason.FERTILIZER_ENVELOPE_MISMATCH, Field.ENVELOPE_ID, taskIndex);
                 }
                 String constraint = text(item, "eventConstraintId", 160, Field.EVENT_CONSTRAINT_ID, taskIndex);
-                var normalized = new CareEnvelopeValidator().normalize(context.get("envelope"), constraint,
-                        item.get("products"), CareValue.version(profile, "treeCount", false), day,
-                        context.get("inputFacts"), clock.instant());
+                long treeCount = CareValue.version(profile, "treeCount", false);
+                ObjectNode normalized;
+                try {
+                    normalized = new CareEnvelopeValidator().normalize(context.get("envelope"), constraint,
+                            item.get("products"), treeCount, day, context.get("inputFacts"), clock.instant());
+                } catch (CarePlanFailure failure) {
+                    throw fertilizerDiagnostic(failure, taskIndex);
+                }
                 normalized.propertyNames().forEach(field -> task.set(field, normalized.get(field)));
                 task.put("ruleRevisionId", context.get("envelopeId").asString());
                 long events = 0;
@@ -122,7 +132,8 @@ public final class CareAiProposalValidator {
                         long spacing = Math.max(CareValue.version(task, "minimumSpacingDays", true),
                                 CareValue.version(prior, "minimumSpacingDays", true));
                         if (Math.abs(ChronoUnit.DAYS.between(day, CareValue.date(prior, "scheduledDate"))) < spacing) {
-                            throw new CareAiFailure(422, "CCPA_VALIDATION_FAILED");
+                            throw CareAiOutputDiagnostic.preserve(422, "CCPA_VALIDATION_FAILED",
+                                    Reason.FERTILIZER_MINIMUM_SPACING, Field.SCHEDULED_DATE, taskIndex);
                         }
                         if (task.get("ruleEventId").equals(prior.get("ruleEventId"))
                                 && task.get("ruleRevisionId").equals(prior.get("ruleRevisionId"))) {
@@ -131,7 +142,8 @@ public final class CareAiProposalValidator {
                     }
                 }
                 if (events >= CareValue.version(task, "maximumEvents", false)) {
-                    throw new CareAiFailure(422, "CCPA_VALIDATION_FAILED");
+                    throw CareAiOutputDiagnostic.preserve(422, "CCPA_VALIDATION_FAILED",
+                            Reason.FERTILIZER_MAXIMUM_EVENTS, Field.EVENT_CONSTRAINT_ID, taskIndex);
                 }
                 previous.add(task);
                 total = total.plus(CarePlanDocuments.nutrients(task.get("reservation")));
@@ -148,12 +160,19 @@ public final class CareAiProposalValidator {
         if (numeric) {
             JsonNode ledger = context.get("ledger");
             if (!"COMPLETE".equals(ledger.path("status").asString())) {
-                throw new CareAiFailure(422, "CCPA_NEEDS_INPUT");
+                throw CareAiOutputDiagnostic.preserve(422, "CCPA_NEEDS_INPUT",
+                        Reason.FERTILIZER_LEDGER_INCOMPLETE, Field.LEDGER, -1);
             }
             Nutrients ceiling = CarePlanDocuments.nutrients(context.get("envelope").get("ceilingPerTree"))
                     .times(new BigDecimal(profile.get("treeCount").asString()));
-            new FertilizerDoseCalculator().requireBudget(CarePlanDocuments.nutrients(ledger.get("completedTotal")),
-                    CarePlanDocuments.nutrients(ledger.get("reservedTotal")), total, ceiling);
+            Nutrients completed = CarePlanDocuments.nutrients(ledger.get("completedTotal"));
+            Nutrients reserved = CarePlanDocuments.nutrients(ledger.get("reservedTotal"));
+            try {
+                new FertilizerDoseCalculator().requireBudget(completed, reserved, total, ceiling);
+            } catch (CarePlanFailure failure) {
+                throw CareAiOutputDiagnostic.preserve(failure.status(), failure.getMessage(),
+                        Reason.FERTILIZER_CYCLE_BUDGET, Field.LEDGER, -1);
+            }
         }
         var draft = CarePlanDocuments.object().put("numeric", numeric).put("title", "Kế hoạch chăm sóc do AI đề xuất")
                 .put("windowStart", request.get("windowStart").asString())
@@ -162,6 +181,32 @@ public final class CareAiProposalValidator {
         draft.set("reservationTotal", CarePlanDocuments.nutrients(total));
         result.set("normalizedDraft", draft);
         return result.put("disposition", "VALIDATED_DRAFT");
+    }
+
+    private static CareAiFailure fertilizerDiagnostic(CarePlanFailure failure, int taskIndex) {
+        if (failure.validationReason() != null) {
+            return switch (failure.validationReason()) {
+                case REQUIRED_INPUT -> diagnostic(failure, Reason.FERTILIZER_INPUT_REQUIRED, Field.INPUT_FACTS, taskIndex);
+                case EVENT_CONSTRAINT_LOOKUP -> diagnostic(failure, Reason.FERTILIZER_EVENT_CONSTRAINT,
+                        Field.EVENT_CONSTRAINT_ID, taskIndex);
+                case PRODUCT_LOOKUP -> diagnostic(failure, Reason.FERTILIZER_PRODUCT_LOOKUP, Field.PRODUCT_ID, taskIndex);
+                case PRODUCT_DOSE -> diagnostic(failure, Reason.FERTILIZER_PRODUCT_DOSE, Field.GRAMS_PER_TREE, taskIndex);
+                case PRODUCT_MIXTURE -> diagnostic(failure, Reason.FERTILIZER_PRODUCT_MIXTURE, Field.PRODUCTS, taskIndex);
+                case EVENT_NUTRIENTS -> diagnostic(failure, Reason.FERTILIZER_EVENT_NUTRIENTS, Field.PRODUCTS, taskIndex);
+            };
+        }
+        return switch (failure.getMessage()) {
+            case "CCP_RULE_NOT_APPLICABLE" -> diagnostic(failure, Reason.FERTILIZER_EVENT_WINDOW,
+                    Field.SCHEDULED_DATE, taskIndex);
+            case "CCPA_NO_APPROVED_ENVELOPE" -> diagnostic(failure, Reason.FERTILIZER_ENVELOPE_INVALID,
+                    Field.ENVELOPE_ID, taskIndex);
+            default -> diagnostic(failure, Reason.FIELD_VALUE,
+                    failure.field() == null ? Field.TASK : Field.fromKey(failure.field()), taskIndex);
+        };
+    }
+
+    private static CareAiFailure diagnostic(CarePlanFailure failure, Reason reason, Field field, int taskIndex) {
+        return CareAiOutputDiagnostic.preserve(failure.status(), failure.getMessage(), reason, field, taskIndex);
     }
 
     private static void exact(JsonNode node, Field field, int taskIndex, Set<String> keys) {
